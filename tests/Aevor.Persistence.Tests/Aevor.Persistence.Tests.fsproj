@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The PostgreSQL store and the HTTP host, exercised by several clients
+       (EQ-087). Store tests run against PostgreSQL when AEVOR_TEST_DATABASE is
+       set (the PostgreSQL CI job sets it), and against the in-memory store
+       always. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="SchemaTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../../src/Aevor.Session/Aevor.Session.fsproj" />
+    <ProjectReference Include="../../src/Aevor.Persistence/Aevor.Persistence.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>
