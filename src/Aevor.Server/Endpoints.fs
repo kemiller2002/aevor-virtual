@@ -1,0 +1,354 @@
+namespace Aevor.Server
+
+open System
+open System.Threading.Tasks
+open Microsoft.AspNetCore.Builder
+open Microsoft.AspNetCore.Http
+open Microsoft.AspNetCore.Routing
+open Aevor.Contracts
+open Aevor.Session
+
+/// The session's HTTP surface (docs/architecture/delivery-and-sync.md). Every
+/// handler authenticates the seat, then calls the pipeline or one read path;
+/// none decides anything about the game.
+module Endpoints =
+    let private run (work: Async<'T>) = Async.StartAsTask work
+
+    let private envelope (access: SeatAccess) (id: CommandId) (basedOn: Sequence) (command: RoomCommand) =
+        { CommandId = id
+          Room = access.Room
+          Issuer = access.Seat
+          CredentialGeneration = access.Generation
+          BasedOn = basedOn
+          Command = command }
+
+    let private load (host: SessionHost) room =
+        Checkpoints.load host.Pipeline.Checkpoints host.Pipeline.Store room
+
+    /// Credentials follow the seat lifecycle: removal revokes them, recovery
+    /// revokes the older generations (AV-004, AV-005).
+    let private reactTo (host: SessionHost) (committed: EventEnvelope list) =
+        async {
+            for e in committed do
+                match e.Event with
+                | SeatRemoved seat -> do! host.Access.RevokeSeat e.Room seat
+                | SeatRecovered(seat, generation) -> do! host.Access.RevokeBefore e.Room seat generation
+                | _ -> ()
+        }
+
+    let private validName (limit: int) (name: string) =
+        not (String.IsNullOrWhiteSpace name)
+        && name.Length <= limit
+        && not (name |> Seq.exists Char.IsControl)
+
+    let createRoom (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.body<Wire.CreateRoom> ctx host.Limits.RequestBytes with
+            | None -> ()
+            | Some request when not (validName host.Limits.RoomName request.Name) ->
+                do! Http.invalid ctx $"A room name is 1 to {host.Limits.RoomName} characters."
+            | Some request ->
+                let room = RoomId(host.NewId())
+                let seat = SeatId $"seat-{host.NewId()}"
+
+                let creation =
+                    { CommandId = CommandId(Guid.NewGuid())
+                      Room = room
+                      Issuer = seat
+                      CredentialGeneration = 1
+                      BasedOn = Sequence.zero
+                      Command = CreateRoom(request.Name, request.Rules) }
+
+                match! run (Pipeline.admit host.Pipeline creation) with
+                | Error fault -> do! Http.fault ctx fault
+                | Ok handled ->
+                    match handled.Outcome with
+                    | Rejected _ -> do! Http.respond ctx 422 handled.Outcome
+                    | Accepted _ ->
+                        let! credential = run (Access.issue host.Access room seat 1)
+                        let! inviteId, invite = run (Access.createInvite host.Access room)
+
+                        do!
+                            Http.respond
+                                ctx
+                                201
+                                ({ Room = room
+                                   Seat = seat
+                                   Credential = credential
+                                   InviteId = inviteId
+                                   Invite = invite
+                                   Outcome = handled.Outcome }
+                                : Wire.RoomCreated)
+        }
+
+    /// A new participant takes a new seat with an invite (AV-002, AV-003).
+    /// The server chooses the seat id, so an invite can never reclaim a seat.
+    let join (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            let room = RoomId(Http.route ctx "room")
+
+            match! Http.body<Wire.Join> ctx host.Limits.RequestBytes with
+            | None -> ()
+            | Some request when not (validName host.Limits.DisplayName request.DisplayName) ->
+                do! Http.invalid ctx $"A display name is 1 to {host.Limits.DisplayName} characters."
+            | Some request ->
+                match! run (Access.inviteValid host.Access room request.Invite) with
+                | false -> do! Http.problem ctx 403 RejectionCode.notAuthorized "This invitation is not valid for this table."
+                | true ->
+                    match! run (host.Pipeline.Store.ReceiptOf request.CommandId) with
+                    | Some receipt when receipt.Room = room && receipt.Outcome.IsAccepted ->
+                        do!
+                            Http.respond
+                                ctx
+                                200
+                                ({ Room = room
+                                   Seat = None
+                                   Credential = None
+                                   Outcome = receipt.Outcome }
+                                : Wire.Joined)
+                    | Some _ -> do! Http.invalid ctx "That command id was already used."
+                    | None ->
+                        let! state = run (load host room)
+
+                        let occupied =
+                            state.Seats |> Map.filter (fun _ s -> s.State <> Removed) |> Map.count
+
+                        if state.Room.IsNone then
+                            do! Http.problem ctx 404 RejectionCode.invalidInput "There is no such table."
+                        elif occupied >= host.Limits.SeatsPerRoom then
+                            do! Http.problem ctx 409 RejectionCode.notAuthorized "This table is full."
+                        else
+                            let seat = SeatId $"seat-{host.NewId()}"
+
+                            let claim =
+                                { CommandId = request.CommandId
+                                  Room = room
+                                  Issuer = seat
+                                  CredentialGeneration = 1
+                                  BasedOn = state.Sequence
+                                  Command = ClaimSeat request.DisplayName }
+
+                            match! run (Pipeline.admit host.Pipeline claim) with
+                            | Error fault -> do! Http.fault ctx fault
+                            | Ok handled ->
+                                match handled.Outcome with
+                                | Accepted _ when not handled.Committed.IsEmpty ->
+                                    let! credential = run (Access.issue host.Access room seat 1)
+
+                                    do!
+                                        Http.respond
+                                            ctx
+                                            201
+                                            ({ Room = room
+                                               Seat = Some seat
+                                               Credential = Some credential
+                                               Outcome = handled.Outcome }
+                                            : Wire.Joined)
+                                | outcome ->
+                                    do!
+                                        Http.respond
+                                            ctx
+                                            (match outcome with
+                                             | Accepted _ -> 200
+                                             | Rejected _ -> 422)
+                                            ({ Room = room
+                                               Seat = None
+                                               Credential = None
+                                               Outcome = outcome }
+                                            : Wire.Joined)
+        }
+
+    let submit (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                match! Http.body<Wire.Submit> ctx host.Limits.RequestBytes with
+                | None -> ()
+                | Some request ->
+                    let command = envelope access request.CommandId request.BasedOn request.Command
+
+                    match! run (Pipeline.execute host.Pipeline command) with
+                    | Error fault -> do! Http.fault ctx fault
+                    | Ok handled ->
+                        do! run (reactTo host handled.Committed)
+
+                        do!
+                            Http.respond
+                                ctx
+                                (match handled.Outcome with
+                                 | Accepted _ -> 200
+                                 | Rejected _ -> 422)
+                                handled.Outcome
+        }
+
+    let private reading (host: SessionHost) (ctx: HttpContext) (read: SeatAccess -> Async<Result<'T, ReadRefusal>>) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                match! run (Faults.captureAsync host.Pipeline.Aegis "read" (read access)) with
+                | Error fault -> do! Http.fault ctx fault
+                | Ok result -> do! Http.read ctx result
+        }
+
+    let events (host: SessionHost) (ctx: HttpContext) : Task =
+        let after = Sequence(Http.queryInt64 ctx "after" 0L)
+        let limit = int (min (Http.queryInt64 ctx "limit" (int64 host.Limits.PageSize)) 1000L)
+        reading host ctx (fun access -> Reads.catchUp host.Pipeline.Checkpoints host.Pipeline.Store access after limit)
+
+    let snapshot (host: SessionHost) (ctx: HttpContext) : Task =
+        reading host ctx (Reads.snapshot host.Pipeline.Checkpoints host.Pipeline.Store)
+
+    let status (host: SessionHost) (ctx: HttpContext) : Task =
+        reading host ctx (Reads.status host.Pipeline.Checkpoints host.Pipeline.Store)
+
+    let outcome (host: SessionHost) (ctx: HttpContext) : Task =
+        match Guid.TryParse(Http.route ctx "command") with
+        | true, id -> reading host ctx (fun access -> Reads.outcome host.Pipeline.Store access (CommandId id))
+        | _ -> Http.invalid ctx "A command id is a GUID."
+
+    /// GM-only operations outside the event log: invites (AV-004).
+    let private gameMaster (host: SessionHost) (ctx: HttpContext) (work: SeatAccess -> Task) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                let! state = run (load host access.Room)
+
+                match Pipeline.viewerOf state access.Seat with
+                | Some viewer when Role.isGameMaster viewer.Roles -> do! work access
+                | _ -> do! Http.problem ctx 403 RejectionCode.notAuthorized "Only a game master can do that."
+        }
+
+    let createInvite (host: SessionHost) (ctx: HttpContext) : Task =
+        gameMaster host ctx (fun access ->
+            task {
+                let! id, secret = run (Access.createInvite host.Access access.Room)
+                do! Http.respond ctx 201 ({ InviteId = id; Invite = secret }: Wire.InviteIssued)
+            })
+
+    let revokeInvite (host: SessionHost) (ctx: HttpContext) : Task =
+        gameMaster host ctx (fun access ->
+            task {
+                match! run (host.Access.RevokeInvite access.Room (InviteId(Http.route ctx "invite"))) with
+                | true -> ctx.Response.StatusCode <- 204
+                | false -> do! Http.problem ctx 404 RejectionCode.invalidInput "No such open invitation."
+            })
+
+    /// GM-authorized recovery (AV-005): the RecoverSeat command, then a
+    /// single-use code for the new generation.
+    let authorizeRecovery (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                match! Http.body<Wire.Submit> ctx host.Limits.RequestBytes with
+                | None -> ()
+                | Some request ->
+                    let seat = SeatId(Http.route ctx "seat")
+                    let command = envelope access request.CommandId request.BasedOn (RecoverSeat seat)
+
+                    match! run (Pipeline.execute host.Pipeline command) with
+                    | Error fault -> do! Http.fault ctx fault
+                    | Ok handled ->
+                        do! run (reactTo host handled.Committed)
+
+                        let recovered =
+                            handled.Committed
+                            |> List.tryPick (fun e ->
+                                match e.Event with
+                                | SeatRecovered(s, generation) when s = seat -> Some generation
+                                | _ -> None)
+
+                        match handled.Outcome, recovered with
+                        | Accepted _, Some generation ->
+                            let! code = run (Access.authorizeRecovery host.Access access.Room seat generation)
+
+                            do!
+                                Http.respond
+                                    ctx
+                                    200
+                                    ({ Seat = seat
+                                       Code = Some code
+                                       Outcome = handled.Outcome }
+                                    : Wire.RecoveryIssued)
+                        | outcome, _ ->
+                            do!
+                                Http.respond
+                                    ctx
+                                    (match outcome with
+                                     | Accepted _ -> 200
+                                     | Rejected _ -> 422)
+                                    ({ Seat = seat
+                                       Code = None
+                                       Outcome = outcome }
+                                    : Wire.RecoveryIssued)
+        }
+
+    let recover (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            let room = RoomId(Http.route ctx "room")
+
+            match! Http.body<Wire.Recover> ctx host.Limits.RequestBytes with
+            | None -> ()
+            | Some request ->
+                match! run (Access.redeemRecovery host.Access room request.Code) with
+                | Some(granted, credential) ->
+                    do!
+                        Http.respond
+                            ctx
+                            200
+                            ({ Room = granted.Room
+                               Seat = granted.Seat
+                               Credential = credential }
+                            : Wire.Recovered)
+                | None -> do! Http.problem ctx 403 RejectionCode.notAuthorized "This recovery code is not valid."
+        }
+
+    /// The GM's resumable tables (AV-122): the rooms where the presented
+    /// credentials hold a game master seat, with name, state and last save.
+    let resumable (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.body<Wire.Resumable> ctx host.Limits.RequestBytes with
+            | None -> ()
+            | Some request ->
+                let! tables =
+                    request.Credentials
+                    |> List.truncate 50
+                    |> List.map (fun token ->
+                        async {
+                            match! Access.authenticate host.Access token with
+                            | None -> return None
+                            | Some access ->
+                                let! state = load host access.Room
+
+                                match Pipeline.viewerOf state access.Seat with
+                                | Some viewer when Role.isGameMaster viewer.Roles ->
+                                    let! status = Reads.status host.Pipeline.Checkpoints host.Pipeline.Store access
+                                    return Result.toOption status
+                                | _ -> return None
+                        })
+                    |> Async.Sequential
+                    |> run
+
+                do! Http.respond ctx 200 (tables |> Array.choose id |> List.ofArray)
+        }
+
+    let map (host: SessionHost) (app: WebApplication) =
+        let on (verb: string) (pattern: string) (handler: SessionHost -> HttpContext -> Task) =
+            app.MapMethods(pattern, [ verb ], RequestDelegate(handler host)) |> ignore
+
+        app.MapGet("/health", Func<string>(fun () -> "ok")) |> ignore
+        on "POST" "/api/rooms" createRoom
+        on "POST" "/api/resumable" resumable
+        on "POST" "/api/rooms/{room}/join" join
+        on "POST" "/api/rooms/{room}/recover" recover
+        on "POST" "/api/rooms/{room}/commands" submit
+        on "GET" "/api/rooms/{room}/events" events
+        on "GET" "/api/rooms/{room}/snapshot" snapshot
+        on "GET" "/api/rooms/{room}/status" status
+        on "GET" "/api/rooms/{room}/outcomes/{command}" outcome
+        on "POST" "/api/rooms/{room}/invites" createInvite
+        on "DELETE" "/api/rooms/{room}/invites/{invite}" revokeInvite
+        on "POST" "/api/rooms/{room}/seats/{seat}/recovery" authorizeRecovery

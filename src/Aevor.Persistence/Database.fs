@@ -24,7 +24,7 @@ module Database =
         | :? PostgresException as p ->
             [ "08"; "40"; "53"; "57"; "58" ] |> List.exists (fun c -> p.SqlState.StartsWith c)
         | :? NpgsqlException
-        | :? Sockets.SocketException
+        | :? System.Net.Sockets.SocketException
         | :? IOException
         | :? TimeoutException -> true
         | _ -> false
@@ -72,7 +72,10 @@ module Database =
 
     let nullable (name: string) (value: 'T option) (cmd: NpgsqlCommand) =
         match value with
-        | Some v -> cmd.Parameters.AddWithValue(name, box v) |> ignore
+        | Some v ->
+            match box v with
+            | null -> cmd.Parameters.AddWithValue(name, DBNull.Value) |> ignore
+            | value -> cmd.Parameters.AddWithValue(name, value) |> ignore
         | None -> cmd.Parameters.AddWithValue(name, DBNull.Value) |> ignore
 
         cmd
@@ -87,7 +90,8 @@ module Database =
     let query (map: NpgsqlDataReader -> 'T) (cmd: NpgsqlCommand) : Async<'T list> =
         async {
             use cmd = cmd
-            use! reader = await (cmd.ExecuteReaderAsync())
+            let! opened = await (cmd.ExecuteReaderAsync(System.Threading.CancellationToken.None))
+            use reader = opened
 
             let rec loop acc =
                 async {
