@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0.0",
+  "repository": "aevor-virtual",
+  "nextSeq": 2,
+  "items": [
+    {
+      "id": "WI-0001",
+      "title": "EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI",
+      "description": "Bootstrap Aevor Virtual with pinned echelon-current 1.43.0 capabilities, F# component monolith skeleton, shared contracts, Ordo state model, requirement catalogue and traceability, architecture decisions, ownership map and acceptance plan (EQ-084).",
+      "tags": [],
+      "priority": "high",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-11-30T22:38:02.450Z",
+      "updatedAt": "2026-11-30T22:38:09Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 4,
+  "project": "aevor-virtual",
+  "manifestSha256": "1731507d99b1e35b927d7745ad3a1acc80aea79396b121bd8b42567bb27cbb4c",
+  "manifest": {
+    "schemaVersion": 1,
+    "name": "aevor-virtual",
+    "registryAuthority": {
+      "kind": "resolved-release-set",
+      "path": ".conditor/authority/resolved-release-set.json",
+      "sha256": "4851c24d52cf3a7ef6dd2ccec26ef7a97c769dd06076b51dfede387c5a8cf8c9"
+    },
+    "components": [
+      {
+        "id": "praxis",
+        "version": "3.26.0",
+        "required": true
+      },
+      {
+        "id": "ordo",
+        "version": "1.20.0",
+        "required": true
+      },
+      {
+        "id": "aegis",
+        "version": "2.0.2",
+        "required": true
+      },
+      {
+        "id": "limen",
+        "version": "0.9.1",
+        "required": true
+      },
+      {
+        "id": "limen-fsharp",
+        "version": "0.9.0",
+        "required": true
+      },
+      {
+        "id": "forma",
+        "version": "1.0.1",
+        "required": true
+      },
+      {
+        "id": "echelon-theme",
+        "version": "1.1.0",
+        "required": true
+      },
+      {
+        "id": "strata",
+        "version": "0.1.1",
+        "required": true
+      },
+      {
+        "id": "dokimos",
+        "version": "0.11.1",
+        "required": true
+      }
+    ],
+    "scaffold": {
+      "kind": "fsharp-limen-web",
+      "name": "Aevor"
+    },
+    "requirements": [],
+    "execution": {
+      "enabled": false
+    }
+  },
+  "components": [
+    {
+      "id": "praxis",
+      "version": "3.26.0",
+      "distribution": "host-tool",
+      "package": "praxis",
+      "descriptorSha256": "5cb1f058f06dde4ff975e0c559b74a564abda5a78aadac1d4d3fd8f6e3eaefa7",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "host:praxis@3.26.0"
+    },
+    {
+      "id": "ordo",
+      "version": "1.20.0",
+      "distribution": "host-tool",
+      "package": "ordo",
+      "descriptorSha256": "e0c49f0c717fd5afdd14699c77add4a12f68eded63231b80206cbe6a3cb374e5",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "host:ordo@1.20.0"
+    },
+    {
+      "id": "aegis",
+      "version": "2.0.2",
+      "distribution": "nuget",
+      "package": "EchelonFoundry.Aegis.Core",
+      "descriptorSha256": "18c978fa55ad77c6c786597cff20b164d3ec473d93c93f5b43e7f90cb79149e3",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "nuget:EchelonFoundry.Aegis.Core@2.0.2"
+    },
+    {
+      "id": "limen",
+      "version": "0.9.1",
+      "distribution": "npm",
+      "package": "@echelon-foundry/limen",
+      "descriptorSha256": "620f8d3a1342a8b2df5351a229d4f9c48c8f1e80a454a579d278ace48144fd9c",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "npm:@echelon-foundry/limen@0.9.1"
+    },
+    {
+      "id": "limen-fsharp",
+      "version": "0.9.0",
+      "distribution": "nuget",
+      "package": "EchelonFoundry.Limen.Contract,EchelonFoundry.Limen.Guest,EchelonFoundry.Limen.Routing,EchelonFoundry.Limen.Store",
+      "authority": "registry-resolved-set",
+      "sourceReference": "nuget-feed:kemiller2002/limen@v0.9.0#sha256:d8aec120fdaff6bb2a9dcd6e4d79b8a92d69f8cc0227de1c6b7166c6c3b8ce3a"
+    },
+    {
+      "id": "forma",
+      "version": "1.0.1",
+      "distribution": "npm",
+      "package": "@echelon-foundry/design-system",
+      "descriptorSha256": "8f57f88e60ee9e5284c60304a91e3c45c967f059c7123cb646e15f74062212bd",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "npm:@echelon-foundry/design-system@1.0.1"
+    },
+    {
+      "id": "echelon-theme",
+      "version": "1.1.0",
+      "distribution": "npm",
+      "package": "@echelon-foundry/echelon-theme",
+      "descriptorSha256": "3336ffb25552513f681d560211c9745abd4fbce4e7cd836feb48b1fe3274e24a",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "npm:@echelon-foundry/echelon-theme@1.1.0"
+    },
+    {
+      "id": "strata",
+      "version": "0.1.1",
+      "distribution": "host-tool",
+      "package": "strata",
+      "authority": "registry-resolved-set",
+      "sourceReference": "resolved-set=sha256:4851c24d52cf3a7ef6dd2ccec26ef7a97c769dd06076b51dfede387c5a8cf8c9;profile=sha256:4b4f2c6b865a5ef83c0bc30adb1f752332dc8c7fda0551d7f52fa1bd05d68c3e;catalog=sha256:1f584946d69819dfa1983260b7a13cd3c819dd3a42bf1618a5ec18cdc11c82d4;systemId=strata;version=0.1.1;repository=kemiller2002/strata;tag=v0.1.1;sourceCommit=f650d91e2930dfcbe82a1d2c52d8c5245e0f9996;contract=echelon.repository-lifecycle/v1"
+    },
+    {
+      "id": "dokimos",
+      "version": "0.11.1",
+      "distribution": "host-tool",
+      "package": "dokimos",
+      "authority": "registry-resolved-set",
+      "sourceReference": "resolved-set=sha256:4851c24d52cf3a7ef6dd2ccec26ef7a97c769dd06076b51dfede387c5a8cf8c9;profile=sha256:4b4f2c6b865a5ef83c0bc30adb1f752332dc8c7fda0551d7f52fa1bd05d68c3e;catalog=sha256:1f584946d69819dfa1983260b7a13cd3c819dd3a42bf1618a5ec18cdc11c82d4;systemId=dokimos;version=0.11.1;repository=kemiller2002/dokimos;tag=dokimos-v0.11.1;sourceCommit=fecbe0c51dda4d87a78e43a034c38c00e6045c7b;contract=echelon.repository-lifecycle/v1"
+    }
+  ],
+  "requirements": []
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "praxis.instance/1",
+  "instanceId": "pxi-f7dcb0c260bf4f91a3496af2cff33d9c",
+  "createdAt": "2026-11-30T22:37:19.827Z",
+  "createdWith": "3.26.0",
+  "repository": {
+    "provider": "github",
+    "repositoryId": null,
+    "repository": "kemiller2002/aevor-virtual"
+  },
+  "predecessors": []
+}
