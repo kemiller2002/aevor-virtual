@@ -16,6 +16,8 @@ module Fixtures =
           Shortage = PartialFulfilment
           HandLimit = DrawToCapacity
           DealOrder = OneCardPerRound
+          Uses = None
+          Offer = None
           Visibility = Table }
 
     /// First seat assignment: deal three from each personal deck once.

@@ -190,6 +190,14 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | EventCorrected _ -> state
+        | OfferMade _
+        | OfferResolved _
+        | PhysicalOrderUnknown _
+        | PhysicalPileConfirmed _
+        | ScenarioLaunched _
+        | HandoutPrepared _
+        | HandoutRevealed _
+        | SceneChanged _ -> state
 
     let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
         let next = apply state envelope

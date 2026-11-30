@@ -88,6 +88,6 @@ let ``reaction policy values are checked`` () =
 
 [<Fact>]
 let ``a rule cannot draw from a discard pile`` () =
-    let decks = { Id = "dump"; Label = "Dump"; Kind = DiscardPile; Entries = [] } :: Presets.starter.Decks
+    let decks = { Id = "dump"; Label = "Dump"; Kind = DiscardPile; Custody = DigitalCustody; Entries = [] } :: Presets.starter.Decks
     let problems = PackageValidation.validate { Presets.starter with Decks = decks }
     Assert.Contains("decks[dump].kind", problems |> List.map _.Field)
