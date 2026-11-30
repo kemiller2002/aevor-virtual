@@ -1,0 +1,307 @@
+namespace Aevor.Engine
+
+open Aevor.Contracts
+open Aevor.Engine.View
+
+/// The model as the page shows it: a flat list of named values the HTML binds
+/// to with `data-*` attributes. The page holds no state and decides nothing:
+/// every flag below that enables or explains a control is computed here from
+/// projections (AV-052, AV-088, AV-095).
+[<RequireQualifiedAccess>]
+module Project =
+    let private text (name: string) (value: string) = name, Value(Text value)
+    let private flag (name: string) (value: bool) = name, Value(Flag value)
+    let private items (name: string) (rows: (string * Scalar) list list) = name, Items rows
+
+    let private themeAttr =
+        function
+        | FollowSystem -> "system"
+        | Light -> "light"
+        | Dark -> "dark"
+        | HighContrast -> "high"
+
+    let private standing (model: Model) =
+        match model.Standing with
+        | Quiet -> "idle", ""
+        | Sending label -> "pending", $"{label}: waiting for the table to confirm."
+        | Settled label -> "confirmed", $"{label}: confirmed."
+        | Declined why -> "rejected", why
+        | NoAnswer label -> "unknown", $"{label}: no answer yet. It will be checked again when the connection returns."
+
+    let private names (facts: Facts) = Facts.seatName facts
+
+    let private cardRows (model: Model) =
+        model.Facts.Hand
+        |> List.map (fun copy ->
+            let def = Catalogue.tryFind copy.Definition
+            let selected = model.Draft.Inspected = Some copy.Id
+            let (CardCopyId key) = copy.Id
+
+            [ "key", Text key
+              "name", Text(def |> Option.map _.Name |> Option.defaultValue "Unknown card")
+              "type", Text(def |> Option.map _.CardType |> Option.defaultValue "")
+              "cost", Text(def |> Option.bind _.Cost |> Option.map (fun c -> $"Cost: {c}") |> Option.defaultValue "No cost")
+              "selected", Flag selected
+              "selectedLabel", Text(if selected then "Selected" else "") ])
+
+    let private rollRows (model: Model) =
+        let facts = model.Facts
+        let me = model.Seat |> Option.defaultValue (SeatId "")
+        let blocked = (Play.blocked model).IsSome
+
+        let newestOwn =
+            facts.Rolls |> List.tryFind (fun r -> r.Issuer = Some me && not r.Superseded) |> Option.map _.Sequence
+
+        facts.Rolls
+        |> List.truncate 12
+        |> List.map (fun r ->
+            let kind = Catalogue.audienceKind r.Audience
+            let who = r.Issuer |> Option.map (names facts) |> Option.defaultValue "The table"
+            let faces = r.Result.Faces |> List.map (fun f -> string f.Face) |> String.concat " + "
+
+            [ "key", Text(string r.Sequence)
+              "who", Text(if r.Issuer = Some me then "You" else who)
+              "total", Text(string r.Result.Total)
+              "faces", Text $"Faces: {faces}"
+              "modifier", Text(if r.Result.Modifier = 0 then "Modifier: none" else sprintf "Modifier: %+d" r.Result.Modifier)
+              "audience", Text(Catalogue.audienceName (names facts) me r.Audience)
+              "audienceCode", Text(Catalogue.audienceCode kind)
+              "audienceMark", Text(Catalogue.audienceMark kind)
+              "superseded", Flag r.Superseded
+              "supersededLabel", Text(if r.Superseded then "Original roll, replaced by a reroll" else "")
+              "isReroll", Flag r.Result.Replaces.IsSome
+              "canReroll", Flag(Some r.Sequence = newestOwn)
+              "blocked", Flag blocked ])
+
+    let private historyRows (model: Model) =
+        let facts = model.Facts
+        let me = model.Seat |> Option.defaultValue (SeatId "")
+
+        facts.History
+        |> List.truncate 30
+        |> List.map (fun line ->
+            let kind = line.Audience |> Option.map Catalogue.audienceKind |> Option.defaultValue Catalogue.Public
+            let shown = kind <> Catalogue.Public
+
+            [ "key", Text(string line.Sequence)
+              "text", Text line.Text
+              "hasAudience", Flag shown
+              "audienceMark", Text(Catalogue.audienceMark kind)
+              "audienceCode", Text(Catalogue.audienceCode kind)
+              "audience", Text(line.Audience |> Option.map (Catalogue.audienceName (names facts) me) |> Option.defaultValue "") ])
+
+    let private resourceRows (model: Model) =
+        let facts = model.Facts
+
+        facts.Resources
+        |> Map.toList
+        |> List.map (fun ((EntityId entity, resource), (now, before)) ->
+            let owner = names facts (SeatId entity)
+            let change = now - before
+
+            [ "key", Text $"{entity}/{resource}"
+              "label", Text $"{owner}: {resource}"
+              "value", Text(string now)
+              "change",
+              Text(
+                  if change = 0 then "No change."
+                  elif change > 0 then $"Up {change} from {before}."
+                  else $"Down {abs change} from {before}."
+              ) ])
+
+    let private seatRows (model: Model) =
+        let facts = model.Facts
+        let me = model.Seat
+        let blocked = (Play.blocked model).IsSome
+
+        facts.Seats
+        |> Map.toList
+        |> List.filter (fun (_, s) -> s.State <> Removed)
+        |> List.map (fun (id, s) ->
+            let (SeatId key) = id
+            let count = facts.HandCounts.TryFind id
+
+            [ "key", Text key
+              "name", Text(if Some id = me then s.Name + " (you)" else s.Name)
+              "role", Text(if Role.isGameMaster s.Roles then "Game master" else "Player")
+              "cards", Text(count |> Option.map (fun c -> $"{c} cards in hand") |> Option.defaultValue "")
+              "canRemove", Flag(not (Role.isGameMaster s.Roles) && Some id <> me)
+              "blocked", Flag blocked ])
+
+    let private inspection (model: Model) =
+        let def =
+            model.Draft.Inspected
+            |> Option.bind (fun id -> model.Facts.Hand |> List.tryFind (fun c -> c.Id = id))
+            |> Option.bind (fun c -> Catalogue.tryFind c.Definition)
+
+        let field (f: CardDefinition -> string option) = def |> Option.bind f |> Option.defaultValue ""
+
+        [ flag "inspecting" def.IsSome
+          text "inspName" (field (fun d -> Some d.Name))
+          text "inspType" (field (fun d -> Some d.CardType))
+          text "inspEffect" (field (fun d -> Some d.Effect))
+          text "inspTiming" (field (fun d -> d.Timing |> Option.map (fun t -> $"Timing: {t}")))
+          text "inspCost" (field (fun d -> d.Cost |> Option.map (fun c -> $"Cost: {c}")))
+          text "inspFlavor" (field _.Flavor)
+          flag "hasInspTiming" (def |> Option.exists (fun d -> d.Timing.IsSome))
+          flag "hasInspCost" (def |> Option.exists (fun d -> d.Cost.IsSome))
+          flag "hasInspFlavor" (def |> Option.exists (fun d -> d.Flavor.IsSome)) ]
+
+    let private encounter (model: Model) =
+        let e = model.Facts.Encounter
+        let card = e |> Option.bind _.Card |> Option.bind (fun c -> Catalogue.tryFind c.Definition)
+        let cfield (f: CardDefinition -> string option) = card |> Option.bind f |> Option.defaultValue ""
+
+        [ flag "hasEncounter" e.IsSome
+          flag "noEncounter" e.IsNone
+          text "encounterName" (e |> Option.map _.Name |> Option.defaultValue "")
+          text "exchangeLabel" (e |> Option.map (fun x -> $"Exchange {x.Exchange}") |> Option.defaultValue "")
+          flag "hasEncounterCard" card.IsSome
+          text "encCardName" (cfield (fun d -> Some d.Name))
+          text "encCardType" (cfield (fun d -> Some d.CardType))
+          text "encCardEffect" (cfield (fun d -> Some d.Effect))
+          text "encCardTiming" (cfield (fun d -> d.Timing |> Option.map (fun t -> $"Timing: {t}")))
+          flag "canStartEncounter" e.IsNone
+          flag "canRevealCard" (e |> Option.exists (fun x -> x.Card.IsNone))
+          flag "canAdvance" e.IsSome
+          flag "canEndEncounter" e.IsSome ]
+
+    let private roomHeader (model: Model) =
+        let facts = model.Facts
+        let me = model.Seat
+        let gm = me |> Option.exists (Facts.isGameMaster facts)
+
+        [ text "roomName" (facts.RoomName |> Option.defaultValue "Table")
+          text "seatName" (me |> Option.map (names facts) |> Option.defaultValue "")
+          text "roleLabel" (if gm then "Game master" else "Player")
+          flag "isGm" gm
+          flag "isPlayer" (me.IsSome && not gm)
+          text
+              "roomState"
+              (match facts.RoomState with
+               | Open -> "Open"
+               | Active -> "In session"
+               | Paused -> "Paused"
+               | Ended -> "Ended")
+          flag "isPaused" (facts.RoomState = Paused)
+          flag "isActive" (facts.RoomState = Active || facts.RoomState = Open)
+          flag "admissionOpen" facts.AdmissionOpen
+          flag "admissionClosed" (not facts.AdmissionOpen)
+          flag "confirmingEnd" model.Draft.ConfirmingEnd
+          flag "hasLinkNote" (model.LinkNote <> "")
+          text "linkNote" model.LinkNote
+          flag "showLinkText" (model.LinkNote.StartsWith "Your browser")
+          text "linkText" model.LinkText ]
+
+    let private controls (model: Model) =
+        let reason = Play.blocked model |> Option.defaultValue ""
+        let blocked = reason <> ""
+        let d = model.Draft
+        let preset = Catalogue.tryPreset d.Preset |> Option.defaultValue Catalogue.presets.Head
+        let kind = Catalogue.audienceKind (match d.AudienceChoice with | "gm" -> GameMasters | "me" -> Seats Set.empty | _ -> Table)
+        let me = model.Seat |> Option.defaultValue (SeatId "")
+
+        let audience =
+            match d.AudienceChoice with
+            | "gm" -> GameMasters
+            | "me" -> Seats(Set.singleton me)
+            | _ -> Table
+
+        [ flag "rollBlocked" blocked
+          flag "drawBlocked" blocked
+          flag "playBlocked" blocked
+          text "blockReason" reason
+          flag "hasBlockReason" blocked
+          flag "presetD6" (d.Preset = "2d6")
+          flag "presetD20" (d.Preset = "d20")
+          flag "audPublic" (d.AudienceChoice = "public")
+          flag "audMe" (d.AudienceChoice = "me")
+          flag "audGm" (d.AudienceChoice = "gm")
+          text "rollPreview" $"Roll {preset.Label}. Visible to: {Catalogue.audienceMark kind} {Catalogue.audienceName (names model.Facts) me audience}."
+          text "previewCode" (Catalogue.audienceCode kind) ]
+
+    let private chrome (model: Model) =
+        let state, standingText = standing model
+        let disconnected = model.Server.IsSome && not model.Sync.Connected
+
+        [ flag "booted" true
+          text "themeAttr" (themeAttr model.Prefs.Theme)
+          text "motionAttr" (if model.Prefs.ReduceMotion then "reduce" else "system")
+          text "announcement" model.Announcement
+          flag "themeSystem" (model.Prefs.Theme = FollowSystem)
+          flag "themeLight" (model.Prefs.Theme = Light)
+          flag "themeDark" (model.Prefs.Theme = Dark)
+          flag "themeHigh" (model.Prefs.Theme = HighContrast)
+          flag "motionReduce" model.Prefs.ReduceMotion
+          flag "mutedAnnounce" model.Prefs.Muted
+          flag "hasProblem" (model.Problem <> "")
+          text "problem" model.Problem
+          flag "hasStanding" (state <> "idle")
+          text "standingState" state
+          text "standingText" standingText
+          flag "disconnected" disconnected
+          text "connectionText" (if disconnected then "Disconnected. Your table will catch up when the connection returns." else "")
+          flag "holding" model.Rehearsal.Hold ]
+
+    let private screens (model: Model) =
+        let place = model.Place |> Result.toOption
+        let seated = model.Seat.IsSome
+        let is f = place |> Option.exists f
+
+        [ flag "screenLanding" (is (function Landing -> true | _ -> false))
+          flag "screenCreate" (is (function Create -> true | _ -> false))
+          flag "screenJoin" (is (function Join _ -> not seated | _ -> false))
+          flag "screenTable" (is (function Room _ -> seated | _ -> false))
+          flag "screenProblem" place.IsNone
+          text "sessionNameValue" model.Draft.SessionName
+          text "gmNameValue" model.Draft.GmName
+          text "joinNameValue" model.Draft.JoinName
+          text "joinCodeValue" model.Draft.JoinCode
+          text "ruleText" model.Draft.Ruling
+          text "joinRoomName" (model.Facts.RoomName |> Option.defaultValue "this table")
+          flag "admissionClosedJoin" (not model.Facts.AdmissionOpen) ]
+
+    /// What a sample player with no cards of their own is sent, by the same
+    /// visibility check every player's projection goes through (AV-139). It
+    /// needs no real participant, and it adds no seat to the table.
+    let private preview (model: Model) =
+        let sample = SeatId "sample-player"
+
+        let events =
+            match model.Server with
+            | Some server when model.Draft.Preview ->
+                (Scripted.catchUp server { Seat = sample; Roles = Set.singleton Player } (Cursor.start server.Room)).Events
+            | _ -> []
+
+        let facts = Facts.ofEvents sample events
+
+        [ flag "previewOpen" model.Draft.Preview
+          text "previewHidden" (if facts.Hidden = 0 then "Nothing is being withheld from this player yet." else $"{facts.Hidden} events are withheld from players and arrive only as a position in the sequence.")
+          text "previewRolls" $"{facts.Rolls.Length} dice results visible to this player."
+          items
+              "previewHistory"
+              (facts.History |> List.truncate 8 |> List.map (fun l -> [ "key", Text(string l.Sequence); "text", Text l.Text ])) ]
+
+    let view (model: Model) : ViewState =
+        chrome model
+        @ screens model
+        @ roomHeader model
+        @ encounter model
+        @ inspection model
+        @ controls model
+        @ preview model
+        @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)
+            flag "emptyHand" model.Facts.Hand.IsEmpty
+            items "hand" (cardRows model)
+            flag "hasRolls" (not model.Facts.Rolls.IsEmpty)
+            flag "noRolls" model.Facts.Rolls.IsEmpty
+            items "rolls" (rollRows model)
+            flag "hasHistory" (not model.Facts.History.IsEmpty)
+            flag "noHistory" model.Facts.History.IsEmpty
+            items "history" (historyRows model)
+            flag "hasResources" (not model.Facts.Resources.IsEmpty)
+            items "resources" (resourceRows model)
+            items "seats" (seatRows model) ]
+
+    /// The view when no engine state exists yet (before Initialize).
+    let blank: ViewState = [ flag "booted" false ]

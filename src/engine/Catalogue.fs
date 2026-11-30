@@ -1,0 +1,93 @@
+namespace Aevor.Engine
+
+open Aevor.Contracts
+
+/// The rules content the rehearsal table plays with, and the words the client
+/// uses for it. The client never decides what a card does (AV-075); it shows
+/// the definition the pinned package supplies. Until the server serves the
+/// package, these definitions stand in for it.
+[<RequireQualifiedAccess>]
+module Catalogue =
+    let private card id name kind effect timing cost flavor : CardDefinition =
+        { Id = CardDefinitionId id
+          Name = name
+          CardType = kind
+          Effect = effect
+          Timing = timing
+          Cost = cost
+          Flavor = flavor }
+
+    let definitions: CardDefinition list =
+        [ card "ember-strike" "Ember Strike" "Personal" "Add 2 to the total of a roll you made this exchange." (Some "After one of your rolls") (Some "1 Resolve") (Some "A single bright spark, and then the whole gallery was lit.")
+          card "steady-hand" "Steady Hand" "Personal" "Reroll one die of your latest roll. The first result stays visible beside the new one." (Some "After one of your rolls") None None
+          card
+              "borrowed-luck"
+              "Borrowed Luck"
+              "Personal"
+              "Choose another seat. Until the end of this exchange, that seat adds 1 to every roll it makes, and you subtract 1 from every roll you make. If you have no Resolve left when the exchange ends, you must discard a card at random from your hand and tell the table which one it was, even if the card was face down."
+              (Some "Any time during an exchange")
+              (Some "2 Resolve")
+              (Some "Luck is a loan, and the lender keeps the books.")
+          card "second-wind" "Second Wind" "Personal" "Gain 1 Resolve." (Some "On your turn") None None
+          card "cold-reading" "Cold Reading" "Personal" "Ask the game master one yes-or-no question about the encounter card." (Some "Before you roll") (Some "1 Resolve") None
+          card "collapsing-gallery" "The Collapsing Gallery" "Encounter" "Every seat rolls 1d6 at the start of each exchange. On a 1 or 2 the seat loses 1 Resolve." (Some "Each exchange") None (Some "Plaster dust, and a long way to the door.") ]
+
+    let private index = definitions |> List.map (fun d -> d.Id, d) |> Map.ofList
+
+    let tryFind (id: CardDefinitionId) = index.TryFind id
+
+    let deckOrder = [ "ember-strike"; "second-wind"; "steady-hand"; "cold-reading"; "borrowed-luck"; "second-wind"; "ember-strike" ]
+
+    type Preset =
+        { Id: string
+          Label: string
+          Expression: DiceExpression }
+
+    let presets: Preset list =
+        [ { Id = "2d6"
+            Label = "2d6"
+            Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } }
+          { Id = "d20"
+            Label = "1d20"
+            Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 0; Operation = None } } ]
+
+    let tryPreset (id: string) = presets |> List.tryFind (fun p -> p.Id = id)
+
+    // -- Audience words and marks (AV-092) -----------------------------------
+    // Every audience has a name, a shape mark and a border treatment, so the
+    // three states stay distinct without colour.
+
+    type AudienceKind =
+        | Public
+        | Personal
+        | GmOnly
+
+    let audienceKind (audience: Audience) =
+        match audience with
+        | Table -> Public
+        | GameMasters
+        | ServerOnly -> GmOnly
+        | Seats _
+        | SeatsAndGameMasters _ -> Personal
+
+    let audienceName (names: SeatId -> string) (viewer: SeatId) (audience: Audience) =
+        match audience with
+        | Table -> "Public: everyone at the table"
+        | GameMasters
+        | ServerOnly -> "GM only"
+        | Seats seats when seats = Set.singleton viewer -> "Only you"
+        | Seats seats -> "Personal: " + (seats |> Set.toList |> List.map names |> String.concat ", ")
+        | SeatsAndGameMasters seats when seats = Set.singleton viewer -> "You and the GM"
+        | SeatsAndGameMasters seats -> "Personal and GM: " + (seats |> Set.toList |> List.map names |> String.concat ", ")
+
+    let audienceMark =
+        function
+        | Public -> "●"
+        | Personal -> "▲"
+        | GmOnly -> "■"
+
+    let audienceCode =
+        function
+        | Public -> "public"
+        | Personal -> "personal"
+        | GmOnly -> "gm"

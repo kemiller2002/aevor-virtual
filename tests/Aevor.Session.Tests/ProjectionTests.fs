@@ -21,6 +21,8 @@ let ``a GM-only roll reaches the GM and only the sequence reaches players (AV-02
         // The audience travels with the content it labels, never without it (AV-092).
         Assert.Equal(Some GameMasters, forGm.Audience)
         Assert.Equal(None, forAda.Audience)
+        Assert.Equal(Some gm, forGm.Issuer)
+        Assert.Equal(None, forAda.Issuer)
 
 [<Fact>]
 let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` () =
