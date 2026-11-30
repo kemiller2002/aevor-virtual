@@ -14,7 +14,8 @@ module Projection =
         { Sequence = envelope.Sequence
           CausedBy = envelope.CausedBy
           Event = if visible then Some envelope.Event else None
-          Audience = if visible then Some envelope.Audience else None }
+          Audience = if visible then Some envelope.Audience else None
+          Issuer = if visible then Some envelope.Issuer else None }
 
     /// Catch-up from a cursor (AV-045, AV-048, AV-127).
     let catchUp (viewer: Viewer) (cursor: Cursor) (limit: int) (events: EventEnvelope list) : CatchUpResponse =
