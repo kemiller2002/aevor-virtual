@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "aevor-virtual",
-  "nextSeq": 14,
+  "nextSeq": 15,
   "items": [
     {
       "id": "WI-0001",
@@ -325,6 +325,27 @@
       "attachments": [],
       "createdAt": "2026-11-30T22:51:05.634Z",
       "updatedAt": "2026-11-30T22:51:05.634Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0014",
+      "title": "contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-11-30T23:21:58.300Z",
+      "updatedAt": "2026-11-30T23:22:02Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

@@ -16,3 +16,4 @@
 | WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | captured | eq-089, package-d, stage-ec, implementation-package | medium |
 | WI-0012 | EQ-090 Integration, quality, operations and Echelon conformance: pilot (P) requirements | ready | eq-090, package-e, stage-p, implementation-package | high |
 | WI-0013 | EQ-090 Integration, quality, operations and Echelon conformance: experiments and campaign (E, C) requirements | captured | eq-090, package-e, stage-ec, implementation-package | medium |
+| WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | ready |  | medium |
