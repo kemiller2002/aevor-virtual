@@ -23,6 +23,16 @@ type RoomEvent =
     | DiceRolled of DiceResult
     | RollRevealed of RollId * Audience
     | PileShuffled of PileId
+    /// The piles of the pinned package with their copies in order, created
+    /// when the session starts. `ServerOnly` (AV-025, AV-026).
+    | DecksPrepared of PileSetup list
+    /// The exact draw order of a pile after a shuffle or a recycle, top first.
+    /// `ServerOnly`: the order never reaches a client (AV-026, AV-077).
+    | PileOrderSet of PileId * CardCopyId list
+    /// One award of a draw rule to one seat, recorded once under its unique
+    /// award id so retries and repeated triggers cannot duplicate it (AV-114,
+    /// AV-115). The audience follows the package's hand-count visibility.
+    | DrawRecorded of award: string * seat: SeatId * rule: string * requested: int * granted: int
     | CardMoved of CardCopy * from: Zone * toZone: Zone
     | DrawShort of seat: SeatId * requested: int * granted: int * reason: string
     | EncounterCardRevealed of CardCopy * PileId
@@ -34,6 +44,7 @@ type RoomEvent =
     | EncounterStarted of EncounterId * name: string
     | ExchangeAdvanced of EncounterId * ExchangeId
     | EncounterEnded of EncounterId * outcome: string
+    | CharacterAdded of EntityId * name: string * owner: SeatId option
     | ResourceAdjusted of EntityId * resource: string * before: int * after: int
     | RulingRecorded of RulingId * text: string
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
