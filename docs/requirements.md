@@ -223,6 +223,66 @@ The pilot supports stopping for the night, closing every browser, and resuming o
 | Device loss | Clear all local storage, then recover the seat online. Compare hands, future draw order, exchange and pending choices with the saved fixture. |
 | Portable recovery | Import a valid encrypted save into a clean environment. The next deal matches the fixture. A truncated file or incorrect key produces an error and leaves existing rooms intact. |
 
+## Remote and independent playtesting
+
+### Reactions, physical components and participant pauses
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-131 | P | Show whether an outcome is open for reactions or final. The pinned rules define who may react, when the window closes and how costs are treated if eligibility changes. Allow an ordinary outcome to close without collecting a pass from every seat. |
+| AV-132 | P | Collect competing intentions against the same outcome revision. Apply declared rules priority or default to a GM ruling when priority is unspecified. Preserve each intention, recheck eligibility before spending, and show the affected players the decision. Network arrival alone cannot decide an in-window conflict. |
+| AV-133 | P | A GM can close or reopen a window with a linked ruling. A late submission receives the current decision and a way to request review. Reopening preserves earlier costs and outcomes until explicitly corrected. |
+| AV-134 | P | Configure physical or digital custody per pile. For a physical pile, its designated operator records actual draws, reveals and discards at the permitted visibility. Disable digital dealing from that pile and record each physical action once even on retry. |
+| AV-135 | P | A save or checkpoint marks unknown physical deck order explicitly. On resumption prompt the operator to confirm the physical pile. Reproducing unknown future draws requires the physical pile or an explicitly recorded substitute. |
+| AV-136 | P | Any participant can privately request a break in one action without giving a reason. A received request pauses play at a durable boundary and preserves outstanding choices. Everyone sees the pause while requester identity stays out of shared views, replay and research exports. The GM resumes when the group is ready. |
+
+### Scenario preparation, rehearsal and independent playtests
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-137 | P | Launch a versioned scenario containing its pinned rules, pregenerated characters, starting decks, encounter references, handouts and GM notes. Validate dependencies, seat assignments and visibility before launch. Reusing the package gives each group a fresh starting state. |
+| AV-138 | P | Offer an isolated practice room by link. On a phone a player can inspect a sample hand, roll, react and spend Resolve, then reset and try again. Practice changes neither the live table nor its research counts. |
+| AV-139 | P | Give the GM a preview from a sample player's perspective, using the same visibility and accessibility rules as the player interface. The preview must work before real participants join. |
+| AV-140 | E | Provide a blind-playtest mode in which an outside GM receives the versioned customer-facing packet, launches the room, invites players, runs the scenario and completes a debrief independently. Record any author assistance so an assisted run can be identified. |
+| AV-141 | E | From a rule, card or scenario passage, let the GM flag uncertainty, record the interpretation used and keep playing. The consent-aware report links the exact text revision, encounter and ruling even after the packet is revised. |
+
+### Handouts, scene information and player knowledge
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-142 | P | Deliver a handout to selected seats or the table. Let an authorized recipient share the revealed portion with a wider audience. Apply the same permissions to transcripts, images, previews, notifications and offline copies. |
+| AV-143 | P | Support staged reveals within a handout. Revealing or forwarding the front of a telegram grants only that portion. Each revealed image has an accessible description or transcript covering the same information. |
+| AV-144 | P | Show the current location, visible people, immediate pressure and established facts in a shared scene view. Let the GM update a prepared fact in one action. Reconnecting seats receive the current authorized scene and can review what changed. |
+| AV-145 | E | Give players private notebooks with explicit entry-level sharing and links to accessible evidence. Label theories with their author and distinguish them from GM-established facts. Sharing a theory confers no access to a private source. |
+| AV-146 | C | At resumption show the last scene, open questions, promises and lasting consequences visible to that seat. Let the GM edit the shared recap and each player keep private reminders. Preserve the audience of each source when assembling recaps. |
+
+### Character creation and advancement
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-147 | E | Use the pinned package to guide occupation selection, abilities, resource allocations and starting deck construction. Explain prerequisites and conflicts beside each choice and validate the complete build before seating it. |
+| AV-148 | E | Support package-defined advancement, including new horizontal options. Preserve the before-and-after sheet and deck list, effective session and rules revision. Historical playtest comparisons use the build active at the time. |
+
+### Checkpoint experiments and tabletop workload
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-149 | E | Fork a saved digital checkpoint into an independently playable room. Preserve the original hands, piles, action history boundary and unresolved choices. Record the parent session, checkpoint, rules revision and experimental change. Apply existing migration checks to changed rules. |
+| AV-150 | E | Isolate branch actions, access grants and invitations from the original room. Identify related runs in exports and analysis, count shared history once and distinguish independent groups from repeated attempts at one situation. |
+| AV-151 | E | Offer one-action GM flags for a rule lookup, an automated operation and a step cumbersome on paper. Link flags to the action and package and allow optional later notes. Include them in the consent-aware debrief so digital timing can be interpreted alongside physical-table effort. |
+
+### Acceptance scenarios for remote and independent playtesting
+
+| Exercise | Passing observation |
+|---|---|
+| Simultaneous reactions | Two phones submit a card and a Resolve spend against the same failure. Deliver them in either order. Both intentions survive, the same explicit priority or GM decision governs both trials, and each cost matches the eligibility ruling. |
+| Mixed table and private break | A GM records a physical encounter reveal while players use digital hands. A player requests a break during a pending choice. The shared history shows one reveal and a pause without attribution. Resume restores the choice and confirms physical custody. |
+| Independent investigation | An outside GM launches the packet without coaching. A new player rehearses on an iPhone, joins the live table, privately receives and shares the front of a telegram, then records a theory. Other seats can read the shared transcript without seeing the unrevealed reverse. Practice actions stay out of the live report. |
+| Resume the investigation | Change the witness's location while one seat is disconnected. At return the seat sees the updated scene. Next session its recap includes its known promises and private reminder. A different seat receives only its own authorized material. |
+| Character change | Build a character under a package with a deck prerequisite, correct an invalid selection, then advance after one session. Comparing sessions retrieves the correct deck and abilities for each. |
+| Compare rulings | Fork a checkpoint before an unresolved action and settle it differently in each room. The original remains playable, the export identifies the common starting point, and the shared exchange is counted once. |
+| Identify publication revisions | An outside GM flags a confusing card and records a ruling plus a paper-workload flag. After a revised card is published, the debrief still points to the wording tested and explains the physical step the software handled. |
+
 ## Acceptance scenarios
 
 | Exercise | Passing observation |
