@@ -15,6 +15,7 @@
     <Compile Include="CodecTests.fs" />
     <Compile Include="AccessTests.fs" />
     <Compile Include="CheckpointTests.fs" />
+    <Compile Include="ClientSyncTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />

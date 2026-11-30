@@ -1,0 +1,65 @@
+name: PostgreSQL store
+
+# The event store, seat access, checkpoints, backup/restore and the
+# multi-client HTTP scenarios against a real PostgreSQL 16 (EQ-087,
+# DF-AEVOR-2026-0010, AV-158). build-and-test runs the same suites against the
+# in-memory store only; this job sets AEVOR_TEST_DATABASE so every theory also
+# runs its PostgreSQL case, and AEVOR_REQUIRE_POSTGRES so a missing database
+# fails instead of passing quietly.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aevor
+          POSTGRES_PASSWORD: aevor
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aevor"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AEVOR_TEST_DATABASE: Host=localhost;Port=5432;Username=aevor;Password=aevor;Database=postgres
+      AEVOR_REQUIRE_POSTGRES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build tests/Aevor.Persistence.Tests -c Release
+      - name: Store and multi-client tests against PostgreSQL
+        shell: bash
+        run: |
+          set -uo pipefail
+          output=$(dotnet test tests/Aevor.Persistence.Tests -c Release --no-build --logger "console;verbosity=normal" 2>&1)
+          status=$?
+          echo "$output"
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          if echo "$output" | grep -qE 'Skipped:[[:space:]]*[1-9]'; then
+            echo "::error::Tests were skipped."; exit 1
+          fi
+          ran=$(echo "$output" | grep -cE 'Passed .*\(backend: Postgres\)' || true)
+          if [ "$ran" -lt 10 ]; then
+            echo "::error::Only $ran PostgreSQL cases ran; the store was not exercised."; exit 1
+          fi
+          echo "$ran PostgreSQL cases passed."

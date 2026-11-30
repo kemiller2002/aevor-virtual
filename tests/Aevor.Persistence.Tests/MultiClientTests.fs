@@ -119,7 +119,11 @@ let ``a lost acknowledgement is resolved by the original id (AV-046, AV-157, M8)
     Assert.False(ClientSync.canSubmitSharedAction unknown)
     // The device asks for the outcome of the same id; it never resubmits under a new one.
     let outcome = decode<CommandOutcome> (ada.Outcome id)
-    let resolved = ClientSync.answered id outcome { unknown with Connected = true }
+    Assert.Equal<CommandId list>([ id ], ClientSync.unresolved unknown)
+    let back = ClientSync.reconnected unknown |> ClientSync.answered id outcome
+    Assert.False(ClientSync.canSubmitSharedAction back, "not before catching up")
+    let caught = ClientSync.applyCatchUp (decode<CatchUpResponse> (ada.Events back.Cursor.After)) back
+    let resolved = ClientSync.applyCatchUp (decode<CatchUpResponse> (ada.Events caught.Cursor.After)) caught
     Assert.True(ClientSync.canSubmitSharedAction resolved)
     Assert.Equal(ada.Submit(id, spend).Body, Codec.encode outcome)
     Assert.Equal<int>(1, all ada |> List.filter (fun e -> e.CausedBy = id) |> List.length)
@@ -144,7 +148,8 @@ let ``a device that missed events catches up from its cursor, in the same order 
         let next = ClientSync.applyCatchUp page client
         if page.Events.IsEmpty then next else pages next
 
-    let back = pages { asleep with Connected = true }
+    let back = pages (ClientSync.reconnected asleep)
+    Assert.True(ClientSync.canSubmitSharedAction back)
     let reference = all ada
     Assert.Equal<int64 list>(reference |> List.map (fun e -> Sequence.value e.Sequence), back.Applied |> List.map (fun e -> Sequence.value e.Sequence))
     Assert.Equal<RoomEvent option list>(reference |> List.map _.Event, back.Applied |> List.map _.Event)
