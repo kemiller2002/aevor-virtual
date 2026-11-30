@@ -1,19 +1,7 @@
 namespace Aevor.Table
 
-open System
 open Aevor.Contracts
 open Aevor.Rules
-
-/// What decide needs from outside, all injected so the function stays pure and
-/// deterministic under test (AV-077).
-type DecisionContext =
-    { Now: DateTimeOffset
-      Random: RandomSource
-      NewId: unit -> string
-      DiceLimits: DiceRules.Limits }
-
-/// An event the rules produced, with the audience that may see it.
-type Decided = { Audience: Audience; Event: RoomEvent }
 
 /// The pure decide/evolve pair the session host runs (docs/architecture/
 /// command-event-model.md). The foundation implements the room and seat
@@ -58,83 +46,18 @@ module Decider =
             // event names no seat and its envelope issuer is projected away.
             RoomLifecycle.transition state.State RoomLifecycle.Break
             |> Result.map (fun _ -> [ { Audience = Table; Event = BreakRequested } ])
-        | ClaimSeat name when not state.AdmissionOpen ->
-            Error
-                { Code = RejectionCode.notAuthorized
-                  Explanation = $"Admission is closed; {name} cannot take a seat." }
-        | ClaimSeat name ->
-            SeatLifecycle.transition SeatLifecycle.create SeatLifecycle.Claim
-            |> Result.map (fun _ -> [ { Audience = Table; Event = SeatClaimed(envelope.Issuer, name) } ])
-        | RollDice request ->
-            match state.State with
-            | Paused ->
-                Error
-                    { Code = RejectionCode.roomPaused
-                      Explanation = "The session is paused." }
-            | _ ->
-                DiceRules.roll context.DiceLimits context.Random envelope.Issuer (RollId(context.NewId ())) request
-                |> Result.mapError (fun problem ->
-                    { Code = RejectionCode.invalidInput
-                      Explanation = problem })
-                |> Result.map (fun result ->
-                    [ { Audience = request.Audience
-                        Event = DiceRolled result } ])
+        | ClaimSeat name -> SeatDecisions.claim state envelope.Issuer name
+        | CloseAdmission -> SeatDecisions.closeAdmission state envelope.Issuer
+        | ReopenAdmission -> SeatDecisions.reopenAdmission state envelope.Issuer
+        | RemoveSeat seat -> SeatDecisions.remove state envelope.Issuer seat
+        | RecoverSeat seat -> SeatDecisions.recover state envelope.Issuer seat
+        | GrantRole(seat, role) -> SeatDecisions.grant state envelope.Issuer seat role
+        | RevokeRole(seat, role) -> SeatDecisions.revoke state envelope.Issuer seat role
+        | RollDice request -> DiceDecisions.roll context state envelope.Issuer request
+        | Reroll(original, request) -> DiceDecisions.reroll context state envelope.Issuer original request
+        | RevealRoll(roll, audience) -> DiceDecisions.reveal state envelope.Issuer roll audience
         | other -> notYet other
 
-    let private seatEvent (state: TableState) (seat: SeatId) (update: Seat -> Seat) =
-        { state with
-            Seats = state.Seats |> Map.change seat (Option.map update) }
+    let evolve = Evolve.evolve
 
-    let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
-        let state = { state with Sequence = envelope.Sequence }
-
-        match envelope.Event with
-        | RoomCreated(name, rules, creator) ->
-            { state with
-                Room = Some envelope.Room
-                Name = name
-                Rules = Some rules
-                Seats =
-                    state.Seats.Add(
-                        creator,
-                        { Id = creator
-                          DisplayName = "Game master"
-                          Roles = set [ GameMaster ]
-                          State = Occupied
-                          CredentialGeneration = 1 }
-                    ) }
-        | SessionStarted
-        | SessionResumed -> { state with State = Active }
-        | SessionPaused _
-        | BreakRequested -> { state with State = Paused }
-        | SessionEnded -> { state with State = Ended }
-        | AdmissionClosed -> { state with AdmissionOpen = false }
-        | AdmissionReopened -> { state with AdmissionOpen = true }
-        | SeatClaimed(seat, name) ->
-            { state with
-                Seats =
-                    state.Seats.Add(
-                        seat,
-                        { Id = seat
-                          DisplayName = name
-                          Roles = set [ Player ]
-                          State = Occupied
-                          CredentialGeneration = 1 }
-                    ) }
-        | SeatRemoved seat -> seatEvent state seat (fun s -> { s with State = Removed })
-        | SeatRecovered(seat, generation) ->
-            seatEvent state seat (fun s ->
-                { s with
-                    State = Occupied
-                    CredentialGeneration = generation })
-        | RoleGranted(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Add role })
-        | RoleRevoked(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Remove role })
-        | DiceRolled result ->
-            { state with
-                Rolls = state.Rolls.Add(result.Roll, result) }
-        | CardMoved(copy, _, toZone) ->
-            { state with
-                Cards = state.Cards.Add(copy.Id, (copy, toZone)) }
-        | _ -> state
-
-    let fold (events: EventEnvelope list) : TableState = List.fold evolve TableState.empty events
+    let fold = Evolve.fold

@@ -1,0 +1,111 @@
+namespace Aevor.Rules
+
+open Aevor.Contracts
+
+/// The ready-to-play preset (AV-009) as data. Every number, label and card
+/// text below is a placeholder an author replaces (AV-010); none is an
+/// adopted Aevor mechanic (DF-AEVOR-2026-0008). The decider reads only the
+/// package, so changing this value changes no code path.
+[<RequireQualifiedAccess>]
+module Presets =
+    let starterRevision =
+        { Package = PackageId "aevor-starter"
+          Revision = 1 }
+
+    let private card id name cardType effect =
+        { Id = CardDefinitionId id
+          Name = name
+          CardType = cardType
+          Effect = effect
+          Timing = None
+          Cost = None
+          Flavor = None }
+
+    let private universal =
+        [ for n in 1..6 -> card $"universal-{n}" $"Provisional card {n}" "universal" $"Placeholder effect {n}: replace with Aevor card text." ]
+
+    let private encounter =
+        [ for n in 1..4 -> card $"encounter-{n}" $"Provisional encounter {n}" "encounter" $"Placeholder encounter effect {n}." ]
+
+    let starter: RulesPackage =
+        { Revision = starterRevision
+          Name = "Aevor starter (provisional)"
+          BasedOn = None
+          Resources =
+            [ { Id = "resolve"
+                Label = "Resolve"
+                Minimum = 0
+                Maximum = 5
+                Starting = 3 } ]
+          DicePresets =
+            [ { Id = "d6"
+                Label = "One d6"
+                Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None } }
+              { Id = "2d6"
+                Label = "Two d6"
+                Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } }
+              { Id = "d20"
+                Label = "One d20"
+                Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 0; Operation = None } } ]
+          Cards = universal @ encounter
+          Decks =
+            [ { Id = "personal"
+                Label = "Personal deck"
+                // A template: one pile per seat is created when the seat is
+                // first dealt to; the seat id here is a placeholder.
+                Kind = PersonalDeck(SeatId "")
+                Entries = universal |> List.map (fun c -> { Card = c.Id; Copies = 2 }) }
+              { Id = "encounter"
+                Label = "Encounter deck"
+                Kind = EncounterDeck
+                Entries = encounter |> List.map (fun c -> { Card = c.Id; Copies = 1 }) } ]
+          DrawRules =
+            [ { Id = "opening-deal"
+                Occasion = OpeningDeal
+                Source = "personal"
+                Quantity = Fixed 3
+                Mandatory = true
+                Shortage = PartialFulfilment
+                HandLimit = DrawToCapacity
+                DealOrder = OneCardPerRound
+                Visibility = SeatsAndGameMasters Set.empty }
+              { Id = "exchange-refill"
+                Occasion = StartOfExchange
+                Source = "personal"
+                Quantity = RefillTo 3
+                Mandatory = true
+                Shortage = RecycleDiscards
+                HandLimit = DrawToCapacity
+                DealOrder = OneCardPerRound
+                Visibility = SeatsAndGameMasters Set.empty }
+              { Id = "player-draw"
+                Occasion = PlayerRequested
+                Source = "personal"
+                Quantity = Fixed 1
+                Mandatory = false
+                Shortage = PartialFulfilment
+                HandLimit = DeclineWholeDraw
+                DealOrder = CompleteEachHand
+                Visibility = SeatsAndGameMasters Set.empty }
+              { Id = "encounter-reveal"
+                Occasion = StartOfEncounter
+                Source = "encounter"
+                Quantity = Fixed 1
+                Mandatory = true
+                Shortage = RecycleDiscards
+                HandLimit = DrawToCapacity
+                DealOrder = CompleteEachHand
+                Visibility = Table } ]
+          Settings =
+            { HandLimit = Some 5
+              PublicHandCounts = true
+              PublicDiscardFaces = true
+              ReactionPolicy =
+                { WhoMayReact = "any-seat"
+                  Priority = None } } }
+
+    /// Every package this build ships, by revision.
+    let builtIn: RulesPackage list = [ starter ]
+
+    let find (revision: PackageRevision) : RulesPackage option =
+        builtIn |> List.tryFind (fun p -> p.Revision = revision)

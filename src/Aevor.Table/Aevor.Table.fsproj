@@ -10,6 +10,10 @@
     <Compile Include="Refusal.fs" />
     <Compile Include="Lifecycles.fs" />
     <Compile Include="TableState.fs" />
+    <Compile Include="Context.fs" />
+    <Compile Include="Evolve.fs" />
+    <Compile Include="SeatDecisions.fs" />
+    <Compile Include="DiceDecisions.fs" />
     <Compile Include="Decider.fs" />
   </ItemGroup>
   <ItemGroup>

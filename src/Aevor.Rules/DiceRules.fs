@@ -18,10 +18,35 @@ module DiceRules =
           MaxSides = 1000
           MaxModifier = 1000 }
 
+    /// Package-defined operations this engine version can interpret (AV-016,
+    /// AV-023). The pilot interprets none: an expression naming one is
+    /// refused, and a package that presets one fails validation (AV-012).
+    let supportedOperations: Set<string> = Set.empty
+
+    /// The expression as shown in the preview before submission (AV-018),
+    /// for example "2d6+1" or "d20-2".
+    let describe (expression: DiceExpression) : string =
+        let groups =
+            expression.Groups
+            |> List.map (fun g -> if g.Count = 1 then $"d{g.Sides}" else $"{g.Count}d{g.Sides}")
+            |> String.concat "+"
+
+        let modifier =
+            if expression.Modifier > 0 then $"+{expression.Modifier}"
+            elif expression.Modifier < 0 then $"{expression.Modifier}"
+            else ""
+
+        let operation =
+            expression.Operation |> Option.map (fun o -> $" ({o})") |> Option.defaultValue ""
+
+        groups + modifier + operation
+
     let validate (limits: Limits) (expression: DiceExpression) : Result<DiceExpression, string> =
         let dice = expression.Groups |> List.sumBy _.Count
 
-        if List.isEmpty expression.Groups then
+        if expression.Operation |> Option.exists (fun o -> not (supportedOperations.Contains o)) then
+            Error $"This room cannot interpret the operation '{expression.Operation.Value}'."
+        elif List.isEmpty expression.Groups then
             Error "A roll needs at least one die."
         elif expression.Groups |> List.exists (fun g -> g.Count < 1 || g.Sides < 2) then
             Error "Each group needs at least one die with at least two sides."
@@ -40,6 +65,9 @@ module DiceRules =
     /// The faces the expression needs, in group order.
     let private sides (expression: DiceExpression) =
         expression.Groups |> List.collect (fun g -> List.replicate g.Count g.Sides)
+
+    /// Links a replacement to the roll it replaces. Both stay visible (AV-022).
+    let linkTo (original: RollId) (result: DiceResult) = { result with Replaces = Some original }
 
     /// Samples a roll once. Manual faces (a physical roll) are validated and
     /// recorded as player-entered instead of sampled (AV-020).
