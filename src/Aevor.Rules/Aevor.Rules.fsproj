@@ -12,6 +12,7 @@
     <Compile Include="ResourceRules.fs" />
     <Compile Include="ReactionRules.fs" />
     <Compile Include="PackageValidation.fs" />
+    <Compile Include="Decks.fs" />
     <Compile Include="Presets.fs" />
     <Compile Include="Fixtures.fs" />
   </ItemGroup>

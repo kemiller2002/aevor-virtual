@@ -198,4 +198,23 @@ module Evolve =
             Sequence = envelope.Sequence
             EventAudiences = next.EventAudiences.Add(envelope.EventId, envelope.Audience) }
 
+    /// The state after decided-but-not-yet-stored events, so a decision that
+    /// makes several steps can plan each against the previous one. Never
+    /// stored: it carries no event ids.
+    let speculate (issuer: SeatId) (state: TableState) (decided: Decided list) : TableState =
+        decided
+        |> List.fold
+            (fun s d ->
+                apply
+                    s
+                    { Room = state.Room |> Option.defaultValue (RoomId "")
+                      Sequence = s.Sequence
+                      EventId = EventId System.Guid.Empty
+                      CausedBy = CommandId System.Guid.Empty
+                      Issuer = issuer
+                      RecordedAt = System.DateTimeOffset.MinValue
+                      Audience = d.Audience
+                      Event = d.Event })
+            state
+
     let fold (events: EventEnvelope list) : TableState = List.fold evolve TableState.empty events
