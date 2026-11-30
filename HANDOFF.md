@@ -2,40 +2,28 @@
 
 ## Objective
 
-Bootstrap Aevor Virtual as a greenfield Praxis pilot.
+Deliver Aevor Virtual's first playable milestone (`docs/acceptance/FIRST-PLAYABLE.md`) from
+the requirements in `docs/requirements.md`.
 
-## Current state
+## Current state (EQ-084 foundation, WI-0001)
 
-- Praxis 3.26.0 greenfield profile installed on 2026-11-30.
-- Project charter is a draft.
-- No first vertical slice, evidence record, hypothesis, or experiment has been
-  accepted.
-- The operating system is under evaluation.
+- Conditor 0.10.30 bootstrap against echelon-current 1.43.0; pins and deferrals in
+  `docs/architecture/capability-inventory.md`.
+- Shared contracts, pure rules engine and table domain, session pipeline with per-seat
+  projection, Strata schema, Ordo state model, requirement catalogue and traceability.
+- Decisions DF-AEVOR-2026-0001..0009; architecture in `docs/architecture/`.
+- Pilot package items ready: WI-0002, WI-0004, WI-0006, WI-0008, WI-0010, WI-0012.
+
+## Next actions
+
+Each package starts from its ready work item and `docs/OWNERSHIP.md`. Change shared contracts
+only through a contract PR. Known gaps are listed in
+`research/journals/JR-AEVOR-2026-0001--eq-084-foundation-bootstrap.md`.
 
 ## Validation
 
-Run:
-
 ```bash
-./praxis registry check
-./praxis validate
+dotnet build App.slnx -c Release && dotnet test App.slnx -c Release --no-build
+./praxis registry check && ./praxis validate
+conditor verify --manifest conditor.json
 ```
-
-## Continuity
-
-An executor session is disposable. Before handing off, commit and push the
-work, record `./praxis work checkpoint --id ID --occurred-at NOW --summary ...
---next-action ...`, and push the `.ros/` state. A successor reads
-`./praxis work context ID --text` and takes over with `./praxis work continue`.
-
-## Unresolved questions
-
-1. What concrete communication problem and user should the first slice serve?
-2. What baseline workflow will be used for comparison?
-3. What data, privacy, safety, and accessibility constraints apply?
-4. Which outcome would distinguish useful engineering from additional process?
-
-## Next action
-
-Complete `PROJECT-CHARTER.md`, choose the first bounded outcome, and record its
-baseline and acceptance criteria in `context/CURRENT-STATE.md`.

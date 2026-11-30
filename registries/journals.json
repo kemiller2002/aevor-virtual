@@ -1,1 +1,41 @@
-[]
+[
+  {
+    "author_agent": "anthropic/claude-code",
+    "created": "2026-11-30",
+    "evidence_ids": [
+      "EV-AEVOR-2026-0001"
+    ],
+    "hypothesis_ids": [],
+    "id": "JR-AEVOR-2026-0001",
+    "path": "research/journals/JR-AEVOR-2026-0001--eq-084-foundation-bootstrap.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T23:02:46.818Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation evidence and journal"
+        }
+      }
+    },
+    "related_mission": {},
+    "related_package": {},
+    "research_area": "engineering-foundation",
+    "tags": [
+      "conditor",
+      "praxis",
+      "bootstrap",
+      "EQ-084"
+    ],
+    "theory_ids": [],
+    "title": "EQ-084 foundation bootstrap — findings, assumptions and difficulties"
+  }
+]

@@ -2,7 +2,8 @@
 // raises no script error. Extend it with the application's real journeys.
 import { expect, test } from "@playwright/test";
 
-const pages = ["src/kernel/index.html", "src/kernel/print.html"];
+// print.html (Folio) was removed: Folio is deferred (docs/architecture/capability-inventory.json).
+const pages = ["src/kernel/index.html"];
 
 for (const path of pages) {
   test(`${path} loads every resource it references`, async ({ page }) => {

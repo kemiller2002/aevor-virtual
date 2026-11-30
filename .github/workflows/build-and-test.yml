@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -49,6 +49,16 @@ jobs:
           if echo "$output" | grep -qE 'Skipped:[[:space:]]*[1-9]'; then
             echo "::error::Tests were skipped. A run that skips tests is not a pass."; exit 1
           fi
+      # The requirement catalogue references docs/requirements.md verbatim
+      # (WI-0001); regenerate it and recompile its Praxis manifest when the
+      # document or the allocation changes. The traceability tests above hold
+      # the catalogue to the document and to the Praxis work items.
+      - name: The requirement catalogue and its manifest are current
+        run: |
+          set -euo pipefail
+          python3 tools/requirements/generate-catalog.py --check || { echo "::error::requirements/av-catalog.json is stale: run python3 tools/requirements/generate-catalog.py"; exit 1; }
+          ./praxis requirements manifest check --catalog requirements/av-catalog.json --manifest requirements/av-verification-manifest.json
+
       - name: Install npm dependencies
         shell: bash
         run: |

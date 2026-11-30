@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 1,
+  "description": "Aevor Virtual's Echelon capability inventory (AV-152). One entry per Echelon system: adopted systems name the surface or workflow they serve, the canonical source and release pin, the contract, the consuming entry point and the verification evidence; deferred or inapplicable systems name the reason and the condition for revisiting. Release pins resolve against the registry authority below and are held equal to conditor.json, package.json and Directory.Packages.props by tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs. Review against the Echelon Registry whenever a new capability enters scope. Status vocabulary: verified (exercised by a check that runs in CI), pinned (installed and verified by Conditor, not yet used by a feature entry point), planned (adoption decided, entry point not built), deferred, inapplicable, blocked (attempted, could not be installed here).",
+  "registryAuthority": {
+    "releaseSet": "echelon-current 1.43.0",
+    "resolvedSet": ".conditor/authority/resolved-release-set.json",
+    "sha256": "4851c24d52cf3a7ef6dd2ccec26ef7a97c769dd06076b51dfede387c5a8cf8c9",
+    "registryCommit": "kemiller2002/echelon-registry@328bfbf (channels/echelon-current/linux-x64.json byte-identical)"
+  },
+  "adopted": [
+    {
+      "system": "conditor",
+      "status": "pinned",
+      "version": "0.10.30",
+      "conditorManaged": false,
+      "canonicalSource": "kemiller2002/conditor release v0.10.30 (native binary; not a release-set component)",
+      "surface": "Bootstrap and clean-checkout verification of pinned capabilities",
+      "contract": "conditor.json schemaVersion 1; .conditor/lock.json",
+      "consumingEntryPoint": "conditor init / conditor verify --manifest conditor.json",
+      "verification": "conditor verify passes locally (WI-0001 journal); not yet run in CI (gap recorded in docs/architecture/capability-inventory.md)",
+      "requirements": [
+        "AV-153",
+        "AV-164"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "praxis",
+      "status": "verified",
+      "version": "3.26.0",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/praxis v3.26.0 @ 7427d150",
+      "surface": "Work records, decisions, validation, handoff; requirement catalogue",
+      "contract": "Praxis work protocol 1.0.0; praxis.requirement-catalog/1; praxis.verification-manifest/1",
+      "consumingEntryPoint": "./praxis; .github/workflows/praxis-validation.yml; requirements/av-catalog.json",
+      "verification": "CI 'Praxis validation'; 'praxis requirements manifest check' in CI build; TraceabilityTests",
+      "requirements": [
+        "AV-153"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "ordo",
+      "status": "verified",
+      "version": "1.20.0",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/ordo v1.20.0 @ 05933dfa",
+      "surface": "Legal room, seat, card and reaction transitions",
+      "contract": "Ordo-style state model (.echelon/state-model.json, as Chrona); .sde baseline",
+      "consumingEntryPoint": "src/Aevor.Table/Lifecycles.fs",
+      "verification": "StateModelTests (accepted and rejected sweep); conditor verify (ordo verify --integrity-only)",
+      "requirements": [
+        "AV-153"
+      ],
+      "owningPackage": "EQ-086"
+    },
+    {
+      "system": "limen",
+      "status": "planned",
+      "version": "0.9.1",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/limen v0.9.1 @ 743cdb9b (npm @echelon-foundry/limen)",
+      "surface": "Browser effects: storage, network, navigation, lifecycle",
+      "contract": "Limen protocol (src/kernel <-> src/engine)",
+      "consumingEntryPoint": "src/kernel/bootstrap.ts; limen.config.json",
+      "verification": "Type-check and browser smoke in CI 'Build and test'; storage/network/lifecycle effects planned (EQ-087, EQ-088)",
+      "requirements": [
+        "AV-074",
+        "AV-124",
+        "AV-154"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "limen-fsharp",
+      "status": "verified",
+      "version": "0.9.0",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/limen v0.9.0 @ 96eb75fb (NuGet release assets in vendor/nuget)",
+      "surface": "Typed routing and the portfolio URL standard",
+      "contract": "EchelonFoundry.Limen.Routing; echelon.routes/v1 (.echelon/routes.json)",
+      "consumingEntryPoint": "src/engine/Routes.fs",
+      "verification": "RouteTests (round trip, inventory byte-equal) in CI",
+      "requirements": [
+        "AV-154"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "forma",
+      "status": "pinned",
+      "version": "1.0.1",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/forma v1.0.1 @ 0ddbfc96 (GitHub release asset)",
+      "surface": "Interactive components",
+      "contract": "@echelon-foundry/design-system 1.x (forma- namespace)",
+      "consumingEntryPoint": "package.json; src/kernel/index.html",
+      "verification": "Installed by npm in CI; no feature screen yet",
+      "requirements": [
+        "AV-074",
+        "AV-102",
+        "AV-155"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "echelon-theme",
+      "status": "pinned",
+      "version": "1.1.0",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/echelon-design-system v1.1.0 @ a03c5ac0 (GitHub release asset)",
+      "surface": "Versioned Echelon Design System shared contracts; base for the Aevor theme",
+      "contract": "@echelon-foundry/echelon-theme 1.x; data-forma-brand",
+      "consumingEntryPoint": "package.json",
+      "verification": "Installed by npm in CI; the Aevor theme (AV-083..AV-106) is EQ-088's",
+      "requirements": [
+        "AV-155"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "aegis",
+      "status": "verified",
+      "version": "2.0.2",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/aegis @ 711e0260 (NuGet EchelonFoundry.Aegis.Core 2.0.2)",
+      "surface": "Unexpected .NET/F# operational fault boundaries",
+      "contract": "Aegis 2.x capture/faultOf; aegis/boundaries/v1 (aegis-boundaries.json)",
+      "consumingEntryPoint": "src/Aevor.Session/Faults.fs; src/engine/Operational.fs",
+      "verification": "FaultTests (unknown commit outcome classified, message withheld); EngineTests (configuration validates)",
+      "requirements": [
+        "AV-157"
+      ],
+      "owningPackage": "EQ-087"
+    },
+    {
+      "system": "strata",
+      "status": "pinned",
+      "version": "0.1.1",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/strata v0.1.1 @ f650d91e",
+      "surface": "Managed PostgreSQL schema, migration review and deployment checks",
+      "contract": "strata.json project (db/); compiled artifact; plan/apply gate",
+      "consumingEntryPoint": "db/strata.json",
+      "verification": "strata compile, plan and apply against PostgreSQL 16 in this session (research/evidence EV-AEVOR-2026-0001); SchemaTests in CI; a CI job with a PostgreSQL service is EQ-087's",
+      "requirements": [
+        "AV-158",
+        "AV-079"
+      ],
+      "owningPackage": "EQ-087"
+    },
+    {
+      "system": "dokimos",
+      "status": "verified",
+      "version": "0.11.1",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/dokimos dokimos-v0.11.1 @ fecbe0c5",
+      "surface": "Revision-linked quality evidence and regression history",
+      "contract": "dokimos.installation 1.1.0; policy .dokimos/policy.json",
+      "consumingEntryPoint": "dokimos init; .github/workflows/dokimos.yml",
+      "verification": "CI 'Dokimos' quality job",
+      "requirements": [
+        "AV-161"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "visual-engineering",
+      "status": "pinned",
+      "version": "1.0.1",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/visual-engineering visual-engineering-v1.0.1 @ b648cdef (npm)",
+      "surface": "Visual Engineering guidance for UI design and review",
+      "contract": "echelon.repository-lifecycle; .visual-engineering/ context",
+      "consumingEntryPoint": "AGENTS.md managed block; .visual-engineering/",
+      "verification": "conditor verify (visual-engineering verify --strict)",
+      "requirements": [
+        "AV-155"
+      ],
+      "owningPackage": "EQ-088"
+    }
+  ],
+  "notAdopted": [
+    {
+      "system": "communication-engineering",
+      "status": "blocked",
+      "registryOffer": "1.0.0 in echelon-current 1.43.0",
+      "reason": "Conditor could not install it here: its pinned source commit is fetched with git from GitHub and the session's git proxy refused the fetch (could not read Username). Nothing was faked.",
+      "revisitWhen": "A session with read access to kemiller2002/communication-engineering runs conditor init with it declared (EQ-090).",
+      "requirements": [
+        "AV-155"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "percepta",
+      "status": "deferred",
+      "registryOffer": "percepta 0.1.0 and percepta-semantic 0.4.0 in echelon-current 1.43.0",
+      "reason": "There is no Aevor screen yet for Percepta experience checks to observe; installing the lifecycle now would verify nothing.",
+      "revisitWhen": "The first Forma screen lands (EQ-088, WI-0008): declare percepta in conditor.json and wire its checks into Dokimos.",
+      "requirements": [
+        "AV-155",
+        "AV-161"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "folio",
+      "status": "deferred",
+      "registryOffer": "0.4.1 in echelon-current 1.43.0",
+      "reason": "Printable cards, sheets, packets and reports are experiments-stage (AV-059, AV-106, AV-156).",
+      "revisitWhen": "Printable output enters scope (EQ-088 WI-0009 or EQ-089 WI-0011).",
+      "requirements": [
+        "AV-106",
+        "AV-156"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "arca",
+      "status": "deferred",
+      "registryOffer": "0.7.1 in echelon-current 1.43.0",
+      "reason": "GitHub-backed authoring records are experiments-stage (AV-159); live gameplay never goes to a repository.",
+      "revisitWhen": "Publishable package authoring enters scope (EQ-085 WI-0003).",
+      "requirements": [
+        "AV-159"
+      ],
+      "owningPackage": "EQ-085"
+    },
+    {
+      "system": "fides",
+      "status": "deferred",
+      "registryOffer": "0.2.0 in echelon-current 1.43.0",
+      "reason": "No staff or author sign-in surface ships in the pilot; guests use invitations and seat credentials, which Fides must never replace (AV-160).",
+      "revisitWhen": "A staff or author workflow is scheduled (EQ-087 WI-0006 owns the check that sign-in grants no GM authority or seat access).",
+      "requirements": [
+        "AV-160"
+      ],
+      "owningPackage": "EQ-087"
+    },
+    {
+      "system": "vigila",
+      "status": "deferred",
+      "registryOffer": "Registered system with no release in echelon-current 1.43.0",
+      "reason": "No compatible released provider to resolve (AV-162, AV-164).",
+      "revisitWhen": "A Vigila release enters echelon-current (EQ-090 WI-0013).",
+      "requirements": [
+        "AV-162",
+        "AV-164"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "vitium",
+      "status": "inapplicable",
+      "registryOffer": "Not in the Echelon Registry",
+      "reason": "No registry record or release exists to resolve (AV-162).",
+      "revisitWhen": "The Registry records Vitium with a compatible release (EQ-090 WI-0013).",
+      "requirements": [
+        "AV-162"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "transitus",
+      "status": "inapplicable",
+      "registryOffer": "Not in the Echelon Registry",
+      "reason": "Bulk or cross-version ingestion is not in scope and no release exists (AV-163).",
+      "revisitWhen": "Bulk package or cross-version import enters scope and the Registry records a release (EQ-090 WI-0013).",
+      "requirements": [
+        "AV-163"
+      ],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "iter",
+      "status": "deferred",
+      "registryOffer": "Registered system with no release in echelon-current 1.43.0",
+      "reason": "Assessed for AV-154: Limen.Routing (limen-fsharp 0.9.0) already gives typed application-side routes; Iter has no release to pin.",
+      "revisitWhen": "Iter publishes a release in echelon-current (EQ-088 WI-0008 re-assesses).",
+      "requirements": [
+        "AV-154"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
+      "system": "tutela",
+      "status": "inapplicable",
+      "registryOffer": "0.1.0 in echelon-current 1.43.0",
+      "reason": "Not called for by AV-152..AV-165.",
+      "revisitWhen": "A requirement names it.",
+      "requirements": [],
+      "owningPackage": "EQ-090"
+    },
+    {
+      "system": "summa-contracts",
+      "status": "inapplicable",
+      "registryOffer": "0.1.0 in echelon-current 1.43.0",
+      "reason": "Chrona-to-Summa billing contract; Aevor has no billing integration.",
+      "revisitWhen": "Aevor integrates with Summa.",
+      "requirements": [],
+      "owningPackage": "EQ-090"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+name: Conditor verify
+
+# A clean checkout verifies against its pinned Echelon capabilities (AV-153,
+# AV-164, AV-165): Conditor 0.10.30 (checksum-verified by its installer)
+# installs the host tools the integrity-bound resolved release set names
+# (.conditor/authority/resolved-release-set.json), then `conditor verify`
+# re-runs every component's own verify against this commit. The workstation
+# plan digest is pinned here: a changed release set changes the digest and
+# fails this job until the new plan is reviewed and its digest recorded.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CONDITOR_VERSION: "0.10.30"
+      WORKSTATION_PLAN: "sha256:ef1f224ed4bb65e1829db96571f85eea77acd3812f88d63e630c56b1e9c35dd5"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Conditor
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/kemiller2002/conditor/v${CONDITOR_VERSION}/scripts/install.sh" -o "$RUNNER_TEMP/install-conditor.sh"
+          CONDITOR_INSTALL_DIR="$HOME/.local/bin" sh "$RUNNER_TEMP/install-conditor.sh"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned host tools from the resolved release set
+        run: |
+          set -euo pipefail
+          set_file=.conditor/authority/resolved-release-set.json
+          sha256="$(jq -r .registryAuthority.sha256 conditor.json)"
+          echo "$sha256  $set_file" | sha256sum -c -
+          planned="$(conditor workstation plan --resolved-set "$set_file" --resolved-set-sha256 "$sha256" --json | jq -r .digest)"
+          if [ "$planned" != "$WORKSTATION_PLAN" ]; then
+            echo "::error::The workstation plan is $planned, not the reviewed $WORKSTATION_PLAN. Review the plan and update WORKSTATION_PLAN."
+            exit 1
+          fi
+          conditor workstation apply --authorize "$WORKSTATION_PLAN" --resolved-set "$set_file" --resolved-set-sha256 "$sha256"
+
+      - name: Verify the pinned capabilities
+        run: conditor verify --target . --manifest ./conditor.json

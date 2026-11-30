@@ -2,31 +2,28 @@
 
 ## Repository status
 
-Newly initialized with Praxis 3.26.0.
+Foundation established by EQ-084 (WI-0001): Conditor 0.10.30 bootstrap against
+echelon-current 1.43.0, shared F# contracts, pure rules engine and table domain
+skeletons, session host pipeline with per-seat projection, Strata schema, Ordo
+state model, requirement catalogue with traceability tests, architecture
+decisions DF-AEVOR-2026-0001..0009, ownership map and first-playable plan.
 
 ## Observed facts
 
-- No domain evidence has been accepted.
-- No vertical slice has been selected.
-- No discipline-boundary claim has been tested.
-
-## Assumptions
-
-- A small, concrete communication problem can exercise the operating model.
+- `dotnet test App.slnx` passes locally (SDK 10.0.115) with the foundation suites.
+- Strata 0.1.1 compiled, planned and applied `db/` on PostgreSQL 16 (EV-AEVOR-2026-0001).
+- Communication Engineering could not be installed in the bootstrap session (git fetch refused).
 
 ## Active work
 
-Complete the charter and select the first bounded pilot slice.
+Pilot package items are ready for parallel specialists (docs/OWNERSHIP.md):
+WI-0002 (EQ-085), WI-0004 (EQ-086), WI-0006 (EQ-087), WI-0008 (EQ-088),
+WI-0010 (EQ-089), WI-0012 (EQ-090). Experiments and campaign items are captured.
 
 ## Largest decision-relevant unknown
 
-Which first use case will provide measurable value while exposing the important
-communication constraints?
-
-## Baseline
-
-Not yet recorded. Define how the same slice would be approached without Praxis and
-which comparison measures are feasible.
+Whether incremental polling meets the 2-second render target with one GM and six
+players on real phones (AV-044, DF-AEVOR-2026-0003).
 
 <!-- conditor:ordo-baseline:start -->
 # Current State — Conditor Baseline
