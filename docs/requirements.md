@@ -134,6 +134,35 @@ Draft for design and playtest review. P targets the first remote playtest, E tar
 | AV-081 | C | Support campaign ownership transfer, session archive, authorized search, export and resumption. Preserve original historical character values. |
 | AV-082 | C | Permit concurrent independent campaigns and measure practical hosting capacity with realistic session traffic before establishing service limits. |
 
+## Visual identity and table styling
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-083 | P | Give Aevor Virtual its own wordmark and compact emblem. Use the wordmark on the landing and join pages and the emblem in the table header. Both must remain recognizable in one color. |
+| AV-084 | P | Use Balanced Charcoal and Bronze as the default palette. Assign separate semantic colors to text, surfaces, borders, accents, focus and status. Bronze accents must meet the contrast target for their actual use. |
+| AV-085 | P | Draw the period identity from 1920s print design, using restrained geometric rules, display lettering and illustrated card frames. Keep patterns and textures outside text and control surfaces. |
+| AV-086 | P | Reserve display type for the wordmark and short headings. Use a readable body face for card effects, choices and history. Dice numerals must distinguish 1, 7, 6 and 9 at the smallest supported size. |
+| AV-087 | P | Give the landing page a clear route to create or join a room. Render a branded, readable loading state before WASM initialization and retain the room name and recovery action if loading fails. |
+| AV-088 | P | Establish a stable visual order on the player screen. Keep the current encounter, the player's hand and primary actions easy to locate as the history grows. Incoming events must preserve the inspected card and scroll position. |
+| AV-089 | P | On the GM screen, group exchange controls with the active encounter and place seat administration and session-ending controls in visually distinct groups. At narrow widths the same grouping and reading order must survive reflow. |
+| AV-090 | P | Use a consistent card anatomy with a name, type, actionable effect, timing and any applicable cost. Give optional flavor text lower visual emphasis. Long effects must be fully readable in the inspection view. |
+| AV-091 | P | Distinguish encounter cards, personal cards, selected cards and cards in play with text and shape or border treatments. Face-down card backs must look identical within any pile whose contents are secret. |
+| AV-092 | P | Show the audience beside roll and reveal controls and beside private results. Public, personal and GM-only states must remain distinguishable in grayscale. |
+| AV-093 | P | Make the final dice outcome prominent, with individual faces, modifiers and any correction adjacent or available by a labeled disclosure. A reroll must leave the original result visually identifiable. |
+| AV-094 | P | Render Resolve, injuries and conditions with names and values or descriptions. Show the direction and amount of a resource change in text so a player can understand it after a highlight fades. |
+| AV-095 | P | Define default, pressed, selected, keyboard-focus, disabled, pending and error appearances for interactive components. Explain disabled game actions where a player can discover the reason using touch or keyboard. |
+| AV-096 | P | Give persistent disconnection and unresolved actions a persistent visible status. Routine successful rolls belong in history and must not cover another player's controls with a notification. |
+| AV-097 | P | Provide dark, light and high-contrast presentations. Respect system preferences on first use, allow a personal override and remember it across reconnects. One participant's preference must affect only that participant. |
+| AV-098 | P | Use minimum contrast ratios of 4.5 to 1 for ordinary text and 3 to 1 for large text, meaningful icons, control boundaries needed for identification, and focus indicators against adjacent colors. Check each supported theme. |
+| AV-099 | P | Target at least 44 by 44 CSS pixels for primary touch actions. At 320 CSS pixels wide and at 200% text size, essential controls, card effects and roll results must remain available without clipping or overlapping. |
+| AV-100 | P | Keep the play surface readable with motion disabled. Respect reduced-motion preferences and provide an option to suppress all decorative movement. Show results immediately and avoid flash effects. |
+| AV-101 | P | Supply readable fallback fonts and text equivalents for art and icons. A missing image or delayed font must leave the card effect, selected action and audience readable and operable. |
+| AV-102 | P | Centralize color, type, spacing, border, focus and motion values in named design tokens consumed by Forma components. Changes to a theme must preserve event semantics and accessible names. |
+| AV-103 | E | Allow versioned visual themes to supply approved token values, logos, frames and art. Validate contrast and required tokens before activation. Missing optional assets fall back to the base theme. |
+| AV-104 | E | Offer compact and comfortable density settings per participant. Compact mode must preserve touch target size on touch layouts and access to complete rules text. |
+| AV-105 | E | Provide a text-first hand view with the same card order, timing, costs, eligibility and play controls as the illustrated hand. Switching views preserves selection. |
+| AV-106 | E | Produce a Folio print presentation for rules references and cards with legible grayscale categories, visible card boundaries and complete effects. Check a physical-size print preview for clipped text. |
+
 ## Acceptance scenarios
 
 | Exercise | Passing observation |
@@ -148,6 +177,16 @@ Draft for design and playtest review. P targets the first remote playtest, E tar
 | Accessible play | A screen-reader user joins, privately reads their hand, plays a chosen card and reviews the outcome. A keyboard-only GM runs the encounter. Incoming events preserve focus throughout. |
 | Backup rehearsal | Restore to a clean instance and compare the restored room at the backup boundary with the source fixture, including hidden state and the next card. Record elapsed recovery time and the recoverable point. |
 | Research choice | Run a mixed-consent session. All players can play. Research exports exclude nonconsenting participants’ private data and contributions outside the agreed scope. |
+
+## Styling acceptance scenarios
+
+| Exercise | Passing observation |
+|---|---|
+| Portrait exchange | On a narrow phone, inspect a long card while another player rolls. The card and scroll position stay put, its cost and timing are readable, and returning to the table exposes the new result. |
+| Theme and privacy | View a public roll, a GM-only roll and a selected card in each theme and in grayscale. Authorized viewers can identify the audience and selection from text and shape. Changing one seat's theme leaves the other seat's view intact. |
+| Enlarged text and focus | At 320 CSS pixels and enlarged text, navigate join, hand inspection and roll submission by keyboard. Focus remains visible above sticky regions and all effect text and actions are reachable. |
+| Slow assets and reduced motion | Delay fonts, block card art and enable reduced motion. A participant can join, identify a card, inspect its effect and read a roll result as soon as it arrives. |
+| Style portability | Apply two themes to the same saved encounter. Names, effects, audiences, available actions and replay outcomes agree. An invalid theme reports the failing token before activation. |
 
 ## Decisions to validate in the first pilot
 
