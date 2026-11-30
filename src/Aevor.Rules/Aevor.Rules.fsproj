@@ -15,6 +15,7 @@
     <Compile Include="Decks.fs" />
     <Compile Include="Presets.fs" />
     <Compile Include="Fixtures.fs" />
+    <Compile Include="ScenarioRules.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
