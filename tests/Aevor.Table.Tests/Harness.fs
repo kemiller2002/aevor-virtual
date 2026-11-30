@@ -48,12 +48,57 @@ let append (events: EventEnvelope list) (issuer: SeatId) (cause: CommandId) (dec
              Audience = d.Audience
              Event = d.Event }))
 
+let private revision name = { Package = PackageId name; Revision = 1 }
+
+let private card id =
+    { Id = CardDefinitionId id; Name = id; CardType = "universal"; Effect = "Placeholder."; Timing = None; Cost = None; Flavor = None }
+
+let private rule id occasion source quantity shortage hand =
+    { Id = id; Occasion = occasion; Source = source; Quantity = quantity; Mandatory = false
+      Shortage = shortage; HandLimit = hand; DealOrder = OneCardPerRound; Visibility = SeatsAndGameMasters Set.empty }
+
+/// One shared card and a player-requested draw from it: the last-draw race.
+let lastCard =
+    { Presets.starter with
+        Revision = revision "last-card"
+        Cards = [ card "only" ]
+        Decks = [ { Id = "shared"; Label = "Shared"; Kind = SharedDeck; Entries = [ { Card = CardDefinitionId "only"; Copies = 1 } ] } ]
+        DrawRules = [ rule "grab" PlayerRequested "shared" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+/// A two-card personal deck with a recycling player draw and a GM award rule.
+let recycling =
+    { Presets.starter with
+        Revision = revision "recycling"
+        Cards = [ card "a"; card "b" ]
+        Decks = [ { Id = "personal"; Label = "Personal"; Kind = PersonalDeck(SeatId ""); Entries = [ { Card = CardDefinitionId "a"; Copies = 1 }; { Card = CardDefinitionId "b"; Copies = 1 } ] } ]
+        DrawRules =
+          [ rule "deal" OpeningDeal "personal" (Fixed 2) PartialFulfilment DrawToCapacity
+            rule "draw" PlayerRequested "personal" (Fixed 1) RecycleDiscards DrawToCapacity
+            rule "bonus" GameMasterAward "personal" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+/// Reaction priority declared: spends before card plays.
+let prioritized =
+    { Presets.starter with
+        Revision = revision "prioritized"
+        Settings = { Presets.starter.Settings with ReactionPolicy = { WhoMayReact = "any-seat"; Priority = Some [ "spend:resolve"; "play-card" ] } } }
+
+/// Hand sizes one, three and four then a refill to three (AV-108).
+let refill =
+    { Presets.starter with
+        Revision = revision "refill"
+        DrawRules = Presets.starter.DrawRules @ [ rule "bonus" GameMasterAward "personal" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+let private known = [ lastCard; recycling; prioritized; refill ]
+
+let private catalog (r: PackageRevision) =
+    known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
+
 /// The full event list after the command, or its refusal.
 let run (events: EventEnvelope list) (issuer: SeatId) (command: RoomCommand) : Result<EventEnvelope list, Refusal> =
     let state = Decider.fold events
     let env = envelope issuer command
 
-    Decider.decide (context events) state env
+    Decider.decideWith catalog (context events) state env
     |> Result.map (append events issuer env.CommandId)
 
 let ok =
@@ -69,12 +114,14 @@ let refusalCode =
 let step events issuer command = run events issuer command |> ok
 
 /// A started room on the starter preset with the given seats claimed.
-let started (seats: SeatId list) =
-    let created = step [] gm (CreateRoom("Night one", Presets.starterRevision))
+let startedOn (revision: PackageRevision) (seats: SeatId list) =
+    let created = step [] gm (CreateRoom("Night one", revision))
 
     seats
     |> List.fold (fun events seat -> step events seat (ClaimSeat $"{seat}")) created
     |> fun events -> step events gm StartSession
+
+let started seats = startedOn Presets.starterRevision seats
 
 let state events = Decider.fold events
 
