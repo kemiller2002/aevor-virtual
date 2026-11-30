@@ -34,12 +34,12 @@
     {
       "path": ".gitignore",
       "ownership": "user-owned",
-      "sha256": "762a0d582ad473fa05d0ee19946de05e39ba04bd8a69f472eb235adcd747b4d3"
+      "sha256": "1cf70b84569be91ab65cdf2788ef8d2ea3e13736e3d10ad505b72e28123927d1"
     },
     {
       "path": "AGENTS.md",
       "ownership": "shared",
-      "sha256": "3561130192238e2e5befe0f879db3830b97a2919dd1f5c966f05218d58a736c5"
+      "sha256": "220a03efa875661720aae644c8210af39918f114313c0767f257535848061c5a"
     },
     {
       "path": "BOOTSTRAP.md",
@@ -359,7 +359,7 @@
     {
       "path": "ros.json",
       "ownership": "shared",
-      "sha256": "b84b5f8a1c5da31e86a733d553b6da4de0e82e244d16c0900be0e1981d358361"
+      "sha256": "0cec47a35be1ce8a668c0bfc8a1cb774c70ad36c8e1214f00c3804ee9faf04e7"
     },
     {
       "path": "ros.ps1",

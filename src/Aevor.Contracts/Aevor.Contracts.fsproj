@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared contracts (docs/OWNERSHIP.md): changed only by an explicit
+       contract pull request. No project or package references beyond
+       FSharp.Core, so every component can depend on it and it depends on
+       nothing (docs/architecture/README.md, dependency directions). -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Contracts</AssemblyName>
+    <RootNamespace>Aevor.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Ids.fs" />
+    <Compile Include="Roles.fs" />
+    <Compile Include="Visibility.fs" />
+    <Compile Include="Dice.fs" />
+    <Compile Include="Cards.fs" />
+    <Compile Include="RulesPackage.fs" />
+    <Compile Include="Commands.fs" />
+    <Compile Include="Events.fs" />
+    <Compile Include="Outcomes.fs" />
+    <Compile Include="Sync.fs" />
+    <Compile Include="Randomness.fs" />
+  </ItemGroup>
+</Project>

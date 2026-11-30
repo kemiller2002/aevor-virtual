@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "description": "Aevor Virtual's room, seat, card and reaction lifecycles as Ordo-style state models (AV-153, WI-0001; format as Chrona's .echelon/state-model.json). For each lifecycle: the union whose cases are its states, the union whose cases are its commands, the legal transitions and the codes a refusal may carry. tests/Aevor.Table.Tests/StateModelTests.fs holds src/Aevor.Table/Lifecycles.fs to it: the union cases equal the cases named here, every listed transition is performed with the result named here, and every other pair of state and command is refused with one of the lifecycle's codes. A new case fails those tests until the model and the fixtures name it. Changing this file is a shared-contract change (docs/OWNERSHIP.md).",
+  "lifecycles": [
+    {
+      "id": "room",
+      "authority": "src/Aevor.Table/Lifecycles.fs: RoomLifecycle.transition",
+      "requirements": [
+        "AV-006",
+        "AV-120",
+        "AV-123",
+        "AV-136"
+      ],
+      "states": {
+        "union": "Aevor.Contracts.RoomState",
+        "cases": [
+          "Open",
+          "Active",
+          "Paused",
+          "Ended"
+        ]
+      },
+      "commands": {
+        "union": "Aevor.Table.RoomLifecycle+Command",
+        "cases": [
+          "Start",
+          "Pause",
+          "Break",
+          "Resume",
+          "End"
+        ]
+      },
+      "creation": {
+        "command": "CreateRoom",
+        "to": "Open"
+      },
+      "variants": [
+        {
+          "name": "default",
+          "unreachable": [],
+          "transitions": [
+            {
+              "from": "Open",
+              "command": "Start",
+              "to": "Active"
+            },
+            {
+              "from": "Open",
+              "command": "End",
+              "to": "Ended"
+            },
+            {
+              "from": "Active",
+              "command": "Pause",
+              "to": "Paused"
+            },
+            {
+              "from": "Active",
+              "command": "Break",
+              "to": "Paused"
+            },
+            {
+              "from": "Active",
+              "command": "End",
+              "to": "Ended"
+            },
+            {
+              "from": "Paused",
+              "command": "Resume",
+              "to": "Active"
+            },
+            {
+              "from": "Paused",
+              "command": "End",
+              "to": "Ended"
+            }
+          ]
+        }
+      ],
+      "refusals": [
+        "AEVOR.LIFECYCLE.ILLEGAL_TRANSITION",
+        "AEVOR.ROOM.PAUSED"
+      ]
+    },
+    {
+      "id": "seat",
+      "authority": "src/Aevor.Table/Lifecycles.fs: SeatLifecycle.transition",
+      "requirements": [
+        "AV-002",
+        "AV-003",
+        "AV-004",
+        "AV-005",
+        "AV-048",
+        "AV-127"
+      ],
+      "states": {
+        "union": "Aevor.Contracts.SeatState",
+        "cases": [
+          "Invited",
+          "Occupied",
+          "Disconnected",
+          "Removed"
+        ]
+      },
+      "commands": {
+        "union": "Aevor.Table.SeatLifecycle+Command",
+        "cases": [
+          "Claim",
+          "Disconnect",
+          "Reconnect",
+          "Recover",
+          "Remove"
+        ]
+      },
+      "creation": {
+        "command": "Invite",
+        "to": "Invited"
+      },
+      "variants": [
+        {
+          "name": "default",
+          "unreachable": [],
+          "transitions": [
+            {
+              "from": "Invited",
+              "command": "Claim",
+              "to": "Occupied"
+            },
+            {
+              "from": "Invited",
+              "command": "Remove",
+              "to": "Removed"
+            },
+            {
+              "from": "Occupied",
+              "command": "Disconnect",
+              "to": "Disconnected"
+            },
+            {
+              "from": "Occupied",
+              "command": "Recover",
+              "to": "Occupied"
+            },
+            {
+              "from": "Occupied",
+              "command": "Remove",
+              "to": "Removed"
+            },
+            {
+              "from": "Disconnected",
+              "command": "Reconnect",
+              "to": "Occupied"
+            },
+            {
+              "from": "Disconnected",
+              "command": "Recover",
+              "to": "Occupied"
+            },
+            {
+              "from": "Disconnected",
+              "command": "Remove",
+              "to": "Removed"
+            }
+          ]
+        }
+      ],
+      "refusals": [
+        "AEVOR.LIFECYCLE.ILLEGAL_TRANSITION"
+      ]
+    },
+    {
+      "id": "card-copy",
+      "authority": "src/Aevor.Table/Lifecycles.fs: CardLifecycle.transition",
+      "requirements": [
+        "AV-025",
+        "AV-026",
+        "AV-027",
+        "AV-029",
+        "AV-032",
+        "AV-116"
+      ],
+      "states": {
+        "union": "Aevor.Contracts.Zone",
+        "cases": [
+          "InPile",
+          "InHand",
+          "InPlay",
+          "Offered",
+          "RemovedFromPlay"
+        ]
+      },
+      "commands": {
+        "union": "Aevor.Table.CardLifecycle+Command",
+        "cases": [
+          "Draw",
+          "Play",
+          "Discard",
+          "Reveal",
+          "Offer",
+          "Keep",
+          "Return",
+          "Remove",
+          "Retrieve",
+          "Recycle"
+        ]
+      },
+      "creation": {
+        "command": "PackageActivation",
+        "to": "InPile"
+      },
+      "variants": [
+        {
+          "name": "default",
+          "unreachable": [],
+          "transitions": [
+            {
+              "from": "InPile",
+              "command": "Draw",
+              "to": "InHand"
+            },
+            {
+              "from": "InPile",
+              "command": "Reveal",
+              "to": "InPlay"
+            },
+            {
+              "from": "InPile",
+              "command": "Offer",
+              "to": "Offered"
+            },
+            {
+              "from": "InPile",
+              "command": "Recycle",
+              "to": "InPile"
+            },
+            {
+              "from": "InHand",
+              "command": "Play",
+              "to": "InPlay"
+            },
+            {
+              "from": "InHand",
+              "command": "Discard",
+              "to": "InPile"
+            },
+            {
+              "from": "InHand",
+              "command": "Remove",
+              "to": "RemovedFromPlay"
+            },
+            {
+              "from": "InPlay",
+              "command": "Discard",
+              "to": "InPile"
+            },
+            {
+              "from": "InPlay",
+              "command": "Remove",
+              "to": "RemovedFromPlay"
+            },
+            {
+              "from": "Offered",
+              "command": "Keep",
+              "to": "InHand"
+            },
+            {
+              "from": "Offered",
+              "command": "Return",
+              "to": "InPile"
+            },
+            {
+              "from": "RemovedFromPlay",
+              "command": "Retrieve",
+              "to": "InHand"
+            }
+          ]
+        }
+      ],
+      "refusals": [
+        "AEVOR.CARD.WRONG_SOURCE_ZONE"
+      ]
+    },
+    {
+      "id": "reaction-window",
+      "authority": "src/Aevor.Table/Lifecycles.fs: ReactionLifecycle.transition",
+      "requirements": [
+        "AV-031",
+        "AV-131",
+        "AV-132",
+        "AV-133"
+      ],
+      "states": {
+        "union": "Aevor.Table.ReactionLifecycle+WindowState",
+        "cases": [
+          "Open",
+          "Closed",
+          "Resolved"
+        ]
+      },
+      "commands": {
+        "union": "Aevor.Table.ReactionLifecycle+Command",
+        "cases": [
+          "Submit",
+          "Close",
+          "Reopen",
+          "Resolve"
+        ]
+      },
+      "creation": {
+        "command": "OpenReactionWindow",
+        "to": "Open"
+      },
+      "variants": [
+        {
+          "name": "default",
+          "unreachable": [],
+          "transitions": [
+            {
+              "from": "Open",
+              "command": "Submit",
+              "to": "Open"
+            },
+            {
+              "from": "Open",
+              "command": "Close",
+              "to": "Closed"
+            },
+            {
+              "from": "Closed",
+              "command": "Reopen",
+              "to": "Open"
+            },
+            {
+              "from": "Closed",
+              "command": "Resolve",
+              "to": "Resolved"
+            }
+          ]
+        }
+      ],
+      "refusals": [
+        "AEVOR.LIFECYCLE.ILLEGAL_TRANSITION",
+        "AEVOR.REACTION.WINDOW_CLOSED"
+      ]
+    }
+  ],
+  "obligations": [
+    {
+      "id": "last-game-master",
+      "lifecycle": "seat",
+      "authority": "src/Aevor.Table/Lifecycles.fs: SeatLifecycle.guardLastGameMaster",
+      "summary": "A room cannot lose its last game master by accident (AV-007): AEVOR.SEAT.LAST_GAME_MASTER."
+    },
+    {
+      "id": "hand-cards-move-by-holder",
+      "lifecycle": "card-copy",
+      "authority": "src/Aevor.Table/Lifecycles.fs: CardLifecycle.authorize",
+      "summary": "Only the holder or a game master moves a card out of a hand; only the recipient keeps an offered card (AV-027): AEVOR.CARD.WRONG_OWNER."
+    },
+    {
+      "id": "late-reaction-gets-current-decision",
+      "lifecycle": "reaction-window",
+      "authority": "src/Aevor.Table/Lifecycles.fs: ReactionLifecycle.transition",
+      "summary": "A submission after the window closes is refused with AEVOR.REACTION.WINDOW_CLOSED and the current decision (AV-133)."
+    },
+    {
+      "id": "paused-room-refuses-play",
+      "lifecycle": "room",
+      "authority": "src/Aevor.Table/Decider.fs: Decider.decide",
+      "summary": "Shared actions are refused while paused (AV-123): AEVOR.ROOM.PAUSED."
+    }
+  ]
+}

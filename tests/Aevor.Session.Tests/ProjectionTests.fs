@@ -1,0 +1,33 @@
+module Aevor.Session.Tests.ProjectionTests
+
+open Xunit
+open Aevor.Contracts
+open Aevor.Session
+open Aevor.Session.Tests.Fixture
+
+[<Fact>]
+let ``a GM-only roll reaches the GM and only the sequence reaches players (AV-021, AV-061)`` () =
+    let h = started ()
+
+    match submit h (envelope gm (roll GameMasters)) with
+    | Rejected r -> failwith r.Code
+    | Accepted ack ->
+        let stored = events h |> List.find (fun e -> e.Sequence = ack.Last)
+        let forGm = Projection.project (viewer gm [ GameMaster ]) stored
+        let forAda = Projection.project (viewer ada [ Player ]) stored
+        Assert.True(forGm.Event.IsSome)
+        Assert.True(forAda.Event.IsNone)
+        Assert.Equal(ack.Last, forAda.Sequence)
+
+[<Fact>]
+let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` () =
+    let h = started ()
+    let all = events h
+    let ada' = viewer ada [ Player ]
+    let page = Projection.catchUp ada' { Room = room; After = Sequence 2L } 1 all
+    Assert.Equal<int64 list>([ 3L ], page.Events |> List.map (fun e -> Sequence.value e.Sequence))
+    let rest = Projection.catchUp ada' page.Next 100 all
+    Assert.Equal<int64 list>([ 4L ], rest.Events |> List.map (fun e -> Sequence.value e.Sequence))
+    let none = Projection.catchUp ada' rest.Next 100 all
+    Assert.Empty(none.Events)
+    Assert.Equal(rest.Next, none.Next)

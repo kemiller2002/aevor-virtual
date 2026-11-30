@@ -306,3 +306,24 @@ The command syntax is worth knowing rather than guessing from memory:
 This section's command-syntax notes apply equally to `./praxis` in this
 source checkout and to any project's own bootstrapped `./praxis`, since both
 run the same F# CLI.
+
+<!-- BEGIN echelon:visual-engineering -->
+## Visual Engineering UI research
+
+Managed by `npx @echelon-foundry/visual-engineering`. Do not edit inside this block.
+
+Before designing, implementing, or reviewing UI:
+
+1. Run `npx @echelon-foundry/visual-engineering verify` and stop if it reports a failure.
+2. Read `.visual-engineering/AGENT-INSTRUCTIONS.md`.
+3. Read `.visual-engineering/UI-FOUNDATIONS.md`.
+4. Read `.visual-engineering/UI-DECISION-CHECKLIST.md`.
+5. Read `.visual-engineering/UI-ANTI-PATTERNS.md`.
+6. Consult `.visual-engineering/RESEARCH-INDEX.md` for provenance and deeper evidence.
+7. Inspect the product and its existing design system.
+8. Apply the research as decision criteria, not as a visual style.
+9. Report the context version, source commit, principles applied, verification
+   performed, and justified deviations.
+
+Do not copy Visual Engineering research into this repository by hand.
+<!-- END echelon:visual-engineering -->

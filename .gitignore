@@ -44,3 +44,9 @@ node_modules/
 test-results/
 playwright-report/
 # conditor:build-outputs:end
+
+# BEGIN echelon:visual-engineering
+# Installed Visual Engineering context. It is required and must be committed.
+# Refresh it with: npx @echelon-foundry/visual-engineering upgrade
+!.visual-engineering/
+# END echelon:visual-engineering

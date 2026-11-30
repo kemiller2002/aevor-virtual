@@ -3,4 +3,16 @@
 | ID | Work | Status | Tags | Priority |
 |---|---|---|---|---|
 | ROS-INSTALL-3-26-0 | ROS-INSTALL-3-26-0 | complete |  |  |
-| WI-0001 | EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI | ready |  | high |
+| WI-0001 | EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI | active |  | high |
+| WI-0002 | EQ-085 Rules engine and rules packages: pilot (P) requirements | ready | eq-085, package-a, stage-p, implementation-package | high |
+| WI-0003 | EQ-085 Rules engine and rules packages: experiments and campaign (E, C) requirements | captured | eq-085, package-a, stage-ec, implementation-package | medium |
+| WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | ready | eq-086, package-a, stage-p, implementation-package | high |
+| WI-0005 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: experiments and campaign (E, C) requirements | captured | eq-086, package-a, stage-ec, implementation-package | medium |
+| WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | ready | eq-087, package-b, stage-p, implementation-package | high |
+| WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | captured | eq-087, package-b, stage-ec, implementation-package | medium |
+| WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | ready | eq-088, package-c, stage-p, implementation-package | high |
+| WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | captured | eq-088, package-c, stage-ec, implementation-package | medium |
+| WI-0010 | EQ-089 Playtest evidence, practice and research: pilot (P) requirements | ready | eq-089, package-d, stage-p, implementation-package | high |
+| WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | captured | eq-089, package-d, stage-ec, implementation-package | medium |
+| WI-0012 | EQ-090 Integration, quality, operations and Echelon conformance: pilot (P) requirements | ready | eq-090, package-e, stage-p, implementation-package | high |
+| WI-0013 | EQ-090 Integration, quality, operations and Echelon conformance: experiments and campaign (E, C) requirements | captured | eq-090, package-e, stage-ec, implementation-package | medium |

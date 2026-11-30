@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The server-authoritative session host (EQ-087): authorization, the
+       command pipeline (idempotency, sequence allocation through the store,
+       acknowledgement after durable commit), per-seat visibility projection,
+       catch-up, and the Aegis fault boundary. Persistence and transport are
+       ports; the PostgreSQL adapter lives in Aevor.Persistence. -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Session</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="HostRandom.fs" />
+    <Compile Include="Ports.fs" />
+    <Compile Include="Projection.fs" />
+    <Compile Include="Faults.fs" />
+    <Compile Include="Pipeline.fs" />
+    <Compile Include="InMemoryEventStore.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Rules/Aevor.Rules.fsproj" />
+    <ProjectReference Include="../Aevor.Table/Aevor.Table.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="EchelonFoundry.Aegis.Core" />
+  </ItemGroup>
+</Project>

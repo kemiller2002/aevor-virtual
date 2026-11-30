@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "project": "aevor-virtual",
-  "manifestSha256": "1731507d99b1e35b927d7745ad3a1acc80aea79396b121bd8b42567bb27cbb4c",
+  "manifestSha256": "259c1019fc3074d5998537d27bab3ada3072e19860604f785240ebbeb2467bfb",
   "manifest": {
     "schemaVersion": 1,
     "name": "aevor-virtual",
@@ -19,6 +19,11 @@
       {
         "id": "ordo",
         "version": "1.20.0",
+        "required": true
+      },
+      {
+        "id": "visual-engineering",
+        "version": "1.0.1",
         "required": true
       },
       {
@@ -84,6 +89,15 @@
       "descriptorSha256": "e0c49f0c717fd5afdd14699c77add4a12f68eded63231b80206cbe6a3cb374e5",
       "authority": "embedded-component-descriptor",
       "sourceReference": "host:ordo@1.20.0"
+    },
+    {
+      "id": "visual-engineering",
+      "version": "1.0.1",
+      "distribution": "lifecycle-npm",
+      "package": "@echelon-foundry/visual-engineering",
+      "descriptorSha256": "c352c4457b3a0bf08894c6b667eaee83ec4e8f7c993537eddb6d4f175a3cffad",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "@echelon-foundry/visual-engineering@1.0.1"
     },
     {
       "id": "aegis",

@@ -1,0 +1,52 @@
+namespace Aevor.Contracts
+
+open System
+
+/// Durable, append-only facts about a room (AV-043, AV-121). An event is
+/// never edited or deleted; a correction is a new linked event (AV-050).
+/// Adding a case is a contract change; changing a case's meaning requires a
+/// new case plus an upcaster (AV-080).
+type RoomEvent =
+    | RoomCreated of name: string * rules: PackageRevision * creator: SeatId
+    | SessionStarted
+    | SessionPaused of lastSaved: DateTimeOffset
+    | SessionResumed
+    | SessionEnded
+    | BreakRequested
+    | SeatClaimed of SeatId * displayName: string
+    | AdmissionClosed
+    | AdmissionReopened
+    | SeatRemoved of SeatId
+    | SeatRecovered of SeatId * credentialGeneration: int
+    | RoleGranted of SeatId * Role
+    | RoleRevoked of SeatId * Role
+    | DiceRolled of DiceResult
+    | RollRevealed of RollId * Audience
+    | PileShuffled of PileId
+    | CardMoved of CardCopy * from: Zone * toZone: Zone
+    | DrawShort of seat: SeatId * requested: int * granted: int * reason: string
+    | EncounterCardRevealed of CardCopy * PileId
+    | ReactionWindowOpened of ReactionWindowId * subject: RollId
+    | ReactionSubmitted of ReactionWindowId * SeatId * ReactionIntent
+    | ReactionWindowClosed of ReactionWindowId * RulingId option
+    | ReactionWindowReopened of ReactionWindowId * RulingId
+    | ReactionWindowResolved of ReactionWindowId
+    | EncounterStarted of EncounterId * name: string
+    | ExchangeAdvanced of EncounterId * ExchangeId
+    | EncounterEnded of EncounterId * outcome: string
+    | ResourceAdjusted of EntityId * resource: string * before: int * after: int
+    | RulingRecorded of RulingId * text: string
+    | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
+
+/// The stored and delivered form of an event. `Audience` is decided by the
+/// rules when the event is produced and enforced by the session host on every
+/// read path (AV-060, AV-061).
+type EventEnvelope =
+    { Room: RoomId
+      Sequence: Sequence
+      EventId: EventId
+      CausedBy: CommandId
+      Issuer: SeatId
+      RecordedAt: DateTimeOffset
+      Audience: Audience
+      Event: RoomEvent }
