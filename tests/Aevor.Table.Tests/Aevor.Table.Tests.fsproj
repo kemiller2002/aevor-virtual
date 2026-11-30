@@ -10,6 +10,13 @@
     <Compile Include="StateModelTests.fs" />
     <Compile Include="GuardTests.fs" />
     <Compile Include="DeciderTests.fs" />
+    <Compile Include="Harness.fs" />
+    <Compile Include="DiceDecisionTests.fs" />
+    <Compile Include="SeatDecisionTests.fs" />
+    <Compile Include="DrawDecisionTests.fs" />
+    <Compile Include="CardTableTests.fs" />
+    <Compile Include="EncounterCharacterTests.fs" />
+    <Compile Include="ReactionTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />

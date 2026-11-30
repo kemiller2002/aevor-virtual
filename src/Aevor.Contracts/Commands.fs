@@ -39,6 +39,25 @@ type RoomCommand =
     | DiscardCard of CardCopyId
     | RevealEncounterCard of PileId
     | KeepOffered of OfferId * keep: CardCopyId list
+    /// A game master offers cards under a rule with an offer policy to a seat
+    /// (AV-116). `award` is the unique award id (AV-115).
+    | OfferCards of award: string * rule: string * recipient: SeatId
+    /// The operator of a physical pile records an actual draw (AV-134).
+    | RecordPhysicalDraw of pile: PileId * recipient: SeatId * card: CardCopyId
+    /// The operator confirms the physical pile's remaining cards, top first,
+    /// after a resume (AV-135).
+    | ConfirmPhysicalPile of pile: PileId * remaining: CardCopyId list
+    /// Launches a versioned scenario into the room, assigning its character
+    /// slots to seats (AV-137).
+    | LaunchScenario of ScenarioRef * assignments: (string * SeatId) list
+    /// A game master reveals a portion of a handout to an audience (AV-142,
+    /// AV-143).
+    | RevealHandoutPortion of HandoutId * portion: string * Audience
+    /// A recipient shares a portion they were given with a wider audience.
+    | ShareHandoutPortion of HandoutId * portion: string * Audience
+    /// A game master updates one part of the shared scene in one action
+    /// (AV-144).
+    | UpdateScene of SceneField * text: string
     /// A game master triggers every draw rule of an occasion (opening deal,
     /// start of encounter, ...). `occurrence` names this occurrence so a
     /// repeated trigger awards nothing twice (AV-107, AV-115).

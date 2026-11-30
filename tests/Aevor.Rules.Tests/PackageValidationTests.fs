@@ -24,6 +24,7 @@ let private sample =
         [ { Id = "personal"
             Label = "Personal"
             Kind = SharedDeck
+            Custody = DigitalCustody
             Entries = [ { Card = CardDefinitionId "steady"; Copies = 2 } ] } ]
       DrawRules =
         [ { Id = "exchange-refill"
@@ -34,9 +35,12 @@ let private sample =
             Shortage = PartialFulfilment
             HandLimit = DrawToCapacity
             DealOrder = OneCardPerRound
+            Uses = None
+            Offer = None
             Visibility = Table } ]
       Settings =
-        { HandLimit = Some 5
+        { Seats = { LateJoin = NoOpeningDeal; Reclaim = RetainHand }
+          HandLimit = Some 5
           PublicHandCounts = true
           PublicDiscardFaces = true
           ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None } } }
@@ -55,6 +59,7 @@ let ``problems name the field and the kind (AV-012)`` () =
                 [ { Id = "personal"
                     Label = "Personal"
                     Kind = SharedDeck
+                    Custody = DigitalCustody
                     Entries = [ { Card = CardDefinitionId "missing"; Copies = 1 } ] } ]
             DrawRules = [ { sample.DrawRules.Head with Source = "nowhere" } ] }
 

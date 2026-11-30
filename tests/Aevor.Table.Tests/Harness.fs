@@ -1,0 +1,135 @@
+/// Drives the decider the way the session host does, in memory: decide against
+/// the folded state, then append the decided events with sequences.
+module Aevor.Table.Tests.Harness
+
+open System
+open Aevor.Contracts
+open Aevor.Rules
+open Aevor.Table
+
+let room = RoomId "room-1"
+let gm = SeatId "gm"
+let ada = SeatId "ada"
+let ben = SeatId "ben"
+let cy = SeatId "cy"
+let at = DateTimeOffset(2026, 11, 30, 20, 0, 0, TimeSpan.Zero)
+
+let private context (events: EventEnvelope list) =
+    let counter = ref 0
+
+    { Now = at
+      Random = RandomSource.deterministic (uint64 events.Length + 11UL)
+      NewId =
+        fun () ->
+            counter.Value <- counter.Value + 1
+            $"id-{events.Length}-{counter.Value}"
+      DiceLimits = DiceRules.defaultLimits }
+
+let envelope issuer command =
+    { CommandId = CommandId(Guid.NewGuid())
+      Room = room
+      Issuer = issuer
+      CredentialGeneration = 1
+      BasedOn = Sequence.zero
+      Command = command }
+
+let append (events: EventEnvelope list) (issuer: SeatId) (cause: CommandId) (decided: Decided list) =
+    let start = Sequence.value (Decider.fold events).Sequence
+
+    events
+    @ (decided
+       |> List.mapi (fun i d ->
+           { Room = room
+             Sequence = Sequence(start + int64 i + 1L)
+             EventId = EventId(Guid.NewGuid())
+             CausedBy = cause
+             Issuer = issuer
+             RecordedAt = at
+             Audience = d.Audience
+             Event = d.Event }))
+
+let private revision name = { Package = PackageId name; Revision = 1 }
+
+let private card id =
+    { Id = CardDefinitionId id; Name = id; CardType = "universal"; Effect = "Placeholder."; Timing = None; Cost = None; Flavor = None }
+
+let private rule id occasion source quantity shortage hand =
+    { Id = id; Occasion = occasion; Source = source; Quantity = quantity; Mandatory = false
+      Shortage = shortage; HandLimit = hand; DealOrder = OneCardPerRound; Uses = None; Offer = None; Visibility = SeatsAndGameMasters Set.empty }
+
+/// One shared card and a player-requested draw from it: the last-draw race.
+let lastCard =
+    { Presets.starter with
+        Revision = revision "last-card"
+        Cards = [ card "only" ]
+        Decks = [ { Id = "shared"; Label = "Shared"; Kind = SharedDeck; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "only"; Copies = 1 } ] } ]
+        DrawRules = [ rule "grab" PlayerRequested "shared" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+/// A two-card personal deck with a recycling player draw and a GM award rule.
+let recycling =
+    { Presets.starter with
+        Revision = revision "recycling"
+        Cards = [ card "a"; card "b" ]
+        Decks = [ { Id = "personal"; Label = "Personal"; Kind = PersonalDeck(SeatId ""); Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "a"; Copies = 1 }; { Card = CardDefinitionId "b"; Copies = 1 } ] } ]
+        DrawRules =
+          [ rule "deal" OpeningDeal "personal" (Fixed 2) PartialFulfilment DrawToCapacity
+            rule "draw" PlayerRequested "personal" (Fixed 1) RecycleDiscards DrawToCapacity
+            rule "bonus" GameMasterAward "personal" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+/// Reaction priority declared: spends before card plays.
+let prioritized =
+    { Presets.starter with
+        Revision = revision "prioritized"
+        Settings = { Presets.starter.Settings with ReactionPolicy = { WhoMayReact = "any-seat"; Priority = Some [ "spend:resolve"; "play-card" ] } } }
+
+/// Hand sizes one, three and four then a refill to three (AV-108).
+let refill =
+    { Presets.starter with
+        Revision = revision "refill"
+        DrawRules = Presets.starter.DrawRules @ [ rule "bonus" GameMasterAward "personal" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+let private known = [ lastCard; recycling; prioritized; refill ]
+
+let private catalog (r: PackageRevision) =
+    known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
+
+/// The full event list after the command, or its refusal.
+let run (events: EventEnvelope list) (issuer: SeatId) (command: RoomCommand) : Result<EventEnvelope list, Refusal> =
+    let state = Decider.fold events
+    let env = envelope issuer command
+
+    Decider.decideWith catalog (context events) state env
+    |> Result.map (append events issuer env.CommandId)
+
+let ok =
+    function
+    | Ok v -> v
+    | Error(r: Refusal) -> failwith $"{r.Code}: {r.Explanation}"
+
+let refusalCode =
+    function
+    | Error(r: Refusal) -> r.Code
+    | Ok _ -> failwith "accepted"
+
+let step events issuer command = run events issuer command |> ok
+
+/// A started room on the starter preset with the given seats claimed.
+let startedOn (revision: PackageRevision) (seats: SeatId list) =
+    let created = step [] gm (CreateRoom("Night one", revision))
+
+    seats
+    |> List.fold (fun events seat -> step events seat (ClaimSeat $"{seat}")) created
+    |> fun events -> step events gm StartSession
+
+let started seats = startedOn Presets.starterRevision seats
+
+let state events = Decider.fold events
+
+/// The events a command added.
+let added (before: EventEnvelope list) (after: EventEnvelope list) = after |> List.skip before.Length
+
+let roll audience =
+    RollDice
+        { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
+          Audience = audience
+          ManualFaces = None }

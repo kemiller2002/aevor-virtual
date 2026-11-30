@@ -9,7 +9,12 @@
   <ItemGroup>
     <Compile Include="DiceRules.fs" />
     <Compile Include="DrawRules.fs" />
+    <Compile Include="ResourceRules.fs" />
+    <Compile Include="ReactionRules.fs" />
     <Compile Include="PackageValidation.fs" />
+    <Compile Include="Decks.fs" />
+    <Compile Include="Presets.fs" />
+    <Compile Include="Fixtures.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
