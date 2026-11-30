@@ -9,6 +9,8 @@
   <ItemGroup>
     <Compile Include="DiceRules.fs" />
     <Compile Include="DrawRules.fs" />
+    <Compile Include="ResourceRules.fs" />
+    <Compile Include="ReactionRules.fs" />
     <Compile Include="PackageValidation.fs" />
   </ItemGroup>
   <ItemGroup>
