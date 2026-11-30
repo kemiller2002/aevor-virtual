@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "aevor-virtual",
-  "nextSeq": 15,
+  "nextSeq": 16,
   "items": [
     {
       "id": "WI-0001",
@@ -346,6 +346,27 @@
       "attachments": [],
       "createdAt": "2026-11-30T23:21:58.300Z",
       "updatedAt": "2026-11-30T23:22:16Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0015",
+      "title": "contract: session host, codec, rejection receipts and receipt issuer (needed by WI-0006)",
+      "description": null,
+      "tags": [],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-30T23:28:06Z",
+      "updatedAt": "2026-11-30T23:28:50Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- The HTTP host of the session (EQ-087, DF-AEVOR-2026-0010): a minimal
+       ASP.NET Core application that composes the session pipeline, the
+       PostgreSQL store and seat credentials, and exposes commands, catch-up,
+       outcomes and snapshots. It holds no gameplay logic. -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Server</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Session/Aevor.Session.fsproj" />
+    <ProjectReference Include="../Aevor.Persistence/Aevor.Persistence.fsproj" />
+  </ItemGroup>
+</Project>

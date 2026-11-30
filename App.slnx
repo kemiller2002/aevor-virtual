@@ -5,12 +5,14 @@
     <Project Path="src/Aevor.Table/Aevor.Table.fsproj" />
     <Project Path="src/Aevor.Session/Aevor.Session.fsproj" />
     <Project Path="src/Aevor.Persistence/Aevor.Persistence.fsproj" />
+    <Project Path="src/Aevor.Server/Aevor.Server.fsproj" />
     <Project Path="src/engine/App.Engine.fsproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Aevor.Rules.Tests/Aevor.Rules.Tests.fsproj" />
     <Project Path="tests/Aevor.Table.Tests/Aevor.Table.Tests.fsproj" />
     <Project Path="tests/Aevor.Session.Tests/Aevor.Session.Tests.fsproj" />
+    <Project Path="tests/Aevor.Persistence.Tests/Aevor.Persistence.Tests.fsproj" />
     <Project Path="tests/Aevor.Foundation.Tests/Aevor.Foundation.Tests.fsproj" />
     <Project Path="tests/App.Engine.Tests/App.Engine.Tests.fsproj" />
   </Folder>
