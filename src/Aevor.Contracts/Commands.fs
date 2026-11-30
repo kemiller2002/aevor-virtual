@@ -37,6 +37,13 @@ type RoomCommand =
     | DiscardCard of CardCopyId
     | RevealEncounterCard of PileId
     | KeepOffered of OfferId * keep: CardCopyId list
+    /// A game master triggers every draw rule of an occasion (opening deal,
+    /// start of encounter, ...). `occurrence` names this occurrence so a
+    /// repeated trigger awards nothing twice (AV-107, AV-115).
+    | TriggerDraws of occasion: DrawOccasion * occurrence: string
+    /// A game master awards cards under a rule to one seat (AV-107). `award`
+    /// is the unique award id (AV-115).
+    | AwardCards of award: string * rule: string * recipient: SeatId * count: int
     // Reactions (Ordo model `reaction-window`)
     | OpenReactionWindow of subject: RollId
     | SubmitReaction of ReactionWindowId * ReactionIntent
@@ -47,6 +54,7 @@ type RoomCommand =
     | StartEncounter of name: string
     | AdvanceExchange of EncounterId
     | EndEncounter of EncounterId * outcome: string
+    | AddCharacter of name: string * owner: SeatId option
     | AdjustResource of entity: EntityId * resource: string * delta: int
     | RecordRuling of text: string
     | CorrectEvent of EventId * explanation: string
