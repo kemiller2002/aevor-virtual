@@ -3,7 +3,7 @@
 | ID | Work | Status | Tags | Priority |
 |---|---|---|---|---|
 | ROS-INSTALL-3-26-0 | ROS-INSTALL-3-26-0 | complete |  |  |
-| WI-0001 | EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI | active |  | high |
+| WI-0001 | EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI | complete |  | high |
 | WI-0002 | EQ-085 Rules engine and rules packages: pilot (P) requirements | ready | eq-085, package-a, stage-p, implementation-package | high |
 | WI-0003 | EQ-085 Rules engine and rules packages: experiments and campaign (E, C) requirements | captured | eq-085, package-a, stage-ec, implementation-package | medium |
 | WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | ready | eq-086, package-a, stage-p, implementation-package | high |
