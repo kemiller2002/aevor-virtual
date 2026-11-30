@@ -1,0 +1,6 @@
+{
+  "Contract": "dokimos.store",
+  "Immutability": "Files are created once and never replaced. A different snapshot or provenance record under an existing identity is rejected.",
+  "Layout": "snapshots/<sha256(snapshot-id)[0..24]>.json; baselines/<name>/<accepted-at>.json; provenance/<sha256(test-id)[0..24]>/<sha256(evidence-id)[0..24]>.json",
+  "SchemaVersion": "1.1.0"
+}
