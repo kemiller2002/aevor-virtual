@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-11-30T23:32:00Z",
+  "updatedAt": "2026-11-30T23:54:55Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -185,10 +185,35 @@
     {
       "id": "WI-0006",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-11-30T23:19:17Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Session/Pipeline.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Persistence/PostgresEventStore.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/engine/ClientSync.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/MultiClientTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/PipelineTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-30T23:54:55Z",
       "telemetryExecutionIds": [
         "EXE-20261130T231917871Z-e6a6790f"
       ],
@@ -211,7 +236,9 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-11-30T23:54:55Z",
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     }
   ]
 }
