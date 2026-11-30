@@ -3,6 +3,9 @@ namespace Aevor.Server
 open System
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Hosting
+open Microsoft.AspNetCore.Http
+open Microsoft.Extensions.Logging
+open System.Threading.Tasks
 open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.Hosting
 open Npgsql
@@ -19,6 +22,25 @@ module Application =
         |> ignore
 
         let app = builder.Build()
+
+        // Programming defects stay fail-loud (Aegis re-raises them), but the
+        // exception's message never reaches the device or the log: it can hold
+        // private gameplay content (AV-061, AV-078). Only its type is logged.
+        let logger = app.Logger
+
+        app.Use(fun (ctx: HttpContext) (next: RequestDelegate) ->
+            task {
+                try
+                    do! next.Invoke ctx
+                with ex ->
+                    logger.LogError("Unhandled {Type} on {Method} {Route}", ex.GetType().FullName, ctx.Request.Method, ctx.Request.Path.Value)
+
+                    if not ctx.Response.HasStarted then
+                        do! Http.problem ctx 500 Faults.Unexpected "Something went wrong at the table host. Your committed actions are safe."
+            }
+            :> Task)
+        |> ignore
+
         Endpoints.map host app
         app
 
