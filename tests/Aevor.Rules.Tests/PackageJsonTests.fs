@@ -1,0 +1,89 @@
+module Aevor.Rules.Tests.PackageJsonTests
+
+open System.IO
+open Xunit
+open Aevor.Contracts
+open Aevor.Rules
+
+let private root =
+    let rec up (dir: DirectoryInfo) =
+        if File.Exists(Path.Combine(dir.FullName, "App.slnx")) then dir.FullName else up dir.Parent
+
+    up (DirectoryInfo(System.AppContext.BaseDirectory))
+
+let private read name = File.ReadAllText(Path.Combine(root, "packages", name))
+
+let private parsed json =
+    match PackageJson.parse json with
+    | Ok p -> p
+    | Error e -> failwith e
+
+[<Fact>]
+let ``the preset round-trips through JSON unchanged (AV-010)`` () =
+    Assert.Equal(Presets.starter, parsed (PackageJson.write Presets.starter))
+
+[<Fact>]
+let ``packages/aevor-starter.r1.json is the engine's own preset byte for byte (AV-009)`` () =
+    Assert.Equal(PackageJson.write Presets.starter, read "aevor-starter.r1.json")
+    Assert.Equal(Presets.starter, parsed (read "aevor-starter.r1.json"))
+
+[<Fact>]
+let ``the requirements examples load as a valid package and drive the planner`` () =
+    let package = parsed (read "requirements-examples.r1.json")
+    Assert.Equal(Fixtures.examplePackage, package)
+    Assert.Empty(PackageValidation.validate package)
+    let refill = package.DrawRules |> List.find (fun r -> r.Id = "refill")
+    let cards = [ for i in 1..9 -> CardCopyId $"c{i}" ]
+    let plan = DrawRules.plan (RandomSource.deterministic 1UL) refill (Some 5) cards [] [ for s, h in [ "a", 1; "b", 3; "c", 4 ] -> { Seat = SeatId s; Hand = h } : DrawRules.Recipient ]
+    Assert.Equal<int list>([ 2; 0; 0 ], plan.Allocations |> List.map (fun a -> a.Cards.Length))
+
+[<Fact>]
+let ``the optional reward example keeps its offer policy`` () =
+    let package = parsed (read "requirements-examples.r1.json")
+    let reward = package.DrawRules |> List.find (fun r -> r.Id = "reward")
+    Assert.Equal(Some { Keep = 1; Remainder = BottomOfSource }, reward.Offer)
+    Assert.Equal(Fixed 3, reward.Quantity)
+
+[<Fact>]
+let ``every optional field round-trips`` () =
+    let package =
+        { Presets.starter with
+            BasedOn = Some { Package = PackageId "base"; Revision = 1 }
+            DicePresets = [ { Id = "x"; Label = "X"; Expression = { Groups = [ { Count = 2; Sides = 8 } ]; Modifier = -1; Operation = Some "keep" } } ]
+            Cards = [ { (Presets.starter.Cards.Head) with Timing = Some "after"; Cost = Some "1"; Flavor = Some "f" } ]
+            Decks = [ { Id = "n"; Label = "N"; Kind = NamedPile "pile"; Custody = PhysicalCustody; Entries = [] } ]
+            DrawRules =
+              [ { Presets.starter.DrawRules.Head with
+                    Uses = Some { Limit = 2; Scope = PerEncounter; CountZeroDraws = true }
+                    Offer = Some { Keep = 2; Remainder = TopOfSource }
+                    Visibility = Seats(set [ SeatId "a"; SeatId "b" ]) } ]
+            Settings =
+              { Seats = { LateJoin = NoOpeningDeal; Reclaim = RedealOpening }
+                HandLimit = None
+                PublicHandCounts = false
+                PublicDiscardFaces = false
+                ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] } } }
+
+    Assert.Equal(package, parsed (PackageJson.write package))
+
+[<Fact>]
+let ``an empty declared priority differs from none`` () =
+    let with' p = { Presets.starter with Settings = { Presets.starter.Settings with ReactionPolicy = { WhoMayReact = "any-seat"; Priority = p } } }
+    Assert.Equal(with' (Some []), parsed (PackageJson.write (with' (Some []))))
+    Assert.Equal(with' None, parsed (PackageJson.write (with' None)))
+
+[<Fact>]
+let ``bad input is an error naming the field, never an exception (AV-012)`` () =
+    let json = read "aevor-starter.r1.json"
+    let expectError (changed: string) (fragment: string) =
+        match PackageJson.parse changed with
+        | Error e -> Assert.Contains(fragment, e)
+        | Ok _ -> failwith "accepted"
+
+    expectError "{ not json" "not valid JSON"
+    expectError "{}" "is missing"
+    expectError (json.Replace("\"occasion\": \"openingDeal\"", "\"occasion\": \"whenever\"")) "drawRules[0].occasion"
+    expectError (json.Replace("\"minimum\": 0", "\"minimum\": \"zero\"")) "resources[0].minimum"
+    expectError (json.Replace("\"custody\": \"digital\"", "\"custody\": \"magic\"")) "custody"
+    expectError (json.Replace("\"name\": \"Aevor starter (provisional)\"", "\"name\": 5")) "$.name"
+    expectError "[]" "wrong kind"
