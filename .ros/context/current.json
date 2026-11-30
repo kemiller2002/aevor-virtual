@@ -191,7 +191,27 @@
       "updatedAt": "2026-11-30T23:19:17Z",
       "telemetryExecutionIds": [
         "EXE-20261130T231917871Z-e6a6790f"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "0c50150faec85fff73cf1733",
+        "recordedAt": "2026-11-30T23:51:56Z",
+        "executionId": "EXE-20261130T231917871Z-e6a6790f",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-session",
+        "commit": "3ba9cabd6972066c737f97631bcbd8fee496942a",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-session",
+        "remoteCommit": "3ba9cabd6972066c737f97631bcbd8fee496942a",
+        "summary": "Server host, PostgreSQL store, credentials, checkpoints, backup, ClientSync and tests pushed",
+        "nextAction": "Open draft PR, watch CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
