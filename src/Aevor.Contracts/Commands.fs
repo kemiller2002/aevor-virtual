@@ -30,6 +30,8 @@ type RoomCommand =
     // Dice
     | RollDice of RollRequest
     | RevealRoll of RollId * Audience
+    /// A new roll linked to the roll it replaces; both stay visible (AV-022).
+    | Reroll of original: RollId * RollRequest
     // Cards (Ordo model `card-copy`)
     | Shuffle of PileId
     | DrawCards of rule: string option * source: PileId * count: int
