@@ -261,6 +261,27 @@ module Project =
           text "joinRoomName" (model.Facts.RoomName |> Option.defaultValue "this table")
           flag "admissionClosedJoin" (not model.Facts.AdmissionOpen) ]
 
+    /// What a sample player with no cards of their own is sent, by the same
+    /// visibility check every player's projection goes through (AV-139). It
+    /// needs no real participant, and it adds no seat to the table.
+    let private preview (model: Model) =
+        let sample = SeatId "sample-player"
+
+        let events =
+            match model.Server with
+            | Some server when model.Draft.Preview ->
+                (Scripted.catchUp server { Seat = sample; Roles = Set.singleton Player } (Cursor.start server.Room)).Events
+            | _ -> []
+
+        let facts = Facts.ofEvents sample events
+
+        [ flag "previewOpen" model.Draft.Preview
+          text "previewHidden" (if facts.Hidden = 0 then "Nothing is being withheld from this player yet." else $"{facts.Hidden} events are withheld from players and arrive only as a position in the sequence.")
+          text "previewRolls" $"{facts.Rolls.Length} dice results visible to this player."
+          items
+              "previewHistory"
+              (facts.History |> List.truncate 8 |> List.map (fun l -> [ "key", Text(string l.Sequence); "text", Text l.Text ])) ]
+
     let view (model: Model) : ViewState =
         chrome model
         @ screens model
@@ -268,6 +289,7 @@ module Project =
         @ encounter model
         @ inspection model
         @ controls model
+        @ preview model
         @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)
             flag "emptyHand" model.Facts.Hand.IsEmpty
             items "hand" (cardRows model)

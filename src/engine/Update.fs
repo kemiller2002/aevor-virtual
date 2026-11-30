@@ -268,6 +268,7 @@ module Update =
             | None -> model, []
         | "pauseSession" -> fact "Pause the session" PauseSession
         | "resumeSession" -> fact "Resume the session" ResumeSession
+        | "togglePreview" -> { model with Draft = { model.Draft with Preview = not model.Draft.Preview } }, []
         | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
         | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []
         | "confirmEndSession" ->

@@ -283,6 +283,21 @@
       <!-- Game master groups, kept apart from the encounter: seats, then the session (AV-089). -->
       <template data-if="isGm">
         <div class="aevor-groups">
+        <section class="aevor-section" id="group-preview" aria-labelledby="h-preview">
+          <header><h2 id="h-preview">Player preview</h2></header>
+          <p class="aevor-hint">See the table as a sample player does: the same visibility rules, no private cards, and no one needs to have joined.</p>
+          <button type="button" class="aevor-button" id="toggle-preview" data-event="togglePreview" data-bind-aria-expanded="previewOpen">Show or hide the player preview</button>
+          <template data-if="previewOpen">
+            <div class="aevor-field" id="preview-body">
+              <p data-text="previewRolls"></p>
+              <p data-text="previewHidden"></p>
+              <ul class="aevor-list" aria-label="What the sample player is told">
+                <template data-each="previewHistory" data-key="key"><li data-text="text"></li></template>
+              </ul>
+            </div>
+          </template>
+        </section>
+
         <section class="aevor-section aevor-section--seats" id="group-seats" aria-labelledby="h-seats">
           <header><h2 id="h-seats">Seats</h2></header>
           <ul class="aevor-list" aria-label="Seats at the table">

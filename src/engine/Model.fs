@@ -39,7 +39,9 @@ type Draft =
       AudienceChoice: string
       Inspected: CardCopyId option
       Ruling: string
-      ConfirmingEnd: bool }
+      ConfirmingEnd: bool
+      /// The GM's preview of a sample player's screen is open (AV-139).
+      Preview: bool }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -84,7 +86,8 @@ module Model =
           AudienceChoice = "public"
           Inspected = None
           Ruling = ""
-          ConfirmingEnd = false }
+          ConfirmingEnd = false
+          Preview = false }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page

@@ -158,3 +158,17 @@ test("empty states explain themselves (AV-057)", async ({ page }) => {
   await expect(page.getByText("No encounter is running.")).toBeVisible();
   await expect(page.getByText("No dice have been rolled yet.")).toBeVisible();
 });
+
+test("the GM previews a sample player's screen before anyone joins, under the same visibility (AV-139)", async ({ page }) => {
+  await createRoom(page);
+  await page.getByRole("button", { name: "Show or hide the player preview" }).click();
+  const preview = page.locator("#preview-body");
+  await expect(preview).toContainText("0 dice results visible to this player.");
+  await page.getByLabel("GM only").check();
+  await page.getByRole("button", { name: "Roll", exact: true }).click();
+  // The GM sees the roll; the sample player is told only that something is withheld.
+  await expect(page.locator("#section-rolls li")).toHaveCount(1);
+  await expect(preview).toContainText("0 dice results visible to this player.");
+  await expect(preview).toContainText("1 events are withheld from players");
+  await expect(preview).not.toContainText("rolled");
+});
