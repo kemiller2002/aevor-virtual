@@ -9,13 +9,12 @@ open Aevor.Contracts
 [<RequireQualifiedAccess>]
 module Projection =
     let project (viewer: Viewer) (envelope: EventEnvelope) : ProjectedEvent =
+        let visible = Audience.admits viewer envelope.Audience
+
         { Sequence = envelope.Sequence
           CausedBy = envelope.CausedBy
-          Event =
-            if Audience.admits viewer envelope.Audience then
-                Some envelope.Event
-            else
-                None }
+          Event = if visible then Some envelope.Event else None
+          Audience = if visible then Some envelope.Audience else None }
 
     /// Catch-up from a cursor (AV-045, AV-048, AV-127).
     let catchUp (viewer: Viewer) (cursor: Cursor) (limit: int) (events: EventEnvelope list) : CatchUpResponse =

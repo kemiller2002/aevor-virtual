@@ -33,6 +33,7 @@ let private sample =
             Mandatory = true
             Shortage = PartialFulfilment
             HandLimit = DrawToCapacity
+            DealOrder = OneCardPerRound
             Visibility = Table } ]
       Settings =
         { HandLimit = Some 5

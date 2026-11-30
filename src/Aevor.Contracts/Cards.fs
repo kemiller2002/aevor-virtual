@@ -53,3 +53,10 @@ type CardDefinition =
 type CardView =
     | Face of CardCopyId * CardDefinitionId
     | Back of PileId
+
+/// One pile and its copies in order, top first. `DecksPrepared` carries these
+/// so the deck order is part of the durable event history and a fold rebuilds
+/// it exactly (AV-026, AV-121). Always `ServerOnly`.
+type PileSetup =
+    { Pile: Pile
+      Order: CardCopy list }
