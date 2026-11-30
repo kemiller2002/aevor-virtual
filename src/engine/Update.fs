@@ -1,0 +1,336 @@
+namespace Aevor.Engine
+
+open Aevor.Contracts
+open Limen.Routing
+open Aevor.Engine.Protocol
+
+/// One kernel message in, the model and the requests it asks of the browser
+/// out. Pure: the browser performs the effects and reports their outcomes.
+[<RequireQualifiedAccess>]
+module Update =
+    type Step = Model * Request list
+
+    let private pageLocation (page: PageAddress) : PageLocation =
+        { Origin = page.Origin; Path = page.Path; Query = ""; Hash = "" }
+
+    let private routed (fragment: string) =
+        Location.ofBrowser Routes.mode ({ Origin = ""; Path = ""; Query = ""; Hash = fragment }: PageLocation)
+
+    let private move (model: Model) (effect: NavigationEffect option) : Step =
+        match effect with
+        | None -> model, []
+        | Some(NavigationEffect.Push location) ->
+            let model, id = Model.mint "nav" model
+            model, [ Push(id, model.Page.Path + Location.href Routes.mode location) ]
+        | Some(NavigationEffect.Replace location) ->
+            let model, id = Model.mint "nav" model
+            model, [ Replace(id, model.Page.Path + Location.href Routes.mode location) ]
+
+    let private persist (model: Model) : Step =
+        let model, id = Model.mint "prefs-set" model
+        model, [ StorageSet(id, Model.prefsKey, Model.encodePrefs model.Prefs) ]
+
+    /// Enters the room a place names: a rehearsal table opens for any room id
+    /// until the server supplies real ones.
+    let private ensureRoom (model: Model) (room: RoomId) =
+        match model.Server with
+        | Some s when s.Room = room -> model
+        | _ ->
+            let server = Scripted.create room "Rehearsal table" "Marlowe"
+            let sync = ClientSync.start room
+
+            Play.deliver
+                { model with
+                    Server = Some server
+                    Seat = None
+                    Sync = { sync with Connected = true }
+                    Facts = Facts.empty
+                    Standing = Quiet
+                    LastCommand = None
+                    Announced = 0L
+                    Problem = "" }
+
+    let rec private settle (model: Model) : Step =
+        match model.Place with
+        | Ok(Join room) ->
+            let model = ensureRoom model room
+
+            if model.Seat.IsSome then
+                match Routes.refine model.Routing model.Router (Room room) with
+                | Ok(router, effect) -> move { model with Router = router; Place = Ok(Room room) } effect
+                | Error _ -> model, []
+            else
+                model, []
+        | Ok(Room room) ->
+            let model = ensureRoom model room
+
+            if model.Seat.IsSome then
+                model, []
+            else
+                match Routes.refine model.Routing model.Router (Join room) with
+                | Ok(router, effect) -> move { model with Router = router; Place = Ok(Join room) } effect
+                | Error _ -> model, []
+        | _ -> model, []
+
+    /// A deep link or Back/Forward: adopted, never pushed.
+    let private adopt (model: Model) (fragment: string) : Step =
+        let router, place, effect = Routes.adopt model.Routing model.Router (routed fragment)
+        let model, requests = move { model with Router = router; Place = place } effect
+        let model, more = settle model
+        model, requests @ more
+
+    let private go (place: Place) (model: Model) : Step =
+        match Routes.navigate model.Routing model.Router place with
+        | Ok(router, effect) ->
+            let model, requests = move { model with Router = router; Place = Ok place; Problem = "" } effect
+            let model, more = settle model
+            model, requests @ more
+        | Error _ -> { model with Problem = "That address could not be built." }, []
+
+    let private editDraft (change: Draft -> Draft) (model: Model) : Step = { model with Draft = change model.Draft }, []
+
+    let private trim (text: string) = text.Trim()
+
+    // -- Actions -------------------------------------------------------------
+
+    let private createRoom (model: Model) : Step =
+        let name, gm = trim model.Draft.SessionName, trim model.Draft.GmName
+
+        if name = "" then { model with Problem = "Name the session before creating the room." }, []
+        elif gm = "" then { model with Problem = "Choose the display name the table will see for you." }, []
+        else
+            let model, id = Model.mint "table" model
+            let room = RoomId id
+            let server = Scripted.create room name gm
+            let sync = ClientSync.start room
+
+            let seated =
+                Play.deliver
+                    { model with
+                        Server = Some server
+                        Seat = Some Scripted.gameMasterSeat
+                        Sync = { sync with Connected = true }
+                        Announced = 0L
+                        Problem = ""
+                        LinkNote = ""
+                        LinkText = ""
+                        Standing = Settled "Room created." }
+
+            let withNote = { seated with Standing = Settled "Room created. Copy the join link to invite players." }
+            let withNote, stored = (let m, i = Model.mint "room-set" withNote in m, [ StorageSet(i, Model.roomKey room, name) ])
+            let moved, requests = go (Room room) withNote
+            moved, stored @ requests
+
+    let private claimSeat (model: Model) : Step =
+        let name = trim model.Draft.JoinName
+
+        if name = "" then
+            { model with Problem = "Choose a display name to take a seat." }, []
+        else
+            let after = Play.submit "Taking a seat" (ClaimSeat name) { model with Problem = "" }
+
+            match after.Seat, after.Sync.Submissions |> Map.toList |> List.tryPick (function | _, Refused r -> Some r | _ -> None) with
+            | Some _, _ ->
+                let room = after.Sync.Cursor.Room
+                let m, id = Model.mint "room-set" after
+                let moved, requests = go (Room room) m
+                moved, StorageSet(id, Model.roomKey room, after.Facts.RoomName |> Option.defaultValue "") :: requests
+            | None, Some rejection -> { after with Problem = rejection.Explanation }, []
+            | None, None -> after, []
+
+    let private copyLink (model: Model) : Step =
+        match model.Place, model.Router.Current with
+        | Ok(Room room), _
+        | Ok(Join room), _ ->
+            match Routes.format model.Routing (Join room) with
+            | Ok location ->
+                let link = Routes.share (pageLocation model.Page) location
+                let model, id = Model.mint "copy" model
+                { model with LinkText = link; LinkNote = "Copying the join link…" }, [ Copy(id, link) ]
+            | Error _ -> { model with LinkNote = "The join link could not be built." }, []
+        | _ -> model, []
+
+    let private guarded (model: Model) (label: string) (command: RoomCommand) : Step =
+        match Play.blocked model with
+        | Some reason -> { model with Standing = Declined reason }, []
+        | None -> Play.submit label command model, []
+
+    let private audienceOf (model: Model) =
+        match model.Draft.AudienceChoice, model.Seat with
+        | "gm", _ -> GameMasters
+        | "me", Some seat -> Seats(Set.singleton seat)
+        | _ -> Table
+
+    let private rollRequest (model: Model) =
+        let preset = Catalogue.tryPreset model.Draft.Preset |> Option.defaultValue Catalogue.presets.Head
+        preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None }
+
+    let private deckOf (model: Model) =
+        match model.Seat with
+        | Some(SeatId seat) -> PileId $"deck-{seat}"
+        | None -> PileId "deck-none"
+
+    let private others (model: Model) (action: (Scripted -> SeatId -> CommandEnvelope) option) : Step =
+        match model.Server with
+        | None -> model, []
+        | Some server ->
+            let ada, guestId =
+                match model.Rehearsal.Guest with
+                | Some seat -> server, seat
+                | None -> Scripted.guest server "Ada" (CommandId(System.Guid(900, 1s, 1s, Array.zeroCreate 8)))
+
+            let served =
+                match action with
+                | Some make -> Scripted.submit ada (make ada guestId) |> fst
+                | None -> ada
+
+            let next = { model with Server = Some served; Rehearsal = { model.Rehearsal with Guest = Some guestId } }
+            (if next.Sync.Connected then Play.deliver next else next), []
+
+    let private guestCommand (command: RoomCommand) (server: Scripted) (seat: SeatId) =
+        { CommandId = CommandId(System.Guid(1000 + server.Log.Length, 2s, 2s, Array.zeroCreate 8))
+          Room = server.Room
+          Issuer = seat
+          CredentialGeneration = 0
+          BasedOn = Sequence.zero
+          Command = command }
+
+    let private encounterId (model: Model) = model.Facts.Encounter |> Option.map _.Id
+
+    // -- Events --------------------------------------------------------------
+
+    let private ui (model: Model) (name: string) (key: string option) (value: string) (isChecked: bool option) : Step =
+        let ruling = model.Draft
+        let fact label cmd = guarded model label cmd
+
+        match name with
+        | "sessionName" -> editDraft (fun d -> { d with SessionName = value }) model
+        | "gmName" -> editDraft (fun d -> { d with GmName = value }) model
+        | "joinName" -> editDraft (fun d -> { d with JoinName = value }) model
+        | "joinCode" -> editDraft (fun d -> { d with JoinCode = value }) model
+        | "rulingText" -> editDraft (fun d -> { d with Ruling = value }) model
+        | "createRoom" -> createRoom model
+        | "claimSeat" -> claimSeat model
+        | "openJoin" ->
+            if trim ruling.JoinCode = "" then { model with Problem = "Enter the room code from your invitation." }, []
+            else go (Join(RoomId(trim ruling.JoinCode))) model
+        | "copyLink" -> copyLink model
+        | "selectPreset" -> editDraft (fun d -> { d with Preset = value }) model
+        | "selectAudience" -> editDraft (fun d -> { d with AudienceChoice = value }) model
+        | "rollDice" ->
+            let preset, request = rollRequest model
+            fact $"Roll {preset.Label}" (RollDice request)
+        | "rerollLast" ->
+            match model.Seat |> Option.bind (fun me -> model.Facts.Rolls |> List.tryFind (fun r -> r.Issuer = Some me && not r.Superseded)) with
+            | Some last -> fact "Reroll" (Reroll(last.Result.Roll, { Expression = last.Result.Expression; Audience = last.Audience; ManualFaces = None }))
+            | None -> model, []
+        | "drawCard" -> fact "Draw a card" (DrawCards(None, deckOf model, 1))
+        | "inspectCard" ->
+            let chosen = key |> Option.map CardCopyId
+
+            if model.Draft.Inspected = chosen then
+                Play.releaseHeld { model with Draft = { model.Draft with Inspected = None } }, []
+            else
+                { model with Draft = { model.Draft with Inspected = chosen } }, []
+        | "closeInspect" -> Play.releaseHeld { model with Draft = { model.Draft with Inspected = None } }, []
+        | "playCard" ->
+            match model.Draft.Inspected with
+            | Some card ->
+                let sent, requests = fact "Play a card" (PlayCard card)
+                Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }, requests
+            | None -> model, []
+        | "discardCard" ->
+            match model.Draft.Inspected with
+            | Some card ->
+                let sent, requests = fact "Discard a card" (DiscardCard card)
+                Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }, requests
+            | None -> model, []
+        | "startEncounter" -> fact "Start the encounter" (StartEncounter "The Collapsing Gallery")
+        | "revealEncounterCard" -> fact "Reveal the encounter card" (RevealEncounterCard(PileId "encounter-deck"))
+        | "advanceExchange" ->
+            match encounterId model with
+            | Some id -> fact "Advance the exchange" (AdvanceExchange id)
+            | None -> model, []
+        | "endEncounter" ->
+            match encounterId model with
+            | Some id -> fact "End the encounter" (EndEncounter(id, "Resolved"))
+            | None -> model, []
+        | "recordRuling" ->
+            if trim ruling.Ruling = "" then model, []
+            else
+                let sent, requests = fact "Record a ruling" (RecordRuling(trim ruling.Ruling))
+                { sent with Draft = { sent.Draft with Ruling = "" } }, requests
+        | "closeAdmission" -> fact "Close admission" CloseAdmission
+        | "reopenAdmission" -> fact "Reopen admission" ReopenAdmission
+        | "removeSeat" ->
+            match key with
+            | Some seat -> fact "Remove a seat" (RemoveSeat(SeatId seat))
+            | None -> model, []
+        | "pauseSession" -> fact "Pause the session" PauseSession
+        | "resumeSession" -> fact "Resume the session" ResumeSession
+        | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
+        | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []
+        | "confirmEndSession" ->
+            let sent, requests = fact "End the session" EndSession
+            { sent with Draft = { sent.Draft with ConfirmingEnd = false } }, requests
+        // This participant's own presentation (AV-097, AV-100, AV-056).
+        | "themeChoice" ->
+            let theme =
+                match value with
+                | "light" -> Light
+                | "dark" -> Dark
+                | "high" -> HighContrast
+                | _ -> FollowSystem
+
+            persist { model with Prefs = { model.Prefs with Theme = theme } }
+        | "motionChoice" -> persist { model with Prefs = { model.Prefs with ReduceMotion = defaultArg isChecked false } }
+        | "muteChoice" ->
+            let muted = defaultArg isChecked false
+            persist { model with Prefs = { model.Prefs with Muted = muted }; Announcement = "" }
+        // The rehearsal table's controls.
+        | "rehearseHold" -> { model with Rehearsal = { model.Rehearsal with Hold = true } }, []
+        | "rehearseRelease" -> Play.release model, []
+        | "rehearseDrop" -> Play.drop model, []
+        | "rehearseReconnect" -> Play.reconnect model, []
+        | "rehearseRefuseNext" -> { model with Server = model.Server |> Option.map (fun s -> { s with RefuseNext = true }) }, []
+        | "rehearseJoin" -> others model None
+        | "rehearseOtherRolls" ->
+            others model (Some(fun s seat -> guestCommand (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None }) s seat))
+        | "rehearseOtherDraws" ->
+            others
+                model
+                (Some(fun s seat ->
+                    let (SeatId id) = seat
+                    guestCommand (DrawCards(None, PileId $"deck-{id}", 1)) s seat))
+        | _ -> invalidOp $"Unknown event name: {name}"
+
+    let private started (model: Model) =
+        let model, id = Model.mint "prefs-get" model
+        model, [ StorageGet(id, Model.prefsKey) ]
+
+    let step (model: Model option) (inbound: Inbound) : Step =
+        match inbound with
+        | Initialize(_, _, page, _) ->
+            match Routes.define () with
+            | Ok routing ->
+                let first = Model.initial routing page
+                let started, requests = started first
+                let adopted, more = adopt started page.Hash
+                adopted, requests @ more
+            | Error problems -> invalidOp $"The route table is invalid: %A{problems}"
+        | other ->
+            match model with
+            | None -> invalidOp "A message arrived before Initialize."
+            | Some model ->
+                match other with
+                | Event(name, key, value, isChecked) -> ui model name key (defaultArg value "") isChecked
+                | LocationChanged hash -> adopt model hash
+                | NavigationResult(_, NavigationFailed _) -> { model with Problem = "The browser could not move to that address." }, []
+                | NavigationResult _ -> model, []
+                | ClipboardResult(_, copied) ->
+                    { model with
+                        LinkNote = if copied then "Join link copied." else "Your browser would not copy the link. Select it below and copy it by hand." },
+                    []
+                | StorageResult(id, StorageValue(Some text)) when id.StartsWith "prefs-get" -> { model with Prefs = Model.decodePrefs text }, []
+                | StorageResult _ -> model, []
+                | Initialize _ -> model, []

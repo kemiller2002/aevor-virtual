@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "id": "aevor",
+  "identity": {
+    "name": "Aevor Virtual",
+    "shortName": "Aevor"
+  },
+  "presentation": {
+    "fontFamily": {
+      "display": ["Playfair Display", "Didot", "Bodoni MT", "Iowan Old Style", "Baskerville", "Times New Roman", "serif"],
+      "sans": ["Source Sans 3", "Segoe UI", "Helvetica Neue", "Arial", "ui-sans-serif", "sans-serif"],
+      "mono": ["SFMono-Regular", "Consolas", "Liberation Mono", "monospace"]
+    },
+    "radius": {
+      "small": "0.125rem",
+      "medium": "0.25rem",
+      "pill": "999px"
+    }
+  },
+  "themes": {
+    "light": {
+      "color": {
+        "text": {"primary": "#25221e", "heading": "#25221e", "secondary": "#514b42", "on-secondary-surface": "#25221e", "inverse": "#f3eee4", "muted": "#514b42"},
+        "surface": {"primary": "#f3eee4", "secondary": "#e9e2d4", "inverse": "#2a2825", "inverse-secondary": "#3a3631", "elevated": "#fbf8f1"},
+        "accent": {"primary": "#7f4f12", "secondary": "#4a4f52", "hover": "#6a3f0c"},
+        "status": {"success": "#2f5e2a", "warning": "#7a4b00", "danger": "#9a2b1f", "info": "#1d4f86"},
+        "border": {"subtle": "#cfc6b4", "functional": "#6b6458"},
+        "focus": {"ring": "#0b5cad", "gap": "#f3eee4"},
+        "control": {"track": "#6b6458", "thumb": "#fbf8f1", "active": "#7f4f12"}
+      }
+    },
+    "dark": {
+      "color": {
+        "text": {"primary": "#efe9dc", "heading": "#efe9dc", "secondary": "#c2baa9", "on-secondary-surface": "#efe9dc", "inverse": "#1c1b19", "muted": "#c2baa9"},
+        "surface": {"primary": "#1c1b19", "secondary": "#262421", "inverse": "#efe9dc", "inverse-secondary": "#d8d0bf", "elevated": "#2d2a27"},
+        "accent": {"primary": "#d9a65c", "secondary": "#9fb0b8", "hover": "#e8bf82"},
+        "status": {"success": "#8cc58a", "warning": "#e0b04e", "danger": "#f0a094", "info": "#8ec1f1"},
+        "border": {"subtle": "#47433d", "functional": "#9a9283"},
+        "focus": {"ring": "#7fb8f2", "gap": "#1c1b19"},
+        "control": {"track": "#9a9283", "thumb": "#1c1b19", "active": "#d9a65c"}
+      }
+    }
+  },
+  "terms": {}
+}
