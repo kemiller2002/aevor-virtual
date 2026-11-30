@@ -8,7 +8,7 @@ open Aevor.Contracts
 [<RequireQualifiedAccess>]
 module ReactionRules =
     /// Who a package may allow to react (`ReactionPolicy.WhoMayReact`).
-    let knownWhoMayReact = set [ "all-seats"; "involved-seats"; "game-masters" ]
+    let knownWhoMayReact = set [ "any-seat"; "involved-seats"; "game-masters" ]
 
     /// The class an intention belongs to, as named in a package's priority
     /// list: "play-card", "spend:<resource>" (or "spend" for any resource),
