@@ -10,6 +10,9 @@
     <Compile Include="DrawRulesTests.fs" />
     <Compile Include="PackageValidationTests.fs" />
     <Compile Include="RandomnessTests.fs" />
+    <Compile Include="PresetTests.fs" />
+    <Compile Include="DealPlanTests.fs" />
+    <Compile Include="ReactionResourceTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />
