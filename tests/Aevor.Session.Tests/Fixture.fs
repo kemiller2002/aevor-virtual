@@ -11,7 +11,7 @@ let room = RoomId "room-1"
 let gm = SeatId "gm"
 let ada = SeatId "ada"
 let bo = SeatId "bo"
-let rules = { Package = PackageId "aevor-core"; Revision = 1 }
+let rules = TestRules.revision
 let now = DateTimeOffset(2026, 11, 30, 20, 0, 0, TimeSpan.Zero)
 let aegis = Faults.configure [ Aegis.Sinks.noOp ]
 
@@ -49,7 +49,7 @@ let harnessWith (store: EventStore) (checkpoints: CheckpointStore) =
           Credentials = Access.check access
           Notify = fun _ sequence -> async { notified.Enqueue sequence }
           Context = ctx
-          Decide = StandInRules.decide
+          Decide = TestRules.decide
           Gate = RoomGate()
           Aegis = aegis
           MaxConflictRetries = 2
@@ -108,6 +108,17 @@ let started () = start (harness ())
 
 let events (h: Harness) =
     h.Store.ReadAfter room Sequence.zero |> Async.RunSynchronously
+
+/// A character owned by the seat, added by that seat; returns its id.
+let character (h: Harness) (seat: SeatId) =
+    match submit h (envelope seat (AddCharacter("Hero", Some seat))) with
+    | Accepted ack ->
+        events h
+        |> List.pick (fun e ->
+            match e.Event with
+            | CharacterAdded(id, _, Some owner) when owner = seat && e.Sequence = ack.Last -> Some id
+            | _ -> None)
+    | Rejected r -> failwith r.Code
 
 let viewer seat roles = { Seat = seat; Roles = set roles }
 

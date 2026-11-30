@@ -94,7 +94,7 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
             store
             stores.Checkpoints
             stores.Access
-            StandInRules.decide
+            TestRules.decide
             (Composition.context now)
             aegis
 
@@ -175,7 +175,7 @@ type Device(server: Server) =
     interface IDisposable with
         member _.Dispose() = client.Dispose()
 
-let rules = { Package = PackageId "aevor-core"; Revision = 1 }
+let rules = TestRules.revision
 
 /// The GM creates a room; the returned invite is shared with the players.
 let createRoom (gm: Device) =
@@ -212,6 +212,17 @@ let roll audience =
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
           ManualFaces = None }
+
+/// A character the device's seat adds for itself; returns its id.
+let character (device: Device) =
+    let ack = device.Command(AddCharacter("Hero", Some device.Seat)) |> accepted
+    let page = decode<CatchUpResponse> (device.Events(Sequence(Sequence.value ack.Last - 1L)))
+
+    page.Events
+    |> List.pick (fun e ->
+        match e.Event with
+        | Some(CharacterAdded(id, _, _)) -> Some id
+        | _ -> None)
 
 /// A started table: a GM and the given players, seated.
 let table (server: Server) (names: string list) =

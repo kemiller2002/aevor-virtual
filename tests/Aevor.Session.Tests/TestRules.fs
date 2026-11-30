@@ -1,0 +1,52 @@
+/// The table domain as the session tests compose it: Package A's decider over
+/// the starter preset plus one test package with a small shared deck, so the
+/// session's properties (ordering, idempotency, visibility) are exercised
+/// against the real rules (AV-077).
+module Aevor.Tests.TestRules
+
+open Aevor.Contracts
+open Aevor.Rules
+open Aevor.Table
+
+let revision =
+    { Package = PackageId "aevor-session-test"
+      Revision = 1 }
+
+/// A one-copy shared pile any player may draw from: the contested last card.
+let sharedDeck = PileId "shared"
+
+let package: RulesPackage =
+    { Presets.starter with
+        Revision = revision
+        Name = "Session test package"
+        Decks =
+            Presets.starter.Decks
+            @ [ { Id = "shared"
+                  Label = "Shared deck"
+                  Kind = SharedDeck
+                  Entries = [ { Card = CardDefinitionId "universal-1"; Copies = 1 } ] } ]
+        DrawRules =
+            Presets.starter.DrawRules
+            @ [ { Id = "shared-draw"
+                  Occasion = PlayerRequested
+                  Source = "shared"
+                  Quantity = Fixed 1
+                  Mandatory = false
+                  Shortage = PartialFulfilment
+                  HandLimit = DeclineWholeDraw
+                  DealOrder = CompleteEachHand
+                  Visibility = SeatsAndGameMasters Set.empty } ] }
+
+let catalog (wanted: PackageRevision) =
+    if wanted = revision then Some package else Presets.find wanted
+
+let decide: DecisionContext -> TableState -> CommandEnvelope -> Result<Decided list, Refusal> =
+    Decider.decideWith catalog
+
+/// A player's draw from their own personal deck.
+let personalDraw = DrawCards(Some "player-draw", PileId "personal", 1)
+
+let sharedDraw = DrawCards(Some "shared-draw", sharedDeck, 1)
+
+/// The cards in a seat's hand.
+let hand (seat: SeatId) (state: TableState) = TableState.hand seat state

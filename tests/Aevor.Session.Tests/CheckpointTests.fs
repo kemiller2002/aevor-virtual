@@ -7,12 +7,13 @@ open Aevor.Contracts
 open Aevor.Table
 open Aevor.Session
 open Aevor.Session.Tests.Fixture
+open Aevor.Tests
 
 let private run a = Async.RunSynchronously a
 
 let private play (h: Harness) =
-    submit h (envelope gm (Shuffle(PileId "deck"))) |> ignore
-    submit h (envelope ada (DrawCards(None, PileId "deck", 1))) |> ignore
+    submit h (envelope ada TestRules.personalDraw) |> ignore
+    submit h (envelope bo TestRules.sharedDraw) |> ignore
     submit h (envelope bo (roll (Seats(set [ bo ])))) |> ignore
     submit h (envelope gm (roll GameMasters)) |> ignore
 

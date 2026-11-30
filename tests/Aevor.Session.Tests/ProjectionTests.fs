@@ -30,7 +30,7 @@ let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` (
     let page = Projection.catchUp ada' { Room = room; After = Sequence 2L } 1 all
     Assert.Equal<int64 list>([ 3L ], page.Events |> List.map (fun e -> Sequence.value e.Sequence))
     let rest = Projection.catchUp ada' page.Next 100 all
-    Assert.Equal<int64 list>([ 4L ], rest.Events |> List.map (fun e -> Sequence.value e.Sequence))
+    Assert.Equal<int64 list>([ 4L .. int64 all.Length ], rest.Events |> List.map (fun e -> Sequence.value e.Sequence))
     let none = Projection.catchUp ada' rest.Next 100 all
     Assert.Empty(none.Events)
     Assert.Equal(rest.Next, none.Next)

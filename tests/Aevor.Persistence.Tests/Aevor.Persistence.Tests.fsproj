@@ -9,7 +9,7 @@
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Aevor.Session.Tests/StandInRules.fs" Link="StandInRules.fs" />
+    <Compile Include="../Aevor.Session.Tests/TestRules.fs" Link="StandInRules.fs" />
     <Compile Include="SchemaTests.fs" />
     <Compile Include="Postgres.fs" />
     <Compile Include="Harness.fs" />

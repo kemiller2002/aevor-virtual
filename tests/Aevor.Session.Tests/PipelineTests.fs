@@ -4,6 +4,7 @@ open Xunit
 open Aevor.Contracts
 open Aevor.Session
 open Aevor.Session.Tests.Fixture
+open Aevor.Tests
 
 [<Fact>]
 let ``an accepted command is acknowledged with its committed sequence (AV-043, AV-045)`` () =
@@ -98,7 +99,7 @@ let private losingAcknowledgements (store: EventStore) =
 let ``an unknown commit outcome is a fault, resolved by the original command id (AV-157)`` () =
     let h = started ()
     let lossy = { h.Deps with Store = losingAcknowledgements h.Store }
-    let command = envelope ada (AdjustResource(EntityId "ada", "resolve", -1))
+    let command = envelope ada (AdjustResource(character h ada, "resolve", -1))
 
     match Pipeline.handle lossy command |> run with
     | Error fault ->
@@ -122,7 +123,7 @@ let ``an interrupted spend that never committed is applied once when retried by 
                 { h.Store with
                     Append = fun _ _ _ _ -> async { return raise (System.IO.IOException "connection refused") } } }
 
-    let spend = envelope ada (AdjustResource(EntityId "ada", "resolve", -1))
+    let spend = envelope ada (AdjustResource(character h ada, "resolve", -1))
 
     match Pipeline.handle down spend |> run with
     | Error fault -> Assert.Equal(Faults.PersistenceUnavailable, Faults.code fault)
@@ -137,13 +138,9 @@ let ``an interrupted spend that never committed is applied once when retried by 
 [<Fact>]
 let ``concurrent draws of the last card give it to exactly one seat (AV-027, AV-047)`` () =
     let h = started ()
-    let deck = PileId "deck"
-    submit h (envelope gm (Shuffle deck)) |> ignore // two copies
-    submit h (envelope gm (DrawCards(None, deck, 1))) |> ignore // one left
-
     let outcomes =
-        [ ada; bo; gm; ada; bo ]
-        |> List.map (fun seat -> Pipeline.handle h.Deps (envelope seat (DrawCards(None, deck, 1))))
+        [ ada; bo; ada; bo ]
+        |> List.map (fun seat -> Pipeline.handle h.Deps (envelope seat TestRules.sharedDraw))
         |> Async.Parallel
         |> run
 
@@ -153,10 +150,10 @@ let ``concurrent draws of the last card give it to exactly one seat (AV-027, AV-
         events h
         |> List.choose (fun e ->
             match e.Event with
-            | CardMoved(copy, InPile _, InHand seat) -> Some(copy.Id, seat)
+            | CardMoved(copy, InPile pile, InHand seat) when pile = TestRules.sharedDeck -> Some(copy.Id, seat)
             | _ -> None)
 
-    Assert.Equal<int>(2, toHands.Length)
-    Assert.Equal<int>(2, toHands |> List.map fst |> List.distinct |> List.length)
+    // The shared pile holds one copy: exactly one draw receives it.
+    Assert.Equal<int>(1, toHands.Length)
     let sequences = events h |> List.map (fun e -> Sequence.value e.Sequence)
     Assert.Equal<int64 list>([ 1L .. int64 sequences.Length ], sequences)

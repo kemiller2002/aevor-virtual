@@ -11,14 +11,13 @@ open Aevor.Engine
 open Aevor.Session
 open Aevor.Server
 open Aevor.Persistence.Tests.Harness
-
-let private deck = PileId "deck"
+open Aevor.Tests
 
 let private drawsToHands (events: ProjectedEvent list) =
     events
     |> List.choose (fun e ->
         match e.Event with
-        | Some(CardMoved(copy, InPile _, InHand seat)) -> Some(copy.Id, seat)
+        | Some(CardMoved(copy, InPile pile, InHand seat)) when pile = TestRules.sharedDeck -> Some(copy.Id, seat)
         | _ -> None)
 
 let private all (device: Device) =
@@ -29,27 +28,17 @@ let ``concurrent draws of the last card give it to exactly one seat (AV-027, AV-
     use s = stores backend
     use server = new Server(s)
     let gm, players, _ = table server [ "Ada"; "Bo"; "Cy"; "Di" ]
-    gm.Command(Shuffle deck) |> accepted |> ignore // two copies
-    gm.Command(DrawCards(None, deck, 1)) |> accepted |> ignore // one left
-
-    let outcomes =
+    // The shared pile holds one copy; four phones reach for it at once.
+    let replies =
         players
-        |> List.map (fun p -> async { return p.Command(DrawCards(None, deck, 1)) })
+        |> List.map (fun p -> async { return p.Submit(CommandId(Guid.NewGuid()), TestRules.sharedDraw) })
         |> Async.Parallel
         |> Async.RunSynchronously
 
-    Assert.Equal<int>(4, outcomes |> Array.filter _.IsAccepted |> Array.length)
+    Assert.All(replies, fun r -> Assert.Contains(r.Status, [ 200; 422 ]))
     let winners = players |> List.filter (fun p -> (all p |> drawsToHands).Length = 1)
     Assert.Equal<int>(1, winners.Length)
-    // The GM sees the public shortfalls of the three who missed out.
-    let shorts =
-        all gm
-        |> List.filter (fun e ->
-            match e.Event with
-            | Some(DrawShort _) -> true
-            | _ -> false)
-
-    Assert.Equal<int>(3, shorts.Length)
+    Assert.Equal<int>(1, all gm |> drawsToHands |> List.length)
     let sequences = all gm |> List.map (fun e -> Sequence.value e.Sequence)
     Assert.Equal<int64 list>([ 1L .. int64 sequences.Length ], sequences)
 
@@ -85,7 +74,7 @@ let ``an interrupted spend that never committed applies once when retried by id 
     let _, players, _ = table server [ "Ada" ]
     let ada = List.head players
     let id = CommandId(Guid.NewGuid())
-    let spend = AdjustResource(EntityId "ada", "resolve", -1)
+    let spend = AdjustResource(character ada, "resolve", -1)
     down <- true
     let failed = ada.Submit(id, spend)
     Assert.Equal(503, failed.Status)
@@ -118,7 +107,7 @@ let ``a lost acknowledgement is resolved by the original id (AV-046, AV-157, M8)
     let _, players, _ = table server [ "Ada" ]
     let ada = List.head players
     let id = CommandId(Guid.NewGuid())
-    let spend = AdjustResource(EntityId "ada", "resolve", -1)
+    let spend = AdjustResource(character ada, "resolve", -1)
     let client = ClientSync.start ada.Room |> ClientSync.submitted id
     lose <- true
     let lost = ada.Submit(id, spend)

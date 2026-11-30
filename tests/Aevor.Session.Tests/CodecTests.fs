@@ -5,6 +5,7 @@ open Aevor.Contracts
 open Aevor.Table
 open Aevor.Session
 open Aevor.Session.Tests.Fixture
+open Aevor.Tests
 
 let private roundTrip<'T when 'T: equality> (value: 'T) =
     match Codec.decode<'T> (Codec.encode value) with
@@ -15,8 +16,7 @@ let private roundTrip<'T when 'T: equality> (value: 'T) =
 let ``events, outcomes and authoritative state survive the codec exactly (AV-080, AV-121)`` () =
     let h = started ()
     submit h (envelope ada (roll (Seats(set [ ada ])))) |> ignore
-    submit h (envelope gm (Shuffle(PileId "deck"))) |> ignore
-    submit h (envelope ada (DrawCards(None, PileId "deck", 1))) |> ignore
+    submit h (envelope ada TestRules.personalDraw) |> ignore
     let stored = events h
     roundTrip stored
     roundTrip (Decider.fold stored)

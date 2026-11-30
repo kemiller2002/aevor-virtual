@@ -10,6 +10,7 @@ open Aevor.Session
 open Aevor.Persistence
 open Aevor.Server
 open Aevor.Persistence.Tests.Harness
+open Aevor.Tests
 
 let private run a = Async.RunSynchronously a
 
@@ -22,8 +23,7 @@ let ``the table survives a server restart: pause, close everything, restart, res
     let credentials, room, before =
         use server = new Server(s)
         let gm, players, created = table server [ "Ada" ]
-        gm.Command(Shuffle(PileId "deck")) |> accepted |> ignore
-        players[0].Command(DrawCards(None, PileId "deck", 1)) |> accepted |> ignore
+        players[0].Command TestRules.personalDraw |> accepted |> ignore
         let paused = gm.Command PauseSession |> accepted
         // The pause is confirmed with the session name and the last saved time.
         let status = decode<RoomStatus> (gm.Send(HttpMethod.Get, gm.RoomPath "/status"))
@@ -53,9 +53,9 @@ let ``the table survives a server restart: pause, close everything, restart, res
     Assert.Equal(before, restored)
     Assert.Equal<(CardCopyId * Zone) list>(hands before, hands restored)
     gm.Command ResumeSession |> accepted |> ignore
-    ada.Command(DrawCards(None, PileId "deck", 1)) |> accepted |> ignore
+    ada.Command TestRules.personalDraw |> accepted |> ignore
     let now = Checkpoints.load Checkpoints.none s.Events room |> run
-    Assert.Equal<int>(2, now.Cards |> Map.filter (fun _ (_, z) -> z = InHand ada.Seat) |> Map.count)
+    Assert.Equal<int>((TestRules.hand ada.Seat before).Length + 1, (TestRules.hand ada.Seat now).Length)
 
 [<Fact>]
 let ``a room restored from backup resumes, and its outstanding draw resolves exactly once (AV-079, AV-158)`` () =
@@ -66,7 +66,7 @@ let ``a room restored from backup resumes, and its outstanding draw resolves exa
         let backup, credentials, room, drawId, before =
             use server = new Server(original)
             let gm, players, created = table server [ "Ada" ]
-            gm.Command(Shuffle(PileId "deck")) |> accepted |> ignore
+            players[0].Command TestRules.personalDraw |> accepted |> ignore
             gm.Command(roll GameMasters) |> accepted |> ignore
             // Ada's draw is outstanding: the GM pauses before it is sent.
             gm.Command PauseSession |> accepted |> ignore
@@ -92,8 +92,9 @@ let ``a room restored from backup resumes, and its outstanding draw resolves exa
         ada.Seat <- adaSeat
         gm.Command ResumeSession |> accepted |> ignore
         let id = CommandId drawId
-        let first = ada.Submit(id, DrawCards(None, PileId "deck", 1))
-        let retry = ada.Submit(id, DrawCards(None, PileId "deck", 1))
+        let first = ada.Submit(id, TestRules.personalDraw)
+        let retry = ada.Submit(id, TestRules.personalDraw)
+        Assert.Equal(200, first.Status)
         Assert.Equal(first.Body, retry.Body)
         let state = Checkpoints.load Checkpoints.none restored.Events room |> run
-        Assert.Equal<int>(1, state.Cards |> Map.filter (fun _ (_, z) -> z = InHand ada.Seat) |> Map.count)
+        Assert.Equal<int>((TestRules.hand ada.Seat before).Length + 1, (TestRules.hand ada.Seat state).Length)

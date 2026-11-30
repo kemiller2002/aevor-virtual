@@ -10,6 +10,7 @@ open Xunit
 open Aevor.Contracts
 open Aevor.Session
 open Aevor.Persistence.Tests.Harness
+open Aevor.Tests
 
 let private privateRoll =
     RollDice
@@ -23,9 +24,8 @@ let ``another seat's traffic, snapshot and history carry no private content (AV-
     use server = new Server(s)
     let gm, players, _ = table server [ "Ada"; "Bo" ]
     let ada, bo = players[0], players[1]
-    gm.Command(Shuffle(PileId "deck")) |> accepted |> ignore // hidden future deck
     let draw = CommandId(Guid.NewGuid())
-    ada.Submit(draw, DrawCards(None, PileId "deck", 1)) |> ignore
+    Assert.Equal(200, (ada.Submit(draw, TestRules.personalDraw)).Status)
     gm.Command privateRoll |> accepted |> ignore
 
     // Bo reads through every path he has.
@@ -37,8 +37,8 @@ let ``another seat's traffic, snapshot and history carry no private content (AV-
     Assert.Equal(404, othersOutcome.Status)
 
     for body in bo.Traffic do
-        Assert.DoesNotContain("ace-of-knives", body) // the card definition behind every face
-        Assert.DoesNotContain("deck-copy", body) // copy ids in the hidden pile and Ada's hand
+        Assert.DoesNotContain("universal-", body) // the card definitions behind every face
+        Assert.DoesNotContain("personal:", body) // copy ids in Ada's deck and hand
         Assert.DoesNotContain("\"Modifier\":37", body) // the GM-only roll
 
     // Bo still learns that the sequence advanced, so his cursor stays gap-free.
@@ -51,13 +51,20 @@ let ``another seat's traffic, snapshot and history carry no private content (AV-
 
     Assert.Contains(adaSees, fun e ->
         match e.Event with
-        | Some(CardMoved(copy, _, InHand seat)) -> seat = ada.Seat && copy.Definition = CardDefinitionId "ace-of-knives"
+        | Some(CardMoved(copy, _, InHand seat)) -> seat = ada.Seat && (let (CardDefinitionId d) = copy.Definition in d.StartsWith "universal-")
         | _ -> false)
 
     Assert.DoesNotContain(String.concat "" ada.Traffic, "\"Modifier\":37")
     Assert.Contains("\"Modifier\":37", (gm.Events Sequence.zero).Body)
     // Future deck order is ServerOnly: not even the GM receives it.
-    Assert.Equal<int>(0, (decode<CatchUpResponse> (gm.Events Sequence.zero)).Events |> List.filter (fun e -> e.Event |> Option.exists (function CardMoved(_, _, InPile _) -> true | _ -> false)) |> List.length)
+    let gmSees = (decode<CatchUpResponse> (gm.Events Sequence.zero)).Events
+
+    Assert.DoesNotContain(gmSees, fun e ->
+        match e.Event with
+        | Some(DecksPrepared _ | PileOrderSet _) -> true
+        | _ -> false)
+
+    Assert.Contains(gmSees, fun e -> e.Event.IsNone) // the deck preparation, as a bare sequence
 
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``a fault carries no gameplay content to the device or the log (AV-157, AV-078)`` (backend: Backend) =
@@ -70,7 +77,7 @@ let ``a fault carries no gameplay content to the device or the log (AV-157, AV-0
                     async {
                         let! events = store.ReadAfter room after
 
-                        if events |> List.exists (fun e -> e.Event.IsCardMoved) then
+                        if events |> List.exists (fun e -> e.Event.IsDecksPrepared) then
                             return raise (InvalidOperationException "deck-copy-1 is the Ace of Knives")
                         else
                             return events
@@ -78,7 +85,6 @@ let ``a fault carries no gameplay content to the device or the log (AV-157, AV-0
 
     use server = new Server(s, broken)
     let gm, players, _ = table server [ "Ada" ]
-    gm.Command(Shuffle(PileId "deck")) |> accepted |> ignore
     let reply = players[0].Events Sequence.zero
     // A programming defect stays fail-loud (500), but anonymous.
     Assert.Equal(500, reply.Status)
