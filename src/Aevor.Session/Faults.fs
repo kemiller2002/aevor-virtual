@@ -53,6 +53,18 @@ module Faults =
         let scope = Aegis.scope aegis operation Map.empty
         Aegis.capture aegis scope (classify aegis) step
 
+    /// `capture` for asynchronous work: store, notifier and catch-up calls.
+    let captureAsync (aegis: AegisConfig) (operation: string) (work: Async<'result>) : Async<Result<'result, Fault>> =
+        async {
+            match! Async.Catch work with
+            | Choice1Of2 value -> return Ok value
+            | Choice2Of2 ex ->
+                return
+                    capture aegis operation (fun () ->
+                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw ex
+                        Unchecked.defaultof<'result>)
+        }
+
     let code (fault: Fault) =
         let (FaultCode code) = fault.Code
         code
