@@ -50,6 +50,14 @@ type HandLimitPolicy =
     | DeclineWholeDraw
     | DrawThenDiscard
 
+/// How a deal to several recipients is ordered (AV-113). Recipients are
+/// taken in ascending seat-id order, so ties are broken by the stable id.
+type DealOrder =
+    /// One card per recipient per round, in recipient order.
+    | OneCardPerRound
+    /// Complete each recipient's draw before the next.
+    | CompleteEachHand
+
 type DrawRule =
     { Id: string
       Occasion: DrawOccasion
@@ -58,6 +66,7 @@ type DrawRule =
       Mandatory: bool
       Shortage: ShortagePolicy
       HandLimit: HandLimitPolicy
+      DealOrder: DealOrder
       Visibility: Audience }
 
 /// Who may react, and how simultaneous intentions are ordered (AV-131,
