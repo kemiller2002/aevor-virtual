@@ -10,9 +10,13 @@
   <ItemGroup>
     <Compile Include="HostRandom.fs" />
     <Compile Include="Ports.fs" />
+    <Compile Include="Codec.fs" />
     <Compile Include="Projection.fs" />
     <Compile Include="Faults.fs" />
+    <Compile Include="Access.fs" />
+    <Compile Include="Checkpoints.fs" />
     <Compile Include="Pipeline.fs" />
+    <Compile Include="Reads.fs" />
     <Compile Include="InMemoryEventStore.fs" />
   </ItemGroup>
   <ItemGroup>
@@ -22,5 +26,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="EchelonFoundry.Aegis.Core" />
+    <PackageReference Include="FSharp.SystemTextJson" />
   </ItemGroup>
 </Project>

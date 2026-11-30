@@ -13,6 +13,7 @@
     <Compile Include="PresetTests.fs" />
     <Compile Include="DealPlanTests.fs" />
     <Compile Include="ReactionResourceTests.fs" />
+    <Compile Include="PackageJsonTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />
