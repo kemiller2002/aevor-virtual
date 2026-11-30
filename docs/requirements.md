@@ -283,6 +283,29 @@ The pilot supports stopping for the night, closing every browser, and resuming o
 | Compare rulings | Fork a checkpoint before an unresolved action and settle it differently in each room. The original remains playable, the export identifies the common starting point, and the shared exchange is counted once. |
 | Identify publication revisions | An outside GM flags a confusing card and records a ruling plus a paper-workload flag. After a revised card is published, the debrief still points to the wording tested and explains the physical step the software handled. |
 
+## Echelon system integration
+
+Stage denotes the first applicable delivery milestone. A capability tied to a later feature becomes mandatory when that feature ships. The inventory distinguishes verified use from planned adoption.
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-152 | P | Maintain an Echelon capability inventory in the repository. For each application surface and engineering workflow, record the owning Echelon system, canonical source, applicable contract, release pin, consuming entry point and verification evidence. Record a reason and revisit condition for deferred or inapplicable capabilities. Review the Echelon Registry when a new capability enters scope. |
+| AV-153 | P | Use Conditor to bootstrap pinned capabilities and verify a clean checkout. Use Praxis (Repository Operating System) for work records, decisions, validation and handoff. Use Ordo to specify legal room, seat, card and reaction transitions and test rejected as well as accepted commands. |
+| AV-154 | P | Use Limen for WASM browser effects, including storage, network, navigation and lifecycle. Use its routing module and the Praxis portfolio URL standard, including the generated .echelon/routes.json inventory. Assess Iter for compatible typed application-side navigation. A canonical join link identifies the room; admission and seat credentials remain separate from the shareable URL. |
+| AV-155 | P | Use the versioned Echelon Design System for shared contracts, Forma for interactive components, and the Aevor theme for identity. Use Forma Studio reference patterns, Visual Engineering and Communication Engineering guidance, and applicable Percepta experience checks for mobile layouts, wording, accessibility and interaction states. |
+| AV-156 | E | Use Folio when printable cards, character sheets, player packets or research reports ship. Render from the viewer-authorized model and the pinned theme. Verify pagination, actual-size cards, grayscale and hidden-content exclusion. |
+| AV-157 | P | Use Aegis at unexpected .NET/F# operational fault boundaries, including persistence, synchronization and external providers. Preserve expected game decisions as typed domain outcomes. Test recovery after an unknown commit outcome with the original command ID and redact private content from diagnostics. |
+| AV-158 | P | Use Strata for the managed PostgreSQL schema, migration review and deployment checks for durable session records. The application server owns transactional gameplay writes, permissions and sequence allocation. Verify a schema upgrade by restoring a room and resolving its outstanding draw exactly once. |
+| AV-159 | E | Use Arca for authorized GitHub-backed authoring records such as publishable package definitions. Use its version and conflict contracts when two authors edit the same record. Keep live hands, future deck order, credentials and participant research out of public repositories. Browser offline storage follows the seat-scoped rules in AV-124 through AV-129. |
+| AV-160 | P | Use Fides for authenticated Echelon staff and author workflows when those surfaces ship. Keep guest invitation and seat recovery available to external playtesters. Verify that sign-in alone grants neither GM authority nor access to another seat. |
+| AV-161 | P | Use Dokimos for revision-linked quality evidence and regression history. Associate applicable Percepta, accessibility, integration and engineering checks with the release tested. An unavailable check remains visibly unverified. |
+| AV-162 | E | Use Vitium for authorized software defect referral and Vigila for actionable follow-up when compatible providers are available. Keep ordinary playtest observations in the consent-aware session record. Test referrals with sanitized examples and duplicate requests. |
+| AV-163 | E | Evaluate Transitus when bulk package or cross-version data ingestion enters scope. Require a compatible released capability and a verified import before claiming integration. Keep the ordinary session command path independent of import tooling. |
+| AV-164 | P | Resolve optional providers using Echelon Registry capability and version contracts. Test available, unavailable and misconfigured cases. A missing follow-up provider must allow an active table to draw, roll, pause and resume. Required build-time dependencies must be reproducibly pinned. |
+| AV-165 | P | For each applicable system, show that the normal feature entry point actually uses its supported interface. Record gaps against the owning capability, the affected requirement and any temporary fallback. Verify release pins and exercise the integration again on upgrade. |
+
+Canonical references include the [Echelon Registry](https://github.com/kemiller2002/echelon-registry), [Praxis shared application foundations](https://github.com/kemiller2002/praxis/blob/main/requirements/SHARED-APPLICATION-FOUNDATIONS.md) and [Echelon Design System](https://github.com/kemiller2002/echelon-design-system). Resolve provider-specific contracts against the pinned release when implementing each feature.
+
 ## Acceptance scenarios
 
 | Exercise | Passing observation |
