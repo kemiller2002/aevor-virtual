@@ -35,7 +35,8 @@ the resulting design. `docs/requirements.md` is the requirement authority.
 | Shared contracts | `src/Aevor.Contracts` | pure F# library | contract PRs only |
 | Rules engine | `src/Aevor.Rules` | pure F# library (AV-075) | Package A, EQ-085 |
 | Table domain | `src/Aevor.Table` | pure F# library | Package A, EQ-086 |
-| Session host | `src/Aevor.Session` | F# library; ASP.NET Core host added by EQ-087 | Package B, EQ-087 |
+| Session host | `src/Aevor.Session` | F# library | Package B, EQ-087 |
+| HTTP host | `src/Aevor.Server` | ASP.NET Core minimal host (DF-AEVOR-2026-0010) | Package B, EQ-087 |
 | Persistence | `src/Aevor.Persistence`, `db/` | PostgreSQL adapter; Strata project | Package B, EQ-087 |
 | Client engine | `src/engine` (`Aevor.Engine`) | F# compiled to WebAssembly behind Limen | Package C, EQ-088 |
 | Browser kernel | `src/kernel` | Limen TypeScript kernel and pages | Package C, EQ-088 |
@@ -50,8 +51,9 @@ fails until it is added there and to `docs/OWNERSHIP.md`.
 | Aevor.Contracts | nothing (FSharp.Core only) |
 | Aevor.Rules | Contracts |
 | Aevor.Table | Contracts, Rules |
-| Aevor.Session | Contracts, Rules, Table; Aegis |
-| Aevor.Persistence | Contracts, Session; Aegis, Npgsql (when added) |
+| Aevor.Session | Contracts, Rules, Table; Aegis, FSharp.SystemTextJson (the codec, DF-AEVOR-2026-0010) |
+| Aevor.Persistence | Contracts, Session; Aegis, Npgsql |
+| Aevor.Server | Contracts, Rules, Table, Session, Persistence; Aegis (ASP.NET Core shared framework) |
 | Aevor.Engine (client) | Contracts; Aegis, Limen F# packages |
 
 Rules, Table and Contracts use no I/O, clock, GUID generation or ambient randomness: the
