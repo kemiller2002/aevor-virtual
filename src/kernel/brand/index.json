@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0",
+  "brands": [
+    {
+      "id": "aevor",
+      "name": "Aevor Virtual",
+      "source": "aevor.brand.json",
+      "css": "aevor.css"
+    }
+  ]
+}

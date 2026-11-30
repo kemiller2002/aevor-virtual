@@ -14,6 +14,48 @@
     },
     {
       "guards": [],
+      "name": "create",
+      "params": [],
+      "pattern": "/create",
+      "requires": [],
+      "returnTarget": true
+    },
+    {
+      "guards": [],
+      "name": "join",
+      "params": [
+        {
+          "default": null,
+          "in": "path",
+          "name": "room",
+          "required": true,
+          "type": "string",
+          "values": null
+        }
+      ],
+      "pattern": "/join/{room:string}",
+      "requires": [],
+      "returnTarget": true
+    },
+    {
+      "guards": [],
+      "name": "table",
+      "params": [
+        {
+          "default": null,
+          "in": "path",
+          "name": "room",
+          "required": true,
+          "type": "string",
+          "values": null
+        }
+      ],
+      "pattern": "/room/{room:string}",
+      "requires": [],
+      "returnTarget": true
+    },
+    {
+      "guards": [],
       "name": "signIn",
       "params": [
         {

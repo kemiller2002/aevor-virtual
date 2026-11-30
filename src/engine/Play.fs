@@ -1,0 +1,182 @@
+namespace Aevor.Engine
+
+open System
+open Aevor.Contracts
+
+/// Submitting commands, delivering what the table answers, and keeping the
+/// derived facts, announcements and standing in step. Everything shown comes
+/// from the projections the server sent (AV-061, AV-075).
+[<RequireQualifiedAccess>]
+module Play =
+    let private guestSeat = SeatId "guest"
+
+    let viewer (model: Model) (server: Scripted) =
+        match model.Seat with
+        | Some seat -> Scripted.viewerFor server seat
+        | None -> { Seat = guestSeat; Roles = Set.empty }
+
+    let private anyPending (sync: ClientSync) =
+        sync.Submissions |> Map.exists (fun _ s -> s = Pending)
+
+    let private anyUnknown (sync: ClientSync) =
+        sync.Submissions |> Map.exists (fun _ s -> s = SubmissionStatus.Unknown)
+
+    /// Why a shared action cannot be sent now, in words a person can act on
+    /// (AV-095); None when it can.
+    let blocked (model: Model) : string option =
+        if model.Server.IsNone || model.Seat.IsNone then Some "You are not seated at this table."
+        elif not model.Sync.Connected then Some "You are disconnected. Actions return when the table reconnects."
+        elif anyUnknown model.Sync then Some "Waiting to learn what happened to your last action."
+        elif anyPending model.Sync then Some "Waiting for the table to confirm your last action."
+        else
+            match model.Facts.RoomState with
+            | Paused -> Some "The session is paused. Play resumes when the game master resumes it."
+            | Ended -> Some "The session has ended."
+            | _ -> None
+
+    let private standingOf (model: Model) =
+        match model.LastCommand with
+        | None -> Quiet
+        | Some(id, label) ->
+            match model.Sync.Submissions.TryFind id with
+            | Some Pending -> Sending label
+            | Some(Confirmed _) -> Settled label
+            | Some(SubmissionStatus.Refused r) -> Declined r.Explanation
+            | Some SubmissionStatus.Unknown
+            | Some SubmissionStatus.Disconnected -> NoAnswer label
+            | None -> Quiet
+
+    /// Words for the screen-reader live region: new history lines, at most
+    /// three, then a count of the rest.
+    let private sentence (lines: HistoryLine list) =
+        match lines with
+        | [] -> ""
+        | _ ->
+            let shown = lines |> List.truncate 3 |> List.map _.Text |> String.concat " "
+            let more = lines.Length - 3
+            if more > 0 then $"{shown} And {more} more." else shown
+
+    /// Recomputes facts and what follows from them after the sync state moved.
+    let refresh (model: Model) =
+        let seat = model.Seat |> Option.defaultValue guestSeat
+        let facts = Facts.ofEvents seat model.Sync.Applied
+
+        let fresh =
+            facts.History |> List.filter (fun l -> l.Sequence > model.Announced) |> List.rev
+
+        let announced = facts.History |> List.tryHead |> Option.map _.Sequence |> Option.defaultValue model.Announced
+        let inspecting = model.Draft.Inspected.IsSome
+
+        let held, announcement =
+            if model.Prefs.Muted then [], ""
+            elif inspecting then model.Held @ (fresh |> List.map _.Text), ""
+            else [], sentence (fresh |> List.map (fun l -> l))
+
+        let withHeld =
+            { model with
+                Facts = facts
+                Announced = max announced model.Announced
+                Held = held
+                Announcement = if announcement = "" && not inspecting then model.Announcement else announcement }
+
+        { withHeld with Standing = standingOf withHeld }
+
+    /// Closing an inspection says, once, what happened meanwhile.
+    let releaseHeld (model: Model) =
+        match model.Held with
+        | [] -> model
+        | held -> { model with Held = []; Announcement = if model.Prefs.Muted then "" else "While you were inspecting a card: " + String.concat " " held }
+
+    let private cursorOf (model: Model) = model.Sync.Cursor
+
+    let deliver (model: Model) =
+        match model.Server with
+        | None -> model
+        | Some server ->
+            let response = Scripted.catchUp server (viewer model server) (cursorOf model)
+            refresh { model with Sync = ClientSync.applyCatchUp response model.Sync }
+
+    /// The seat this command's own events name, once they are delivered: how
+    /// a joining guest learns where it sits.
+    let private learnSeat (model: Model) (command: CommandId) =
+        match model.Seat with
+        | Some _ -> model
+        | None ->
+            model.Sync.Applied
+            |> List.tryPick (fun e ->
+                match e.Event with
+                | Some(SeatClaimed(seat, _)) when e.CausedBy = command -> Some seat
+                | _ -> None)
+            |> function
+                | Some seat ->
+                    // Re-read the room from the start as the seated viewer: a
+                    // seat sees its own hand, which a guest was never sent.
+                    let restart = { model with Seat = Some seat; Sync = ClientSync.start model.Sync.Cursor.Room }
+                    let again =
+                        { restart with Sync = { restart.Sync with Connected = true } }
+
+                    deliver again |> fun m -> { m with Sync = { m.Sync with Submissions = model.Sync.Submissions } } |> refresh
+                | None -> model
+
+    let private fresh (model: Model) =
+        let model, _ = Model.mint "cmd" model
+        let n = model.Sequence
+        model, CommandId(Guid(n, 7s, 7s, Array.zeroCreate 8))
+
+    /// Sends one command. It is pending until the table answers (AV-046);
+    /// with answers held back it stays pending, and nothing is resent under a
+    /// new id.
+    let submit (label: string) (command: RoomCommand) (model: Model) =
+        match model.Server with
+        | None -> model
+        | Some server ->
+            let model, id = fresh model
+            let room = model.Sync.Cursor.Room
+
+            let envelope =
+                { CommandId = id
+                  Room = room
+                  Issuer = model.Seat |> Option.defaultValue guestSeat
+                  CredentialGeneration = 0
+                  BasedOn = (cursorOf model).After
+                  Command = command }
+
+            let server, outcome = Scripted.submit server envelope
+            let sent = { model with Server = Some server; Sync = ClientSync.submitted id model.Sync; LastCommand = Some(id, label) }
+
+            if model.Rehearsal.Hold then
+                refresh { sent with Rehearsal = { sent.Rehearsal with Withheld = sent.Rehearsal.Withheld @ [ id, outcome ] } }
+            else
+                let answered = { sent with Sync = ClientSync.answered id outcome sent.Sync }
+                learnSeat (deliver answered) id
+
+    /// The held answers arrive.
+    let release (model: Model) =
+        let arrived =
+            model.Rehearsal.Withheld
+            |> List.fold (fun m (id, outcome) -> { m with Sync = ClientSync.answered id outcome m.Sync }) model
+
+        let cleared = { arrived with Rehearsal = { arrived.Rehearsal with Hold = false; Withheld = [] } }
+
+        model.Rehearsal.Withheld
+        |> List.fold (fun m (id, _) -> learnSeat m id) (deliver cleared)
+
+    /// The connection drops: pending actions become unknown, never resubmitted
+    /// under a new id (AV-046, AV-126).
+    let drop (model: Model) =
+        refresh { model with Sync = ClientSync.disconnected model.Sync }
+
+    /// The connection returns: ask what became of each unknown id, then catch
+    /// up from the cursor (AV-048, AV-126).
+    let reconnect (model: Model) =
+        let asked =
+            model.Rehearsal.Withheld
+            |> List.fold
+                (fun m (id, outcome) ->
+                    match m.Sync.Submissions.TryFind id with
+                    | Some(Confirmed _) -> m
+                    | _ -> { m with Sync = ClientSync.answered id outcome m.Sync })
+                { model with Sync = { model.Sync with Connected = true }; Rehearsal = { model.Rehearsal with Hold = false } }
+
+        let cleared = { asked with Rehearsal = { asked.Rehearsal with Withheld = [] } }
+        model.Rehearsal.Withheld |> List.fold (fun m (id, _) -> learnSeat m id) (deliver cleared)
