@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-11-30T23:14:49.000Z",
+  "updatedAt": "2026-11-30T23:22:16Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -73,6 +73,47 @@
         }
       },
       "completedAt": "2026-11-30T23:14:49.000Z"
+    },
+    {
+      "id": "WI-0014",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts/Sync.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/ProjectionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-30T23:22:16Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T232203440Z-741cfebd"
+      ],
+      "latestCheckpoint": {
+        "id": "c082f4a05b6efaecc7901f09",
+        "recordedAt": "2026-11-30T23:22:10Z",
+        "executionId": "EXE-20261130T232203440Z-741cfebd",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-contract-projected-audience",
+        "commit": "5108feb6a675f75f92a73fb4955b9938d4a7599a",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-contract-projected-audience",
+        "remoteCommit": "5108feb6a675f75f92a73fb4955b9938d4a7599a",
+        "summary": "ProjectedEvent.Audience added with projection and test",
+        "nextAction": "complete and open contract PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-30T23:22:16Z"
     }
   ]
 }
