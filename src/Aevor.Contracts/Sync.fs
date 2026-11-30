@@ -16,7 +16,13 @@ type DeliveryMode =
 type ProjectedEvent =
     { Sequence: Sequence
       CausedBy: CommandId
-      Event: RoomEvent option }
+      Event: RoomEvent option
+      /// Who the event was addressed to, present exactly when `Event` is: a
+      /// viewer who may see an event may also see its audience, so the client
+      /// can label a roll, reveal or private result beside it without
+      /// guessing (AV-092, AV-061). `None` with `Event = None`: a hidden
+      /// event's audience is as hidden as its content.
+      Audience: Audience option }
 
 type CatchUpRequest =
     { Cursor: Cursor
