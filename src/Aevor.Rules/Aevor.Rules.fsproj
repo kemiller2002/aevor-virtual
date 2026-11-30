@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rules engine: a pure library (AV-075). It references only the
+       shared contracts: no transport, persistence, permissions, browser or
+       network, and no package beyond FSharp.Core. Foundation tests enforce
+       this (tests/Aevor.Foundation.Tests/ArchitectureTests.fs). -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Rules</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="DiceRules.fs" />
+    <Compile Include="DrawRules.fs" />
+    <Compile Include="PackageValidation.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+  </ItemGroup>
+</Project>

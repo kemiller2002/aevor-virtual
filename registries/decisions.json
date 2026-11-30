@@ -1,0 +1,387 @@
+[
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0001",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0001--component-monolith-and-dependency-directions.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:05.113Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "architecture",
+      "fsharp",
+      "monolith",
+      "limen"
+    ],
+    "title": "Aevor Virtual is one F# component-oriented monolith with fixed dependency directions",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0002",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0002--command-ids-room-sequence-and-acknowledgement-after-commit.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:05.448Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "sync",
+      "events",
+      "persistence",
+      "idempotency"
+    ],
+    "title": "Commands carry client ids; each room has a gap-free sequence allocated at commit; acknowledgements follow the durable commit; clients catch up from a cursor",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0003",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0003--pilot-delivery-by-incremental-polling-against-the-cursor.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:05.794Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "sync",
+      "delivery",
+      "latency",
+      "pilot"
+    ],
+    "title": "The pilot delivers events by incremental polling against the event cursor; push is a later, configurable optimisation over the same cursor",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0004",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0004--authorization-and-per-seat-visibility-projection.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:06.129Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "security",
+      "visibility",
+      "privacy"
+    ],
+    "title": "Every command and read is authorized on the server; every event carries an audience; one projection function serves every read path",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0005",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0005--offline-snapshot-boundary-through-limen-storage.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:06.485Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "offline",
+      "limen",
+      "indexeddb",
+      "privacy"
+    ],
+    "title": "Offline storage holds only a seat's authorized snapshot and cursor in IndexedDB through Limen; shared actions require reconnection",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0006",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0006--aegis-at-operational-fault-boundaries.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:06.818Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "aegis",
+      "faults",
+      "diagnostics",
+      "privacy"
+    ],
+    "title": "Aegis handles unexpected operational faults at persistence, synchronization and provider boundaries; game decisions stay typed outcomes",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0007",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0007--strata-managed-postgresql-event-store.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:07.174Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "persistence",
+      "strata",
+      "postgresql"
+    ],
+    "title": "Durable session records live in a Strata-managed PostgreSQL schema; the application owns transactional writes and sequence allocation",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0008",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0008--mechanics-as-package-data-and-deterministic-randomness.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:07.523Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "rules",
+      "packages",
+      "randomness",
+      "testing"
+    ],
+    "title": "Game mechanics are versioned package data interpreted by a pure rules engine; randomness is an injected seam sampled once on the server",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-11-30",
+    "id": "DF-AEVOR-2026-0009",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0009--echelon-capability-adoption-and-deferrals.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T22:59:07.909Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation architecture decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "echelon",
+      "conditor",
+      "registry",
+      "capabilities"
+    ],
+    "title": "Adopt the echelon-current 1.43.0 capabilities the pilot uses; defer or mark inapplicable the rest with revisit conditions",
+    "updated": "2026-11-30",
+    "version": "1.0.0"
+  }
+]

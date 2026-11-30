@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0.0",
+  "protocolVersion": "1.0.0",
+  "repository": "aevor-virtual",
+  "actor": "ros-bootstrap",
+  "startedAt": "2026-11-30T22:37:19.815Z",
+  "updatedAt": "2026-11-30T23:14:49.000Z",
+  "baselineDirtyPaths": [],
+  "workItems": [
+    {
+      "id": "ROS-INSTALL-3-26-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "installation",
+          "path": ".ros/installation.json"
+        }
+      ],
+      "updatedAt": "2026-11-30T22:37:19.815Z",
+      "completedAt": "2026-11-30T22:37:19.815Z"
+    },
+    {
+      "id": "WI-0001",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts"
+        },
+        {
+          "type": "implementation",
+          "path": "docs/architecture/README.md"
+        },
+        {
+          "type": "implementation",
+          "path": "docs/OWNERSHIP.md"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/TraceabilityTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/StateModelTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-30T23:14:49.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T223809703Z-a29859a7"
+      ],
+      "latestCheckpoint": {
+        "id": "b47701b503c941c8c0fbbea8",
+        "recordedAt": "2026-11-30T23:04:12.000Z",
+        "executionId": "EXE-20261130T223809703Z-a29859a7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-eq084-foundation",
+        "commit": "02582a4963c712e4fd2ede67744f888846926a14",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-eq084-foundation",
+        "remoteCommit": "02582a4963c712e4fd2ede67744f888846926a14",
+        "summary": "Docs, decisions, ownership, acceptance plan, foundation tests and CI committed",
+        "nextAction": "Watch CI on PR #1, fix failures, complete WI-0001",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-30T23:14:49.000Z"
+    }
+  ]
+}

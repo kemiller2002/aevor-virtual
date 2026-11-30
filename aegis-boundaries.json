@@ -1,0 +1,46 @@
+{
+  "schema": "aegis/boundaries/v1",
+  "application": "Aevor",
+  "boundaries": [
+    {
+      "name": "Configuration and startup",
+      "kind": "startup",
+      "owner": "application",
+      "codes": [
+        "AEGIS.CONFIG.INVALID_CONFIGURATION"
+      ],
+      "guarded": true
+    },
+    {
+      "name": "Limen interop",
+      "kind": "ui-interop",
+      "owner": "application",
+      "codes": [
+        "AEGIS.LIMEN.INTEROP_FAILED"
+      ],
+      "guarded": false
+    },
+    {
+      "name": "Session event store (persistence)",
+      "kind": "persistence",
+      "owner": "Aevor.Session",
+      "codes": [
+        "AEVOR.PERSISTENCE.UNAVAILABLE",
+        "AEVOR.PERSISTENCE.OUTCOME_UNKNOWN"
+      ],
+      "guarded": true,
+      "$comment": "Aevor.Session.Faults.capture wraps EventStore calls. A commit timeout is OUTCOME_UNKNOWN and is resolved by the original command id. Wired into the PostgreSQL adapter by EQ-087."
+    },
+    {
+      "name": "Session synchronization (notification and catch-up host)",
+      "kind": "integration",
+      "owner": "Aevor.Session",
+      "codes": [
+        "AEVOR.SESSION.UNEXPECTED"
+      ],
+      "guarded": true,
+      "$comment": "Notifier and catch-up host calls; wired by EQ-087."
+    }
+  ],
+  "$comment": "Aevor Virtual operational fault boundaries (DF-AEVOR-2026-0006, docs/architecture/fault-boundaries.md). Expected game decisions are typed Refusal/Rejection outcomes, never Aegis faults. A fault records code, category and operation; exception messages are withheld because they can hold private gameplay content."
+}

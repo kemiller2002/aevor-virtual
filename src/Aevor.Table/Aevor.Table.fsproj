@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The table domain (EQ-086): the legal room, seat, card and reaction
+       transitions (Ordo state model .echelon/state-model.json) and the pure
+       decide/evolve functions the session host calls. Like the rules engine it
+       has no transport, persistence or browser dependency. -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Table</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Refusal.fs" />
+    <Compile Include="Lifecycles.fs" />
+    <Compile Include="TableState.fs" />
+    <Compile Include="Decider.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Rules/Aevor.Rules.fsproj" />
+  </ItemGroup>
+</Project>

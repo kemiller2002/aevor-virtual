@@ -1,0 +1,44 @@
+[
+  {
+    "confidence": "high",
+    "contradicts": [],
+    "created_by_agent": "anthropic/claude-code",
+    "evidence_type": "primary",
+    "id": "EV-AEVOR-2026-0001",
+    "path": "research/evidence/EV-AEVOR-2026-0001--strata-schema-compile-plan-apply.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T223809703Z-a29859a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-11-30T23:02:46.388Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-084 foundation evidence and journal"
+        }
+      }
+    },
+    "related_theories": [],
+    "research_area": "persistence",
+    "retrieved": "2026-11-30",
+    "source_author": "anthropic/claude-code",
+    "source_date": "2026-11-30",
+    "source_title": "Local execution of strata 0.1.1 against PostgreSQL 16.15 in the EQ-084 session",
+    "source_uri": "db/strata.json",
+    "supports": [
+      "DF-AEVOR-2026-0007"
+    ],
+    "tags": [
+      "strata",
+      "postgresql",
+      "AV-158"
+    ],
+    "title": "Strata 0.1.1 compiles, plans and applies the Aevor event-store schema on PostgreSQL 16"
+  }
+]

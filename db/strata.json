@@ -1,0 +1,16 @@
+{
+  "include": [
+    "schema/aevor/indexes/command_receipt_room.sql",
+    "schema/aevor/routines/forbid_event_mutation.sql",
+    "schema/aevor/tables/command_receipt.sql",
+    "schema/aevor/tables/room.sql",
+    "schema/aevor/tables/room_checkpoint.sql",
+    "schema/aevor/tables/room_event.sql",
+    "schema/aevor/triggers/room_event_append_only.sql"
+  ],
+  "invariants": [
+    "everyTableHasAPrimaryKey",
+    "noGrantsToPublic",
+    "everyForeignKeyIsIndexed"
+  ]
+}

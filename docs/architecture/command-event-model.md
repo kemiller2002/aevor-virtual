@@ -1,0 +1,76 @@
+# Command and event model
+
+Decisions: DF-AEVOR-2026-0002 (commands, sequence, acknowledgement), DF-AEVOR-2026-0007
+(Strata-managed PostgreSQL). Requirements: AV-019, AV-043, AV-045..AV-047, AV-049, AV-050,
+AV-115, AV-119..AV-121, AV-126, AV-158.
+
+## Shapes (src/Aevor.Contracts)
+
+| Type | Purpose |
+|---|---|
+| `CommandEnvelope` | `CommandId` (device-generated GUID, reused on retry), `Room`, `Issuer` seat, `CredentialGeneration`, `BasedOn` (last applied sequence), `Command : RoomCommand` |
+| `RoomCommand` | The intentions a client may submit (room lifecycle, seats, dice, cards, reactions, encounters, rulings, corrections) |
+| `EventEnvelope` | `Room`, `Sequence`, `EventId`, `CausedBy` command id, `Issuer`, `RecordedAt`, `Audience`, `Event : RoomEvent` |
+| `CommandOutcome` | `Accepted of Acknowledgement` (command id, first and last sequence) or `Rejected of Rejection` (code, explanation, current sequence) |
+| `SubmissionStatus` | Client display state: Pending, Confirmed, Refused, Disconnected, Unknown (AV-046) |
+| `Cursor`, `CatchUpRequest`, `CatchUpResponse`, `ProjectedEvent`, `Snapshot<'View>` | Catch-up and offline snapshots |
+
+## The pipeline (src/Aevor.Session/Pipeline.fs)
+
+1. **Receipt lookup.** If the command id was already decided, return the recorded outcome. A retry,
+   a repeated tap or a restored session never acts twice (AV-019, AV-115).
+2. **Credential.** Verify the seat credential and its generation (`CredentialCheck`). Room creation
+   is the only unauthenticated command; it creates the GM seat.
+3. **Fold.** Read the room's events (later: latest checkpoint plus later events, AV-121) and fold them
+   with `Decider.evolve` into the authoritative `TableState`.
+4. **Decide.** `Decider.decide` returns the events with their audiences, or a typed `Refusal`.
+5. **Append.** `EventStore.Append room expected command decided` commits atomically if the room is
+   still at `expected`:
+   - `Committed events`: sequences `expected+1 .. expected+n`;
+   - `Conflict current`: the room advanced; re-decide against the new state (bounded retries);
+   - `Duplicate outcome`: another attempt with the same id committed first; return its outcome.
+6. **Acknowledge, then notify.** Only after the commit: return `Accepted`, then publish
+   `(room, sequence)` to the notifier, with no gameplay content (AV-045).
+
+## Sequence allocation in PostgreSQL (db/, Aevor.Persistence)
+
+One transaction per command:
+
+```sql
+UPDATE aevor.room SET last_sequence = last_sequence + @n
+ WHERE room_id = @room AND last_sequence = @expected;           -- 0 rows: Conflict
+INSERT INTO aevor.room_event (...) VALUES (@expected + 1, ...), ...;
+INSERT INTO aevor.command_receipt (command_id, ...) VALUES (...); -- unique violation: Duplicate
+COMMIT;                                                          -- then acknowledge
+```
+
+`room_event` has primary key `(room_id, sequence)` and an append-only trigger. A correction is
+a new `EventCorrected` event linked to the original event id; when the original was already
+disclosed the correction says so and cannot undo it (AV-050). The payload is versioned JSON
+(`schema_version`); older versions are upcast on read, never rewritten (AV-080).
+
+## Catch-up (src/Aevor.Session/Projection.fs)
+
+`catchUp viewer cursor limit events` returns the viewer's projection of every event with a
+sequence greater than the cursor, in order, paged, and the next cursor. Clients apply pages
+idempotently (`ClientSync.applyCatchUp` ignores anything at or before its cursor), so a missed
+notification, a repeated page or a reconnect after phone lock converge (AV-048).
+`SnapshotRequired` tells a client to fetch a fresh authorized snapshot instead (revocation or a
+compaction boundary).
+
+## Unknown outcomes
+
+If the device loses the response, or the server raises `AEVOR.PERSISTENCE.OUTCOME_UNKNOWN`,
+the submission becomes `Unknown`. The client asks for the outcome of the same command id
+(`EventStore.OutcomeOf`) or catches up and sees an event caused by it; it never resubmits under
+a new id (AV-126, AV-157). `tests/Aevor.Session.Tests/MultiClientTests.fs` covers the lost
+acknowledgement case.
+
+## Open items for EQ-087
+
+- JSON codec for `RoomEvent` and `CommandOutcome` (FSharp.SystemTextJson or a hand-written
+  codec: decide in a decision record; it is the wire format too).
+- Npgsql adapter implementing `EventStore`, checkpoints, and a CI job with a PostgreSQL service
+  that runs `strata plan` and the adapter's integration tests.
+- Pause as an ordered boundary: concurrent commands resolve before the pause or are rejected
+  visibly (AV-120) — the optimistic sequence check already orders them.

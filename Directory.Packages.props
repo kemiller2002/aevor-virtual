@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageVersion Include="FSharp.Core" Version="10.1.400" />
+    <!-- Aegis 2.0.2 (echelon-current 1.43.0), nuget.org. -->
+    <PackageVersion Include="EchelonFoundry.Aegis.Core" Version="2.0.2" />
+    <!-- limen-fsharp 0.9.0 (echelon-current 1.43.0): attested release assets in
+         vendor/nuget, installed and proven by Conditor (vendor/nuget lock). -->
+    <PackageVersion Include="EchelonFoundry.Limen.Routing" Version="0.9.0" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageVersion Include="xunit" Version="2.9.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+</Project>

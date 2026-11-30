@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Test code reads JSON and reflection results; nullness analysis is for shipped code. -->
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Fixture.fs" />
+    <Compile Include="PipelineTests.fs" />
+    <Compile Include="ProjectionTests.fs" />
+    <Compile Include="MultiClientTests.fs" />
+    <Compile Include="FaultTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../../src/Aevor.Table/Aevor.Table.fsproj" />
+    <ProjectReference Include="../../src/Aevor.Session/Aevor.Session.fsproj" />
+    <ProjectReference Include="../../src/engine/App.Engine.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

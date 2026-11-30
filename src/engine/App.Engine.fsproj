@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Limen client engine (EQ-088): the browser-side F# engine behind the
+       Limen boundary. It may reference only the shared contracts, never the
+       rules engine, table domain, session host or persistence: the client
+       receives projections and holds no hidden state (AV-061, AV-075).
+       Publishing it to WebAssembly is EQ-088's (docs/architecture/README.md). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>Aevor.Engine</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="EchelonFoundry.Aegis.Core" />
+    <PackageReference Include="EchelonFoundry.Limen.Routing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Operational.fs" />
+    <Compile Include="Routes.fs" />
+    <Compile Include="Domain.fs" />
+    <Compile Include="ClientSync.fs" />
+  </ItemGroup>
+</Project>

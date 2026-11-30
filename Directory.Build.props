@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <!-- EchelonFoundry.Aegis.Core 2.0.2 requires FSharp.Core >= 10.1.400. The
+         F# SDK would otherwise inject the SDK's own (older) FSharp.Core and
+         NuGet reports NU1605 as an error, so the version is pinned centrally
+         (Directory.Packages.props) and the implicit reference is disabled, as
+         in Chrona. -->
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectExtension)' == '.fsproj'">
+    <PackageReference Include="FSharp.Core" />
+  </ItemGroup>
+</Project>
