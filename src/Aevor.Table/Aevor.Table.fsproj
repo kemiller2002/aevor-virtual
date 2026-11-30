@@ -14,6 +14,11 @@
     <Compile Include="Evolve.fs" />
     <Compile Include="SeatDecisions.fs" />
     <Compile Include="DiceDecisions.fs" />
+    <Compile Include="DrawDecisions.fs" />
+    <Compile Include="CardDecisions.fs" />
+    <Compile Include="CharacterDecisions.fs" />
+    <Compile Include="EncounterDecisions.fs" />
+    <Compile Include="ReactionDecisions.fs" />
     <Compile Include="Decider.fs" />
   </ItemGroup>
   <ItemGroup>

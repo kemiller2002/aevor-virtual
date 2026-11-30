@@ -93,7 +93,7 @@ module TableState =
           Sequence = Sequence.zero }
 
     /// Convention: each draw pile's discards go to its own discard pile.
-    let discardOf (PileId pile) = PileId $"{pile}/discard"
+    let discardOf = Aevor.Rules.Decks.discardOf
 
     let order (pile: PileId) (state: TableState) =
         state.PileOrder |> Map.tryFind pile |> Option.defaultValue []

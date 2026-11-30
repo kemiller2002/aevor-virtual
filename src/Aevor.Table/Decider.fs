@@ -8,36 +8,42 @@ open Aevor.Rules
 /// lifecycle and dice; EQ-086 implements the rest and keeps the signatures.
 [<RequireQualifiedAccess>]
 module Decider =
-    let private notYet (command: RoomCommand) =
-        Error
-            { Code = "AEVOR.NOT_IMPLEMENTED"
-              Explanation = $"{command} is not implemented yet." }
-
-    let private viewer (state: TableState) (seat: SeatId) =
-        state.Seats
-        |> Map.tryFind seat
-        |> Option.filter (fun s -> s.State <> Removed)
-        |> Option.map (fun s -> { Seat = s.Id; Roles = s.Roles })
-
-    let private requireGameMaster (state: TableState) (seat: SeatId) =
-        match viewer state seat with
-        | Some v when Role.isGameMaster v.Roles -> Ok v
-        | _ ->
-            Error
-                { Code = RejectionCode.notAuthorized
-                  Explanation = "Only a game master can do that." }
-
     let private room (state: TableState) (issuer: SeatId) (command: RoomLifecycle.Command) (event: RoomEvent) =
-        requireGameMaster state issuer
+        Guards.requireGameMaster state issuer
         |> Result.bind (fun _ -> RoomLifecycle.transition state.State command)
         |> Result.map (fun _ -> [ { Audience = Table; Event = event } ])
 
-    let decide (context: DecisionContext) (state: TableState) (envelope: CommandEnvelope) : Result<Decided list, Refusal> =
+    /// The shared piles of the pinned package, created when the session
+    /// starts and shuffled once (AV-025, AV-026). Personal piles are created
+    /// for each seat when it is first dealt to. A room whose package this
+    /// build does not have starts without piles.
+    let private prepareShared (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) =
+        match Guards.package catalog state with
+        | Error _ -> []
+        | Ok package ->
+            let setups =
+                package.Decks
+                |> List.filter (fun d -> not (Decks.isPersonal d))
+                |> List.collect (fun d -> Decks.build context.Random package.Settings d None)
+
+            if setups.IsEmpty then [] else [ Guards.decided ServerOnly (DecksPrepared setups) ]
+
+    /// Decides a command against the pinned package from `catalog`. The
+    /// session host passes the packages it has stored; `decide` uses the
+    /// ones shipped in this build.
+    let decideWith
+        (catalog: DrawDecisions.Catalog)
+        (context: DecisionContext)
+        (state: TableState)
+        (envelope: CommandEnvelope)
+        : Result<Decided list, Refusal> =
         match envelope.Command with
         | CreateRoom(name, rules) when state.Room.IsNone ->
             Ok [ { Audience = Table; Event = RoomCreated(name, rules, envelope.Issuer) } ]
         | CreateRoom _ -> Error(Refusal.illegal "Creating a room" "it already exists")
-        | StartSession -> room state envelope.Issuer RoomLifecycle.Start SessionStarted
+        | StartSession ->
+            room state envelope.Issuer RoomLifecycle.Start SessionStarted
+            |> Result.map (fun started -> started @ prepareShared catalog context state)
         | PauseSession -> room state envelope.Issuer RoomLifecycle.Pause (SessionPaused context.Now)
         | ResumeSession -> room state envelope.Issuer RoomLifecycle.Resume SessionResumed
         | EndSession -> room state envelope.Issuer RoomLifecycle.End SessionEnded
@@ -56,7 +62,34 @@ module Decider =
         | RollDice request -> DiceDecisions.roll context state envelope.Issuer request
         | Reroll(original, request) -> DiceDecisions.reroll context state envelope.Issuer original request
         | RevealRoll(roll, audience) -> DiceDecisions.reveal state envelope.Issuer roll audience
-        | other -> notYet other
+        | Shuffle pile -> CardDecisions.shuffle context state envelope.Issuer pile
+        | DrawCards(rule, source, count) ->
+            DrawDecisions.request catalog context state envelope.Issuer envelope.CommandId rule source count
+        | PlayCard card -> CardDecisions.play state envelope.Issuer card
+        | DiscardCard card -> CardDecisions.discard state envelope.Issuer card
+        | RevealEncounterCard pile -> CardDecisions.revealEncounter state envelope.Issuer pile
+        | TriggerDraws(occasion, occurrence) -> DrawDecisions.trigger catalog context state envelope.Issuer occasion occurrence
+        | AwardCards(award, rule, recipient, count) ->
+            DrawDecisions.awardTo catalog context state envelope.Issuer award rule recipient count
+        | AddCharacter(name, owner) -> CharacterDecisions.add context state envelope.Issuer name owner
+        | AdjustResource(entity, resource, delta) -> CharacterDecisions.adjust catalog state envelope.Issuer entity resource delta
+        | RecordRuling text -> CharacterDecisions.ruling context state envelope.Issuer text
+        | CorrectEvent(target, explanation) -> CharacterDecisions.correct state envelope.Issuer target explanation
+        | StartEncounter name -> EncounterDecisions.start catalog context state envelope.Issuer name
+        | AdvanceExchange id -> EncounterDecisions.advance catalog context state envelope.Issuer id
+        | EndEncounter(id, outcome) -> EncounterDecisions.finish state envelope.Issuer id outcome
+        | OpenReactionWindow subject -> ReactionDecisions.open' context state envelope.Issuer subject
+        | SubmitReaction(id, intent) -> ReactionDecisions.submit catalog state envelope.Issuer id intent
+        | CloseReactionWindow(id, ruling) -> ReactionDecisions.close state envelope.Issuer id ruling
+        | ReopenReactionWindow(id, ruling) -> ReactionDecisions.reopen state envelope.Issuer id ruling
+        | ResolveReactionWindow id -> ReactionDecisions.resolve catalog state envelope.Issuer id
+        | KeepOffered _ ->
+            Error
+                { Code = "AEVOR.NOT_IMPLEMENTED"
+                  Explanation = "Offers are not part of the pilot (AV-116)." }
+
+    let decide (context: DecisionContext) (state: TableState) (envelope: CommandEnvelope) : Result<Decided list, Refusal> =
+        decideWith Presets.find context state envelope
 
     let evolve = Evolve.evolve
 
