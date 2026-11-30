@@ -19,10 +19,17 @@ type DeckEntry =
     { Card: CardDefinitionId
       Copies: int }
 
+/// Whether the server deals a deck or the operator records a physical pile
+/// (AV-134).
+type DeckCustody =
+    | DigitalCustody
+    | PhysicalCustody
+
 type DeckDefinition =
     { Id: string
       Label: string
       Kind: PileKind
+      Custody: DeckCustody
       Entries: DeckEntry list }
 
 /// When a configurable draw occurs (AV-107).
@@ -50,6 +57,30 @@ type HandLimitPolicy =
     | DeclineWholeDraw
     | DrawThenDiscard
 
+/// Where the cards an offer does not keep go, in the order offered (AV-116).
+type RemainderDestination =
+    | BottomOfSource
+    | TopOfSource
+    | DiscardRemainder
+
+/// Offer `Quantity` cards and let the recipient keep `Keep` (AV-116).
+type OfferPolicy =
+    { Keep: int
+      Remainder: RemainderDestination }
+
+/// When a draw allowance resets (AV-110).
+type UseScope =
+    | PerExchange
+    | PerEncounter
+    | PerSession
+
+/// At most `Limit` awards of the rule per seat per scope. A draw that grants
+/// nothing consumes an opportunity only when `CountZeroDraws` (AV-110).
+type UsePolicy =
+    { Limit: int
+      Scope: UseScope
+      CountZeroDraws: bool }
+
 /// How a deal to several recipients is ordered (AV-113). Recipients are
 /// taken in ascending seat-id order, so ties are broken by the stable id.
 type DealOrder =
@@ -67,6 +98,8 @@ type DrawRule =
       Shortage: ShortagePolicy
       HandLimit: HandLimitPolicy
       DealOrder: DealOrder
+      Uses: UsePolicy option
+      Offer: OfferPolicy option
       Visibility: Audience }
 
 /// Who may react, and how simultaneous intentions are ordered (AV-131,
@@ -75,8 +108,24 @@ type ReactionPolicy =
     { WhoMayReact: string
       Priority: string list option }
 
+/// What a seat that joins after the opening deal receives (AV-109).
+type LateJoinPolicy =
+    | DealOpeningOnJoin
+    | NoOpeningDeal
+
+/// What a reclaimed seat keeps (AV-109). Reclaiming defaults to retaining the
+/// existing hand.
+type ReclaimPolicy =
+    | RetainHand
+    | RedealOpening
+
+type SeatPolicies =
+    { LateJoin: LateJoinPolicy
+      Reclaim: ReclaimPolicy }
+
 type PackageSettings =
-    { HandLimit: int option
+    { Seats: SeatPolicies
+      HandLimit: int option
       PublicHandCounts: bool
       PublicDiscardFaces: bool
       ReactionPolicy: ReactionPolicy }

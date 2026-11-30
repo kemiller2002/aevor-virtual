@@ -55,14 +55,14 @@ let private card id =
 
 let private rule id occasion source quantity shortage hand =
     { Id = id; Occasion = occasion; Source = source; Quantity = quantity; Mandatory = false
-      Shortage = shortage; HandLimit = hand; DealOrder = OneCardPerRound; Visibility = SeatsAndGameMasters Set.empty }
+      Shortage = shortage; HandLimit = hand; DealOrder = OneCardPerRound; Uses = None; Offer = None; Visibility = SeatsAndGameMasters Set.empty }
 
 /// One shared card and a player-requested draw from it: the last-draw race.
 let lastCard =
     { Presets.starter with
         Revision = revision "last-card"
         Cards = [ card "only" ]
-        Decks = [ { Id = "shared"; Label = "Shared"; Kind = SharedDeck; Entries = [ { Card = CardDefinitionId "only"; Copies = 1 } ] } ]
+        Decks = [ { Id = "shared"; Label = "Shared"; Kind = SharedDeck; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "only"; Copies = 1 } ] } ]
         DrawRules = [ rule "grab" PlayerRequested "shared" (Fixed 1) PartialFulfilment DrawToCapacity ] }
 
 /// A two-card personal deck with a recycling player draw and a GM award rule.
@@ -70,7 +70,7 @@ let recycling =
     { Presets.starter with
         Revision = revision "recycling"
         Cards = [ card "a"; card "b" ]
-        Decks = [ { Id = "personal"; Label = "Personal"; Kind = PersonalDeck(SeatId ""); Entries = [ { Card = CardDefinitionId "a"; Copies = 1 }; { Card = CardDefinitionId "b"; Copies = 1 } ] } ]
+        Decks = [ { Id = "personal"; Label = "Personal"; Kind = PersonalDeck(SeatId ""); Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "a"; Copies = 1 }; { Card = CardDefinitionId "b"; Copies = 1 } ] } ]
         DrawRules =
           [ rule "deal" OpeningDeal "personal" (Fixed 2) PartialFulfilment DrawToCapacity
             rule "draw" PlayerRequested "personal" (Fixed 1) RecycleDiscards DrawToCapacity

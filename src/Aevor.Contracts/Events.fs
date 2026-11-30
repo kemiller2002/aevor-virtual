@@ -36,6 +36,20 @@ type RoomEvent =
     | CardMoved of CardCopy * from: Zone * toZone: Zone
     | DrawShort of seat: SeatId * requested: int * granted: int * reason: string
     | EncounterCardRevealed of CardCopy * PileId
+    /// Cards reserved for a recipient to choose from (AV-116). The offered
+    /// copies are `Offered` and stay reserved, with their order, until the
+    /// offer is resolved, across pause and reconnect.
+    | OfferMade of OfferId * SeatId * keep: int * offered: CardCopyId list * remainder: RemainderDestination * source: PileId
+    | OfferResolved of OfferId * kept: CardCopyId list
+    /// A save or pause marks a physical pile's order unknown (AV-135).
+    | PhysicalOrderUnknown of PileId
+    | PhysicalPileConfirmed of PileId * remaining: CardCopyId list
+    | ScenarioLaunched of ScenarioRef * gmNotes: string
+    /// A handout's full content, server-side only until portions are
+    /// revealed (AV-142).
+    | HandoutPrepared of Handout
+    | HandoutRevealed of HandoutId * HandoutPortion * Audience
+    | SceneChanged of SceneField * text: string
     | ReactionWindowOpened of ReactionWindowId * subject: RollId
     | ReactionSubmitted of ReactionWindowId * SeatId * ReactionIntent
     | ReactionWindowClosed of ReactionWindowId * RulingId option
