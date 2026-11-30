@@ -11,6 +11,10 @@
     <!-- limen-fsharp 0.9.0 (echelon-current 1.43.0): attested release assets in
          vendor/nuget, installed and proven by Conditor (vendor/nuget lock). -->
     <PackageVersion Include="EchelonFoundry.Limen.Routing" Version="0.9.0" />
+    <!-- EQ-087 (DF-AEVOR-2026-0010): the PostgreSQL driver for the event
+         store, and the JSON codec for stored event payloads and the wire. -->
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="FSharp.SystemTextJson" Version="1.4.36" />
   </ItemGroup>
 
   <ItemGroup Label="Test">

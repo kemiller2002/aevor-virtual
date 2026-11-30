@@ -11,6 +11,15 @@ type AppendResult =
     | Conflict of current: Sequence
     | Duplicate of CommandOutcome
 
+/// A decided command's durable receipt: its room, the seat that issued it and
+/// its outcome. An outcome is disclosed only to the seat that issued the
+/// command (AV-046, AV-060): command ids are visible to every viewer as
+/// `CausedBy`, so the id alone must not reveal another seat's result.
+type Receipt =
+    { Room: RoomId
+      Issuer: SeatId
+      Outcome: CommandOutcome }
+
 /// The durable event store port. The PostgreSQL implementation
 /// (Aevor.Persistence, schema in db/) allocates sequences inside the same
 /// transaction that inserts the events and the command receipt, so an
@@ -23,7 +32,14 @@ type EventStore =
       Append: RoomId -> Sequence -> CommandEnvelope -> (Audience * RoomEvent) list -> Async<AppendResult>
       /// The recorded outcome of a command id, if it was ever decided
       /// (AV-046: a client checks an interrupted submission).
-      OutcomeOf: CommandId -> Async<CommandOutcome option> }
+      OutcomeOf: CommandId -> Async<CommandOutcome option>
+      /// Records the refusal of an authenticated command against an existing
+      /// room, so a retry or an outcome query returns the same refusal instead
+      /// of deciding again (AV-019, AV-046, AV-115). Returns the recorded
+      /// outcome: the original one if the id was already decided.
+      RecordRejection: CommandEnvelope -> Rejection -> Async<CommandOutcome>
+      /// The receipt of a command id with its room and issuer.
+      ReceiptOf: CommandId -> Async<Receipt option> }
 
 /// Seat credentials are verified before a command or read is evaluated
 /// (AV-003, AV-060, AV-063). The token itself never reaches the pipeline.
