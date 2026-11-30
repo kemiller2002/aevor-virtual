@@ -294,6 +294,14 @@ module Update =
         | "rehearseReconnect" -> Play.reconnect model, []
         | "rehearseRefuseNext" -> { model with Server = model.Server |> Option.map (fun s -> { s with RefuseNext = true }) }, []
         | "rehearseJoin" -> others model None
+        | "rehearseGmRolls" ->
+            match model.Server with
+            | None -> model, []
+            | Some server ->
+                let secret = RollDice { Expression = Catalogue.presets.Head.Expression; Audience = GameMasters; ManualFaces = None }
+                let served, _ = Scripted.submit server (guestCommand secret server Scripted.gameMasterSeat)
+                let next = { model with Server = Some served }
+                (if next.Sync.Connected then Play.deliver next else next), []
         | "rehearseOtherRolls" ->
             others model (Some(fun s seat -> guestCommand (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None }) s seat))
         | "rehearseOtherDraws" ->

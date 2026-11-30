@@ -41,3 +41,9 @@ export const rehearse = (page, name) => page.getByRole("button", { name }).click
 
 /** Opens the rehearsal controls, which sit in a closed disclosure. */
 export const openRehearsal = (page) => page.locator("#rehearsal summary").click();
+
+/**
+ * Fires a rehearsal control without moving focus to it, as another person's
+ * action would not: the controls sit in a closed disclosure.
+ */
+export const hook = (page, event) => page.locator(`[data-event="${event}"]`).dispatchEvent("click");
