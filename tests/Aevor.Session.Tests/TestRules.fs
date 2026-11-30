@@ -15,27 +15,30 @@ let revision =
 /// A one-copy shared pile any player may draw from: the contested last card.
 let sharedDeck = PileId "shared"
 
+/// Built by copying the starter's own deck and rule, so a field Package A
+/// adds to the package schema needs no change here.
 let package: RulesPackage =
+    let template = Presets.starter.Decks |> List.find (fun d -> not (Decks.isPersonal d))
+    let rule = Presets.starter.DrawRules |> List.find (fun r -> r.Occasion = PlayerRequested)
+
     { Presets.starter with
         Revision = revision
         Name = "Session test package"
         Decks =
             Presets.starter.Decks
-            @ [ { Id = "shared"
-                  Label = "Shared deck"
-                  Kind = SharedDeck
-                  Entries = [ { Card = CardDefinitionId "universal-1"; Copies = 1 } ] } ]
+            @ [ { template with
+                    Id = "shared"
+                    Label = "Shared deck"
+                    Kind = SharedDeck
+                    Entries = [ { Card = CardDefinitionId "universal-1"; Copies = 1 } ] } ]
         DrawRules =
             Presets.starter.DrawRules
-            @ [ { Id = "shared-draw"
-                  Occasion = PlayerRequested
-                  Source = "shared"
-                  Quantity = Fixed 1
-                  Mandatory = false
-                  Shortage = PartialFulfilment
-                  HandLimit = DeclineWholeDraw
-                  DealOrder = CompleteEachHand
-                  Visibility = SeatsAndGameMasters Set.empty } ] }
+            @ [ { rule with
+                    Id = "shared-draw"
+                    Source = "shared"
+                    Quantity = Fixed 1
+                    Shortage = PartialFulfilment
+                    Visibility = SeatsAndGameMasters Set.empty } ] }
 
 let catalog (wanted: PackageRevision) =
     if wanted = revision then Some package else Presets.find wanted

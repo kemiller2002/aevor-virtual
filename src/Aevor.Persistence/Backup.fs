@@ -9,8 +9,8 @@ open Aevor.Contracts
 /// reproduces the rows exactly (payloads, sequences, receipts, credential
 /// hashes). Restoring into a database where the room does not exist yields a
 /// room whose participants return with their existing credentials (AV-122).
-/// Whole-database backup is `pg_dump` (DEPLOYMENT.md); this is the per-room
-/// unit the restore test resumes.
+/// Whole-database backup is PostgreSQL's own (`pg_dump`); this is the
+/// per-room unit the restore test resumes.
 [<RequireQualifiedAccess>]
 module Backup =
     [<Literal>]
