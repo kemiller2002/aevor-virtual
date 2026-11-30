@@ -163,6 +163,66 @@ Draft for design and playtest review. P targets the first remote playtest, E tar
 | AV-105 | E | Provide a text-first hand view with the same card order, timing, costs, eligibility and play controls as the illustrated hand. Switching views preserves selection. |
 | AV-106 | E | Produce a Folio print presentation for rules references and cards with legible grayscale categories, visible card boundaries and complete effects. Check a physical-size print preview for clipped text. |
 
+## Configurable card draws
+
+A draw rule belongs to the room's pinned package. An author chooses the occasion, eligible recipients, source pile, destination, quantity, limits, choice and visibility. The rule preview shows the effective settings together.
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-107 | P | Support opening deals, start of encounter, start or end of exchange, player-requested draws and explicit GM awards. Enabling one trigger leaves the others independently configurable. |
+| AV-108 | P | Choose a fixed quantity or refill to a target hand size. Refill counts only cards in the configured hand and draws zero when the target is already met or exceeded. |
+| AV-109 | P | Scope each rule to eligible seats, characters or groups. Support personal, shared and encounter piles. Joining late, changing controllers and reclaiming a seat must each have an explicit opening-deal policy; reclaiming defaults to retaining the existing hand. |
+| AV-110 | P | Configure mandatory and optional draws, eligible timing windows and uses per character, group or exchange. State when declining consumes an opportunity and when counters reset. |
+| AV-111 | P | For a draw that would exceed a hand limit, support drawing only to capacity, declining the whole draw, or drawing then choosing discards. Explain the applicable policy before a player commits. |
+| AV-112 | P | For insufficient supply, support partial fulfillment, all-or-nothing, or recycling eligible discards and continuing. Keep cards in hands, reserved choices and removed cards out of recycling. Declare what happens when recycling still leaves too few. |
+| AV-113 | P | Configure dealing one card per recipient in rounds or completing each hand in order. Define recipient order and how shortages are allocated; use stable seat IDs to break ties and resume unfinished deals. |
+| AV-114 | P | Show the owner the rule, requested count, granted count and reason for a short draw. Other viewers receive only the information authorized by the visibility policy. |
+| AV-115 | P | Treat each trigger occurrence and recipient award as uniquely identifiable. Retries, repeated device taps and restored sessions must not duplicate a deal or reset its allowance. |
+| AV-116 | E | Allow a rule to offer N cards and let the recipient keep K. Reserve the offered copies, define who can inspect them and send the remainder to a configured destination in a stated order. Preserve the offer across pause and reconnect. |
+| AV-117 | E | Support bounded conditional bonuses, replacement draws and draw costs. Specify stacking order, cost on partial fulfillment and effect priority. Reject ambiguous priorities and cycles without an explicit finite bound. |
+| AV-118 | E | Provide a preview using sample deck and hand states, including shortages and competing triggers. The preview must leave the live deck order and random outcomes untouched. |
+
+### Example package configurations
+
+These are authoring fixtures for tests, not adopted Aevor mechanics.
+
+| Occasion | Example settings | Expected outcome |
+|---|---|---|
+| First seat assignment | Deal three from each personal deck once per character | Rejoining with one card remaining restores that card. |
+| Start of exchange | Refill eligible personal hands to three | Hand sizes one, three and four receive two, zero and zero cards respectively. |
+| Optional reward | Offer three from the shared deck, keep one, place the other two on the bottom in displayed order | Pausing before the choice preserves the three offered copies and their order. |
+| Shared encounter reveal | Draw one to the public encounter slot | Resolve the encounter reveal independently of personal-hand draws. |
+
+## Offline storage and session resumption
+
+The pilot supports stopping for the night, closing every browser, and resuming on another day or device. A durable server save holds the complete table. Optional device storage provides offline access to the seat's last synchronized view.
+
+| ID | Stage | Requirement |
+|---|---|---|
+| AV-119 | P | Persist each accepted action while play is underway. A forgotten Save button, the last browser closing or a GM device losing power must not roll back an acknowledged action. |
+| AV-120 | P | Provide a GM action to save and pause. Establish an ordered boundary, persist the pause, and confirm with session name and last saved time. Resolve a concurrent command either before the pause or with a visible rejection. |
+| AV-121 | P | Save the pinned package, exchange, hands, exact pile order, revealed cards, unresolved rolls, reserved offers, draw counters, effects, resources, rulings, roles and current command sequence. A checkpoint plus subsequent events must reconstruct the same state. |
+| AV-122 | P | List resumable tables for the authorized GM, with session name, pause status and last saved time. On resume, return eligible players to their original seats through existing credentials or authorized recovery. |
+| AV-123 | P | Resume at the exact outstanding choice. Opening deals, exchange triggers and elapsed wall-clock time must not advance the game while paused unless an enabled rule explicitly defines that behavior. |
+| AV-124 | P | Provide opt-in browser storage scoped to the device, room and seat, using IndexedDB or an equivalent transactional store. Save a versioned authorized snapshot and its confirmed cursor together. Never cache the server's full hidden state on a player device. |
+| AV-125 | P | After offline storage is enabled and prepared, allow a cold reopen without network. Cache the required application shell and pinned display assets. Label the view offline and show the last successful sync time. |
+| AV-126 | P | During disconnection, permit reading the cached view and drafting a choice. Require reconnection and fresh validation before a new draw, reveal, spend or other shared action is committed. Resolve previously submitted commands by original ID. |
+| AV-127 | P | On reconnect, reauthorize the seat, fetch missed events or a fresh snapshot, and reconcile before enabling play. Discard a revoked seat's cached view when revocation becomes known. Explain that previously downloaded data can remain visible until the device reconnects or is cleared. |
+| AV-128 | P | Offer a shared-device mode with private offline storage disabled, a clear-local-data control, and deletion on explicit seat sign-out. Switching seats must not display the prior seat's cached hand. |
+| AV-129 | P | If storage is unavailable, evicted, full, incompatible or corrupt, report offline availability accurately. Recover from the durable server save when connected and preserve the last valid checkpoint if a new checkpoint fails. |
+| AV-130 | E | Provide a GM-authorized portable recovery file containing the complete checkpoint, package dependencies and integrity metadata. Protect hidden contents with encryption and omit live credentials. Import validates compatibility and completeness before creating a recovered room with fresh invitations. |
+
+### Draw and recovery acceptance scenarios
+
+| Exercise | Passing observation |
+|---|---|
+| Competing draws | Two eligible players draw from one remaining copy. The configured ordering and shortage policies apply, and the copy appears in exactly one destination. |
+| Stop during a choice | Pause after a three-card offer. Close all browsers, restart the service, and recover the GM seat on another device. The same player sees the same offer, chooses once, and the next draw matches the saved order. |
+| Stop after a lost acknowledgment | Disconnect after the server accepts a draw but before the player sees it. Rejoin after a pause. Hand size, draw allowance and costs reflect one draw. |
+| Offline cold start | Prepare an authorized offline view, close the browser, disable the network and reopen. The player sees the saved hand and timestamp. A drafted choice that became invalid is explained after reconnection. |
+| Device loss | Clear all local storage, then recover the seat online. Compare hands, future draw order, exchange and pending choices with the saved fixture. |
+| Portable recovery | Import a valid encrypted save into a clean environment. The next deal matches the fixture. A truncated file or incorrect key produces an error and leaves existing rooms intact. |
+
 ## Acceptance scenarios
 
 | Exercise | Passing observation |
