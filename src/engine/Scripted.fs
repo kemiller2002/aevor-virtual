@@ -1,0 +1,288 @@
+namespace Aevor.Engine
+
+open System
+open Aevor.Contracts
+
+/// The rehearsal table: a scripted stand-in for the shared session server,
+/// speaking the `Aevor.Contracts` command, outcome and projection types, so the
+/// client is built against the real wire shapes before Package B's server
+/// lands. It is a transport double, not a rules engine (the rules live in
+/// Aevor.Rules and Aevor.Table): it decides just enough to give the client
+/// accepted, rejected, pending and recovered outcomes. Replacing it with an
+/// Http transport changes `Submit` and `CatchUp` only.
+type Scripted =
+    { Room: RoomId
+      Log: EventEnvelope list
+      Rolls: int
+      Copies: int
+      Seats: int
+      RefuseNext: bool }
+
+[<RequireQualifiedAccess>]
+module Scripted =
+    let private gm = SeatId "seat-gm"
+    let gameMasterSeat = gm
+    let private pile (SeatId seat) = PileId $"deck-{seat}"
+    let private epoch = DateTimeOffset(2026, 10, 1, 18, 0, 0, TimeSpan.Zero)
+    let private revision = { Package = PackageId "aevor-reference"; Revision = 1 }
+
+    let private sequenceOf (log: EventEnvelope list) =
+        log |> List.tryLast |> Option.map (fun e -> Sequence.value e.Sequence) |> Option.defaultValue 0L
+
+    let private append (s: Scripted) (command: CommandId) (issuer: SeatId) (events: (Audience * RoomEvent) list) =
+        let start = sequenceOf s.Log
+
+        let added =
+            events
+            |> List.mapi (fun i (audience, event) ->
+                let n = start + int64 i + 1L
+
+                { Room = s.Room
+                  Sequence = Sequence n
+                  EventId = EventId(Guid(int n, 0s, 0s, Array.zeroCreate 8))
+                  CausedBy = command
+                  Issuer = issuer
+                  RecordedAt = epoch.AddMinutes(float n)
+                  Audience = audience
+                  Event = event })
+
+        { s with Log = s.Log @ added }, added
+
+    let private events (s: Scripted) = s.Log |> List.map _.Event
+
+    let private rolesOf (s: Scripted) (seat: SeatId) =
+        let granted =
+            events s |> List.fold (fun roles e -> match e with | RoleGranted(x, r) when x = seat -> Set.add r roles | _ -> roles) Set.empty
+
+        if granted.IsEmpty then Set.singleton Player else granted
+
+    let private seatPresent (s: Scripted) (seat: SeatId) =
+        events s |> List.exists (function | SeatClaimed(x, _) -> x = seat | _ -> false)
+
+    let private roomState (s: Scripted) =
+        events s
+        |> List.fold
+            (fun state e ->
+                match e with
+                | SessionStarted
+                | SessionResumed -> Active
+                | SessionPaused _ -> Paused
+                | SessionEnded -> Ended
+                | _ -> state)
+            Open
+
+    let private admissionOpen (s: Scripted) =
+        events s |> List.fold (fun open' e -> match e with | AdmissionClosed -> false | AdmissionReopened -> true | _ -> open') true
+
+    let private handOf (s: Scripted) (seat: SeatId) =
+        events s
+        |> List.fold
+            (fun hand e ->
+                match e with
+                | CardMoved(copy, _, InHand x) when x = seat -> hand @ [ copy ]
+                | CardMoved(copy, InHand x, _) when x = seat -> hand |> List.filter (fun c -> c.Id <> copy.Id)
+                | _ -> hand)
+            []
+
+    let private drawn (s: Scripted) (seat: SeatId) =
+        events s |> List.filter (function | CardMoved(_, InPile p, InHand x) -> x = seat && p = pile seat | _ -> false) |> List.length
+
+    let private balance (s: Scripted) (entity: EntityId) (resource: string) =
+        events s
+        |> List.fold (fun v e -> match e with | ResourceAdjusted(x, r, _, after) when x = entity && r = resource -> after | _ -> v) 0
+
+    let private refusal (s: Scripted) code text =
+        Rejected { Code = code; Explanation = text; Current = Sequence(sequenceOf s.Log) }
+
+    let private accepted (command: CommandId) (added: EventEnvelope list) =
+        Accepted
+            { CommandId = command
+              First = (List.head added).Sequence
+              Last = (List.last added).Sequence }
+
+    let private publicLog (s: Scripted) (command: CommandId) =
+        match s.Log |> List.filter (fun e -> e.CausedBy = command) with
+        | [] -> None
+        | found -> Some(accepted command found)
+
+    /// A table that has started: the game master's seat, the session open.
+    let create (room: RoomId) (name: string) (gmName: string) =
+        let s0 = { Room = room; Log = []; Rolls = 0; Copies = 0; Seats = 0; RefuseNext = false }
+        let setup = CommandId(Guid(0, 0s, 0s, Array.zeroCreate 8))
+
+        let s, _ =
+            append
+                s0
+                setup
+                gm
+                [ Table, RoomCreated(name, revision, gm)
+                  Table, RoleGranted(gm, GameMaster)
+                  Table, SeatClaimed(gm, gmName)
+                  Table, SessionStarted ]
+
+        s
+
+    let private claim (s: Scripted) (command: CommandId) (name: string) =
+        if not (admissionOpen s) then
+            s, refusal s RejectionCode.notAuthorized "Admission is closed. Ask the game master to reopen it."
+        elif String.IsNullOrWhiteSpace name then
+            s, refusal s RejectionCode.invalidInput "Choose a display name first."
+        else
+            let n = s.Seats + 1
+            let seat = SeatId $"seat-{n}"
+            let s = { s with Seats = n }
+            // Duplicate names stay distinguishable by a number (AV-002).
+            let taken = events s |> List.filter (function | SeatClaimed(_, other) -> other = name || other.StartsWith(name + " (") | _ -> false) |> List.length
+            let shown = if taken = 0 then name else $"{name} ({taken + 1})"
+
+            let deal =
+                Catalogue.deckOrder
+                |> List.truncate 3
+                |> List.mapi (fun i def ->
+                    SeatsAndGameMasters(Set.singleton seat),
+                    CardMoved({ Id = CardCopyId $"copy-{n}-{i + 1}"; Definition = CardDefinitionId def }, InPile(pile seat), InHand seat))
+
+            let s, added =
+                append
+                    { s with Copies = s.Copies + 3 }
+                    command
+                    seat
+                    ([ Table, SeatClaimed(seat, shown) ] @ deal @ [ Table, ResourceAdjusted(EntityId(let (SeatId x) = seat in x), "Resolve", 0, 3) ])
+
+            s, accepted command added
+
+    let private faces (s: Scripted) (request: RollRequest) =
+        let cycle = [ 4; 3; 6; 2; 5; 1; 6; 4 ]
+        let groups = request.Expression.Groups |> List.collect (fun g -> List.replicate g.Count g.Sides)
+        groups |> List.mapi (fun i sides -> { Sides = sides; Face = ((cycle[(s.Rolls + i) % cycle.Length] - 1) % sides) + 1 })
+
+    let private roll (s: Scripted) (command: CommandId) (issuer: SeatId) (request: RollRequest) (replaces: RollId option) =
+        let rolled = faces s request
+        let total = (rolled |> List.sumBy _.Face) + request.Expression.Modifier
+        let n = s.Rolls + 1
+
+        let result =
+            { Roll = RollId $"roll-{n}"
+              Expression = request.Expression
+              Faces = rolled
+              Modifier = request.Expression.Modifier
+              Total = total
+              Interpretation = None
+              Source = ServerSampled
+              Replaces = replaces }
+
+        let s, added = append { s with Rolls = s.Rolls + rolled.Length } command issuer [ request.Audience, DiceRolled result ]
+        s, accepted command added
+
+    let private gmOnly (s: Scripted) (issuer: SeatId) (run: unit -> Scripted * CommandOutcome) =
+        if Role.isGameMaster (rolesOf s issuer) then
+            run ()
+        else
+            s, refusal s RejectionCode.notAuthorized "Only a game master can do that."
+
+    let private emit (s: Scripted) command issuer events =
+        let s, added = append s command issuer events
+        s, accepted command added
+
+    let private play (s: Scripted) (command: CommandId) (issuer: SeatId) (run: unit -> Scripted * CommandOutcome) =
+        match roomState s with
+        | Paused -> s, refusal s RejectionCode.roomPaused "The session is paused. Play resumes when the game master resumes it."
+        | Ended -> s, refusal s RejectionCode.illegalTransition "The session has ended."
+        | _ -> run ()
+
+    let private dispatch (s: Scripted) (envelope: CommandEnvelope) =
+        let id, issuer = envelope.CommandId, envelope.Issuer
+
+        match envelope.Command with
+        | ClaimSeat name -> claim s id name
+        | RollDice request -> play s id issuer (fun () -> roll s id issuer request None)
+        | Reroll(original, request) -> play s id issuer (fun () -> roll s id issuer request (Some original))
+        | DrawCards(_, source, count) ->
+            play s id issuer (fun () ->
+                let n = drawn s issuer
+                let available = Catalogue.deckOrder.Length - n
+
+                if source <> pile issuer then
+                    s, refusal s RejectionCode.wrongOwner "That pile belongs to another seat."
+                elif available < 1 then
+                    s, refusal s RejectionCode.invalidInput "Your deck is empty."
+                else
+                    let (SeatId seat) = issuer
+                    let take = min count available
+
+                    let moves =
+                        [ 0 .. take - 1 ]
+                        |> List.map (fun i ->
+                            SeatsAndGameMasters(Set.singleton issuer),
+                            CardMoved({ Id = CardCopyId $"copy-{seat}-{n + i + 1}"; Definition = CardDefinitionId Catalogue.deckOrder[n + i] }, InPile source, InHand issuer))
+
+                    emit s id issuer moves)
+        | PlayCard card ->
+            play s id issuer (fun () ->
+                match handOf s issuer |> List.tryFind (fun c -> c.Id = card) with
+                | None -> s, refusal s RejectionCode.wrongSourceZone "That card is not in your hand."
+                | Some copy -> emit s id issuer [ Table, CardMoved(copy, InHand issuer, InPlay) ])
+        | DiscardCard card ->
+            play s id issuer (fun () ->
+                match handOf s issuer |> List.tryFind (fun c -> c.Id = card) with
+                | None -> s, refusal s RejectionCode.wrongSourceZone "That card is not in your hand."
+                | Some copy -> emit s id issuer [ Table, CardMoved(copy, InHand issuer, InPile(PileId "discard")) ])
+        | StartEncounter name -> gmOnly s issuer (fun () -> emit s id issuer [ Table, EncounterStarted(EncounterId "enc-1", name) ])
+        | RevealEncounterCard source ->
+            gmOnly s issuer (fun () -> emit s id issuer [ Table, EncounterCardRevealed({ Id = CardCopyId "enc-card"; Definition = CardDefinitionId "collapsing-gallery" }, source) ])
+        | AdvanceExchange encounter -> gmOnly s issuer (fun () -> emit s id issuer [ Table, ExchangeAdvanced(encounter, ExchangeId "ex") ])
+        | EndEncounter(encounter, outcome) -> gmOnly s issuer (fun () -> emit s id issuer [ Table, EncounterEnded(encounter, outcome) ])
+        | AdjustResource(entity, resource, delta) ->
+            gmOnly s issuer (fun () ->
+                let before = balance s entity resource
+                emit s id issuer [ Table, ResourceAdjusted(entity, resource, before, max 0 (before + delta)) ])
+        | RecordRuling text -> gmOnly s issuer (fun () -> emit s id issuer [ Table, RulingRecorded(RulingId $"ruling-{sequenceOf s.Log}", text) ])
+        | PauseSession -> gmOnly s issuer (fun () -> emit s id issuer [ Table, SessionPaused(epoch.AddMinutes(float (sequenceOf s.Log))) ])
+        | ResumeSession -> gmOnly s issuer (fun () -> emit s id issuer [ Table, SessionResumed ])
+        | EndSession -> gmOnly s issuer (fun () -> emit s id issuer [ Table, SessionEnded ])
+        | CloseAdmission -> gmOnly s issuer (fun () -> emit s id issuer [ Table, AdmissionClosed ])
+        | ReopenAdmission -> gmOnly s issuer (fun () -> emit s id issuer [ Table, AdmissionReopened ])
+        | RemoveSeat seat ->
+            gmOnly s issuer (fun () ->
+                if seat = gm then s, refusal s RejectionCode.lastGameMaster "The last game master cannot be removed."
+                else emit s id issuer [ Table, SeatRemoved seat ])
+        | _ -> s, refusal s RejectionCode.invalidInput "The rehearsal table does not run that command."
+
+    /// A command: committed at most once per id, answered with its outcome
+    /// (AV-126). `RefuseNext` makes the next one a refusal, to rehearse it.
+    let submit (s: Scripted) (envelope: CommandEnvelope) =
+        match publicLog s envelope.CommandId with
+        | Some outcome -> s, outcome
+        | None when s.RefuseNext ->
+            { s with RefuseNext = false }, refusal s RejectionCode.notAuthorized "The table did not accept that. Nothing changed."
+        | None -> dispatch s envelope
+
+    /// The viewer's projection of the log after `cursor`: the server's single
+    /// visibility check, as Aevor.Session.Projection applies it.
+    let catchUp (s: Scripted) (viewer: Viewer) (cursor: Cursor) : CatchUpResponse =
+        let page = s.Log |> List.filter (fun e -> Sequence.value e.Sequence > Sequence.value cursor.After)
+
+        let project (e: EventEnvelope) : ProjectedEvent =
+            let visible = Audience.admits viewer e.Audience
+
+            { Sequence = e.Sequence
+              CausedBy = e.CausedBy
+              Event = if visible then Some e.Event else None
+              Audience = if visible then Some e.Audience else None
+              Issuer = if visible then Some e.Issuer else None }
+
+        { Events = page |> List.map project
+          Next = { cursor with After = page |> List.tryLast |> Option.map _.Sequence |> Option.defaultValue cursor.After }
+          SnapshotRequired = false }
+
+    let viewerFor (s: Scripted) (seat: SeatId) : Viewer = { Seat = seat; Roles = rolesOf s seat }
+
+    /// Another seat joins by the same command a person would send.
+    let guest (s: Scripted) (name: string) (command: CommandId) =
+        let s, _ = claim s command name
+        let seat = SeatId $"seat-{s.Seats}"
+        s, seat
+
+    let seatCount (s: Scripted) = s.Seats
+
+    let isPresent = seatPresent

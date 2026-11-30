@@ -5,10 +5,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/engine/App.Engine.fsproj" />
+    <PackageReference Include="EchelonFoundry.Aegis.Core" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="EngineTests.fs" />
     <Compile Include="RouteTests.fs" />
+    <Compile Include="ClientTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

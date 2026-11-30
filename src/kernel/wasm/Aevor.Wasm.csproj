@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- Limen kernel side: browser/WASM interop only. A marshalling shim and
+       nothing else: the [JSExport] method forwards one Limen message, as JSON,
+       to the F# client engine and returns what comes back. It holds no state and
+       makes no decision (AV-154; docs/architecture/README.md). -->
+
+  <PropertyGroup>
+    <RootNamespace>Aevor.Wasm</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- CA1416 flags JSExportAttribute as browser-only; this project builds only for browser-wasm. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <!-- The .NET WASM publish emits trim warnings from FSharp.Core that this project cannot act on. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../engine/App.Engine.fsproj" />
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+</Project>

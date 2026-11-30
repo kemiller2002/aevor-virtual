@@ -4,7 +4,11 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "build:wasm": "dotnet publish src/kernel/wasm/Aevor.Wasm.csproj -c Release -o build/wasm",
+    "build:brand": "sh brand/compile.sh",
+    "check:brand": "sh brand/compile.sh --check",
+    "serve": "python3 -m http.server 4321"
   },
   "dependencies": {
     "@echelon-foundry/design-system": "https://github.com/kemiller2002/forma/releases/download/v1.0.1/echelon-foundry-design-system-1.0.1.tgz",
