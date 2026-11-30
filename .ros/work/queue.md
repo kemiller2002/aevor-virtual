@@ -9,13 +9,8 @@
 | WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | active | eq-086, package-a, stage-p, implementation-package | high |
 | WI-0005 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: experiments and campaign (E, C) requirements | captured | eq-086, package-a, stage-ec, implementation-package | medium |
 | WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | complete | eq-087, package-b, stage-p, implementation-package | high |
-<<<<<<< HEAD
 | WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | ready | eq-087, package-b, stage-ec, implementation-package | medium |
-| WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | ready | eq-088, package-c, stage-p, implementation-package | high |
-=======
-| WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | captured | eq-087, package-b, stage-ec, implementation-package | medium |
 | WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | complete | eq-088, package-c, stage-p, implementation-package | high |
->>>>>>> claude/aevor-b-session
 | WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | captured | eq-088, package-c, stage-ec, implementation-package | medium |
 | WI-0010 | EQ-089 Playtest evidence, practice and research: pilot (P) requirements | ready | eq-089, package-d, stage-p, implementation-package | high |
 | WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | captured | eq-089, package-d, stage-ec, implementation-package | medium |
