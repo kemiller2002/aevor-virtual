@@ -1,17 +1,388 @@
 <!doctype html>
-<html lang="en" data-forma-brand="echelon">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="stylesheet" href="../../node_modules/@echelon-foundry/design-system/dist/all.css">
-  <link rel="stylesheet" href="../../node_modules/@echelon-foundry/echelon-theme/dist/echelon.css">
-  <link rel="stylesheet" href="../../node_modules/@echelon-foundry/echelon-theme/dist/echelon-fonts.css">
-  <link rel="stylesheet" href="../../node_modules/@echelon-foundry/echelon-theme/dist/echelon-app.css">
-  <title>Application</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Aevor Virtual: a shared table for tabletop play, with cards, dice and a game master.">
+<meta name="theme-color" content="#1c1b19">
+<title>Aevor Virtual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../node_modules/@echelon-foundry/design-system/dist/all.css">
+<link rel="stylesheet" href="./brand/aevor.css">
+<link rel="stylesheet" href="./brand/aevor-theme.css">
+<link rel="stylesheet" href="./aevor.css">
 </head>
 <body>
-  <main>
-    <forma-button><button type="button">Ready</button></forma-button>
-  </main>
+<!-- Structure and presentation only. Every value below is projected by the F#
+     engine (src/engine, Project.fs) through Limen's data-* bindings, and every
+     control sends a named event back to it. Forma owns presentation (its tokens
+     and the Aevor brand, brand/); aevor.css composes Aevor's screens on those
+     tokens. Nothing here decides anything: a disabled action is explained by
+     the engine's own words, never by script on this page (AV-052, AV-095). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="aevor-emblem" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="miter" stroke-linecap="square">
+    <path d="M15 2h18l13 13v18L33 46H15L2 33V15z" stroke-width="2.5"/>
+    <path d="M12 36L24 11l12 25" stroke-width="3"/>
+    <path d="M17 28h14" stroke-width="3"/>
+    <path d="M24 11V6M19 15l-3-4M29 15l3-4" stroke-width="1.5"/>
+  </symbol>
+</svg>
+
+<div class="aevor-app" data-forma-brand="aevor" data-aevor-theme="system" data-bind-data-aevor-theme="themeAttr" data-aevor-motion="system" data-bind-data-aevor-motion="motionAttr">
+
+  <!-- Announcements: polite, whole, and muted when the participant says so (AV-056). -->
+  <p class="aevor-visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true" data-text="announcement"></p>
+
+  <!-- Before WebAssembly starts (AV-087). Plain HTML: it needs no engine. -->
+  <div class="aevor-column aevor-loading" id="loading" role="status" aria-busy="true" data-bind-hidden="booted">
+    <svg class="aevor-emblem" style="inline-size:4rem;block-size:4rem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+    <p class="aevor-wordmark__name">Aevor Virtual</p>
+    <div class="aevor-loading__bar" aria-hidden="true"></div>
+    <p>Setting up the table…</p>
+  </div>
+
+  <div class="aevor-column aevor-loading" id="load-failed" role="alert" hidden>
+    <svg class="aevor-emblem" style="inline-size:4rem;block-size:4rem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+    <h1>The table did not open</h1>
+    <p id="load-failed-room-line" hidden>Your room: <strong id="load-failed-room"></strong></p>
+    <p>Aevor could not start in this browser. Your room is still there. Try again, and if it keeps failing, check your connection or try another browser.</p>
+    <button type="button" class="aevor-button aevor-button--primary" id="load-retry">Try again</button>
+  </div>
+
+  <template data-if="hasOperationalFault">
+    <div class="aevor-column aevor-error" role="alert" id="fault">
+      <p><strong data-text="operationalFaultTitle"></strong></p>
+      <p data-text="operationalFaultMessage"></p>
+      <p class="aevor-hint">Reference: <span data-text="operationalFaultReference"></span></p>
+    </div>
+  </template>
+
+  <!-- ============================ Landing (AV-087) ============================ -->
+  <template data-if="screenLanding">
+    <main class="aevor-column" id="screen-landing" aria-labelledby="landing-title">
+      <div class="aevor-wordmark">
+        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <h1 class="aevor-wordmark__name" id="landing-title">Aevor Virtual</h1>
+        <p class="aevor-wordmark__sub">A table for two or more</p>
+      </div>
+      <div class="aevor-rule" aria-hidden="true"></div>
+      <p class="aevor-lead">Cards, dice and a game master, on one shared table. No account, no installation.</p>
+      <section class="aevor-section" aria-labelledby="route-create">
+        <h2 id="route-create">Run a table</h2>
+        <p>Create a private room, name the session and send the join link.</p>
+        <a class="aevor-button aevor-button--primary" id="create-link" href="#/create">Create a room</a>
+      </section>
+      <section class="aevor-section" aria-labelledby="route-join">
+        <h2 id="route-join">Join a table</h2>
+        <form class="aevor-field" id="join-form" data-event="openJoin" novalidate>
+          <label for="join-code">Room code from your invitation</label>
+          <input class="aevor-input" id="join-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-event="joinCode" data-bind-value="joinCodeValue">
+          <button type="submit" class="aevor-button">Join a room</button>
+        </form>
+        <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
+      </section>
+    </main>
+  </template>
+
+  <!-- ============================ Create (AV-001) ============================ -->
+  <template data-if="screenCreate">
+    <main class="aevor-column" id="screen-create" aria-labelledby="create-title">
+      <header class="aevor-header">
+        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <div class="aevor-header__title"><h1 id="create-title">Create a room</h1><p>You will be the game master.</p></div>
+        <a class="aevor-button" href="#/">Back</a>
+      </header>
+      <form class="aevor-section" id="create-form" data-event="createRoom" novalidate>
+        <div class="aevor-field">
+          <label for="session-name">Session name</label>
+          <input class="aevor-input" id="session-name" type="text" autocomplete="off" data-event="sessionName" data-bind-value="sessionNameValue">
+        </div>
+        <div class="aevor-field">
+          <label for="gm-name">Your display name</label>
+          <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" data-event="gmName" data-bind-value="gmNameValue">
+          <p class="aevor-hint">The table sees this name beside your actions.</p>
+        </div>
+        <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
+        <button type="submit" class="aevor-button aevor-button--primary" id="create-submit">Create the room</button>
+      </form>
+    </main>
+  </template>
+
+  <!-- ============================ Join (AV-002) ============================ -->
+  <template data-if="screenJoin">
+    <main class="aevor-column" id="screen-join" aria-labelledby="join-title">
+      <div class="aevor-wordmark">
+        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <p class="aevor-wordmark__name">Aevor Virtual</p>
+      </div>
+      <div class="aevor-rule" aria-hidden="true"></div>
+      <h1 id="join-title">Join <span data-text="joinRoomName"></span></h1>
+      <form class="aevor-section" id="join-seat-form" data-event="claimSeat" novalidate>
+        <div class="aevor-field">
+          <label for="join-name">Your display name</label>
+          <input class="aevor-input" id="join-name" type="text" autocomplete="nickname" data-event="joinName" data-bind-value="joinNameValue">
+          <p class="aevor-hint">If another player uses the same name, a number is added so you can tell you apart.</p>
+        </div>
+        <template data-if="admissionClosedJoin"><p class="aevor-error">The game master has closed admission. Ask them to reopen it.</p></template>
+        <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
+        <button type="submit" class="aevor-button aevor-button--primary" id="take-seat">Take a seat</button>
+      </form>
+    </main>
+  </template>
+
+  <!-- ============================ Not found ============================ -->
+  <template data-if="screenProblem">
+    <main class="aevor-column" id="screen-problem" aria-labelledby="problem-title">
+      <div class="aevor-empty"><h1 id="problem-title">That address is not a table</h1><p>The link may be incomplete. Check it, or start from the beginning.</p><a class="aevor-button" href="#/">Go to the start</a></div>
+    </main>
+  </template>
+
+  <!-- ============================ The table (AV-052, AV-088, AV-089) ============================ -->
+  <template data-if="screenTable">
+    <main class="aevor-column" id="screen-table" aria-labelledby="table-title">
+      <header class="aevor-header">
+        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <div class="aevor-header__title">
+          <h1 id="table-title" data-text="roomName"></h1>
+          <p><span data-text="seatName"></span>, <span data-text="roleLabel"></span>. <span data-text="roomState"></span>.</p>
+        </div>
+      </header>
+
+      <template data-if="disconnected"><p class="aevor-connection" id="connection" role="status" data-text="connectionText"></p></template>
+      <template data-if="hasStanding"><p class="aevor-status" id="standing" role="status" data-bind-data-state="standingState" data-text="standingText"></p></template>
+
+      <!-- 1. The current encounter. For the GM, the exchange controls sit with it (AV-089). -->
+      <section class="aevor-section aevor-section--encounter" id="section-encounter" aria-labelledby="h-encounter">
+        <header><h2 id="h-encounter">Encounter</h2></header>
+        <template data-if="noEncounter"><p class="aevor-empty">No encounter is running.</p></template>
+        <template data-if="hasEncounter">
+          <div class="aevor-field"><h3 data-text="encounterName"></h3><p id="exchange" data-text="exchangeLabel"></p></div>
+        </template>
+        <template data-if="hasEncounterCard">
+          <article class="aevor-card aevor-card--encounter" aria-label="Encounter card">
+            <span class="aevor-card__type">Encounter card</span>
+            <p class="aevor-card__name" data-text="encCardName"></p>
+            <p class="aevor-card__effect" data-text="encCardEffect"></p>
+            <p class="aevor-card__timing" data-text="encCardTiming"></p>
+          </article>
+        </template>
+        <template data-if="isGm">
+          <div class="aevor-actions" role="group" aria-label="Encounter and exchange controls">
+            <template data-if="canStartEncounter"><button type="button" class="aevor-button aevor-button--primary" data-event="startEncounter" data-bind-aria-disabled="rollBlocked">Start the encounter</button></template>
+            <template data-if="canRevealCard"><button type="button" class="aevor-button" data-event="revealEncounterCard" data-bind-aria-disabled="rollBlocked">Reveal its card</button></template>
+            <template data-if="canAdvance"><button type="button" class="aevor-button" data-event="advanceExchange" data-bind-aria-disabled="rollBlocked">Advance the exchange</button></template>
+            <template data-if="canEndEncounter"><button type="button" class="aevor-button" data-event="endEncounter" data-bind-aria-disabled="rollBlocked">End the encounter</button></template>
+          </div>
+          <form class="aevor-field" id="ruling-form" data-event="recordRuling" novalidate>
+            <label for="ruling">Record a ruling</label>
+            <input class="aevor-input" id="ruling" type="text" autocomplete="off" data-event="rulingText" data-bind-value="ruleText">
+            <button type="submit" class="aevor-button" data-bind-aria-disabled="rollBlocked">Record the ruling</button>
+          </form>
+        </template>
+      </section>
+
+      <!-- 2. Your hand, with inspection of a single card (players). -->
+      <template data-if="isPlayer">
+        <section class="aevor-section" id="section-hand" aria-labelledby="h-hand">
+          <header><h2 id="h-hand">Your hand</h2></header>
+          <template data-if="emptyHand"><p class="aevor-empty">Your hand is empty. Draw a card to begin.</p></template>
+          <ul class="aevor-hand" aria-label="Cards in your hand">
+            <template data-each="hand" data-key="key">
+              <li>
+                <button type="button" class="aevor-card-button" data-event="inspectCard" data-bind-aria-pressed="selected">
+                  <span class="aevor-card__name" data-text="name"></span>
+                  <span class="aevor-card__type" data-text="type"></span>
+                  <span class="aevor-card__cost" data-text="cost"></span>
+                  <span class="aevor-card__selected" data-text="selectedLabel"></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+          <template data-if="inspecting">
+            <article class="aevor-card aevor-card--personal" id="inspection" aria-labelledby="insp-name">
+              <span class="aevor-card__type" data-text="inspType"></span>
+              <p class="aevor-card__name" id="insp-name" data-text="inspName"></p>
+              <p class="aevor-card__effect" id="insp-effect" data-text="inspEffect"></p>
+              <template data-if="hasInspTiming"><p class="aevor-card__timing" data-text="inspTiming"></p></template>
+              <template data-if="hasInspCost"><p class="aevor-card__cost" data-text="inspCost"></p></template>
+              <template data-if="hasInspFlavor"><p class="aevor-card__flavor" data-text="inspFlavor"></p></template>
+              <div class="aevor-actions">
+                <button type="button" class="aevor-button aevor-button--primary" data-event="playCard" data-bind-aria-disabled="playBlocked">Play this card</button>
+                <button type="button" class="aevor-button" data-event="discardCard" data-bind-aria-disabled="playBlocked">Discard it</button>
+                <button type="button" class="aevor-button" data-event="closeInspect">Close</button>
+              </div>
+            </article>
+          </template>
+          <button type="button" class="aevor-button" id="draw" data-event="drawCard" data-bind-aria-disabled="drawBlocked" aria-describedby="hand-reason">Draw a card</button>
+          <p class="aevor-reason" id="hand-reason" data-text="blockReason"></p>
+        </section>
+      </template>
+
+      <!-- 3. Roll controls, with the audience previewed (AV-092). -->
+      <section class="aevor-section" id="section-roll" aria-labelledby="h-roll">
+        <header><h2 id="h-roll">Roll</h2></header>
+        <fieldset class="aevor-choices"><legend>Dice</legend>
+          <label class="aevor-choice"><input type="radio" name="preset" value="2d6" data-event="selectPreset" data-bind-checked="presetD6"><span>2d6</span></label>
+          <label class="aevor-choice"><input type="radio" name="preset" value="d20" data-event="selectPreset" data-bind-checked="presetD20"><span>1d20</span></label>
+        </fieldset>
+        <fieldset class="aevor-choices"><legend>Who sees the result</legend>
+          <label class="aevor-choice"><input type="radio" name="audience" value="public" data-event="selectAudience" data-bind-checked="audPublic"><span><span aria-hidden="true">●</span> Public: everyone</span></label>
+          <label class="aevor-choice"><input type="radio" name="audience" value="me" data-event="selectAudience" data-bind-checked="audMe"><span><span aria-hidden="true">▲</span> Personal: only you</span></label>
+          <label class="aevor-choice"><input type="radio" name="audience" value="gm" data-event="selectAudience" data-bind-checked="audGm"><span><span aria-hidden="true">■</span> GM only</span></label>
+        </fieldset>
+        <p class="aevor-audience" id="roll-preview" data-bind-data-audience="previewCode"><span data-text="rollPreview"></span></p>
+        <button type="button" class="aevor-button aevor-button--primary" id="roll" data-event="rollDice" data-bind-aria-disabled="rollBlocked" aria-describedby="roll-reason">Roll</button>
+        <p class="aevor-reason" id="roll-reason" data-text="blockReason"></p>
+      </section>
+
+      <!-- 4. Resolve and resources (AV-094). -->
+      <section class="aevor-section" id="section-resources" aria-labelledby="h-resources">
+        <header><h2 id="h-resources">Resolve and resources</h2></header>
+        <ul class="aevor-list" aria-label="Resolve and resources">
+          <template data-each="resources" data-key="key">
+            <li class="aevor-resource"><span data-text="label"></span><span class="aevor-resource__value" data-text="value"></span><span class="aevor-hint" data-text="change"></span></li>
+          </template>
+        </ul>
+      </section>
+
+      <!-- 5. Results: the final outcome prominent, a reroll leaves the original visible (AV-093). -->
+      <section class="aevor-section" id="section-rolls" aria-labelledby="h-rolls">
+        <header><h2 id="h-rolls">Latest results</h2></header>
+        <template data-if="noRolls"><p class="aevor-empty">No dice have been rolled yet.</p></template>
+        <ul class="aevor-list" aria-label="Dice results, newest first">
+          <template data-each="rolls" data-key="key">
+            <li class="aevor-roll" data-bind-data-superseded="superseded">
+              <div class="aevor-roll__line">
+                <span class="aevor-roll__total" data-text="total"></span>
+                <span data-text="who"></span>
+                <span class="aevor-audience" data-bind-data-audience="audienceCode"><span aria-hidden="true" data-text="audienceMark"></span><span data-text="audience"></span></span>
+              </div>
+              <p class="aevor-roll__faces" data-text="faces"></p>
+              <p class="aevor-hint" data-text="modifier"></p>
+              <template data-if="isReroll"><p class="aevor-roll__note">Reroll</p></template>
+              <p class="aevor-roll__note" data-text="supersededLabel"></p>
+              <template data-if="canReroll"><button type="button" class="aevor-button" data-event="rerollLast" data-bind-aria-disabled="blocked">Reroll</button></template>
+            </li>
+          </template>
+        </ul>
+      </section>
+
+      <!-- 6. Latest events: an accessible history to catch up on (AV-056). -->
+      <section class="aevor-section" id="section-history" aria-labelledby="h-history">
+        <header><h2 id="h-history">Latest events</h2></header>
+        <template data-if="noHistory"><p class="aevor-empty">Nothing has happened yet.</p></template>
+        <ol class="aevor-list aevor-history" aria-label="Table history, newest first" tabindex="0">
+          <template data-each="history" data-key="key">
+            <li><span data-text="text"></span>
+              <template data-if="hasAudience"><span class="aevor-audience" data-bind-data-audience="audienceCode"><span aria-hidden="true" data-text="audienceMark"></span><span data-text="audience"></span></span></template>
+            </li>
+          </template>
+        </ol>
+      </section>
+
+      <!-- Game master groups, kept apart from the encounter: seats, then the session (AV-089). -->
+      <template data-if="isGm">
+        <div class="aevor-groups">
+        <section class="aevor-section" id="group-preview" aria-labelledby="h-preview">
+          <header><h2 id="h-preview">Player preview</h2></header>
+          <p class="aevor-hint">See the table as a sample player does: the same visibility rules, no private cards, and no one needs to have joined.</p>
+          <button type="button" class="aevor-button" id="toggle-preview" data-event="togglePreview" data-bind-aria-expanded="previewOpen">Show or hide the player preview</button>
+          <template data-if="previewOpen">
+            <div class="aevor-field" id="preview-body">
+              <p data-text="previewRolls"></p>
+              <p data-text="previewHidden"></p>
+              <ul class="aevor-list" aria-label="What the sample player is told">
+                <template data-each="previewHistory" data-key="key"><li data-text="text"></li></template>
+              </ul>
+            </div>
+          </template>
+        </section>
+
+        <section class="aevor-section aevor-section--seats" id="group-seats" aria-labelledby="h-seats">
+          <header><h2 id="h-seats">Seats</h2></header>
+          <ul class="aevor-list" aria-label="Seats at the table">
+            <template data-each="seats" data-key="key">
+              <li class="aevor-seat">
+                <span><strong data-text="name"></strong>, <span data-text="role"></span> <span class="aevor-hint" data-text="cards"></span></span>
+                <template data-if="canRemove"><button type="button" class="aevor-button aevor-button--danger" data-event="removeSeat" data-bind-aria-disabled="blocked">Remove from the table</button></template>
+              </li>
+            </template>
+          </ul>
+          <div class="aevor-actions">
+            <template data-if="admissionOpen"><button type="button" class="aevor-button" data-event="closeAdmission" data-bind-aria-disabled="rollBlocked">Close admission</button></template>
+            <template data-if="admissionClosed"><button type="button" class="aevor-button" data-event="reopenAdmission" data-bind-aria-disabled="rollBlocked">Reopen admission</button></template>
+          </div>
+        </section>
+
+        <section class="aevor-section" id="group-link" aria-labelledby="h-link">
+          <header><h2 id="h-link">Invite players</h2></header>
+          <button type="button" class="aevor-button aevor-button--primary" id="copy-link" data-event="copyLink">Copy the join link</button>
+          <template data-if="hasLinkNote"><p id="link-note" role="status" data-text="linkNote"></p></template>
+          <template data-if="showLinkText">
+            <div class="aevor-field"><label for="link-text">Join link</label><input class="aevor-input" id="link-text" type="text" readonly data-bind-value="linkText"></div>
+          </template>
+        </section>
+
+        <section class="aevor-section aevor-section--end" id="group-session" aria-labelledby="h-session">
+          <header><h2 id="h-session">Session</h2></header>
+          <div class="aevor-actions">
+            <template data-if="isActive"><button type="button" class="aevor-button" data-event="pauseSession">Pause the session</button></template>
+            <template data-if="isPaused"><button type="button" class="aevor-button aevor-button--primary" data-event="resumeSession">Resume the session</button></template>
+            <button type="button" class="aevor-button aevor-button--danger" data-event="askEndSession">End the session</button>
+          </div>
+          <template data-if="confirmingEnd">
+            <div role="alertdialog" aria-labelledby="end-title" class="aevor-field" id="confirm-end">
+              <h3 id="end-title">End this session for everyone?</h3>
+              <p>Nobody can play after it ends. This cannot be undone.</p>
+              <div class="aevor-actions">
+                <button type="button" class="aevor-button aevor-button--danger" data-event="confirmEndSession">Yes, end it</button>
+                <button type="button" class="aevor-button" data-event="cancelEnd">Keep playing</button>
+              </div>
+            </div>
+          </template>
+        </section>
+        </div>
+      </template>
+    </main>
+  </template>
+
+  <!-- ============================ Preferences, on every screen (AV-097, AV-100, AV-056) ============================ -->
+  <div class="aevor-column" style="margin-block-start:var(--aevor-space-5)">
+    <details class="aevor-prefs" id="prefs">
+      <summary>Display and sound for you</summary>
+      <p class="aevor-hint">These choices affect only you, on this device.</p>
+      <fieldset class="aevor-choices"><legend>Theme</legend>
+        <label class="aevor-choice"><input type="radio" name="theme" value="system" data-event="themeChoice" data-bind-checked="themeSystem"><span>Follow my device</span></label>
+        <label class="aevor-choice"><input type="radio" name="theme" value="light" data-event="themeChoice" data-bind-checked="themeLight"><span>Light</span></label>
+        <label class="aevor-choice"><input type="radio" name="theme" value="dark" data-event="themeChoice" data-bind-checked="themeDark"><span>Dark</span></label>
+        <label class="aevor-choice"><input type="radio" name="theme" value="high" data-event="themeChoice" data-bind-checked="themeHigh"><span>High contrast</span></label>
+      </fieldset>
+      <label class="aevor-choice"><input type="checkbox" data-event="motionChoice" data-bind-checked="motionReduce"><span>Remove all decorative movement</span></label>
+      <label class="aevor-choice"><input type="checkbox" data-event="muteChoice" data-bind-checked="mutedAnnounce"><span>Mute screen-reader announcements (the history stays available)</span></label>
+    </details>
+
+    <!-- The scripted table's own controls: removed when the shared server replaces it. -->
+    <details class="aevor-rehearsal" id="rehearsal">
+      <summary>Rehearsal table controls</summary>
+      <p class="aevor-hint">This table is scripted in your browser until the shared server is connected. These controls stand in for other people and for the network.</p>
+      <div class="aevor-actions">
+        <button type="button" class="aevor-button" data-event="rehearseJoin">Ada takes a seat</button>
+        <button type="button" class="aevor-button" data-event="rehearseOtherRolls">Ada rolls</button>
+        <button type="button" class="aevor-button" data-event="rehearseOtherDraws">Ada draws</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmRolls">The GM rolls in secret</button>
+        <button type="button" class="aevor-button" data-event="rehearseHold">Hold the table's answers</button>
+        <button type="button" class="aevor-button" data-event="rehearseRelease">Deliver held answers</button>
+        <button type="button" class="aevor-button" data-event="rehearseDrop">Drop the connection</button>
+        <button type="button" class="aevor-button" data-event="rehearseReconnect">Reconnect</button>
+        <button type="button" class="aevor-button" data-event="rehearseRefuseNext">Refuse my next action</button>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script type="module">
+  import { startApp } from "./host.js";
+  startApp();
+</script>
 </body>
 </html>

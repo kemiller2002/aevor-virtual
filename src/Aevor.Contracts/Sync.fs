@@ -22,7 +22,10 @@ type ProjectedEvent =
       /// can label a roll, reveal or private result beside it without
       /// guessing (AV-092, AV-061). `None` with `Event = None`: a hidden
       /// event's audience is as hidden as its content.
-      Audience: Audience option }
+      Audience: Audience option
+      /// The seat that issued the command, present exactly when `Event` is, so
+      /// history and results can name their owner as text (AV-054, AV-058).
+      Issuer: SeatId option }
 
 type CatchUpRequest =
     { Cursor: Cursor

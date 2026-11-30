@@ -1,0 +1,199 @@
+namespace Aevor.Engine
+
+open Aevor.Contracts
+
+type SeatInfo =
+    { Id: SeatId
+      Name: string
+      Roles: Set<Role>
+      State: SeatState }
+
+type RollRecord =
+    { Sequence: int64
+      Issuer: SeatId option
+      Audience: Audience
+      Result: DiceResult
+      /// A later roll replaced this one; it stays visible (AV-093).
+      Superseded: bool }
+
+type HistoryLine =
+    { Sequence: int64
+      Text: string
+      Audience: Audience option }
+
+type EncounterFact =
+    { Id: EncounterId
+      Name: string
+      Exchange: int
+      Card: CardCopy option }
+
+/// What the viewer's authorized projections add up to. Derived only from the
+/// events the server sent; nothing here is a rule (AV-061, AV-075).
+type Facts =
+    { RoomName: string option
+      RoomState: RoomState
+      AdmissionOpen: bool
+      Seats: Map<SeatId, SeatInfo>
+      Hand: CardCopy list
+      InPlay: CardCopy list
+      HandCounts: Map<SeatId, int>
+      Encounter: EncounterFact option
+      Rolls: RollRecord list
+      /// (entity, resource) -> (now, before).
+      Resources: Map<EntityId * string, int * int>
+      History: HistoryLine list
+      /// Sequences the viewer knows happened but may not read.
+      Hidden: int }
+
+[<RequireQualifiedAccess>]
+module Facts =
+    let empty =
+        { RoomName = None
+          RoomState = Open
+          AdmissionOpen = true
+          Seats = Map.empty
+          Hand = []
+          InPlay = []
+          HandCounts = Map.empty
+          Encounter = None
+          Rolls = []
+          Resources = Map.empty
+          History = []
+          Hidden = 0 }
+
+    let seatName (facts: Facts) (seat: SeatId) =
+        match facts.Seats.TryFind seat with
+        | Some info -> info.Name
+        | None -> "A guest"
+
+    let isGameMaster (facts: Facts) (seat: SeatId) =
+        facts.Seats.TryFind seat |> Option.exists (fun s -> Role.isGameMaster s.Roles)
+
+    let private cardName (copy: CardCopy) =
+        Catalogue.tryFind copy.Definition |> Option.map _.Name |> Option.defaultValue "a card"
+
+    let describeFaces (result: DiceResult) =
+        let faces = result.Faces |> List.map (fun f -> string f.Face) |> String.concat ", "
+        let modifier = if result.Modifier = 0 then "" else sprintf " %+d" result.Modifier
+        $"faces {faces}{modifier}, total {result.Total}"
+
+    let private adjustCount (seat: SeatId) (delta: int) (counts: Map<SeatId, int>) =
+        counts.Add(seat, max 0 ((counts.TryFind seat |> Option.defaultValue 0) + delta))
+
+    let private describe (facts: Facts) (issuer: SeatId option) (event: RoomEvent) : string option =
+        let who = issuer |> Option.map (seatName facts) |> Option.defaultValue "The table"
+
+        match event with
+        | RoomCreated(name, _, _) -> Some $"Room {name} was created."
+        | SessionStarted -> Some "The session started."
+        | SessionPaused _ -> Some $"{who} paused the session."
+        | SessionResumed -> Some $"{who} resumed the session."
+        | SessionEnded -> Some $"{who} ended the session."
+        | SeatClaimed(_, name) -> Some $"{name} took a seat."
+        | AdmissionClosed -> Some $"{who} closed admission."
+        | AdmissionReopened -> Some $"{who} reopened admission."
+        | SeatRemoved seat -> Some $"{seatName facts seat} was removed from the table."
+        | DiceRolled r ->
+            let label =
+                match r.Replaces with
+                | Some _ -> "rerolled"
+                | None -> "rolled"
+
+            Some $"{who} {label}: {describeFaces r}."
+        | RollRevealed(_, _) -> Some $"{who} revealed a roll to a wider audience."
+        | CardMoved(copy, _, InHand seat) -> Some $"{seatName facts seat} drew {cardName copy}."
+        | CardMoved(copy, InHand seat, InPlay) -> Some $"{seatName facts seat} played {cardName copy}."
+        | CardMoved(copy, InHand seat, _) -> Some $"{seatName facts seat} discarded {cardName copy}."
+        | DrawShort(seat, requested, granted, _) -> Some $"{seatName facts seat} drew {granted} of {requested} cards: the deck ran short."
+        | EncounterCardRevealed(copy, _) -> Some $"{who} revealed the encounter card {cardName copy}."
+        | EncounterStarted(_, name) -> Some $"{who} started the encounter {name}."
+        | ExchangeAdvanced(_, _) -> Some $"{who} advanced the exchange."
+        | EncounterEnded(_, outcome) -> Some $"The encounter ended: {outcome}."
+        | ResourceAdjusted(_, resource, before, after) ->
+            let change = after - before
+            let direction = if change >= 0 then "up" else "down"
+            Some $"{resource} is {after} (was {before}, {direction} {abs change})."
+        | RulingRecorded(_, text) -> Some $"Ruling: {text}"
+        | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
+        | _ -> None
+
+    let private apply (facts: Facts) (viewer: SeatId) (line: ProjectedEvent) (event: RoomEvent) =
+        let sequence = Sequence.value line.Sequence
+
+        let facts =
+            match event with
+            | RoomCreated(name, _, creator) ->
+                { facts with
+                    RoomName = Some name
+                    Seats = facts.Seats.Add(creator, { Id = creator; Name = "Game master"; Roles = Set.singleton GameMaster; State = Occupied }) }
+            | SessionStarted
+            | SessionResumed -> { facts with RoomState = Active }
+            | SessionPaused _ -> { facts with RoomState = Paused }
+            | SessionEnded -> { facts with RoomState = Ended }
+            | SeatClaimed(seat, name) ->
+                let roles = facts.Seats.TryFind seat |> Option.map _.Roles |> Option.defaultValue (Set.singleton Player)
+                { facts with Seats = facts.Seats.Add(seat, { Id = seat; Name = name; Roles = roles; State = Occupied }) }
+            | RoleGranted(seat, role) ->
+                { facts with Seats = facts.Seats |> Map.change seat (Option.map (fun s -> { s with Roles = s.Roles.Add role })) }
+            | RoleRevoked(seat, role) ->
+                { facts with Seats = facts.Seats |> Map.change seat (Option.map (fun s -> { s with Roles = s.Roles.Remove role })) }
+            | SeatRemoved seat -> { facts with Seats = facts.Seats |> Map.change seat (Option.map (fun s -> { s with State = Removed })) }
+            | AdmissionClosed -> { facts with AdmissionOpen = false }
+            | AdmissionReopened -> { facts with AdmissionOpen = true }
+            | DiceRolled result ->
+                let record =
+                    { Sequence = sequence
+                      Issuer = line.Issuer
+                      Audience = line.Audience |> Option.defaultValue Table
+                      Result = result
+                      Superseded = false }
+
+                let earlier =
+                    facts.Rolls
+                    |> List.map (fun r -> if Some r.Result.Roll = result.Replaces then { r with Superseded = true } else r)
+
+                { facts with Rolls = record :: earlier }
+            | RollRevealed(roll, audience) ->
+                { facts with
+                    Rolls = facts.Rolls |> List.map (fun r -> if r.Result.Roll = roll then { r with Audience = Audience.widen r.Audience audience } else r) }
+            | CardMoved(copy, from, destination) ->
+                let hand =
+                    match destination, from with
+                    | InHand seat, _ when seat = viewer -> facts.Hand @ [ copy ]
+                    | _, InHand seat when seat = viewer -> facts.Hand |> List.filter (fun c -> c.Id <> copy.Id)
+                    | _ -> facts.Hand
+
+                let counts =
+                    match from, destination with
+                    | InHand a, InHand b -> facts.HandCounts |> adjustCount a -1 |> adjustCount b 1
+                    | InHand a, _ -> facts.HandCounts |> adjustCount a -1
+                    | _, InHand b -> facts.HandCounts |> adjustCount b 1
+                    | _ -> facts.HandCounts
+
+                let played =
+                    match destination with
+                    | InPlay -> facts.InPlay @ [ copy ]
+                    | _ -> facts.InPlay |> List.filter (fun c -> c.Id <> copy.Id)
+
+                { facts with Hand = hand; HandCounts = counts; InPlay = played }
+            | EncounterStarted(id, name) -> { facts with Encounter = Some { Id = id; Name = name; Exchange = 1; Card = None } }
+            | EncounterCardRevealed(copy, _) ->
+                { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }
+            | ExchangeAdvanced(_, _) -> { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Exchange = e.Exchange + 1 }) }
+            | EncounterEnded(_, _) -> { facts with Encounter = None }
+            | ResourceAdjusted(entity, resource, before, after) -> { facts with Resources = facts.Resources.Add((entity, resource), (after, before)) }
+            | _ -> facts
+
+        match describe facts line.Issuer event with
+        | Some text -> { facts with History = { Sequence = sequence; Text = text; Audience = line.Audience } :: facts.History }
+        | None -> facts
+
+    /// Folds the events the viewer was sent, in sequence order.
+    let ofEvents (viewer: SeatId) (events: ProjectedEvent list) =
+        events
+        |> List.fold
+            (fun facts line ->
+                match line.Event with
+                | Some event -> apply facts viewer line event
+                | None -> { facts with Hidden = facts.Hidden + 1 })
+            empty
