@@ -27,6 +27,34 @@ type EncounterFact =
       Exchange: int
       Card: CardCopy option }
 
+type WindowStatus =
+    | WindowCollecting
+    | WindowClosed
+    | WindowSettled
+
+/// A reaction window and what each seat put into it (AV-131..133).
+type WindowFact =
+    { Id: ReactionWindowId
+      Subject: RollId
+      Status: WindowStatus
+      Reactions: (SeatId * ReactionIntent) list }
+
+/// Cards reserved for the viewer to choose from (AV-116).
+type OfferFact =
+    { Id: OfferId
+      Seat: SeatId
+      Keep: int
+      Cards: CardCopy list }
+
+/// A handout: its title always; what each portion says only once it was
+/// revealed to this viewer (AV-142, AV-143). A game master also holds the
+/// prepared portions.
+type HandoutFact =
+    { Id: HandoutId
+      Title: string
+      Prepared: HandoutPortion list
+      Shown: (HandoutPortion * Audience) list }
+
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
 type Facts =
@@ -43,7 +71,12 @@ type Facts =
       Resources: Map<EntityId * string, int * int>
       History: HistoryLine list
       /// Sequences the viewer knows happened but may not read.
-      Hidden: int }
+      Hidden: int
+      Windows: WindowFact list
+      Offers: OfferFact list
+      Handouts: HandoutFact list
+      /// The shared scene, one entry per field, latest text (AV-144).
+      Scene: (SceneField * string) list }
 
 [<RequireQualifiedAccess>]
 module Facts =
@@ -59,7 +92,11 @@ module Facts =
           Rolls = []
           Resources = Map.empty
           History = []
-          Hidden = 0 }
+          Hidden = 0
+          Windows = []
+          Offers = []
+          Handouts = []
+          Scene = [] }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -68,6 +105,13 @@ module Facts =
 
     let isGameMaster (facts: Facts) (seat: SeatId) =
         facts.Seats.TryFind seat |> Option.exists (fun s -> Role.isGameMaster s.Roles)
+
+    let sceneLabel (field: SceneField) =
+        match field with
+        | Location -> "the location"
+        | People -> "who is present"
+        | Pressure -> "the pressure"
+        | EstablishedFact key -> $"the fact {key}"
 
     let private cardName (copy: CardCopy) =
         Catalogue.tryFind copy.Definition |> Option.map _.Name |> Option.defaultValue "a card"
@@ -115,6 +159,24 @@ module Facts =
             Some $"{resource} is {after} (was {before}, {direction} {abs change})."
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
+        | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."
+        | ReactionSubmitted(_, seat, intent) ->
+            let what =
+                match intent with
+                | PlayCardReaction _ -> "reacted with a card"
+                | SpendResource(_, resource, amount) -> $"spent {amount} {resource}"
+                | Pass -> "passed"
+
+            Some $"{seatName facts seat} {what}."
+        | ReactionWindowClosed _ -> Some "The reaction window closed."
+        | ReactionWindowReopened _ -> Some "The reaction window reopened."
+        | ReactionWindowResolved _ -> Some "The reaction window was resolved."
+        | OfferMade(_, seat, keep, offered, _, _) -> Some $"{seatName facts seat} was offered {offered.Length} cards to keep {keep}."
+        | OfferResolved(_, kept) -> Some $"{who} kept {kept.Length} of the offered cards."
+        | HandoutRevealed(handout, portion, _) ->
+            let title = facts.Handouts |> List.tryFind (fun h -> h.Id = handout) |> Option.map _.Title |> Option.defaultValue "a handout"
+            Some $"{who} revealed part of {title}."
+        | SceneChanged(field, text) -> Some $"Scene: {sceneLabel field} is now {text}"
         | _ -> None
 
     let private apply (facts: Facts) (viewer: SeatId) (line: ProjectedEvent) (event: RoomEvent) =
@@ -175,13 +237,42 @@ module Facts =
                     | InPlay -> facts.InPlay @ [ copy ]
                     | _ -> facts.InPlay |> List.filter (fun c -> c.Id <> copy.Id)
 
-                { facts with Hand = hand; HandCounts = counts; InPlay = played }
+                let offers =
+                    match destination with
+                    | Offered offer -> facts.Offers |> List.map (fun o -> if o.Id = offer then { o with Cards = o.Cards @ [ copy ] } else o)
+                    | _ -> facts.Offers
+
+                { facts with Hand = hand; HandCounts = counts; InPlay = played; Offers = offers }
             | EncounterStarted(id, name) -> { facts with Encounter = Some { Id = id; Name = name; Exchange = 1; Card = None } }
             | EncounterCardRevealed(copy, _) ->
                 { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }
             | ExchangeAdvanced(_, _) -> { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Exchange = e.Exchange + 1 }) }
             | EncounterEnded(_, _) -> { facts with Encounter = None }
             | ResourceAdjusted(entity, resource, before, after) -> { facts with Resources = facts.Resources.Add((entity, resource), (after, before)) }
+            | ReactionWindowOpened(id, subject) ->
+                { facts with Windows = facts.Windows @ [ { Id = id; Subject = subject; Status = WindowCollecting; Reactions = [] } ] }
+            | ReactionSubmitted(id, seat, intent) ->
+                { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Reactions = w.Reactions @ [ seat, intent ] } else w) }
+            | ReactionWindowClosed(id, _) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowClosed } else w) }
+            | ReactionWindowReopened(id, _) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowCollecting } else w) }
+            | ReactionWindowResolved id -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowSettled } else w) }
+            | OfferMade(id, seat, keep, _, _, _) ->
+                if seat = viewer then { facts with Offers = facts.Offers @ [ { Id = id; Seat = seat; Keep = keep; Cards = [] } ] } else facts
+            | OfferResolved(id, _) -> { facts with Offers = facts.Offers |> List.filter (fun o -> o.Id <> id) }
+            | HandoutPrepared h ->
+                { facts with Handouts = facts.Handouts @ [ { Id = h.Id; Title = h.Title; Prepared = h.Portions; Shown = [] } ] }
+            | HandoutRevealed(id, portion, audience) ->
+                { facts with
+                    Handouts =
+                        (if facts.Handouts |> List.exists (fun h -> h.Id = id) then facts.Handouts
+                         else facts.Handouts @ [ { Id = id; Title = "Handout"; Prepared = []; Shown = [] } ])
+                        |> List.map (fun h ->
+                            if h.Id <> id then h
+                            elif h.Shown |> List.exists (fun (p, _) -> p.Id = portion.Id) then
+                                { h with Shown = h.Shown |> List.map (fun (p, a) -> if p.Id = portion.Id then p, Audience.widen a audience else p, a) }
+                            else { h with Shown = h.Shown @ [ portion, audience ] }) }
+            | SceneChanged(field, text) ->
+                { facts with Scene = (facts.Scene |> List.filter (fun (f, _) -> f <> field)) @ [ field, text ] }
             | _ -> facts
 
         match describe facts line.Issuer event with

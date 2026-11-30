@@ -150,6 +150,11 @@ module Play =
                 let answered = { sent with Sync = ClientSync.answered id outcome sent.Sync }
                 learnSeat (deliver answered) id
 
+    /// Sends several commands as one action (AV-144): each is answered in turn
+    /// and the standing reports the last.
+    let submitAll (label: string) (commands: RoomCommand list) (model: Model) =
+        commands |> List.fold (fun m command -> submit label command m) model
+
     /// The held answers arrive.
     let release (model: Model) =
         let arrived =

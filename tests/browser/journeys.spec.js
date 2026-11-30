@@ -41,7 +41,7 @@ test("a joining player whose name is taken stays distinguishable (AV-002)", asyn
 test("the table follows a stable order on the player screen (AV-088)", async ({ page }) => {
   await joinAs(page, "table-7", "Bo");
   const headings = await page.locator("#screen-table h2").allTextContents();
-  expect(headings).toEqual(["Encounter", "Your hand", "Roll", "Resolve and resources", "Latest results", "Latest events"]);
+  expect(headings).toEqual(["Encounter", "Scene", "Your hand", "Roll", "Resolve and resources", "Latest results", "Latest events"]);
 });
 
 test("a roll shows its total, faces, modifier and audience (AV-093, AV-092)", async ({ page }) => {
