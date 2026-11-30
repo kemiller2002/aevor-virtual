@@ -83,10 +83,17 @@ module Decider =
         | CloseReactionWindow(id, ruling) -> ReactionDecisions.close state envelope.Issuer id ruling
         | ReopenReactionWindow(id, ruling) -> ReactionDecisions.reopen state envelope.Issuer id ruling
         | ResolveReactionWindow id -> ReactionDecisions.resolve catalog state envelope.Issuer id
-        | KeepOffered _ ->
+        | KeepOffered _
+        | OfferCards _
+        | RecordPhysicalDraw _
+        | ConfirmPhysicalPile _
+        | LaunchScenario _
+        | RevealHandoutPortion _
+        | ShareHandoutPortion _
+        | UpdateScene _ ->
             Error
                 { Code = "AEVOR.NOT_IMPLEMENTED"
-                  Explanation = "Offers are not part of the pilot (AV-116)." }
+                  Explanation = "That command is not implemented yet." }
 
     let decide (context: DecisionContext) (state: TableState) (envelope: CommandEnvelope) : Result<Decided list, Refusal> =
         decideWith Presets.find context state envelope
