@@ -10,12 +10,14 @@
 #   1. two builds of the same commit are byte-identical (reproducible);
 #   2. the host refuses to start without its configuration, names each missing
 #      setting, and never prints a value;
-#   3. a fresh instance migrates (twice: idempotent), starts, answers /health
+#   3. a fresh instance migrates through Strata (refused without approval of the
+#      plan, applied with it, twice: idempotent), starts, answers /health
 #      and /health/ready, and serves the page and /api from one origin;
 #   4. a room is created through the real API;
 #   5. an upgrade to a rebuilt artifact with a pending migration takes a backup
-#      first, applies it once, refuses an edited applied file, rolls back a
-#      failing file, and the room survives byte-for-byte;
+#      first, applies it once, refuses an edited applied data step, rolls back a
+#      failing one, evolves the schema by editing a declared file (Strata), and
+#      the room survives byte-for-byte;
 #   6. a backup restores into an empty database, the restored instance serves
 #      the room and accepts new writes, and retention expires old backups
 #      (retention is optional, default 14 days: the hosting platform's policy
@@ -27,7 +29,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need PGHOST PGUSER PGPASSWORD
 export PGDATABASE="${PGDATABASE:-postgres}" PGPORT="${PGPORT:-5432}"
-for tool in jq curl psql pg_dump pg_restore dotnet python3; do command -v "$tool" >/dev/null || die "$tool is required"; done
+for tool in jq curl psql pg_dump pg_restore dotnet python3 strata; do command -v "$tool" >/dev/null || die "$tool is required"; done
 
 run="$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
 work="$(mktemp -d)"
@@ -103,10 +105,14 @@ echo "== 3. fresh deploy" >&2
 backup_env
 PGDATABASE="$admin_db" sql -c "CREATE DATABASE $db" -c "CREATE ROLE $app LOGIN PASSWORD '$app_pw'"
 export AEVOR_APP_ROLE="$app"
-as_db "$db" "$DEPLOY_DIR/migrate.sh" 2>"$work/m1.log" || { cat "$work/m1.log" >&2; fail "fresh migrate"; }
+as_db "$db" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 && fail "fresh migrate applied a plan nobody approved" || pass "a plan that needs approval is refused without it"
+[ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.room') IS NULL")" = t ] && pass "the refusal changed nothing" || fail "refusal changed the database"
+plan_id="$(as_db "$db" bash -c 'source "$0"; strata_plan_id' "$DEPLOY_DIR/lib.sh")"
+as_db "$db" env AEVOR_STRATA_APPROVE="$plan_id" "$DEPLOY_DIR/migrate.sh" 2>"$work/m1.log" || { cat "$work/m1.log" >&2; fail "fresh migrate"; }
+tables="$(as_db "$db" sql -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='aevor'")"
+[ "$tables" -ge 6 ] || fail "only $tables tables"
+pass "fresh migrate applied Strata's approved plan: $tables tables"
 files="$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")"
-[ "$files" -ge 10 ] || fail "ledger holds $files files"
-pass "fresh migrate applied $files schema files"
 [ -z "$(ls "$work/backups" 2>/dev/null)" ] && pass "no backup of an empty database" || fail "backed up an empty database"
 out="$(as_db "$db" "$DEPLOY_DIR/migrate.sh" 2>&1)"; [[ "$out" == *"nothing to apply"* ]] && pass "second migrate applied nothing (idempotent)" || fail "second migrate"
 [ "$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")" = "$files" ] && pass "ledger unchanged" || fail "ledger changed"
@@ -125,16 +131,23 @@ expect "/health and /health/ready answer" "$DEPLOY_DIR/healthcheck.sh" "$base"
 curl -s -D - -o /dev/null -H "Origin: https://elsewhere.example" "$base/api/privacy" | grep -qi '^access-control-allow-origin' && fail "CORS is on" || pass "no CORS headers"
 
 echo "== 4. create a room" >&2
+# No Rules: the server resolves its starter default (DF-AEVOR-2026-0014).
 created="$(curl -fsS -X POST "$base/api/rooms" -H 'content-type: application/json' \
-  -d '{"Name":"Deploy night","Rules":{"Package":"starter","Revision":1},"DisplayName":"Marlowe"}')" || fail "create room"
+  -d '{"Name":"Deploy night","DisplayName":"Marlowe"}')" || fail "create room"
 room="$(jq -r .Room <<<"$created")"; gm="$(jq -r .Credential <<<"$created")"; invite="$(jq -r .Invite <<<"$created")"
 read_room() { curl -fsS -H "Authorization: Bearer $gm" "$base/api/rooms/$room/events?after=0&limit=200"; }
 status_name() { curl -fsS -H "Authorization: Bearer $gm" "$base/api/rooms/$room/status" | jq -r .Name; }
 [ "$(status_name)" = "Deploy night" ] && pass "room $room created and readable" || fail "room status"
+pinned() { jq -r '[.Events[].Event | select(.kind=="RoomCreated") | .fields.rules.Revision][0]' <<<"$1"; }
+[ "$(pinned "$(read_room)")" = 2 ] && pass "a room created without Rules is pinned to the starter default, revision 2" || fail "default revision not pinned"
+explicit="$(curl -fsS -X POST "$base/api/rooms" -H 'content-type: application/json' \
+  -d '{"Name":"Explicit r1","Rules":{"Package":"aevor-starter","Revision":1}}')" || fail "create room with an explicit revision"
+[ "$(pinned "$(curl -fsS -H "Authorization: Bearer $(jq -r .Credential <<<"$explicit")" "$base/api/rooms/$(jq -r .Room <<<"$explicit")/events?after=0&limit=200")")" = 1 ] \
+  && pass "an explicit revision 1 request is honored" || fail "explicit revision not honored"
 before="$(read_room | sha256sum)"
 if [ "${AEVOR_E2E_BROWSER:-auto}" != skip ] && [ -d "$REPO_DIR/node_modules/@playwright" ]; then
   BASE="$base" node "$DEPLOY_DIR/smoke-site.mjs" >&2 && pass "the page creates a room through the same origin" || fail "browser smoke"
-  rooms="$(as_db "$db" sql -c "SELECT count(*) FROM aevor.room")"; [ "$rooms" = 2 ] && pass "browser room reached PostgreSQL" || fail "rooms=$rooms"
+  rooms="$(as_db "$db" sql -c "SELECT count(*) FROM aevor.room")"; [ "$rooms" = 3 ] && pass "browser room reached PostgreSQL" || fail "rooms=$rooms"
 else
   [ "${AEVOR_E2E_BROWSER:-auto}" = require ] && fail "browser smoke required but Playwright is absent"; echo "SKIP  browser smoke (no Playwright)" >&2
 fi
@@ -152,9 +165,13 @@ printf 'CREATE TABLE aevor.e2e_half (a int);\nSELECT 1/0;\n' > "$work/db-broken/
 as_db "$db" env AEVOR_DB_DIR="$work/db-broken" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 && fail "broken migration succeeded"
 [ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.e2e_half') IS NULL")" = t ] && pass "a failing migration rolled back completely" || fail "half-applied"
 [ "$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")" = "$((files + 1))" ] && pass "ledger records only what applied" || fail "ledger"
-cp -R "$v2/db" "$work/db-edited"; echo "-- edited" >> "$work/db-edited/schema/aevor/tables/room.sql"
-out="$(as_db "$db" env AEVOR_DB_DIR="$work/db-edited" "$DEPLOY_DIR/migrate.sh" 2>&1)" && fail "edited file applied"; [[ "$out" == *"room.sql changed after it was applied"* ]] && pass "an edited applied file is refused" || fail "drift not refused"
+cp -R "$work/db-next" "$work/db-edited"; echo "-- edited" >> "$work/db-edited/migrations/9001_e2e_marker.sql"
+out="$(as_db "$db" env AEVOR_DB_DIR="$work/db-edited" "$DEPLOY_DIR/migrate.sh" 2>&1)" && fail "edited data step applied"; [[ "$out" == *"9001_e2e_marker.sql changed after it was applied"* ]] && pass "an edited applied data step is refused" || fail "drift not refused"
 out="$(as_db "$db" env AEVOR_DB_DIR="$work/db-next" "$DEPLOY_DIR/migrate.sh" 2>&1)"; [[ "$out" == *"nothing to apply"* ]] && pass "upgrade repeated: nothing to apply" || fail "upgrade repeat"
+cp -R "$work/db-next" "$work/db-evolved"
+sed -i 's/last_sequence bigint NOT NULL DEFAULT 0,/last_sequence bigint NOT NULL DEFAULT 0,\n    e2e_extra text,/' "$work/db-evolved/schema/aevor/tables/room.sql"
+as_db "$db" env AEVOR_DB_DIR="$work/db-evolved" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 || fail "schema evolution through Strata"
+[ "$(as_db "$db" sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='aevor' AND table_name='room' AND column_name='e2e_extra'")" = 1 ] && pass "editing a declared file evolves the schema through Strata" || fail "column not added"
 start_host "$v2" "$db"
 [ "$(status_name)" = "Deploy night" ] && [ "$(read_room | sha256sum)" = "$before" ] && pass "room survived the upgrade, events byte-identical" || fail "room lost in upgrade"
 

@@ -92,3 +92,13 @@ let ``a rule cannot draw from a discard pile`` () =
     let decks = { Id = "dump"; Label = "Dump"; Kind = DiscardPile; Custody = DigitalCustody; Entries = [] } :: Presets.starter.Decks
     let problems = PackageValidation.validate { Presets.starter with Decks = decks }
     Assert.Contains("decks[dump].kind", problems |> List.map _.Field)
+
+[<Fact>]
+let ``the starter scenario launches on revision 1 and on revision 2, which is based on it, and on no unrelated revision (AV-137, DF-AEVOR-2026-0014)`` () =
+    let seats = set [ SeatId "a"; SeatId "b" ]
+    let assignments = [ "first", SeatId "a"; "second", SeatId "b" ]
+    let problems package = ScenarioRules.validate package seats assignments Scenarios.starter
+    Assert.Empty(problems Presets.starter)
+    Assert.Empty(problems Presets.starterR2)
+    let unrelated = { Presets.starter with Revision = { Presets.starterRevision with Revision = 7 } }
+    Assert.Contains("rules", problems unrelated |> List.map _.Field)

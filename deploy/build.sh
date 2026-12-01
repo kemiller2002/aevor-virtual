@@ -8,7 +8,8 @@
 # are deterministic. The output holds
 #   server/   framework-dependent host (needs the .NET runtime of global.json)
 #   site/     the page served beside /api by the host, same origin, no CORS
-#   db/       the schema files migrate.sh applies
+#   db/       the declared schema (Strata project) and data steps migrate.sh applies
+#   .echelon/strata.json   the pinned Strata release, checked before any migration
 #   MANIFEST.sha256   every file's hash; equal manifests mean equal builds
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -41,6 +42,7 @@ cat > "$site/index.html" <<'HTML'
 HTML
 
 cp -R db "$out/db"
+mkdir -p "$out/.echelon" && cp .echelon/strata.json "$out/.echelon/strata.json"   # migrate.sh checks the installed strata against it
 git rev-parse HEAD > "$out/VERSION" 2>/dev/null || echo unknown > "$out/VERSION"
 (cd "$out" && find . -type f ! -name MANIFEST.sha256 ! -name VERSION -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > MANIFEST.sha256)
 say "built $(wc -l < "$out/MANIFEST.sha256") files; manifest digest $(sha "$out/MANIFEST.sha256")"

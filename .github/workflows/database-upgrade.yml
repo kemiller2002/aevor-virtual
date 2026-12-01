@@ -1,0 +1,70 @@
+name: Database upgrade
+
+# The live PostgreSQL proof of DF-AEVOR-2026-0022 (required check): a clean
+# installation and an upgrade from a real earlier schema revision through
+# Strata, with the saved room resumed by the current host; a failed update
+# that changes nothing; a retry-safe backfill; and the artifact mechanics
+# (compile, sign, deploy, drift, tamper and wrong-key refusals) with a key
+# generated inside the run. tools/dev/rehearse-upgrade.sh holds every
+# assertion; a skipped or missing case fails this job.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aevor
+          POSTGRES_PASSWORD: aevor
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aevor" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # The service container's own throwaway login; the rehearsal creates its
+      # own databases and role and drops them on exit.
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: aevor
+      PGPASSWORD: aevor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the rehearsal builds the baseline commit (9927ac7)
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install the PostgreSQL 16 client matching the service
+        run: |
+          tools/ci/retry.sh sudo apt-get install -y -qq postgresql-common
+          tools/ci/retry.sh sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          tools/ci/retry.sh sudo apt-get install -y -qq postgresql-client-16
+      - uses: ./.github/actions/install-strata
+      - name: Rehearse the upgrade
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          output=$(tools/dev/rehearse-upgrade.sh 2>&1) || status=$?
+          echo "$output"
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          passed=$(echo "$output" | grep -c '^PASS ' || true)
+          if [ "$passed" -lt 50 ] || ! echo "$output" | grep -q '^rehearsal passed'; then
+            echo "::error::Only $passed checks passed, or the rehearsal did not finish."; exit 1
+          fi
+          if echo "$output" | grep -q '^SKIP '; then
+            echo "::error::A case was skipped; the upgrade is not proven."; exit 1
+          fi
