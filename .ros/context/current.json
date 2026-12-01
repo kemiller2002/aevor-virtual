@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:14:24.0000000+00:00",
+  "updatedAt": "2026-12-01T00:35:24.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,48 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+    },
+    {
+      "id": "WI-0040",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/conditor-verify.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:04:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T000338850Z-9fc63861"
+      ],
+      "latestCheckpoint": {
+        "id": "b31c75ca521d73b1da753470",
+        "recordedAt": "2026-12-01T00:04:41Z",
+        "executionId": "EXE-20261201T000338850Z-9fc63861",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-conditor-0.10.31",
+        "commit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-conditor-0.10.31",
+        "remoteCommit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "summary": "Conditor pin bumped to 0.10.31 in CI and the capability inventory",
+        "nextAction": "Merge after CI green",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:04:41Z"
     },
     {
       "id": "WI-0016",
@@ -462,45 +503,49 @@
       }
     },
     {
-      "id": "WI-0040",
+      "id": "WI-0043",
       "type": "task",
       "state": "complete",
       "semanticState": "complete",
       "evidence": [
         {
           "type": "implementation",
-          "path": ".github/workflows/conditor-verify.yml"
+          "path": "db/schema/aevor/routines/purge_room.sql"
+        },
+        {
+          "type": "implementation",
+          "path": "db/schema/aevor/tables/room_lineage.sql"
         },
         {
           "type": "tests",
-          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+          "path": "tests/Aevor.Foundation.Tests/SchemaTests.fs"
         }
       ],
-      "updatedAt": "2026-12-01T00:04:41Z",
+      "updatedAt": "2026-12-01T00:35:24Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T000338850Z-9fc63861"
+        "EXE-20261201T003405095Z-7ea17ab5"
       ],
       "latestCheckpoint": {
-        "id": "b31c75ca521d73b1da753470",
-        "recordedAt": "2026-12-01T00:04:41Z",
-        "executionId": "EXE-20261201T000338850Z-9fc63861",
+        "id": "7f60135d3ea2362a262f3e12",
+        "recordedAt": "2026-12-01T00:35:23Z",
+        "executionId": "EXE-20261201T003405095Z-7ea17ab5",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-conditor-0.10.31",
-        "commit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "branch": "claude/aevor-contract-lineage-purge",
+        "commit": "3441785fa509e93bcf52e0017e520080607fc58a",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-conditor-0.10.31",
-        "remoteCommit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
-        "summary": "Conditor pin bumped to 0.10.31 in CI and the capability inventory",
-        "nextAction": "Merge after CI green",
+        "remoteBranch": "claude/aevor-contract-lineage-purge",
+        "remoteCommit": "3441785fa509e93bcf52e0017e520080607fc58a",
+        "summary": "Contract pushed",
+        "nextAction": "complete",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
       },
-      "completedAt": "2026-12-01T00:04:41Z"
+      "completedAt": "2026-12-01T00:35:24Z"
     }
   ]
 }
