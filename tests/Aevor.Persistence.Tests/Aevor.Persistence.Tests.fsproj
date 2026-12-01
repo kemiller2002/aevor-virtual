@@ -18,6 +18,8 @@
     <Compile Include="AccessTests.fs" />
     <Compile Include="PrivacyTests.fs" />
     <Compile Include="RecoveryTests.fs" />
+    <Compile Include="CompatibilityTests.fs" />
+    <Compile Include="RecoveryFileTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -52,5 +52,34 @@ module Wire =
 
     type Resumable = { Credentials: string list }
 
+    type RecoveryFileRequest = { Passphrase: string }
+    type RecoveryFile = { File: string }
+    type ImportRecoveryFile = { File: string; Passphrase: string }
+
+    /// A room recreated from a recovery file: a fresh GM credential and a
+    /// fresh invitation; players return through GM-authorized recovery.
+    type RoomRecovered =
+        { Room: RoomId
+          SourceRoom: string
+          Seat: SeatId
+          Credential: string
+          InviteId: InviteId
+          Invite: string }
+
+    /// The versions this server speaks (AV-080). A client sends its wire
+    /// version in the `X-Aevor-Wire` header; another version is refused with
+    /// 426 and `AEVOR.CLIENT.INCOMPATIBLE`, never misread.
+    [<Literal>]
+    let WireVersion = 1
+
+    [<Literal>]
+    let WireHeader = "X-Aevor-Wire"
+
+    type Versions =
+        { Wire: int
+          EventSchema: int
+          Snapshot: int
+          RecoveryFile: int }
+
     /// An operational fault: the code only, never the cause (AV-157).
     type Problem = { Code: string; Message: string }
