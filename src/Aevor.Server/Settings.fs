@@ -41,6 +41,12 @@ module Settings =
     [<Literal>]
     let private CorrelationKeyKey = "Aevor:Operations:CorrelationKey"
 
+    [<Literal>]
+    let private ReviewerKey = "Aevor:Research:Reviewer"
+
+    [<Literal>]
+    let private ReviewerTokenKey = "Aevor:Research:ReviewerToken"
+
     let private env (key: string) = key.Replace(":", "__").ToUpperInvariant()
 
     let private named (key: string) = $"{key} ({env key})"
@@ -61,6 +67,21 @@ module Settings =
         let salt =
             if researchExportOn setting && (Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")).IsNone then
                 [ $"{named SaltKey} is missing or shorter than 16 characters, and research export is on" ]
+            else
+                []
+
+        // Free text leaves in an export only after the designated reviewer
+        // approved it, and the participant statement names that reviewer, so a
+        // host that exports must have one (DF-AEVOR-2026-0019 item 3).
+        let reviewer =
+            let name, token = setting ReviewerKey, setting ReviewerTokenKey
+
+            if not (researchExportOn setting) && String.IsNullOrWhiteSpace name && String.IsNullOrWhiteSpace token then
+                []
+            elif String.IsNullOrWhiteSpace name then
+                [ $"{named ReviewerKey} is missing: it names the designated reviewer of research free text in the participant statement" ]
+            elif (Composition.metricsTokenFrom token).IsNone then
+                [ $"{named ReviewerTokenKey} is missing or shorter than {Composition.MinimumMetricsTokenLength} characters" ]
             else
                 []
 
@@ -93,4 +114,4 @@ module Settings =
             | _ ->
                 [ $"{named CorrelationKeyKey} is shorter than {OperationalCorrelation.MinimumKeyLength} characters; leave it unset to record no room correlation" ]
 
-        database @ salt @ numbers @ site @ metrics @ correlation
+        database @ salt @ reviewer @ numbers @ site @ metrics @ correlation

@@ -17,6 +17,7 @@
     <Compile Include="Operations.fs" />
     <Compile Include="Endpoints.fs" />
     <Compile Include="RecoveryEndpoints.fs" />
+    <Compile Include="ReviewEndpoints.fs" />
     <Compile Include="Family.fs" />
     <Compile Include="Campaign.fs" />
     <Compile Include="Privacy.fs" />

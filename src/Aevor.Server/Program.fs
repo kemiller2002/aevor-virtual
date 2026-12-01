@@ -99,6 +99,7 @@ module Application =
         Endpoints.map host app
         RecoveryEndpoints.map host app
         FamilyEndpoints.map host app
+        ReviewEndpoints.map host app
         CampaignEndpoints.map host app
         Privacy.map host app
         RoomRules.map host app
@@ -155,7 +156,8 @@ module Application =
             Monitor = monitor
             Limits = Composition.limitsFrom setting
             ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")
-            MetricsToken = Composition.metricsTokenFrom (setting "Aevor:Operations:MetricsToken") }
+            MetricsToken = Composition.metricsTokenFrom (setting "Aevor:Operations:MetricsToken")
+            Reviewer = Composition.reviewerFrom (setting "Aevor:Research:Reviewer") (setting "Aevor:Research:ReviewerToken") }
 
     /// The hourly fault-log expiry, when the host runs on PostgreSQL.
     let faultExpiry (configuration: IConfiguration) : (unit -> Task) option =

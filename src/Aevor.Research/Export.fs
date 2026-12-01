@@ -30,7 +30,7 @@ type ResearchExport =
 
 /// Versioned JSON event data and CSV summaries with pseudonymous participant
 /// identifiers (AV-069). Only seats that agreed to `ShareInExport` appear; a
-/// display name never does; free text appears only with its own scope.
+/// display name never does; free text appears only once reviewed (item 3).
 [<RequireQualifiedAccess>]
 module Export =
     let schemaVersion = 1
@@ -57,7 +57,7 @@ module Export =
           e "at" "ISO 8601 UTC" "When the host recorded the event." "never empty"
           e "sequence" "integer" "The event's position in the room's history." "never empty"
           e "kind" "label" "The event's case name." "never empty"
-          e "detail" "text" "Event-specific content, only for scopes the participant shared. Free text is the participant's own words, unreviewed and unredacted: it may contain names or personal details, so store the export as private research data." "null when not shared"
+          e "detail" "text" "Event-specific content, only for scopes the participant shared. Free text appears only when the designated reviewer approved that exact version and the author's consent still stands; otherwise it is absent. Approved text is the participant's own words, unedited, and may still be sensitive, so store the export as private research data." "null when not shared or not approved"
           e "cards_never_drawn" "cards" "Player-deck cards never moved out of their pile." "never empty"
           e "cards_held_unused" "cards" "Player-deck cards drawn, never played, and not removed." "never empty"
           e "resolve_spent" "points" "Total decrease of the Resolve resource across characters." "never empty"
@@ -85,16 +85,27 @@ module Export =
 
     let private kindOf (event: RoomEvent) = (Reflection.FSharpValue.GetUnionFields(event, typeof<RoomEvent>) |> fst).Name
 
-    let private detailOf (consents: Map<SeatId, ResearchConsent>) (event: RoomEvent) : string option =
+    /// The default export is structured data. A passage of free text appears
+    /// only when `approved` holds exactly the text this event carries, that is,
+    /// the reviewer approved this version and it has not been revised since
+    /// (DF-AEVOR-2026-0019 item 3). An unapproved passage leaves no text and no
+    /// placeholder that could hint at its content.
+    let private detailOf (consents: Map<SeatId, ResearchConsent>) (approved: Map<TextRef, string>) (e: EventEnvelope) : string option =
         let allows scope seat = Consent.allows consents scope seat
+        let reviewed r (text: string) = approved |> Map.tryFind r |> Option.filter ((=) text)
 
-        match event with
+        match e.Event with
         | FrictionFlagged(_, kind, seat, _, _) when allows ShareFlags seat -> Some(string kind)
-        | FlagExplained(_, seat, text) when allows ShareFlags seat -> Some text
-        | DebriefSubmitted(seat, text) when allows ShareDebrief seat -> Some text
+        | FlagExplained(id, _, text) -> reviewed (FlagExplanationText id) text
+        | TextRevised(r, _, text) -> reviewed r text
+        | DebriefSubmitted(seat, text) -> reviewed (DebriefText seat) text
         | ConsentRecorded(_, c) -> Some(c.Scopes |> List.map scopeName |> String.concat ";")
         | DecisionObserved(seat, subject, seconds) when allows ShareTiming seat ->
-            Some($"{subject}: " + (seconds |> Option.map (fun s -> $"{s}s") |> Option.defaultValue "not observed"))
+            let measured = seconds |> Option.map (fun s -> $"{s}s") |> Option.defaultValue "not observed"
+
+            match reviewed (ObservationText e.EventId) subject with
+            | Some text -> Some($"{text}: {measured}")
+            | None -> Some measured
         | _ -> None
 
     /// The export of `events` for `viewer`: a game master, in a recorded room.
@@ -109,6 +120,7 @@ module Export =
         | first :: _ ->
             let room = first.Room
             let consents = Consent.latest events
+            let approved = Review.approved consents (Review.passages events)
             let included = Consent.seatsFor consents ShareInExport
             let state = Decider.fold events
             let pid = pseudonym salt room
@@ -124,7 +136,7 @@ module Export =
                       At = e.RecordedAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
                       Kind = kindOf e.Event
                       Participant = pid e.Issuer
-                      Detail = (match detailOf consents e.Event with Some d -> d | None -> null) })
+                      Detail = (match detailOf consents approved e with Some d -> d | None -> null) })
 
             let options = JsonSerializerOptions(WriteIndented = false)
 

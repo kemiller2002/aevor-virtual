@@ -30,6 +30,11 @@ type RoomFamilyPort =
       /// None when no purge connection is configured.
       Purge: (RoomId -> SeatId -> Async<Result<Map<string, int64>, string>>) option }
 
+/// The designated reviewer of research free text (DF-AEVOR-2026-0019 item 3):
+/// the name the participant statement gives, and the bearer token the review
+/// endpoints need. The reviewer is never a seat.
+type ReviewerConfig = { Name: string; Token: string }
+
 /// Everything the HTTP layer needs, composed once at startup.
 type SessionHost =
     { Pipeline: Pipeline.Dependencies
@@ -50,6 +55,10 @@ type SessionHost =
       /// The operator's bearer token for /api/metrics, from
       /// `Aevor:Operations:MetricsToken`. None leaves the endpoint off (404).
       MetricsToken: string option
+      /// The designated reviewer, from `Aevor:Research:Reviewer` and
+      /// `Aevor:Research:ReviewerToken`. None: no passage can be reviewed, so no
+      /// free text can leave in an export.
+      Reviewer: ReviewerConfig option
       /// The host-only key of the operational correlation id, from
       /// `Aevor:Operations:CorrelationKey`. None: no room correlation is recorded.
       CorrelationKey: CorrelationKey option
@@ -123,6 +132,7 @@ module Composition =
           Limits = limits
           ResearchSalt = None
           MetricsToken = None
+          Reviewer = None
           CorrelationKey = None
           FaultLog = None
           NewId = newId }
@@ -144,6 +154,13 @@ module Composition =
             None
         else
             Some(value.Trim())
+
+    /// A reviewer needs a name and a token long enough not to be guessed.
+    let reviewerFrom (name: string) (token: string) : ReviewerConfig option =
+        if String.IsNullOrWhiteSpace name || (metricsTokenFrom token).IsNone then
+            None
+        else
+            Some { Name = name.Trim(); Token = token.Trim() }
 
     let production store checkpoints access aegis =
         host store checkpoints access Decider.decide (context (fun () -> DateTimeOffset.UtcNow)) aegis

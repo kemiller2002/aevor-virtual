@@ -68,13 +68,9 @@ module Compare =
                 let experiences =
                     sharing |> Set.toList |> List.choose (fun s -> consents[s].Experience) |> List.distinct
 
-                let notes =
-                    events
-                    |> List.choose (fun e ->
-                        match e.Event with
-                        | DebriefSubmitted(seat, text) when allows ShareDebrief seat -> Some text
-                        | FlagExplained(_, seat, text) when allows ShareFlags seat -> Some text
-                        | _ -> None)
+                // Free text enters a comparison only once the reviewer approved its
+                // current version (DF-AEVOR-2026-0019 item 3).
+                let notes = Review.approved consents (Review.passages events) |> Map.values |> List.ofSeq
 
                 Some
                     { Session = Export.pseudonym salt first.Room (SeatId "room")
