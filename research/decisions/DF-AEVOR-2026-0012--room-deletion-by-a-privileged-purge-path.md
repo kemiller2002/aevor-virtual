@@ -18,8 +18,9 @@ tags: [persistence, privacy, deletion]
 provenance:
   contributions:
     EXE-20261201T003405095Z-7ea17ab5:
-      operations: [created]
+      operations: [created, modified]
       at: 2026-12-01T00:34:11.584Z
+      last: 2026-12-01T00:40:06.936Z
       actor:
         kind: agent
         id: anthropic/claude-code
