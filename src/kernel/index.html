@@ -38,6 +38,8 @@
 
 <div class="aevor-app" data-forma-brand="aevor" data-bind-data-forma-brand="brandAttr" data-aevor-density="comfortable" data-bind-data-aevor-density="densityAttr" data-aevor-theme="system" data-bind-data-aevor-theme="themeAttr" data-aevor-motion="system" data-bind-data-aevor-motion="motionAttr">
 
+  <template data-if="mock"><p class="aevor-banner aevor-banner--mock" id="mock-banner" role="status" data-text="mockText"></p></template>
+
   <!-- Announcements: polite, whole, and muted when the participant says so (AV-056). -->
   <p class="aevor-visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true" data-text="announcement"></p>
 
@@ -216,6 +218,7 @@
           <div class="aevor-actions" role="group" aria-label="Encounter and exchange controls">
             <template data-if="canStartEncounter"><button type="button" class="aevor-button aevor-button--primary" data-event="startEncounter" data-bind-aria-disabled="rollBlocked">Start the encounter</button></template>
             <template data-if="canRevealCard"><button type="button" class="aevor-button" data-event="revealEncounterCard" data-bind-aria-disabled="rollBlocked">Reveal its card</button></template>
+            <template data-if="canRevealAnother"><button type="button" class="aevor-button" data-event="revealEncounterCard" data-bind-aria-disabled="rollBlocked">Reveal another card</button></template>
             <template data-if="canAdvance"><button type="button" class="aevor-button" data-event="advanceExchange" data-bind-aria-disabled="rollBlocked">Advance the exchange</button></template>
             <template data-if="canEndEncounter"><button type="button" class="aevor-button" data-event="endEncounter" data-bind-aria-disabled="rollBlocked">End the encounter</button></template>
           </div>
@@ -255,9 +258,16 @@
           </ul>
           <ul class="aevor-list" aria-label="Groups">
             <template data-each="groups" data-key="key">
-              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p></li>
+              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p><button type="button" class="aevor-button" data-event="disbandGroup" data-bind-hidden="noControls">End this group</button></li>
             </template>
           </ul>
+          <template data-if="canRevealCapability">
+            <ul class="aevor-list" aria-label="Capabilities not yet shown to the table">
+              <template data-each="unshownCapabilities" data-key="key">
+                <li><span data-text="label"></span> <button type="button" class="aevor-button" data-event="revealCapability">Show the table</button></li>
+              </template>
+            </ul>
+          </template>
           <template data-if="canAddCreature">
             <form class="aevor-field" id="creature-form" data-event="addCreature" novalidate>
               <label for="creature-name">Creature name</label>
@@ -309,6 +319,24 @@
           </template>
         </section>
       </template>
+      <!-- 1f. Hand the campaign on (AV-042): the game master confirms what each character carries, then starts the next session from it. -->
+      <template data-if="showHandoff">
+        <section class="aevor-section" id="section-handoff" aria-labelledby="h-handoff">
+          <header><h2 id="h-handoff">Hand on to the next session</h2></header>
+          <template data-if="noHandoffCharacters"><p class="aevor-empty">No character has joined the table yet.</p></template>
+          <ul class="aevor-list" id="handoff-characters" aria-label="Characters to carry on"><template data-each="handoffRows" data-key="key"><li><button type="button" class="aevor-textcard" data-event="pickHandoff" data-bind-aria-pressed="picked"><span data-text="label"></span></button></li></template></ul>
+          <p class="aevor-hint" id="handoff-preview" role="status" data-text="handoffPreview"></p>
+          <div class="aevor-actions"><button type="button" class="aevor-button" id="commit-handoff" data-event="commitHandoff" data-bind-aria-disabled="handoffBlocked">Confirm the handoff</button></div>
+          <template data-if="hasHandoffs">
+            <div class="aevor-field" id="handoff-start" role="group" aria-labelledby="h-handoff-start">
+              <h3 id="h-handoff-start">Confirmed handoffs</h3>
+              <label for="next-session-name">Name of the next session</label>
+              <input class="aevor-input" id="next-session-name" type="text" autocomplete="off" data-on="input" data-event="nextSessionName" data-bind-value="nextSessionValue">
+              <ul class="aevor-list" id="handoff-list" aria-label="Confirmed handoffs"><template data-each="handoffCommitted" data-key="key"><li class="aevor-window"><span data-text="text"></span> <button type="button" class="aevor-button" data-event="startNextSession" data-text="action"></button></li></template></ul>
+            </div>
+          </template>
+        </section>
+      </template>
       <template data-if="showAdvancement">
         <section class="aevor-section" id="section-advancement" aria-labelledby="h-advancement">
           <header><h2 id="h-advancement">Advance a character</h2></header>
@@ -325,6 +353,27 @@
               <div class="aevor-actions"><button type="button" class="aevor-button" id="advance-character" data-event="advanceCharacter" data-bind-aria-disabled="rollBlocked">Advance</button></div>
             </div>
           </template>
+        </section>
+      </template>
+
+      <!-- 1e. Drop a possession (AV-042): a player's own items go into the current scene; the host decides. -->
+      <template data-if="showDrop">
+        <section class="aevor-section" id="section-drop" aria-labelledby="h-drop">
+          <header><h2 id="h-drop">Drop a possession</h2></header>
+          <div class="aevor-field" id="drop-form" role="group" aria-labelledby="h-drop">
+            <label for="drop-item">What to drop</label>
+            <select class="aevor-input" id="drop-item" data-event="pickDropItem"><option value="">Choose an item</option><template data-each="dropItems" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+            <label for="drop-quantity">How many</label>
+            <input class="aevor-input" id="drop-quantity" type="text" inputmode="numeric" autocomplete="off" data-on="input" data-event="dropQuantity" data-bind-value="dropQuantityValue">
+            <p class="aevor-hint" id="drop-summary" role="status" data-text="dropSummary"></p>
+            <div class="aevor-actions"><button type="button" class="aevor-button" id="drop-possession" data-event="dropPossession" data-bind-aria-disabled="dropBlocked">Drop</button></div>
+          </div>
+        </section>
+      </template>
+      <template data-if="showSceneItems">
+        <section class="aevor-section" id="section-scene-items" aria-labelledby="h-scene-items">
+          <header><h2 id="h-scene-items">Lying in the scene</h2></header>
+          <ul class="aevor-list" id="scene-item-list" aria-label="Items lying in the scene"><template data-each="sceneItemRows" data-key="key"><li class="aevor-window" data-text="text"></li></template></ul>
         </section>
       </template>
 

@@ -10,6 +10,7 @@ open System.Threading.Tasks
 open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.Hosting
 open Npgsql
+open Aevor.Contracts
 open Aevor.Session
 open Aevor.Persistence
 open Aevor.Rules
@@ -19,11 +20,26 @@ module Application =
     /// Builds the application over a composed session host. Request bodies
     /// are bounded (AV-062); no request or header logging is enabled, so a
     /// bearer credential never reaches a log (AV-063).
-    let build (builder: WebApplicationBuilder) (host: SessionHost) : WebApplication =
+    let buildWith (builder: WebApplicationBuilder) (host: SessionHost) (mock: MockTable option) : WebApplication =
         builder.WebHost.ConfigureKestrel(fun options -> options.Limits.MaxRequestBodySize <- Nullable host.Limits.RecoveryFileBytes)
         |> ignore
 
         let app = builder.Build()
+
+        // The mock table (WI-0210): its address, then its faults at the
+        // transport boundary, ahead of the page and the real endpoints. Absent
+        // on every host that does not set Aevor:Mock.
+        mock
+        |> Option.iter (fun table ->
+            app.Use(fun (ctx: HttpContext) (next: RequestDelegate) ->
+                task {
+                    let! launched = MockEndpoints.launch table ctx
+
+                    if not launched then
+                        do! MockFaults.around (MockEndpoints.rejection table) ctx (fun () -> next.Invoke ctx)
+                }
+                :> Task)
+            |> ignore)
 
         // One origin for the page and /api (WI-0062): when a deployment points
         // Aevor:Site:Root at the built static client, this host serves it, so
@@ -81,9 +97,12 @@ module Application =
                         | :? RouteEndpoint as endpoint -> Option.ofObj endpoint.RoutePattern.RawText
                         | _ -> None
 
+                    // The room's id never reaches the table: only its opaque
+                    // operational correlation id, and only with a host key.
                     let room =
                         match ctx.Request.RouteValues.TryGetValue "room" with
-                        | true, (:? string as value) -> FaultLog.safeRoom value
+                        | true, (:? string as value) ->
+                            FaultLog.safeRoom value |> Option.bind (fun id -> Correlation.ofRoom host.CorrelationKey (RoomId id))
                         | _ -> None
 
                     do! FaultLog.flush write faults route room ctx.Response.StatusCode
@@ -93,12 +112,16 @@ module Application =
         |> ignore
 
         Endpoints.map host app
+        mock |> Option.iter (fun table -> MockEndpoints.map table app)
         RecoveryEndpoints.map host app
         FamilyEndpoints.map host app
         CampaignEndpoints.map host app
+        HandoffEndpoints.map host app
         Privacy.map host app
         RoomRules.map host app
         app
+
+    let build (builder: WebApplicationBuilder) (host: SessionHost) : WebApplication = buildWith builder host None
 
     /// `Aevor:Database` (environment AEVOR__DATABASE) is the PostgreSQL
     /// connection string. `Aevor:Store=memory` runs an isolated in-memory
@@ -119,6 +142,7 @@ module Application =
                 Composition.production (InMemoryEventStore.create now) (Checkpoints.inMemory ()) (InMemoryAccessStore.create ()) aegis
             | _, connection when connection <> "" ->
                 let source = NpgsqlDataSource.Create connection
+                let correlationKey = OperationalCorrelation.keyFrom (setting "Aevor:Operations:CorrelationKey")
 
                 // Faults go to aevor.fault_log (OWNER-2026-12-01-01). A failed write
                 // is swallowed and counted, never raised into the request.
@@ -141,8 +165,9 @@ module Application =
 
                 { host with
                     Recovery = Some(Recovery.port source (Presets.find >> Option.isSome))
-                    Family = Some(Family.port source purger)
-                    FaultLog = Some faultLog }
+                    Family = Some(Family.port source purger (Correlation.ofRoom correlationKey))
+                    FaultLog = Some faultLog
+                    CorrelationKey = correlationKey }
             | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
 
         { host with
@@ -150,6 +175,20 @@ module Application =
             Limits = Composition.limitsFrom setting
             ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")
             MetricsToken = Composition.metricsTokenFrom (setting "Aevor:Operations:MetricsToken") }
+
+    /// The hourly fault-log expiry, when the host runs on PostgreSQL.
+    let faultExpiry (configuration: IConfiguration) : (unit -> Task) option =
+        let setting (key: string) =
+            match configuration[key] with
+            | null -> ""
+            | value -> value
+
+        match setting "Aevor:Store", setting "Aevor:Database" with
+        | "memory", _ -> None
+        | _, connection when not (String.IsNullOrWhiteSpace connection) ->
+            let source = NpgsqlDataSource.Create connection
+            Some(fun () -> PostgresFaultLog.expire source |> Async.StartAsTask :> Task)
+        | _ -> None
 
     /// Readiness (WI-0062): the database answers and the schema is migrated.
     /// `/health` only says the process is up; this says it can serve a table.
@@ -194,7 +233,14 @@ module Program =
 
         match Settings.problems setting with
         | [] ->
-            let app = Application.build builder (Application.compose configuration)
+            let mock = if Settings.mockOn setting then Some(MockTable(Faults.configure [ Aegis.Sinks.noOp ])) else None
+
+            let host =
+                match mock with
+                | Some table -> table.Host
+                | None -> Application.compose configuration
+
+            let app = Application.buildWith builder host mock
             let ready = Application.ready configuration
 
             app.MapGet(
@@ -206,6 +252,26 @@ module Program =
                     })
             )
             |> ignore
+
+            // The fault log's age limit also runs hourly, not only when a fault is
+            // written (aevor.fault_log_expire); a failure is swallowed.
+            match Application.faultExpiry configuration with
+            | Some expire ->
+                let stopping = app.Lifetime.ApplicationStopping
+
+                Task.Run(fun () ->
+                    task {
+                        while not stopping.IsCancellationRequested do
+                            do! expire ()
+
+                            try
+                                do! Task.Delay(TimeSpan.FromHours 1.0, stopping)
+                            with :? OperationCanceledException ->
+                                ()
+                    }
+                    :> Task)
+                |> ignore
+            | None -> ()
 
             app.Run()
             0

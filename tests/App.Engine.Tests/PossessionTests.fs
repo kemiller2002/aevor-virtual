@@ -25,7 +25,7 @@ let private sent (model: Model) = model.Remote.Envelopes |> Map.toList |> List.m
 let private card id name : CardDefinition =
     { Id = CardDefinitionId id; Name = name; CardType = "universal"; Effect = $"{name} effect."; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
 
-let private advancement id label : Advancement = { Id = id; Label = label; Requires = []; Grants = []; ResourceChanges = []; Deck = None }
+let private advancement id label : Advancement = { Id = id; Label = label; Requires = []; Grants = []; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval }
 
 let private package (advancements: Advancement list) : RulesPackage =
     { Revision = { Package = PackageId "pinned-pack"; Revision = 7 }
@@ -41,6 +41,7 @@ let private package (advancements: Advancement list) : RulesPackage =
       Attributions = []
       Capabilities = []
       Items = []
+      Handoff = None
       DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
@@ -48,7 +49,8 @@ let private package (advancements: Advancement list) : RulesPackage =
           PublicHandCounts = true
           PublicDiscardFaces = true
           ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
-          Turns = { Order = Initiative; TimerSeconds = None; NarrativePrompt = None } } }
+          Turns = { Order = Initiative; TimerSeconds = None; NarrativePrompt = None }
+          Groups = GroupPolicy.established } } 
 
 let private line n event : ProjectedEvent =
     { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some(SeatId "seat-9"); Audience = Some Table; Event = Some event }

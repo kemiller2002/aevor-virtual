@@ -172,8 +172,8 @@ let builds =
           [ { Id = "scout"; Label = "Scout"; Abilities = [ "tracking"; "stealth" ]; Allocations = [ "resolve", 4 ]
               Requires = [ "tracking" ]; Conflicts = [ "brawling" ]; StartingDeck = Some "personal" } ]
         Advancements =
-          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ]; Deck = None }
-            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = []; Deck = None } ]
+          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ]; Deck = None; Unlocks = []; Approval = NoApproval }
+            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval } ]
         DrawRules =
           Presets.starter.DrawRules
           @ [ { rule "bonus-draw" PlayerRequested "personal" (Fixed 1) PartialFulfilment DrawToCapacity with
@@ -201,10 +201,11 @@ let deckBuilds =
         Revision = revision "deck-builds"
         Advancements =
           builds.Advancements
-          @ [ { Id = "trade"; Label = "Trade a card"; Requires = []; Grants = [ "tradecraft" ]; ResourceChanges = []; Deck = Some(deckRule NextSession) }
-              { Id = "trade-now"; Label = "Trade a card now"; Requires = []; Grants = [ "haste" ]; ResourceChanges = []; Deck = Some(deckRule ApplyImmediately) }
+          @ [ { Id = "trade"; Label = "Trade a card"; Requires = []; Grants = [ "tradecraft" ]; ResourceChanges = []; Deck = Some(deckRule NextSession); Unlocks = []; Approval = NoApproval }
+              { Id = "trade-now"; Label = "Trade a card now"; Requires = []; Grants = [ "haste" ]; ResourceChanges = []; Deck = Some(deckRule ApplyImmediately); Unlocks = []; Approval = NoApproval }
               { Id = "veteran"; Label = "Veteran"; Requires = []; Grants = []; ResourceChanges = []
-                Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] } } ] }
+                Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] }
+                Unlocks = []; Approval = NoApproval } ] }
 
 /// A seat that takes over a character is redealt its opening hand (AV-109).
 let redealController =
@@ -241,7 +242,8 @@ let initiative =
             { Id = "keen-nose"; Label = "Keen nose"; Summary = "Tracks by scent"; SuppressedBy = [] } ]
         Settings =
           { Presets.starter.Settings with
-              Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" } } }
+              Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" }
+              Groups = GroupPolicy.established } } 
 
 /// Item rules as package data (DF-AEVOR-2026-0017): the lantern cannot be
 /// dropped, the rope cannot be given away and has named conditions, the other
@@ -254,7 +256,14 @@ let itemful =
             { Card = CardDefinitionId "universal-2"; Restrictions = [ Untransferable ]; Conditions = [ "new"; "worn" ] }
             { Card = CardDefinitionId "universal-3"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
 
-let private known = [ itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// A handoff policy as package data (DF-AEVOR-2026-0017 v1.1.0): injuries
+/// carry, Resolve refreshes to the package value, consequences carry.
+let carrying =
+    { itemful with
+        Revision = revision "carrying"
+        Handoff = Some { Injuries = Carry; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry } }
+
+let private known = [ carrying; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

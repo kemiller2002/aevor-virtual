@@ -254,6 +254,9 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | DeckListSnapshotted _
+        | AdvancementRequested _
+        | AdvancementDecided _
+        | AdvancementOverridden _
         | EventCorrected _
         | FlagLinked _
         | UncertaintyFlagged _
@@ -285,6 +288,12 @@ module Evolve =
             { state with
                 Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
         | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(FlagExplanationText id, _, text) ->
+            { state with
+                Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
+        | TextRevised(DebriefText seat, _, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(ObservationText _, _, _)
+        | TextReviewed _ -> state
         | ConsentRecorded(seat, consent) -> { state with Consents = state.Consents.Add(seat, consent) }
         | BlindPlaytestDeclared packet -> { state with BlindPacket = Some packet }
         | OfferMade(id, seat, keep, offered, remainder, source) ->
@@ -383,6 +392,8 @@ module Evolve =
         | PossessionTransferred _
         | HeldPossessionRuled _
         | PossessionsDisclosed _
+        | HandoffEffectsRecorded _
+        | HandoffEffectsApplied _
         | HandoffCommitted _
         | HandoffClaimed _
         | RoomInitializedFromHandoff _ -> ItemEvolve.apply state envelope

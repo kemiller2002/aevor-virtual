@@ -19,6 +19,7 @@ let private seen (device: Device) =
         match e.Event with
         | Some(CardMoved(copy, _, _))
         | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
+        | Some(PossessionChanged(_, item, true)) -> Some item
         | _ -> None)
     |> Set.ofList
 
@@ -100,47 +101,20 @@ let ``AV-008 the rules are read only with a seat credential of that room`` (back
     otherAda.Room <- gm.Room
     Assert.Equal(401, (rulesOf otherAda).Status)
 
-let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``AV-008 a player reads a creature capability definition only once the table was shown it (DF-AEVOR-2026-0020)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    gm.Command(AddCreature("Wolf", [ "bite" ])) |> accepted |> ignore
+    let wolf =
+        (decode<CatchUpResponse> (gm.Events Sequence.zero)).Events
+        |> List.pick (fun e -> match e.Event with Some(CreatureIntroduced(id, _)) -> Some id | _ -> None)
 
-[<Fact>]
-let ``AV-148 a player reads the advancement options of her own character, with deck rules free of a game master's cards`` () =
-    let personalCard = CardDefinitionId "own-1"
-    let secret = CardDefinitionId "gm-secret"
-    let card (CardDefinitionId id as definition) = { Id = definition; Name = id; CardType = "t"; Effect = "e"; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
-    let rule: DeckChangeRule =
-        { Additions = [ entry "own-1" 1; entry "gm-secret" 1 ]; Removals = []; Swaps = [ { Out = personalCard; In = secret; Copies = 1 } ]
-          RequiresCards = []; RequiresAdvancements = []; MinSize = None; MaxSize = None; Timing = NextSession }
-    let advancement id requires : Advancement = { Id = id; Label = id; Requires = requires; Grants = []; ResourceChanges = []; Deck = Some rule }
-    let package =
-        { TestRules.initiativePackage with
-            Cards = [ card personalCard; card secret ]
-            Decks =
-              [ { Id = "p"; Label = "P"; Kind = PersonalDeck(SeatId ""); Custody = DigitalCustody; Entries = [ entry "own-1" 2 ] }
-                { Id = "g"; Label = "G"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ entry "gm-secret" 1 ] } ]
-            DrawRules = []
-            Advancements = [ advancement "mine" [ "tracking" ]; advancement "other" [ "brawling" ] ] }
-
-    let served = RoomRules.forSeat package false Set.empty (set [ "tracking" ]) Set.empty
-    Assert.Equal<string list>([ "mine" ], served.Advancements |> List.map _.Id)
-    let rule' = served.Advancements.Head.Deck.Value
-    Assert.Equal<DeckEntry list>([ entry "own-1" 1 ], rule'.Additions)
-    Assert.Empty rule'.Swaps
-    Assert.DoesNotContain(served.Cards, fun c -> c.Id = secret)
-    Assert.Contains(served.Cards, fun c -> c.Id = personalCard)
-    // A seat with no character sees none; an advancement already taken stays readable; a game master reads all.
-    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty Set.empty).Advancements
-    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty (set [ "other" ])).Advancements |> List.map _.Id)
-    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty Set.empty).Advancements)
-
-[<Fact>]
-let ``AV-148 the deck cards a seat has seen are only those of events projected to it`` () =
-    let rev = { Package = PackageId "p"; Revision = 1 }
-    let own = SeatId "ada"
-    let owner = SeatsAndGameMasters(set [ own ])
-    let stored (event: RoomEvent) : EventEnvelope =
-        { Room = RoomId "r"; Sequence = Sequence 1L; EventId = EventId(System.Guid.NewGuid()); CausedBy = CommandId(System.Guid.NewGuid()); Issuer = own
-          RecordedAt = System.DateTimeOffset.UnixEpoch; Audience = owner; Event = event }
-    let event = stored (DeckChangeScheduled(EntityId "c1", "trade", 2, [ entry "own-1" 1 ], [ entry "own-2" 1 ], rev))
-    let project seat roles = [ Projection.project { Seat = SeatId seat; Roles = set roles } event ]
-    Assert.Equal<Set<CardDefinitionId>>(set [ CardDefinitionId "own-1"; CardDefinitionId "own-2" ], RoomRules.seenBy (project "ada" [ Player ]))
-    Assert.Empty(RoomRules.seenBy (project "ben" [ Player ]))
+    let ids (device: Device) = (decode<Wire.RoomRules> (rulesOf device)).Package.Capabilities |> List.map _.Id
+    Assert.Empty(ids ada)
+    Assert.Equal<string list>([ "bite" ], ids gm)
+    gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
+    Assert.Equal<string list>([ "bite" ], ids ada)

@@ -124,6 +124,17 @@ type RoomEvent =
     /// session or the package's explicit in-session rule (AV-148). Owner and
     /// game masters.
     | DeckChangeApplied of EntityId * advancement: string * session: int * timing: DeckChangeTiming * created: DeckCopyCreated list * retired: DeckCopyRetired list * outstanding: DeckEntry list * PackageRevision
+    /// A player chose an advancement the package makes wait for a game master
+    /// (AV-148, DF-AEVOR-2026-0016 v2). Nothing about the character changes
+    /// yet. Owner and game masters.
+    | AdvancementRequested of AdvancementRequestId * EntityId * advancement: string * DeckChoice * requestedBy: SeatId
+    /// A game master's decision on a waiting advancement, with the reason on
+    /// a rejection. Owner and game masters.
+    | AdvancementDecided of AdvancementRequestId * approved: bool * reason: string option * decidedBy: SeatId
+    /// A game master advanced a character past the package's eligibility or
+    /// approval rules: the reason and what was unmet (AV-148). Owner and
+    /// game masters.
+    | AdvancementOverridden of EntityId * advancement: string * reason: string * unmet: string list * decidedBy: SeatId
     /// A character gains or loses a possession (AV-042). Owner and game
     /// masters.
     | PossessionChanged of EntityId * item: CardDefinitionId * held: bool
@@ -147,6 +158,14 @@ type RoomEvent =
     /// The items a character holds, disclosed to a seat that newly controls
     /// it. Replaces nothing: it only lets that seat's view catch up.
     | PossessionsDisclosed of EntityId * ItemFact list
+    /// What the package's handoff policy did to the confirmed characters'
+    /// injuries, resources and outstanding consequences, recorded with the
+    /// handoff it belongs to. Game masters.
+    | HandoffEffectsRecorded of HandoffEffects
+    /// The next room applied those effects once: injuries as lasting
+    /// conditions under their carried identity, resource values, consequences
+    /// under their scope. Game masters.
+    | HandoffEffectsApplied of HandoffEffects
     /// A game master confirmed what the next room of the campaign starts
     /// with. Game masters.
     | HandoffCommitted of Handoff
@@ -165,6 +184,14 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// An author revised a passage of their own free text; the revision is a
+    /// new version and replaces the text everywhere the room reads it
+    /// (DF-AEVOR-2026-0019 item 3). Seat and game masters.
+    | TextRevised of TextRef * seat: SeatId * text: string
+    /// The designated reviewer's decision about one version of an author's
+    /// text, bound to that version, the reviewer, the time and the export
+    /// scope (DF-AEVOR-2026-0019 item 3). The author and game masters.
+    | TextReviewed of TextReview
     /// A seat's research consent as of now; the latest one per seat counts
     /// (AV-068). Visible to the seat and game masters.
     | ConsentRecorded of SeatId * ResearchConsent

@@ -90,6 +90,14 @@ let ``creature introduction, capability reveal and group ending have a stable wi
         roundTrip command
 
 [<Fact>]
+let ``leaving a group and showing selected seats a capability have a stable wire shape (DF-AEVOR-2026-0020)`` () =
+    let wolf, pack = EntityId "wolf", EntityId "pack"
+    Assert.Equal("""{"kind":"LeaveGroup","fields":{"group":"pack","entity":"wolf"}}""", Codec.encode (LeaveGroup(pack, wolf)))
+    roundTrip (LeaveGroup(pack, wolf))
+    roundTrip (RevealCapabilityTo(wolf, "bite", set [ SeatId "ada" ]))
+    Assert.Equal({ PlayersMayLeave = false }, GroupPolicy.established)
+
+[<Fact>]
 let ``a capability is active unless an active condition suppresses it; packages default to conversational order (AV-037, AV-038)`` () =
     let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }
     Assert.True(Capability.isActive Set.empty bite)
@@ -231,6 +239,22 @@ let ``item and handoff events and commands, and a state holding items, survive t
     roundTrip { built with Items = items; Campaign = Some(CampaignId "r0"); Handoffs = Map.ofList [ handoff.Id, { Handoff = handoff; ClaimedBy = Some(RoomId "r1") } ]; InitializedFrom = Some(handoff.Id, room) }
 
 [<Fact>]
+let ``text review commands and events survive the codec (DF-AEVOR-2026-0019 item 3)`` () =
+    let review =
+        { Text = FlagExplanationText(FlagId "f1")
+          Version = "ab12"
+          Reviewer = "reviewer-1"
+          Scope = ResearchExportText ShareFlags
+          Outcome = RevisionRequested
+          At = System.DateTimeOffset.UnixEpoch }
+
+    for text in [ FlagExplanationText(FlagId "f1"); DebriefText ada; ObservationText(EventId(System.Guid.NewGuid())) ] do
+        roundTrip (ReviseText(text, "revised"))
+        roundTrip (TextRevised(text, ada, "revised"))
+        roundTrip (ReviewText { review with Text = text })
+        roundTrip (TextReviewed { review with Text = text; Outcome = Approved })
+
+[<Fact>]
 let ``a deck change survives the codec: the command, the scheduled and applied events (AV-148)`` () =
     let rev = { Package = PackageId "starter"; Revision = 3 }
     let entity = EntityId "c1"
@@ -257,6 +281,27 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
         )
 
 [<Fact>]
+let ``handoff effects, their events and the host-only command survive the codec (AV-042, AV-080)`` () =
+    let entity = EntityId "c1"
+    let policy = { Injuries = Transform "scar"; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry }
+
+    let effects =
+        { Handoff = HandoffId "h1"
+          Policy = policy
+          Characters =
+            [ { Character = entity
+                Injuries = [ { Injury = { Id = "inj:c1:wounded"; Condition = "wounded" }; Action = Transform "scar"; Becomes = Some "scar" } ]
+                Resources = [ { Resource = "resolve"; Before = 1; After = 3; Action = Reset } ] } ]
+          Consequences =
+            [ { Id = ChoiceId "k1"; Text = "The ferryman remembers."; Scope = ScopeOwnersOf [ entity ]; Action = Carry; Becomes = Some "The ferryman remembers." }
+              { Id = ChoiceId "k2"; Text = "A debt."; Scope = ScopeTable; Action = Expire; Becomes = None } ] }
+
+    roundTrip (HandoffEffectsRecorded effects)
+    roundTrip (HandoffEffectsApplied effects)
+    roundTrip (ApplyHandoffEffects effects)
+    roundTrip ({ Handoff = { Id = HandoffId "h1"; Campaign = CampaignId "r0"; Source = room; Rules = { Package = PackageId "p"; Revision = 1 }; Characters = [] }; Effects = Some effects }: HandoffPreview)
+    roundTrip { Aevor.Table.TableState.empty with HandoffEffects = Map.ofList [ effects.Handoff, effects ]; CarriedInjuries = Map.ofList [ "inj:c1:wounded", (entity, "scar") ]; EffectsApplied = Some effects.Handoff }
+
 let ``settling a roll against a target survives the codec: the command and the outcome event (decision 15)`` () =
     roundTrip (ResolveAgainstTarget(RollId "r1", 9, GameMasters))
     roundTrip (ResolveAgainstTarget(RollId "r1", -2, Table))
@@ -268,3 +313,14 @@ let ``a scenario with declared compatibility and requirements round-trips (decis
     let scenario = Aevor.Rules.Scenarios.starter
     roundTrip scenario
     Assert.NotEmpty scenario.Compatible
+
+let ``advancement requests, decisions and overrides survive the codec (AV-148, decision 16)`` () =
+    let request = AdvancementRequestId "req-1"
+    let choice = { Add = []; Remove = []; Swap = [] }
+    roundTrip (ApproveAdvancement request)
+    roundTrip (RejectAdvancement(request, "Not yet."))
+    roundTrip (OverrideAdvancement(EntityId "c1", "keen-eye", choice, "Earned off-screen."))
+    roundTrip (AdvancementRequested(request, EntityId "c1", "keen-eye", choice, SeatId "ada"))
+    roundTrip (AdvancementDecided(request, true, None, SeatId "gm"))
+    roundTrip (AdvancementDecided(request, false, Some "Not yet.", SeatId "gm"))
+    roundTrip (AdvancementOverridden(EntityId "c1", "keen-eye", "Earned off-screen.", [ "It needs tracking." ], SeatId "gm"))

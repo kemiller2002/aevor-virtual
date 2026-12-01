@@ -405,8 +405,10 @@ module Update =
         | rehearsal when rehearsal.StartsWith "rehearse" -> Rehearse.update model rehearsal
         | research when Research.handles.Contains research -> Research.update model research key value isChecked
         | summary when Summary.handles.Contains summary -> Summary.update model summary
+        | handoff when Handing.handles.Contains handoff -> Handing.update model handoff key value
         | turn when Turns.handles.Contains turn -> Turns.update model turn key value
         | held when Possessions.handles.Contains held -> Possessions.update model held value
+        | drop when Dropping.handles.Contains drop -> Dropping.update model drop value
         | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value
         | _ -> invalidOp $"Unknown event name: {name}"
 
@@ -453,7 +455,7 @@ module Update =
                     let first = { Model.initial routing page with Now = System.DateTimeOffset.UtcNow }
                     let started, requests = started first
                     // A real table's host says what it keeps before anyone joins (AV-064).
-                    let started = if started.Practice then started else Remote.fetchPrivacy started
+                    let started = if started.Practice then started else Remote.fetchHost (Remote.fetchPrivacy started)
                     let adopted, more = adopt started page.Hash
                     adopted, requests @ more
                 | Error problems -> invalidOp $"The route table is invalid: %A{problems}"

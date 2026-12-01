@@ -223,6 +223,29 @@ module PackageJsonWrite =
         text w "timing" (match rule.Timing with NextSession -> "nextSession" | ApplyImmediately -> "applyImmediately")
         w.WriteEndObject()
 
+    /// An advancement's unlocks and approval (AV-148). Written only when
+    /// present, so a package without them keeps its JSON byte for byte.
+    let private unlocks (w: Utf8JsonWriter) (items: AdvancementUnlock list) =
+        w.WriteStartArray "unlocks"
+
+        for u in items do
+            w.WriteStartObject()
+
+            match u with
+            | OccupationUnlock v -> text w "kind" "occupation"; text w "value" v
+            | AbilityUnlock v -> text w "kind" "ability"; text w "value" v
+            | AdvancementTakenUnlock v -> text w "kind" "advancement"; text w "value" v
+            | ConditionUnlock v -> text w "kind" "condition"; text w "value" v
+            | PossessionUnlock(CardDefinitionId v) -> text w "kind" "possession"; text w "value" v
+            | ResourceUnlock(resource, atLeast) ->
+                text w "kind" "resource"
+                text w "value" resource
+                w.WriteNumber("atLeast", atLeast)
+
+            w.WriteEndObject()
+
+        w.WriteEndArray()
+
     let write (package: RulesPackage) : string =
         let buffer = ArrayBufferWriter<byte>()
         use w = new Utf8JsonWriter(buffer, JsonWriterOptions(Indented = true))
@@ -339,6 +362,8 @@ module PackageJsonWrite =
                 strings w "grants" a.Grants
                 pairs w "resourceChanges" a.ResourceChanges
                 a.Deck |> Option.iter (deckRule w)
+                if not a.Unlocks.IsEmpty then unlocks w a.Unlocks
+                if a.Approval = GameMasterApproval then text w "approval" "gameMaster"
                 w.WriteEndObject()
 
             w.WriteEndArray()
@@ -354,6 +379,33 @@ module PackageJsonWrite =
                 w.WriteEndObject()
 
             w.WriteEndArray()
+
+        match package.Handoff with
+        | Some policy ->
+            let action =
+                function
+                | Carry -> "carry"
+                | Reset -> "reset"
+                | Expire -> "expire"
+                | Transform into -> "transform:" + into
+
+            w.WriteStartObject "handoff"
+            text w "injuries" (action policy.Injuries)
+
+            if not policy.Resources.IsEmpty then
+                w.WriteStartArray "resources"
+
+                for r in policy.Resources do
+                    w.WriteStartObject()
+                    text w "resource" r.Resource
+                    text w "action" (action r.Action)
+                    w.WriteEndObject()
+
+                w.WriteEndArray()
+
+            text w "consequences" (action policy.Consequences)
+            w.WriteEndObject()
+        | None -> ()
 
         if not package.Items.IsEmpty then
             w.WriteStartArray "items"
@@ -452,6 +504,11 @@ module PackageJsonWrite =
             text w "order" (match turns.Order with Conversational -> "conversational" | Initiative -> "initiative")
             turns.TimerSeconds |> Option.iter (fun s -> w.WriteNumber("timerSeconds", s))
             turns.NarrativePrompt |> Option.iter (text w "narrativePrompt")
+            w.WriteEndObject()
+
+        if package.Settings.Groups <> GroupPolicy.established then
+            w.WriteStartObject "groups"
+            w.WriteBoolean("playersMayLeave", package.Settings.Groups.PlayersMayLeave)
             w.WriteEndObject()
 
         w.WriteEndObject()

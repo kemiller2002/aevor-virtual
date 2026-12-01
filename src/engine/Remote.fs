@@ -38,6 +38,13 @@ module Remote =
         let body: CreateRoomBody = { Name = name; DisplayName = (if gmName = "" then None else Some gmName) }
         ask PCreate "POST" "/rooms" (Some(Codec.encode body)) model
 
+    /// The next room of the campaign, started from a handoff this room confirmed
+    /// (AV-042). Asking again after a lost answer returns the same room.
+    let startFromHandoff (handoff: HandoffId) (name: string) (model: Model) =
+        let (HandoffId h) = handoff
+        let body: CreateRoomBody = { Name = name; DisplayName = None }
+        ask PHandoffRoom "POST" $"{roomPath model}/handoffs/{Uri.EscapeDataString h}/room" (Some(Codec.encode body)) model
+
     let joinRoom (room: RoomId) (invite: string) (name: string) (model: Model) =
         let (RoomId r) = room
         let id = CommandId(Guid.NewGuid())
@@ -55,6 +62,10 @@ module Remote =
 
     /// The participant statement (AV-064): read once, before anyone joins.
     let fetchPrivacy (model: Model) = ask PPrivacy "GET" "/privacy" None model
+
+    /// Whether this host is the mock table (WI-0210): read once at start; a
+    /// host that does not say, or cannot be read, is simply not a mock.
+    let fetchHost (model: Model) = ask PHost "GET" "/version" None model
 
     let private asking (purpose: Purpose) (model: Model) = model.Remote.InFlight |> Map.exists (fun _ p -> p = purpose)
 
@@ -227,6 +238,12 @@ module Remote =
                 | Ok statement -> { model with Privacy = Some statement; PrivacyFailed = false }
                 | Error _ -> { model with PrivacyFailed = true }
             | _, PPrivacy -> { model with PrivacyFailed = true }
+            | HttpSucceeded(200, body), PHost ->
+                match Codec.decode<HostVersion> body with
+                | Ok host -> { model with Mock = host.Mock }
+                | Error _ -> model
+            // Nothing about the host is lost when this read is: the table's own reads say so.
+            | _, PHost -> model
             | HttpSucceeded(200, body), PRules ->
                 match Codec.decode<RoomRules> body with
                 | Ok rules -> Play.refresh { model with Rules = Some rules }
@@ -241,14 +258,18 @@ module Remote =
             | HttpSucceeded(status, body), PSummary -> { model with Summary = Unavailable(problemText status body) }
             | _, PSummary -> { model with Summary = Unavailable "The table could not be reached. Try again when the connection returns." }
             // Nothing reached the server for these: say so and wait.
-            | (HttpFailed _ | HttpCancelled), (PCreate | PJoin) -> withProblem "The table could not be reached. Check your connection and try again." model
-            | HttpUnknown _, (PCreate | PJoin) -> withProblem "The table may not have answered. Check your connection and try again." model
+            | (HttpFailed _ | HttpCancelled), (PCreate | PJoin | PHandoffRoom) -> withProblem "The table could not be reached. Check your connection and try again." model
+            | HttpUnknown _, (PCreate | PJoin | PHandoffRoom) -> withProblem "The table may not have answered. Check your connection and try again." model
             | (HttpFailed _ | HttpCancelled | HttpUnknown _), _ -> dropped model
             | HttpSucceeded(status, body), PCreate ->
                 match status, Codec.decode<RoomCreatedBody> body with
                 | 201, Ok created ->
                     let m = { model with Remote = { model.Remote with Invite = Some created.Invite } }
                     seated created.Room created.Seat created.Credential m
+                | _ -> withProblem (problemText status body) model
+            | HttpSucceeded(status, body), PHandoffRoom ->
+                match status, Codec.decode<HandoffRoomBody> body with
+                | (200 | 201), Ok started -> seated started.Room started.Seat started.Credential { model with Remote = { model.Remote with Invite = Some started.Invite } }
                 | _ -> withProblem (problemText status body) model
             | HttpSucceeded(status, body), PJoin ->
                 match Codec.decode<JoinedBody> body with

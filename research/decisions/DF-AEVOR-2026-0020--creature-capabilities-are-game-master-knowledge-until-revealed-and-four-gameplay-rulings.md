@@ -2,7 +2,7 @@
 id: DF-AEVOR-2026-0020
 title: Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master
 status: accepted
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-01
 updated: 2026-12-01
 owners:
@@ -26,12 +26,22 @@ provenance:
         provider: anthropic
         model: unknown
         runtime: claude-code
+    EXE-20261201T182213857Z-8ee054ff:
+      operations: [modified]
+      at: 2026-12-01T19:07:57.443Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Version 1.1.0 records owner decisions 10 and 11 (WI-0226, WI-0227)"
 ---
 # DF-AEVOR-2026-0020 — Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master
 
 - **Date:** 2026-12-01
-- **Status:** accepted (two open owner judgments, named below)
-- **Work item:** WI-0207
+- **Status:** accepted. Version 1.1.0 records owner decisions 10 and 11 (round 11, 2026-12-01), which confirm the G1 default and answer the G3 judgment.
+- **Work items:** WI-0207, WI-0226 (owner decision 10), WI-0227 (owner decision 11)
 - **Requirements:** AV-008, AV-029, AV-030, AV-037, AV-038, AV-039, AV-050, AV-060, AV-061, AV-109, AV-137
 - **Evidence base:** `docs/requirements.md`, DF-AEVOR-2026-0004 (audience on every event, one projection), DF-AEVOR-2026-0008 (mechanics are package data), the room's pinned package.
 
@@ -97,6 +107,22 @@ Text: AV-037 "Participants can act in conversational order. Individual initiativ
 Text: AV-029 "The GM can reveal the encounter card for an exchange. Keep its default effect visible until it expires or is replaced." AV-036 "A GM can start an encounter, advance exchanges, display the current card".
 
 **Resolution.** Yes. "For an exchange" and "replaced" mean a reveal can follow a reveal. The domain already replaces the card in play and discards the earlier one (`CardTableTests`); the defect was the client, which offered the button only while the encounter had no card, so the host's automatic reveal at encounter start removed it for good. The button now shows whenever the encounter is active and the package has an encounter deck, labelled "Reveal another card" while a card is in play. No package setting restricts it, so no recorded ruling is needed; an empty deck is refused with its explanation (AV-030).
+
+## Owner decisions, round 11 (version 1.1.0)
+
+The numbers are the owner's item numbers from 2026-12-01.
+
+### Item 10. Creature capabilities
+
+> Keep creature capabilities GM-only until revealed. Reveal individual capabilities to the selected audience, and persist each reveal. Publicly resolving a visible effect does not automatically publish the creature's full profile. Check live payloads, history, reconnect and player-facing exports.
+
+This confirms G1; the first open judgment is closed. Added: `RevealCapabilityTo(entity, capability, seats)` reveals one capability to selected seats (the event is `CapabilityRevealed`, its audience those seats and the game masters); `RevealCapability` keeps its table-wide meaning. A reveal is an event, so it survives reload. Resolving a roll or condition that names a creature publishes only what that event carries, never `CreatureCapabilitiesSet`. Verification through every read path is recorded in the work item's tests (live events, history, reconnect and catch-up, the research export, the print view, the rules endpoint).
+
+### Item 11. Leaving a group
+
+> Players may leave their own group when the pinned rules package permits it. Define a default for packages that omit the policy, and preserve established behavior for old packages. Validate eligibility, pending actions and shared-resource ownership on the server. Explain a refusal in the UI, and retain the recorded GM override.
+
+This closes the second open judgment. `PackageSettings.Groups` holds a `GroupPolicy { PlayersMayLeave }`. A package that omits it reads as `GroupPolicy.established` (players cannot leave), so every published revision behaves as before and its JSON is unchanged. `LeaveGroup(group, entity)` produces the existing `GroupMemberRemoved`; the issuer on the event envelope records who acted, so a player's departure and a game master's removal (`RemoveFromGroup`, unchanged) are distinguishable. The server refuses: a seat that does not own the character; a package that does not permit it; a group or member in the running initiative order; an open reaction window that names the group or character; the last member (a game master ends the group); a pending spend from the group's shared pool by that character. The pool stays with the group, so departure never moves a shared balance.
 
 ## Consequences
 

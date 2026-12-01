@@ -67,6 +67,15 @@ module PackageJsonRead =
             [ for p in o.EnumerateObject() -> p.Name, int' o $"{path}.{name}" p.Name ]
         | _ -> []
 
+    /// "carry", "reset", "expire" or "transform:<name>" (DF-AEVOR-2026-0017 v1.1.0).
+    let private carryAction (path: string) (name: string) (value: string) : CarryAction =
+        match value with
+        | "carry" -> Carry
+        | "reset" -> Reset
+        | "expire" -> Expire
+        | v when v.StartsWith "transform:" && v.Length > 10 -> Transform(v.Substring 10)
+        | v -> bad $"{path}.{name}" $"'{v}' is not one of carry, reset, expire, transform:<name>"
+
     let private choice (path: string) (name: string) (value: string) (options: (string * 'T) list) : 'T =
         match options |> List.tryFind (fun (k, _) -> k = value) with
         | Some(_, v) -> v
@@ -101,6 +110,18 @@ module PackageJsonRead =
             match el.TryGetProperty "timing" with
             | true, _ -> choice path "timing" (str el path "timing") [ "nextSession", NextSession; "applyImmediately", ApplyImmediately ]
             | _ -> NextSession }
+
+    let private readUnlock (p: string) (u: JsonElement) : AdvancementUnlock =
+        let value = str u p "value"
+
+        match str u p "kind" with
+        | "occupation" -> OccupationUnlock value
+        | "ability" -> AbilityUnlock value
+        | "advancement" -> AdvancementTakenUnlock value
+        | "condition" -> ConditionUnlock value
+        | "possession" -> PossessionUnlock(CardDefinitionId value)
+        | "resource" -> ResourceUnlock(value, int' u p "atLeast")
+        | other -> bad $"{p}.kind" $"'{other}' is not an unlock kind"
 
     let private readRevision (el: JsonElement) path : PackageRevision =
         { Package = PackageId(str el path "id")
@@ -214,6 +235,18 @@ module PackageJsonRead =
               NarrativePrompt = optStr t path "narrativePrompt" }
         | _ -> TurnPolicy.conversational
 
+    /// Optional; absent means players cannot leave a group (DF-AEVOR-2026-0020).
+    let private readGroups (settings: JsonElement) : GroupPolicy =
+        match settings.TryGetProperty "groups" with
+        | true, g when g.ValueKind = JsonValueKind.Object ->
+            { PlayersMayLeave =
+                (match g.TryGetProperty "playersMayLeave" with
+                 | true, v when v.ValueKind = JsonValueKind.True -> true
+                 | true, v when v.ValueKind = JsonValueKind.False -> false
+                 | true, _ -> bad "$.settings.groups.playersMayLeave" "must be true or false"
+                 | _ -> false) }
+        | _ -> GroupPolicy.established
+
     let private read (root: JsonElement) : RulesPackage =
         let settings = prop root "$" "settings"
         let seats = prop settings "$.settings" "seats"
@@ -265,6 +298,17 @@ module PackageJsonRead =
                     |> List.map (fun r ->
                         choice p "restrictions" r [ "undroppable", Undroppable; "untransferable", Untransferable; "recoverByGameMasterOnly", RecoverByGameMasterOnly ])
                   Conditions = strs i p "conditions" })
+          Handoff =
+            match root.TryGetProperty "handoff" with
+            | true, h when h.ValueKind = JsonValueKind.Object ->
+                Some
+                    { Injuries = carryAction "$.handoff" "injuries" (str h "$.handoff" "injuries")
+                      Resources =
+                        optList h "$.handoff" "resources" (fun p x -> { Resource = str x p "resource"; Action = carryAction p "action" (str x p "action") })
+                      Consequences = carryAction "$.handoff" "consequences" (str h "$.handoff" "consequences") }
+            | true, h when h.ValueKind = JsonValueKind.Null -> None
+            | true, _ -> bad "$.handoff" "must be an object"
+            | _ -> None
           Occupations =
             optList root "$" "occupations" (fun p o ->
                 { Id = str o p "id"
@@ -285,7 +329,12 @@ module PackageJsonRead =
                     match a.TryGetProperty "deck" with
                     | true, d when d.ValueKind = JsonValueKind.Object -> Some(readDeckRule $"{p}.deck" d)
                     | true, _ -> bad $"{p}.deck" "must be an object"
-                    | _ -> None })
+                    | _ -> None
+                  Unlocks = optList a p "unlocks" readUnlock
+                  Approval =
+                    match a.TryGetProperty "approval" with
+                    | true, _ -> choice p "approval" (str a p "approval") [ "gameMaster", GameMasterApproval; "none", NoApproval ]
+                    | _ -> NoApproval })
           Attributions =
             optList root "$" "attributions" (fun p a ->
                 { Subject = str a p "subject"
@@ -339,7 +388,8 @@ module PackageJsonRead =
                          Some(list policy "$.settings.reactionPolicy" "priority" (fun _ e -> asText e))
                      else
                          None) }
-              Turns = readTurns settings } }
+              Turns = readTurns settings
+              Groups = readGroups settings } }
 
     /// Reads a package, or says which field is wrong.
     let parse (json: string) : Result<RulesPackage, string> =

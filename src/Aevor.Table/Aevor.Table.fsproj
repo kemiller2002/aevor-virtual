@@ -27,7 +27,9 @@
     <Compile Include="BuildDecisions.fs" />
     <Compile Include="ChoiceDecisions.fs" />
     <Compile Include="RulesTransition.fs" />
+    <Compile Include="ItemDecisions.fs" />
     <Compile Include="CharacterDecisions.fs" />
+    <Compile Include="HandoffDecisions.fs" />
     <Compile Include="TableExtrasDecisions.fs" />
     <Compile Include="ResearchDecisions.fs" />
     <Compile Include="EncounterDecisions.fs" />

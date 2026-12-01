@@ -89,6 +89,7 @@ module Presets =
           Occupations = []
           Advancements = []
           Items = []
+          Handoff = None
           DegreeTables = []
           Attributions = []
           Capabilities = []
@@ -160,7 +161,8 @@ module Presets =
               ReactionPolicy =
                 { WhoMayReact = "any-seat"
                   Priority = None }
-              Turns = TurnPolicy.conversational } }
+              Turns = TurnPolicy.conversational
+              Groups = GroupPolicy.established } } 
 
     /// Revision 3 is revision 1 plus the game master's offer rule: the
     /// package revision 1 became when the rule was added to it in place
