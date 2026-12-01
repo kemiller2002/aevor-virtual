@@ -1,0 +1,131 @@
+name: Deployment
+
+# The deployment definition in deploy/ (AV-079, WI-0062), exercised end to end
+# against a real PostgreSQL 16 and a real Chromium: reproducible build, refusal
+# without configuration, fresh deploy, room creation, upgrade with a pending
+# migration, backup, restore, and health. deploy/e2e.sh holds every assertion
+# and fails the job on the first miss. Nothing here deploys anywhere: the host
+# is the runner itself and everything is discarded with it.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy-end-to-end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aevor
+          POSTGRES_PASSWORD: aevor
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aevor"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # The service container's own throwaway login; the e2e creates its own
+      # random application role and databases and drops them on exit.
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: aevor
+      PGPASSWORD: aevor
+      AEVOR_E2E_BROWSER: require
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # pg_dump must match the server's major version (the runner ships a
+      # newer client whose dumps a 16 server rejects); deploy/lib.sh then
+      # selects /usr/lib/postgresql/16/bin and refuses any mismatch.
+      - name: Install the PostgreSQL 16 client matching the service
+        run: |
+          # The runner's own archive no longer carries 16: add PostgreSQL's
+          # PGDG repository (its helper ships with postgresql-common).
+          tools/ci/retry.sh sudo apt-get install -y -qq postgresql-common
+          tools/ci/retry.sh sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          tools/ci/retry.sh sudo apt-get install -y -qq postgresql-client-16
+          ls /usr/lib/postgresql; /usr/lib/postgresql/16/bin/pg_dump --version
+
+      - name: The scripts parse
+        run: for f in deploy/*.sh; do bash -n "$f"; done
+
+      - name: Install npm dependencies
+        run: tools/ci/retry.sh npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Resolve the installed Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the Chromium build for that version
+        id: chromium-cache
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+      - name: Download Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: npx playwright install chromium
+
+      - name: Verify Chromium's OS libraries
+        timeout-minutes: 8
+        run: |
+          missing_libraries() {
+            find ~/.cache/ms-playwright -type f \( -name chrome -o -name chrome-headless-shell \) -print0 \
+              | xargs -0 --no-run-if-empty ldd \
+              | awk '/not found/ { print $1 }' \
+              | sort -u
+          }
+          missing="$(missing_libraries)"
+          if [ -n "$missing" ]; then
+            echo "::warning::Runner image lacks Chromium libraries: $(echo $missing). Installing Chromium's OS dependencies."
+            timeout 300 npx playwright install-deps chromium \
+              || echo "::error::Installing Chromium's OS dependencies failed or took longer than five minutes."
+          fi
+          still_missing="$(missing_libraries)"
+          if [ -n "$still_missing" ]; then
+            echo "::error::Chromium cannot start; missing shared libraries: $(echo $still_missing)"
+            exit 1
+          fi
+
+      - name: Deploy, upgrade, back up and restore against PostgreSQL
+        shell: bash
+        run: |
+          set -uo pipefail
+          # `shell: bash` runs with -e in Actions; capture the status so the
+          # output is printed before the job fails.
+          status=0
+          output=$(deploy/e2e.sh 2>&1) || status=$?
+          echo "$output"
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          passed=$(echo "$output" | grep -c '^PASS ' || true)
+          if [ "$passed" -lt 34 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
+            echo "::error::Only $passed checks passed, or the run did not finish."; exit 1
+          fi
+          if echo "$output" | grep -q '^SKIP '; then
+            echo "::error::A check was skipped; the deployment is not proven."; exit 1
+          fi
+          echo "$passed checks passed."

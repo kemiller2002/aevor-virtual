@@ -46,8 +46,8 @@
       "note": "Push delivery is permitted, not built."
     },
     "AV-079": {
-      "status": "partial",
-      "note": "Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/)."
+      "status": "tested",
+      "note": "Per-room backup and restore resume (RecoveryTests); the repeatable deployment in deploy/ (reproducible build, ledgered migrations, backup before migrate, verified restore, health, config refusal: SettingsTests) is proven end to end against PostgreSQL 16 and Chromium by deploy/e2e.sh in CI job 'Deployment' (WI-0062). Owner steps (host, secrets, TLS/DNS, first real deployment) are in docs/operations/deploy.md."
     },
     "AV-085": {
       "status": "untested",
