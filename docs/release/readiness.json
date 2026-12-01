@@ -143,7 +143,7 @@
       "note": "Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). Each is one press in the Research section, explained once, with an optional note later (server-research.spec.js)."
     },
     "AV-029": {
-      "note": "The GM reveals the encounter card and a further reveal replaces it (CardTableTests); the host's automatic reveal at encounter start no longer removes the control: the client offers 'Reveal another card' while a card is in play, tested against the real host (browser/server-reveal-another.spec.js; WI-0207, DF-AEVOR-2026-0020). Already complied: the domain; changed this sprint: the client button condition."
+      "note": "The GM reveals the encounter card and a further reveal replaces it (CardTableTests); the host's automatic reveal at encounter start no longer removes the control: the client offers 'Reveal another card' while a card is in play, tested against the real host (browser/server-recard.spec.js; WI-0207, DF-AEVOR-2026-0020). Already complied: the domain; changed this sprint: the client button condition."
     },
     "AV-061": {
       "note": "Projection.project is the single filter; creature capabilities reach players only through CapabilityRevealed, and a stored CreatureAdded is read by non-GMs without them (ProjectionTests, TurnsCreaturesHostTests; WI-0207). Already complied: audiences on every event (DF-AEVOR-2026-0004)."
