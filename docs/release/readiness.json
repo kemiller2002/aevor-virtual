@@ -1,10 +1,10 @@
 {
-  "asOf": "main 247a614 plus this branch (2026-12-01); open PRs #22, #23 noted where they carry the evidence",
+  "asOf": "main 247a614 (PR #23 merged) plus this branch (2026-12-01); open PRs #22 and #32 noted where they carry the evidence",
   "conditions": [
-    "The real transport (PR #23, open) is what connects the WASM client to the session host; until it merges, browser specs drive the practice engine and only the .NET multi-client tests cross the HTTP host.",
-    "The end-to-end spec against the real host (stacked branch, WI-0073) found three client/host integration defects: handouts (WI-0070), offers (WI-0071) and the Resolve spend (WI-0072); the scene update defect is fixed there.",
+    "The real transport (PR #23) connects the WASM client to the session host; tests/browser/server.spec.js drives the first playable flow through it, and server-table.spec.js (PR #32) adds the scene and reaction windows.",
+    "The end-to-end spec against the real host (PR #32, WI-0073) found three client/host integration defects: handouts (WI-0070), offers (WI-0071) and the Resolve spend (WI-0072); the scene update defect is fixed in PR #32.",
     "FIRST-PLAYABLE 'done' needs every scenario in CI against a real browser and PostgreSQL: the browser specs run against the in-memory host; PostgreSQL is exercised by the .NET store and multi-client suites (CI 'PostgreSQL store').",
-    "CI runs browser specs in Chromium only on main; Firefox and WebKit runs are proposed on a branch stacked on PR #23.",
+    "CI runs browser specs in Chromium only on main; Firefox and WebKit jobs are in PR #32 (183 specs pass locally in all three engines).",
     "Dokimos has no accepted baseline: the owner dispatches the Dokimos workflow on main with accept-baseline=true and a reason.",
     "The AV-044 latency target is measured only in-process over loopback; a measurement on real devices and networks is still to be recorded.",
     "Release tags cannot be pushed from agent sessions; the owner tags the release commit."
@@ -50,7 +50,7 @@
     "AV-074": {
       "status": "tested",
       "evidence": "ArchitectureTests (F# component dependency directions), StoreTests (append-only events), browser specs (Limen WASM client with Forma)",
-      "note": "Real transport between the WASM client and the host is PR #23 (open)."
+      "note": "The WASM client plays against the host through the real transport (PR #23); server.spec.js covers it in CI."
     },
     "AV-076": {
       "status": "tested",
@@ -87,7 +87,7 @@
       "note": "Scenario encounter references through launch are WI-0041 (PR #22, open)."
     },
     "AV-138": {
-      "note": "Practice isolation tested by Package D (PracticeTests); the practice table in the page arrives with PR #23."
+      "note": "Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice."
     },
     "AV-155": {
       "status": "partial",
@@ -137,7 +137,7 @@
       "note": "Card reactions and passes survive through the real host (server-table.spec.js); a Resolve spend is refused there because the client names the wrong entity and resource (WI-0072)."
     },
     "AV-144": {
-      "note": "The scene update reached only the practice engine in server mode; fixed and covered end to end on the stacked branch (WI-0073)."
+      "note": "The scene update reached only the practice engine in server mode; fixed and covered end to end in PR #32 (WI-0073)."
     }
   }
 }
