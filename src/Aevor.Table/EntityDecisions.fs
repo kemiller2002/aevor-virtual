@@ -126,6 +126,17 @@ module EntityDecisions =
                 | Some definition -> Ok [ Guards.decided Table (CapabilityRevealed(entity, definition)) ]
                 | None -> Error(Guards.invalid "That creature does not have that capability."))
 
+    /// A game master shows selected seats one capability (owner decision 10).
+    /// The event is the table-wide one; only its audience differs.
+    let revealCapabilityTo (state: TableState) (issuer: SeatId) (entity: EntityId) (capability: string) (seats: Set<SeatId>) =
+        let unknown = seats |> Set.filter (fun s -> state.Seats |> Map.tryFind s |> Option.forall (fun x -> x.State = Removed))
+
+        if seats.IsEmpty then Error(Guards.invalid "Choose at least one seat to show the capability to.")
+        elif not unknown.IsEmpty then Error(Guards.invalid "Every chosen seat must be at this table.")
+        else
+            revealCapability state issuer entity capability
+            |> Result.map (List.map (fun d -> { d with Audience = SeatsAndGameMasters seats }))
+
     /// A game master forms a group sharing the pooled resources and the
     /// group's conditions. An entity belongs to at most one group.
     let formGroup (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) (name: string) (members: EntityId list) (pooled: string list) =
@@ -170,3 +181,36 @@ module EntityDecisions =
             | Some g when not (List.contains removed g.Members) -> Error(Guards.invalid "That entity is not in the group.")
             | Some g when g.Members.Length = 1 -> disbandGroup state issuer group
             | Some _ -> Ok [ Guards.decided Table (GroupMemberRemoved(group, removed)) ])
+
+
+    /// A player takes their own character out of its group (owner decision 11).
+    /// Only where the pinned package permits it; never while the group or the
+    /// character holds a turn or has a spend waiting in an unresolved reaction
+    /// window; never as the last member (a game master ends the group). The pool
+    /// stays with the group, so the shared balance does not move. A game master
+    /// removes a member with `RemoveFromGroup`; both record the issuer.
+    let leaveGroup (catalog: DrawDecisions.Catalog) (state: TableState) (issuer: SeatId) (group: EntityId) (entity: EntityId) =
+        Guards.requireSeat state issuer
+        |> Result.bind (fun _ -> Guards.requireActive state)
+        |> Result.bind (fun () -> Guards.package catalog state)
+        |> Result.bind (fun package ->
+            let owned = state.Characters |> Map.tryFind entity |> Option.bind _.Owner = Some issuer
+
+            let waiting =
+                state.ReactionWindows.Values
+                |> Seq.exists (fun w ->
+                    w.Status <> ReactionLifecycle.Resolved
+                    && w.Intentions |> List.exists (function | _, SpendResource(e, _, _) -> e = entity || e = group | _ -> false))
+
+            match state.Groups |> Map.tryFind group with
+            | _ when not package.Settings.Groups.PlayersMayLeave ->
+                Error(Guards.refuse RejectionCode.notAuthorized "This table's rules do not let players leave a group. Ask the game master to take your character out.")
+            | None -> Error(Guards.invalid "That group does not exist.")
+            | Some g when not (List.contains entity g.Members) -> Error(Guards.invalid "That character is not in the group.")
+            | Some _ when not owned -> Error(Guards.refuse RejectionCode.wrongOwner "You can only take a character you play out of a group.")
+            | Some _ when turnHolds state group || state.Turns |> Option.exists (fun t -> List.contains entity t.Order) ->
+                Error(Guards.invalid "The group or your character is in the running initiative order. Wait until the turns end.")
+            | Some _ when waiting ->
+                Error(Guards.invalid "You have a spend waiting in an open reaction window. Settle it before leaving the group.")
+            | Some g when g.Members.Length = 1 -> Error(Guards.invalid "You are the last member. Ask the game master to end the group.")
+            | Some _ -> Ok [ Guards.decided Table (GroupMemberRemoved(group, entity)) ])

@@ -85,6 +85,13 @@ module RoomRules =
             | Some(CardMoved(copy, _, _))
             | Some(EncounterCardRevealed(copy, _)) -> [ copy.Definition ]
             | Some(PossessionChanged(_, item, true)) -> [ item ]
+            // Item instances the seat's projection holds or watched move (DF-AEVOR-2026-0017):
+            // their card text is the seat's to read (item events reach only those who may see them).
+            | Some(PossessionGranted(fact, _))
+            | Some(PossessionDropped(fact, _, _, _))
+            | Some(PossessionRecovered(fact, _, _))
+            | Some(PossessionTransferred(fact, _, _, _)) -> [ fact.Definition ]
+            | Some(PossessionsDisclosed(_, facts)) -> facts |> List.map _.Definition
             // The owner's and the game masters' deck events name cards that may
             // be in no deck the package lists (AV-148).
             | Some(DeckChangeScheduled(_, _, _, additions, removals, _)) -> (additions @ removals) |> List.map _.Card
