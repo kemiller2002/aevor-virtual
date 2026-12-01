@@ -61,6 +61,20 @@ type RoomEvent =
     | CharacterAdded of EntityId * name: string * owner: SeatId option
     | ResourceAdjusted of EntityId * resource: string * before: int * after: int
     | RulingRecorded of RulingId * text: string
+    | ChoiceRaised of ChoiceId * ChoiceKind * text: string * subject: RollId option * decider: SeatId option * raisedBy: SeatId
+    | ChoiceResolved of ChoiceId * ChoiceResolution * decidedBy: SeatId
+    | RulesTransitioned of before: PackageRevision * after: PackageRevision
+    | CardFaceChanged of CardCopyId * faceDown: bool
+    | ConditionChanged of EntityId * condition: string * active: bool * ConditionExpiry
+    | ObjectiveRecorded of EncounterId * text: string * completed: bool
+    | NotebookEntryAdded of EntryId * author: SeatId * text: string * NotebookKind * links: HandoutId list
+    /// Carries the entry so a newly admitted viewer receives it (AV-145).
+    | NotebookEntryShared of EntryId * author: SeatId * text: string * NotebookKind * links: HandoutId list * Audience
+    | RecapUpdated of text: string
+    | ReminderSet of SeatId * text: string
+    | CarryOverSaved of CarryOver
+    | CharacterBuilt of EntityId * occupation: string * abilities: string list
+    | CharacterAdvanced of EntityId * advancement: string * before: (string * int) list * after: (string * int) list * PackageRevision
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
 
 /// The stored and delivered form of an event. `Audience` is decided by the

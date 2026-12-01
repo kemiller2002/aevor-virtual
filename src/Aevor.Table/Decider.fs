@@ -90,7 +90,25 @@ module Decider =
         | LaunchScenario _
         | RevealHandoutPortion _
         | ShareHandoutPortion _
-        | UpdateScene _ ->
+        | UpdateScene _
+        | RaiseChoice _
+        | ResolveChoice _
+        | TransitionRules _
+        | PlayCardFaceDown _
+        | TurnCardUp _
+        | RemoveCard _
+        | RetrieveCard _
+        | TransferCard _
+        | MoveToPile _
+        | SetCondition _
+        | RecordObjective _
+        | AddNotebookEntry _
+        | ShareNotebookEntry _
+        | UpdateRecap _
+        | SetReminder _
+        | SaveCarryOver _
+        | BuildCharacter _
+        | AdvanceCharacter _ ->
             Error
                 { Code = "AEVOR.NOT_IMPLEMENTED"
                   Explanation = "That command is not implemented yet." }

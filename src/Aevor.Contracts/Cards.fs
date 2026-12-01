@@ -46,7 +46,11 @@ type CardDefinition =
       Effect: string
       Timing: string option
       Cost: string option
-      Flavor: string option }
+      Flavor: string option
+      /// Replacement art or a text-only presentation never changes the
+      /// card's identity (AV-017).
+      Art: string option
+      TextOnly: bool }
 
 /// A card as a particular viewer may see it after projection: the face or an
 /// indistinguishable back (AV-061, AV-091).

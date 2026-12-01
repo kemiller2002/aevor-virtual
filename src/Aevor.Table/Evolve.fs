@@ -197,7 +197,20 @@ module Evolve =
         | ScenarioLaunched _
         | HandoutPrepared _
         | HandoutRevealed _
-        | SceneChanged _ -> state
+        | SceneChanged _
+        | ChoiceRaised _
+        | ChoiceResolved _
+        | RulesTransitioned _
+        | CardFaceChanged _
+        | ConditionChanged _
+        | ObjectiveRecorded _
+        | NotebookEntryAdded _
+        | NotebookEntryShared _
+        | RecapUpdated _
+        | ReminderSet _
+        | CarryOverSaved _
+        | CharacterBuilt _
+        | CharacterAdvanced _ -> state
 
     let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
         let next = apply state envelope

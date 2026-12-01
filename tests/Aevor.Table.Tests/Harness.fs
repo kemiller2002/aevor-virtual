@@ -51,11 +51,11 @@ let append (events: EventEnvelope list) (issuer: SeatId) (cause: CommandId) (dec
 let private revision name = { Package = PackageId name; Revision = 1 }
 
 let private card id =
-    { Id = CardDefinitionId id; Name = id; CardType = "universal"; Effect = "Placeholder."; Timing = None; Cost = None; Flavor = None }
+    { Id = CardDefinitionId id; Name = id; CardType = "universal"; Effect = "Placeholder."; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
 
 let private rule id occasion source quantity shortage hand =
     { Id = id; Occasion = occasion; Source = source; Quantity = quantity; Mandatory = false
-      Shortage = shortage; HandLimit = hand; DealOrder = OneCardPerRound; Uses = None; Offer = None; Visibility = SeatsAndGameMasters Set.empty }
+      Shortage = shortage; HandLimit = hand; DealOrder = OneCardPerRound; Uses = None; Offer = None; Bonuses = []; Cost = None; Replacement = None; Visibility = SeatsAndGameMasters Set.empty }
 
 /// One shared card and a player-requested draw from it: the last-draw race.
 let lastCard =
