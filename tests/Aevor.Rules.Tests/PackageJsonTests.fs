@@ -49,7 +49,7 @@ let ``every optional field round-trips`` () =
     let package =
         { Presets.starter with
             BasedOn = Some { Package = PackageId "base"; Revision = 1 }
-            DicePresets = [ { Id = "x"; Label = "X"; Expression = { Groups = [ { Count = 2; Sides = 8 } ]; Modifier = -1; Operation = Some "keep" } } ]
+            DicePresets = [ { Id = "x"; Label = "X"; Expression = { Groups = [ { Count = 2; Sides = 8 } ]; Modifier = -1; Operation = Some "keep" }; DegreeTable = Some "t" } ]
             Cards = [ { (Presets.starter.Cards.Head) with Timing = Some "after"; Cost = Some "1"; Flavor = Some "f" } ]
             Decks = [ { Id = "n"; Label = "N"; Kind = NamedPile "pile"; Custody = PhysicalCustody; Entries = [] } ]
             DrawRules =
@@ -106,14 +106,84 @@ let ``turn policy and capabilities round-trip; the default writes nothing new (A
     Assert.DoesNotContain("turns", PackageJson.write Presets.starter)
     Assert.DoesNotContain("capabilities", PackageJson.write Presets.starter)
 
-[<Fact>]
-let ``degrees of success round-trip with open bounds; a package without them writes nothing new (AV-024)`` () =
-    let package =
-        { Presets.starter with
-            Degrees =
-                [ { Id = "failure"; Label = "Failure"; Summary = "It goes wrong."; AtLeast = None; AtMost = Some 6 }
-                  { Id = "partial"; Label = "Partial success"; Summary = "At a cost."; AtLeast = Some 7; AtMost = Some 9 }
-                  { Id = "success"; Label = "Success"; Summary = "Clean."; AtLeast = Some 10; AtMost = None } ] }
+let private table basis =
+    { Id = "t"
+      Label = "T"
+      Basis = basis
+      Degrees =
+        [ { Id = "failure"; Label = "Failure"; Summary = "It goes wrong."; AtLeast = None; AtMost = Some 6 }
+          { Id = "partial"; Label = "Partial success"; Summary = "At a cost."; AtLeast = Some 7; AtMost = Some 9 }
+          { Id = "success"; Label = "Success"; Summary = "Clean."; AtLeast = Some 10; AtMost = None } ] }
 
-    Assert.Equal(package, parsed (PackageJson.write package))
-    Assert.DoesNotContain("degrees", PackageJson.write Presets.starter)
+[<Fact>]
+let ``degree tables and the presets that reference them round-trip; a package without them writes nothing new (AV-024)`` () =
+    let preset = { (Presets.starter.DicePresets.Head) with DegreeTable = Some "t" }
+
+    for basis in [ RollTotal; OpposedMargin ] do
+        let package = { Presets.starter with DicePresets = [ preset ]; DegreeTables = [ table basis ] }
+        Assert.Equal(package, parsed (PackageJson.write package))
+
+    Assert.DoesNotContain("degree", PackageJson.write Presets.starter)
+    Assert.DoesNotContain("degree", PackageJson.write { Presets.starter with Revision = Presets.starterRevision })
+
+[<Fact>]
+let ``revision 1 of the starter writes the same JSON as before degree tables existed (AV-024)`` () =
+    // No `degreeTables` and no `degreeTable` property: the bytes of a package without tables do not change.
+    let json = PackageJson.write Presets.starter
+    Assert.DoesNotContain("degreeTable", json)
+    Assert.DoesNotContain("degrees", json)
+    Assert.Equal(Presets.starter, parsed json)
+
+[<Fact>]
+let ``a package that still has package-wide degrees is refused rather than silently losing them (AV-024)`` () =
+    let json = (PackageJson.write Presets.starter).TrimEnd().TrimEnd('}') + ",\"degrees\":[]}"
+
+    match PackageJson.parse json with
+    | Error problem -> Assert.Contains("degreeTables", problem)
+    | Ok _ -> failwith "expected the old key to be refused"
+
+[<Fact>]
+let ``a malformed degree table is refused by the reader with the field named (AV-024)`` () =
+    let json = PackageJson.write { Presets.starter with DegreeTables = [ table RollTotal ] }
+    let swap (pattern: string) (replacement: string) = System.Text.RegularExpressions.Regex.Replace(json, pattern, replacement)
+
+    let broken =
+        [ swap "\"rollTotal\"" "\"nearly\""
+          swap "\"atLeast\":\\s*7" "\"atLeast\": \"seven\""
+          swap "\"summary\":\\s*\"It goes wrong.\"" "\"summary\": 3" ]
+
+    for text in broken do
+        Assert.NotEqual<string>(json, text)
+
+    for broken in broken do
+        match PackageJson.parse broken with
+        | Error problem -> Assert.StartsWith("$.", problem)
+        | Ok _ -> failwith "expected the malformed table to be refused"
+
+
+[<Fact>]
+let ``an advancement's deck rule round-trips; a package without one writes nothing new, byte for byte (AV-148)`` () =
+    let bare = { Id = "sharpen"; Label = "Sharpen"; Requires = []; Grants = []; ResourceChanges = []; Deck = None }
+    let withoutRule = { Presets.starter with Advancements = [ bare ] }
+    let json = PackageJson.write withoutRule
+    Assert.DoesNotContain("\"deck\"", json)
+    Assert.Equal(withoutRule, parsed json)
+    Assert.Equal(json, PackageJson.write (parsed json))
+
+    let entry (card: string) copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
+    let rule: DeckChangeRule =
+        { Additions = [ entry "lantern" 2 ]
+          Removals = [ entry "rope" 1 ]
+          Swaps = [ { Out = CardDefinitionId "rope"; In = CardDefinitionId "lantern"; Copies = 1 } ]
+          RequiresCards = [ entry "rope" 1 ]
+          RequiresAdvancements = [ "scout" ]
+          MinSize = Some 4
+          MaxSize = Some 12
+          Timing = ApplyImmediately }
+
+    for r in [ rule; { rule with Additions = []; Removals = []; Swaps = []; RequiresCards = []; RequiresAdvancements = []; MinSize = None; MaxSize = None; Timing = NextSession } ] do
+        let package = { Presets.starter with Advancements = [ { bare with Deck = Some r } ] }
+        let written = PackageJson.write package
+        Assert.Equal(package, parsed written)
+        Assert.Equal(written, PackageJson.write (parsed written))

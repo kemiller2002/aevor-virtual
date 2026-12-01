@@ -9,6 +9,7 @@
   <ItemGroup>
     <Compile Include="Schema.fs" />
     <Compile Include="Database.fs" />
+    <Compile Include="PostgresFaultLog.fs" />
     <Compile Include="EventCodec.fs" />
     <Compile Include="PostgresEventStore.fs" />
     <Compile Include="PostgresAccessStore.fs" />

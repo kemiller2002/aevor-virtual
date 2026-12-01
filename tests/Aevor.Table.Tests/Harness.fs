@@ -25,6 +25,9 @@ let private contextAt (now: DateTimeOffset) (events: EventEnvelope list) =
             $"id-{events.Length}-{counter.Value}"
       DiceLimits = DiceRules.defaultLimits }
 
+/// The decision context a command would get against `events` (for tests that choose their own catalog).
+let contextFor (events: EventEnvelope list) = contextAt at events
+
 let envelope issuer command =
     { CommandId = CommandId(Guid.NewGuid())
       Room = room
@@ -169,8 +172,8 @@ let builds =
           [ { Id = "scout"; Label = "Scout"; Abilities = [ "tracking"; "stealth" ]; Allocations = [ "resolve", 4 ]
               Requires = [ "tracking" ]; Conflicts = [ "brawling" ]; StartingDeck = Some "personal" } ]
         Advancements =
-          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ] }
-            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = [] } ]
+          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ]; Deck = None }
+            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = []; Deck = None } ]
         DrawRules =
           Presets.starter.DrawRules
           @ [ { rule "bonus-draw" PlayerRequested "personal" (Fixed 1) PartialFulfilment DrawToCapacity with
@@ -262,7 +265,7 @@ let roll audience =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 /// Every listed seat agrees to all research recording (AV-068).
 let consenting (seats: SeatId list) (events: EventEnvelope list) =

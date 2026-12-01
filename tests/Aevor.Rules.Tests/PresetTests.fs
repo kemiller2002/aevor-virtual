@@ -46,7 +46,8 @@ let ``an unsupported dice operation is reported with its field (AV-012)`` () =
     let preset =
         { Id = "keep"
           Label = "Keep"
-          Expression = { Groups = [ { Count = 4; Sides = 6 } ]; Modifier = 0; Operation = Some "keep-highest-3" } }
+          Expression = { Groups = [ { Count = 4; Sides = 6 } ]; Modifier = 0; Operation = Some "keep-highest-3" }
+          DegreeTable = None }
 
     let problems = PackageValidation.validate { Presets.starter with DicePresets = [ preset ] }
     Assert.Contains({ Field = "dicePresets[keep]"; Kind = UnsupportedOperation; Detail = "Operation 'keep-highest-3' is not supported by this rules engine." }, problems)
@@ -54,7 +55,7 @@ let ``an unsupported dice operation is reported with its field (AV-012)`` () =
 [<Fact>]
 let ``out-of-bounds dice presets, copies and hand limits are invalid ranges`` () =
     let huge =
-        { Id = "huge"; Label = "Huge"; Expression = { Groups = [ { Count = 500; Sides = 6 } ]; Modifier = 0; Operation = None } }
+        { Id = "huge"; Label = "Huge"; Expression = { Groups = [ { Count = 500; Sides = 6 } ]; Modifier = 0; Operation = None }; DegreeTable = None }
 
     let zeroCopies =
         { (Presets.starter.Decks.Head) with Entries = [ { Card = CardDefinitionId "universal-1"; Copies = 0 } ] }
