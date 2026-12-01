@@ -1048,10 +1048,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T03:26:16Z",
-      "updatedAt": "2026-12-01T03:26:16Z",
+      "updatedAt": "2026-12-01T03:30:14Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
