@@ -12,7 +12,7 @@ let private run events issuer command = step room events issuer command
 /// ada flags during exchange 2 of "The vault", the GM records and corrects a
 /// ruling, the encounter ends, the session ends, ben debriefs.
 let private played () =
-    let events = started room [ ada; ben ]
+    let events = consenting room [ ada; ben ] (started room [ ada; ben ])
     let events = run events gm (StartEncounter "The vault")
     let encounter = (state events).ActiveEncounter.Value
     let events = run events gm (AdvanceExchange encounter)

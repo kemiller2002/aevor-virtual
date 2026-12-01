@@ -9,6 +9,7 @@
     <Compile Include="Harness.fs" />
     <Compile Include="PracticeTests.fs" />
     <Compile Include="SummaryTests.fs" />
+    <Compile Include="ExperimentTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />

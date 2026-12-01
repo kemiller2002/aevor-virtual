@@ -269,10 +269,10 @@
         "implementation-package"
       ],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:04.931Z",
-      "updatedAt": "2026-12-01T07:48:18Z",
+      "updatedAt": "2026-12-01T08:07:01Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1401,14 +1401,107 @@
     },
     {
       "id": "WI-0160",
-      "title": "x",
+      "title": "Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet)",
       "description": null,
-      "tags": [],
+      "tags": [
+        "research"
+      ],
       "priority": "medium",
       "status": "captured",
       "attachments": [],
       "createdAt": "2026-12-01T00:00:00Z",
-      "updatedAt": "2026-12-01T00:00:00Z",
+      "updatedAt": "2026-12-01T08:05:17Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0161",
+      "title": "Record per-command server latency in the session host so research timing can report it (AV-071; Package B)",
+      "description": null,
+      "tags": [
+        "research"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T08:05:07Z",
+      "updatedAt": "2026-12-01T08:05:07Z",
+      "createdBy": "claude-code",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0162",
+      "title": "Client screens for research consent, one-action flags, uncertainty flag, blind mode and observed decisions (AV-068, AV-140, AV-141, AV-151, AV-071; Package C)",
+      "description": null,
+      "tags": [
+        "research"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T08:05:07Z",
+      "updatedAt": "2026-12-01T08:05:07Z",
+      "createdBy": "claude-code",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0163",
+      "title": "Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet)",
+      "description": null,
+      "tags": [
+        "research"
+      ],
+      "priority": "medium",
+      "status": "abandoned",
+      "attachments": [],
+      "createdAt": "2026-12-01T08:05:12Z",
+      "updatedAt": "2026-12-01T08:05:17Z",
+      "createdBy": "claude-code",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null,
+      "abandonedReason": "Duplicate of WI-0160 (created by mistake)"
+    },
+    {
+      "id": "WI-0164",
+      "title": "Research export refuses until a secret salt is configured (no guessable default)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T08:11:17Z",
+      "updatedAt": "2026-12-01T08:11:24Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

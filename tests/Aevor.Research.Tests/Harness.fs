@@ -28,7 +28,7 @@ let step (room: RoomId) (events: EventEnvelope list) (issuer: SeatId) (command: 
           Room = room
           Issuer = issuer
           CredentialGeneration = 1
-          BasedOn = Sequence.zero
+          BasedOn = (Decider.fold events).Sequence
           Command = command }
 
     let start = Sequence.value (Decider.fold events).Sequence
@@ -61,3 +61,7 @@ let started (room: RoomId) (seats: SeatId list) =
 let viewerOf events seat =
     { Seat = seat
       Roles = (state events).Seats[seat].Roles }
+
+/// Every listed seat agrees to all research recording (AV-068).
+let consenting (room: RoomId) (seats: SeatId list) (events: EventEnvelope list) =
+    seats |> List.fold (fun ev seat -> step room ev seat (RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None })) events

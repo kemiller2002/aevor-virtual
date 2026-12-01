@@ -211,10 +211,8 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | EventCorrected _
-        | ConsentRecorded _
         | FlagLinked _
         | UncertaintyFlagged _
-        | BlindPlaytestDeclared _
         | AuthorAssisted _
         | DecisionObserved _
         | TurnEnded _ -> state
@@ -238,6 +236,8 @@ module Evolve =
             { state with
                 Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
         | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | ConsentRecorded(seat, consent) -> { state with Consents = state.Consents.Add(seat, consent) }
+        | BlindPlaytestDeclared packet -> { state with BlindPacket = Some packet }
         | OfferMade(id, seat, keep, offered, remainder, source) ->
             { state with
                 Offers =

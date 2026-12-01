@@ -79,7 +79,7 @@ type CapturedLogs() =
 let aegis = Faults.configure [ Aegis.Sinks.noOp ]
 
 /// A running server on a loopback port over the given stores.
-type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
+type Server(stores: Stores, ?wrap: EventStore -> EventStore, ?researchSalt: string) =
     let logs = new CapturedLogs()
     let builder = WebApplication.CreateBuilder()
 
@@ -96,7 +96,8 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
             Family = stores.Database |> Option.map (fun d -> Family.port d.Source (Some d.Purger))
             Available = TestRules.catalog >> Option.isSome
-            Packages = TestRules.catalog }
+            Packages = TestRules.catalog
+            ResearchSalt = Composition.researchSaltFrom (defaultArg researchSalt Server.TestResearchSalt) }
 
     let app = Application.build builder host
     do app.StartAsync().Wait()
@@ -108,6 +109,8 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
         | null -> failwith "no server addresses"
         | feature -> Uri(Seq.head feature.Addresses)
 
+    /// The research-export salt every test server uses unless told otherwise.
+    static member TestResearchSalt = "test-research-salt-0123456789"
     member _.Address = address
     member _.Logs = logs.Lines
 

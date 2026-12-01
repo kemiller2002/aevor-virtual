@@ -22,6 +22,7 @@ let ``only a game master receives the session summary, built from the events it 
     let gm, players, _ = table server [ "Ada"; "Bo" ]
     let ada, bo = players[0], players[1]
     gm.Command(roll GameMasters) |> accepted |> ignore
+    ada.Command(RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None }) |> accepted |> ignore
     ada.Command(FlagFriction Confusion) |> accepted |> ignore
     gm.Command(RecordRuling "The door gives way.") |> accepted |> ignore
 
@@ -96,3 +97,33 @@ let ``a practice room is played in memory and never touches the durable store (A
         Assert.Equal(0L, events.ExecuteScalar() :?> int64)
         use receipts = new NpgsqlCommand("SELECT count(*) FROM aevor.command_receipt WHERE room_id LIKE 'practice-%'", connection)
         Assert.Equal(0L, receipts.ExecuteScalar() :?> int64)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``only a game master exports research data, and only of seats that agreed (AV-069, AV-068)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, players, _ = table server [ "Ada"; "Bo" ]
+    let ada, bo = players[0], players[1]
+    let share = { Scopes = [ ShareFlags; ShareInExport ]; Experience = Some Familiar }
+    ada.Command(RecordConsent share) |> accepted |> ignore
+    ada.Command(FlagFriction RuleLookup) |> accepted |> ignore
+    let exported = get gm "/research-export"
+    Assert.Equal(200, exported.Status)
+    let built = decode<ResearchExport> exported
+    Assert.Equal(1, built.SchemaVersion)
+    Assert.Contains(Export.pseudonym Server.TestResearchSalt gm.Room ada.Seat, built.Json)
+    Assert.DoesNotContain(Export.pseudonym Server.TestResearchSalt gm.Room bo.Seat, built.Json)
+    Assert.DoesNotContain("Ada", built.Json)
+    Assert.Equal(403, (get ada "/research-export").Status)
+    Assert.Equal(403, (get bo "/research-export").Status)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``research export is refused until the host sets a secret salt (AV-069)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s, researchSalt = "")
+    let gm, players, _ = table server [ "Ada" ]
+    let share = { Scopes = [ ShareFlags; ShareInExport ]; Experience = Some Familiar }
+    players[0].Command(RecordConsent share) |> accepted |> ignore
+    let exported = get gm "/research-export"
+    Assert.Equal(503, exported.Status)
+    Assert.Contains("AEVOR.RESEARCH.EXPORT_UNCONFIGURED", exported.Body)

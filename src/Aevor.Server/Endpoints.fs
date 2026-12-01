@@ -350,6 +350,38 @@ module Endpoints =
                     | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
         }
 
+    /// The game master's research export (AV-069): versioned JSON events and
+    /// CSV summaries of the seats that agreed to share, under pseudonyms. It
+    /// reads the whole stream on the host; nothing that is not consented to
+    /// leaves it, and a practice room has none.
+    let researchExport (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                let! state = run (load host access.Room)
+
+                match Pipeline.viewerOf state access.Seat with
+                | None -> do! Http.forbidden ctx
+                | Some viewer ->
+                    match host.ResearchSalt with
+                    | None ->
+                        do!
+                            Http.problem
+                                ctx
+                                503
+                                "AEVOR.RESEARCH.EXPORT_UNCONFIGURED"
+                                "Research export is not configured on this host: set Aevor:Research:ExportSalt to a secret of at least 16 characters."
+                    | Some salt ->
+                        let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
+
+                        match Export.build salt viewer events with
+                        | Ok built -> do! Http.respond ctx 200 built
+                        | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
+                            do! Http.problem ctx 403 refusal.Code refusal.Explanation
+                        | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
+        }
+
     /// Operational counters (AV-078); they name no room, seat or content.
     let metrics (host: SessionHost) (ctx: HttpContext) : Task = Http.respond ctx 200 (host.Monitor.Snapshot())
 
@@ -434,6 +466,7 @@ module Endpoints =
         on "POST" "/api/rooms" Creation.createRoom
         on "POST" "/api/practice" Creation.createPractice
         on "GET" "/api/rooms/{room}/summary" summary
+        on "GET" "/api/rooms/{room}/research-export" researchExport
         on "POST" "/api/resumable" resumable
         on "POST" "/api/rooms/{room}/join" join
         on "POST" "/api/rooms/{room}/recover" recover

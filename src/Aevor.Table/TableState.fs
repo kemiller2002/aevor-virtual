@@ -162,6 +162,10 @@ type TableState =
       Flags: Map<FlagId, Flag>
       /// Each seat's debrief (AV-067).
       Debriefs: Map<SeatId, string>
+      /// Each seat's latest research consent (AV-068); absent means never asked.
+      Consents: Map<SeatId, ResearchConsent>
+      /// The packet version of a declared blind playtest (AV-140).
+      BlindPacket: string option
       Groups: Map<EntityId, Group>
       /// The running turn when an encounter uses initiative order (AV-037).
       Turns: TurnState option
@@ -206,6 +210,8 @@ module TableState =
           CarryOvers = []
           Flags = Map.empty
           Debriefs = Map.empty
+          Consents = Map.empty
+          BlindPacket = None
           Groups = Map.empty
           Turns = None
           Sequence = Sequence.zero }

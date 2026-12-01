@@ -43,6 +43,10 @@ type SessionHost =
       Monitor: Monitor
       Access: AccessStore
       Limits: Limits
+      /// Secret salt for research-export pseudonyms (AV-069), from
+      /// `Aevor:Research:ExportSalt`. None until a deployment sets one: the
+      /// export is refused rather than hashed with a value anyone could guess.
+      ResearchSalt: string option
       NewId: unit -> string }
 
 [<RequireQualifiedAccess>]
@@ -108,7 +112,15 @@ module Composition =
           Monitor = Monitor()
           Access = access
           Limits = limits
+          ResearchSalt = None
           NewId = newId }
+
+    /// A research salt is usable only when it is long enough not to be guessed.
+    let researchSaltFrom (value: string) : string option =
+        if String.IsNullOrWhiteSpace value || value.Trim().Length < 16 then
+            None
+        else
+            Some(value.Trim())
 
     let production store checkpoints access aegis =
         host store checkpoints access Decider.decide (context (fun () -> DateTimeOffset.UtcNow)) aegis

@@ -54,10 +54,10 @@ let ``practice never accepts or adopts live-room events (AV-138)`` () =
 
 [<Fact>]
 let ``practice changes no research count and the live table is untouched (AV-138)`` () =
-    let live = step liveRoom (started liveRoom [ ada ]) ada (FlagFriction Confusion)
+    let live = step liveRoom (consenting liveRoom [ ada ] (started liveRoom [ ada ])) ada (FlagFriction Confusion)
     let liveBefore = live
     let _, table = practised ()
-    let practiceEvents = step practiceRoom table.Events ada (FlagFriction Friction)
+    let practiceEvents = step practiceRoom (consenting practiceRoom [ ada ] table.Events) ada (FlagFriction Friction)
     let practiceEvents = step practiceRoom practiceEvents ada (SubmitDebrief "Fun.")
 
     let without = Evidence.countsOf [ liveRoom, live ]

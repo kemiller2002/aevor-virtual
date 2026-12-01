@@ -1,0 +1,160 @@
+namespace Aevor.Research
+
+open Aevor.Contracts
+
+/// Where a player-deck card ended up, for "never drawn" against "held but
+/// unused" (AV-070).
+type CardStatus =
+    | NeverDrawn
+    | HeldUnused
+    | PlayedOnce
+    | Otherwise
+
+/// What counts as Resolve and as an injury: package data, not code (AV-070).
+type CountDefinitions =
+    { ResolveResource: string
+      /// A condition whose id contains one of these (any case) is an injury.
+      InjuryMarkers: string list }
+
+type SeatCounts =
+    { Seat: SeatId
+      Drawn: int
+      /// Reaction windows opened while this seat held at least one card.
+      Opportunities: int
+      Played: int }
+
+type SessionCounts =
+    { Seats: SeatCounts list
+      Drawn: int
+      Opportunities: int
+      Played: int
+      ResolveSpent: int
+      ResolveGained: int
+      /// The latest value of each character's Resolve.
+      ResolveAvailable: (EntityId * int) list
+      Injuries: int
+      Rulings: int
+      Corrections: int
+      NeverDrawn: int
+      HeldUnused: int
+      PlayedCards: int }
+
+/// Aggregate counts of a room's events. Computed from the whole stream on the
+/// host, but each number is an aggregate: no deck order, hand content or
+/// text leaves it. An opportunity is a count of seat and reaction window, not
+/// a judgement that the card could usefully have been played.
+[<RequireQualifiedAccess>]
+module Counts =
+    let defaults =
+        { ResolveResource = "resolve"
+          InjuryMarkers = [ "injur"; "wound" ] }
+
+    let private playerPile (setup: PileSetup) =
+        match setup.Pile.Kind with
+        | PersonalDeck _
+        | SharedDeck -> true
+        | _ -> false
+
+    let private isInjury (defs: CountDefinitions) (condition: string) =
+        defs.InjuryMarkers
+        |> List.exists (fun m -> condition.Contains(m, System.StringComparison.OrdinalIgnoreCase))
+
+    let statusOf (events: EventEnvelope list) : Map<CardCopyId, CardStatus> =
+        events
+        |> List.fold
+            (fun (m: Map<CardCopyId, CardStatus>) e ->
+                match e.Event with
+                | DecksPrepared setups ->
+                    setups
+                    |> List.filter playerPile
+                    |> List.collect _.Order
+                    |> List.fold (fun acc c -> acc.Add(c.Id, NeverDrawn)) m
+                | CardMoved(copy, _, toZone) when m.ContainsKey copy.Id ->
+                    let status =
+                        match toZone, m[copy.Id] with
+                        | InPlay, _ -> PlayedOnce
+                        | _, PlayedOnce -> PlayedOnce
+                        | (InHand _ | Offered _), _ -> HeldUnused
+                        | InPile _, NeverDrawn -> NeverDrawn
+                        | InPile _, _ -> HeldUnused
+                        | RemovedFromPlay, previous -> if previous = NeverDrawn then Otherwise else previous
+
+                    m.Add(copy.Id, status)
+                | _ -> m)
+            Map.empty
+
+    let private enter seat card (hands: Map<SeatId, Set<CardCopyId>>) =
+        hands.Add(seat, (hands |> Map.tryFind seat |> Option.defaultValue Set.empty).Add card)
+
+    let private leave seat card (hands: Map<SeatId, Set<CardCopyId>>) =
+        hands |> Map.change seat (Option.map (Set.remove card))
+
+    let private seatOfIn (m: Map<SeatId, SeatCounts>) s =
+        m |> Map.tryFind s |> Option.defaultValue { Seat = s; Drawn = 0; Opportunities = 0; Played = 0 }
+
+    let build (defs: CountDefinitions) (events: EventEnvelope list) : SessionCounts =
+        let statuses = statusOf events |> Map.values |> List.ofSeq
+        let count s = statuses |> List.filter ((=) s) |> List.length
+
+        // Fold hands, per-seat tallies and Resolve in one pass.
+        let _, seats, resolve =
+            events
+            |> List.fold
+                (fun (hands: Map<SeatId, Set<CardCopyId>>, seats: Map<SeatId, SeatCounts>, resolve: Map<EntityId, int>) e ->
+                    let seatOf = seatOfIn seats
+
+                    match e.Event with
+                    | CardMoved(copy, from, toZone) ->
+                        let hands =
+                            match from, toZone with
+                            | InHand a, InHand b -> hands |> leave a copy.Id |> enter b copy.Id
+                            | InHand a, _ -> hands |> leave a copy.Id
+                            | _, InHand b -> hands |> enter b copy.Id
+                            | _ -> hands
+
+                        let seats =
+                            match from, toZone with
+                            | InPile _, InHand s -> seats.Add(s, { seatOf s with Drawn = (seatOf s).Drawn + 1 })
+                            | InHand s, InPlay -> seats.Add(s, { seatOf s with Played = (seatOf s).Played + 1 })
+                            | _ -> seats
+
+                        hands, seats, resolve
+                    | ReactionWindowOpened _ ->
+                        let seats =
+                            hands
+                            |> Map.filter (fun _ h -> not h.IsEmpty)
+                            |> Map.fold (fun (acc: Map<SeatId, SeatCounts>) s _ -> acc.Add(s, { (seatOfIn acc s) with Opportunities = (seatOfIn acc s).Opportunities + 1 })) seats
+
+                        hands, seats, resolve
+                    | ResourceAdjusted(entity, r, _, after) when r = defs.ResolveResource -> hands, seats, resolve.Add(entity, after)
+                    | _ -> hands, seats, resolve)
+                (Map.empty, Map.empty, Map.empty)
+
+        let delta pick =
+            events
+            |> List.sumBy (fun e ->
+                match e.Event with
+                | ResourceAdjusted(_, r, before, after) when r = defs.ResolveResource -> pick (after - before)
+                | _ -> 0)
+
+        let seatList = seats |> Map.values |> List.ofSeq
+        let sum f = seatList |> List.sumBy f
+
+        { Seats = seatList
+          Drawn = sum _.Drawn
+          Opportunities = sum _.Opportunities
+          Played = sum _.Played
+          ResolveSpent = delta (fun d -> if d < 0 then -d else 0)
+          ResolveGained = delta (fun d -> if d > 0 then d else 0)
+          ResolveAvailable = resolve |> Map.toList
+          Injuries =
+            events
+            |> List.sumBy (fun e ->
+                match e.Event with
+                | ConditionChanged(_, condition, true, _) when isInjury defs condition -> 1
+                | _ -> 0)
+          Rulings = events |> List.sumBy (fun e -> match e.Event with RulingRecorded _ -> 1 | _ -> 0)
+          Corrections = events |> List.sumBy (fun e -> match e.Event with EventCorrected _ -> 1 | _ -> 0)
+          NeverDrawn = count NeverDrawn
+          HeldUnused = count HeldUnused
+          PlayedCards = count PlayedOnce }

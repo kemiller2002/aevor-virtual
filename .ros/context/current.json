@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T07:48:18Z",
+  "updatedAt": "2026-12-01T08:11:24Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2043,33 +2043,84 @@
     {
       "id": "WI-0011",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T07:48:18Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/Export.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/ExperimentTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T08:07:01Z",
       "telemetryExecutionIds": [
         "EXE-20261201T074819257Z-2deec6e6"
       ],
       "latestCheckpoint": {
-        "id": "37ce6f85d797ef15e0c4c690",
-        "recordedAt": "2026-12-01T07:51:44Z",
+        "id": "184a3adbe76ffd536d31a200",
+        "recordedAt": "2026-12-01T08:06:58Z",
         "executionId": "EXE-20261201T074819257Z-2deec6e6",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-d2-contract",
-        "commit": "11a3caf1e722bc0916da26692d33b25a14c6bf18",
+        "branch": "claude/aevor-d2-experiments",
+        "commit": "4f68ac608e009ee11a4ac435b0d411a630697429",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-d2-contract",
-        "remoteCommit": "11a3caf1e722bc0916da26692d33b25a14c6bf18",
-        "summary": "Contract PR pushed: consent, uncertainty, blind playtest, observation",
-        "nextAction": "Feature PR after contract merges",
+        "remoteBranch": "claude/aevor-d2-experiments",
+        "remoteCommit": "4f68ac608e009ee11a4ac435b0d411a630697429",
+        "summary": "Experiments stage implemented and pushed",
+        "nextAction": "Complete WI-0011 and open PR",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T08:07:01Z"
+    },
+    {
+      "id": "WI-0164",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/Endpoints.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/SummaryPracticeTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T08:11:24Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T081118990Z-08751f36"
+      ],
+      "latestCheckpoint": {
+        "id": "2ebe37a39a99e86e03d8ef7f",
+        "recordedAt": "2026-12-01T08:11:23Z",
+        "executionId": "EXE-20261201T081118990Z-08751f36",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-d2-experiments",
+        "commit": "1acb44901b8b25f48d31b82ad7073a7e96a8c6ae",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-d2-experiments",
+        "remoteCommit": "1acb44901b8b25f48d31b82ad7073a7e96a8c6ae",
+        "summary": "fail-closed export salt",
+        "nextAction": "Complete WI-0164",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T08:11:24Z"
     }
   ]
 }

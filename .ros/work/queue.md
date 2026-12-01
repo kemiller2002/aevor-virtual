@@ -13,7 +13,7 @@
 | WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | complete | eq-088, package-c, stage-p, implementation-package | high |
 | WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | complete | eq-088, package-c, stage-ec, implementation-package | medium |
 | WI-0010 | EQ-089 Playtest evidence, practice and research: pilot (P) requirements | complete | eq-089, package-d, stage-p, implementation-package | high |
-| WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | active | eq-089, package-d, stage-ec, implementation-package | medium |
+| WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | complete | eq-089, package-d, stage-ec, implementation-package | medium |
 | WI-0012 | EQ-090 Integration, quality, operations and Echelon conformance: pilot (P) requirements | complete | eq-090, package-e, stage-p, implementation-package | high |
 | WI-0013 | EQ-090 Integration, quality, operations and Echelon conformance: experiments and campaign (E, C) requirements | captured | eq-090, package-e, stage-ec, implementation-package | medium |
 | WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | complete |  | medium |
@@ -63,4 +63,8 @@
 | WI-0143 | Client: compact creature reference with only active capabilities, groups and pooled balances (AV-038) | complete |  | medium |
 | WI-0144 | Test: the Resolve spend assertions in server-table.spec.js prove the spend (AV-131, AV-132) | complete |  | medium |
 | WI-0150 | Reveal its card sends the package's encounter deck | complete |  | medium |
-| WI-0160 | x | captured |  | medium |
+| WI-0160 | Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet) | captured | research | medium |
+| WI-0161 | Record per-command server latency in the session host so research timing can report it (AV-071; Package B) | captured | research | medium |
+| WI-0162 | Client screens for research consent, one-action flags, uncertainty flag, blind mode and observed decisions (AV-068, AV-140, AV-141, AV-151, AV-071; Package C) | captured | research | medium |
+| WI-0163 | Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet) | abandoned | research | medium |
+| WI-0164 | Research export refuses until a secret salt is configured (no guessable default) | complete |  | medium |
