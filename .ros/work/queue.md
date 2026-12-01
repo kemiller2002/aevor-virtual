@@ -58,3 +58,4 @@
 | WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | complete |  | medium |
 | WI-0133 | Close a reaction window with a GM ruling when intentions compete (AV-132) | active |  | medium |
 | WI-0140 | Client: the GM's chosen display name at real tables (AV-001) | complete |  | medium |
+| WI-0142 | Client: turn order, advisory countdown, narrative prompt and out-of-turn refusals (AV-037) | ready |  | medium |

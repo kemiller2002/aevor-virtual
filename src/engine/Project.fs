@@ -341,6 +341,7 @@ module Project =
         @ inspection model
         @ controls model
         @ preview model
+        @ Turns.view model
         @ Extras.view model
         @ Printing.view model
         @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)

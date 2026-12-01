@@ -147,7 +147,7 @@ module Play =
                   BasedOn = (cursorOf model).After
                   Command = command }
 
-            let server, outcome = Scripted.submit server envelope
+            let server, outcome = Scripted.submit { server with Clock = model.Now } envelope
             let sent = { model with Server = Some server; Sync = ClientSync.submitted id model.Sync; LastCommand = Some(id, label) }
 
             if model.Rehearsal.Hold then

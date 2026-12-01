@@ -67,7 +67,11 @@ type Draft =
       /// Slot -> seat id, chosen for a scenario launch and not yet sent (AV-137).
       LaunchPick: Map<string, string>
       /// "" (no ruling) or a ruling id: what the GM closes a reaction window with (AV-132).
-      CloseRuling: string }
+      CloseRuling: string
+      /// The initiative order the game master is choosing, first to last (AV-037).
+      TurnPick: EntityId list
+      /// The answer to the turn's narrative prompt, not yet sent (AV-037).
+      Narration: string }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -123,6 +127,11 @@ type Model =
       /// A practice table: scripted in this browser, no server (AV-138).
       Practice: bool
       Remote: RemoteState
+      /// The browser's clock at the latest message: only for advisory
+      /// countdowns, never for a rule (AV-037).
+      Now: System.DateTimeOffset
+      /// A countdown wake-up is scheduled.
+      Ticking: bool
       /// Requests the engine will ask of the browser with its next reply.
       Outbox: Request list }
 
@@ -147,7 +156,9 @@ module Model =
           ScenePeople = ""
           ScenePressure = ""
           LaunchPick = Map.empty
-          CloseRuling = "" }
+          CloseRuling = ""
+          TurnPick = []
+          Narration = "" }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page
@@ -172,6 +183,8 @@ module Model =
           Problem = ""
           Practice = page.Query.Contains "practice"
           Remote = { Credential = None; Invite = None; InFlight = Map.empty; Envelopes = Map.empty; Polling = false; Resuming = false }
+          Now = System.DateTimeOffset.MinValue
+          Ticking = false
           Outbox = [] }
 
     /// The next correlation id the engine mints (the one place one is made).
