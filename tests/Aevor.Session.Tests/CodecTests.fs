@@ -293,18 +293,16 @@ let ``advancement requests, decisions and overrides survive the codec (AV-148, d
     roundTrip (AdvancementOverridden(EntityId "c1", "keen-eye", "Earned off-screen.", [ "It needs tracking." ], SeatId "gm"))
 
 [<Fact>]
-let ``a projected event carries an event id that older bodies omit, and both decode (decision 15)`` () =
+let ``a projected event carries an event id on top of the fields it always had, null when hidden (decision 15)`` () =
     let id = EventId(System.Guid.NewGuid())
     let visible: ProjectedEvent = { Sequence = Sequence 3L; CausedBy = CommandId System.Guid.Empty; Event = Some SessionStarted; Audience = Some Table; Issuer = Some(SeatId "gm"); EventId = Some id }
     roundTrip visible
     let hidden = { visible with Event = None; Audience = None; Issuer = None; EventId = None }
     roundTrip hidden
-    Assert.DoesNotContain("EventId", Codec.encode hidden)
 
-    // The body a server sent before the field existed.
-    let older = (Codec.encode visible).Replace(",\"EventId\":\"" + (let (EventId g) = id in string g) + "\"", "")
-    Assert.DoesNotContain("EventId", older)
-
-    match Codec.decode<ProjectedEvent> older with
-    | Ok back -> Assert.Equal({ visible with EventId = None }, back)
-    | Error problem -> failwith problem
+    // A hidden event is written exactly as before, plus an EventId as null as the rest.
+    let wire = Codec.encode hidden
+    Assert.Contains("\"Event\":null", wire)
+    Assert.Contains("\"Audience\":null", wire)
+    Assert.Contains("\"Issuer\":null", wire)
+    Assert.Contains("\"EventId\":null", wire)

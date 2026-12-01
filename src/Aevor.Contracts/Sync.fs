@@ -29,7 +29,9 @@ type ProjectedEvent =
       /// The id of the stored event, present exactly when `Event` is, so a
       /// client can name the event it means to correct with `CorrectEvent`
       /// and recognise the `EventCorrected` that answers it (decision 15).
-      /// Omitted from the JSON when absent, so older bodies decode unchanged.
+      /// The one field added to the wire shape: every other field is written
+      /// exactly as before, and a hidden event's `EventId` is null like its
+      /// `Event`, `Audience` and `Issuer`.
       EventId: EventId option }
 
 type CatchUpRequest =
