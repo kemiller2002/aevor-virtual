@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T07:13:29.000Z",
+  "updatedAt": "2026-12-01T07:36:10Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -1998,6 +1998,47 @@
         }
       },
       "completedAt": "2026-12-01T07:13:29.000Z"
+    },
+    {
+      "id": "WI-0150",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Package.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-reveal.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T07:36:10Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T072538337Z-672c0800"
+      ],
+      "latestCheckpoint": {
+        "id": "054eb6d36365f0dde37d39f4",
+        "recordedAt": "2026-12-01T07:36:09Z",
+        "executionId": "EXE-20261201T072538337Z-672c0800",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-fix-reveal-pile",
+        "commit": "19f1289235af969c84b94bbe5ce182fd8dc28279",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-fix-reveal-pile",
+        "remoteCommit": "19f1289235af969c84b94bbe5ce182fd8dc28279",
+        "summary": "Encounter pile now from the pinned package; engine and real-host tests added, pushed",
+        "nextAction": "Complete the work item, verify, validate, open the draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T07:36:10Z"
     }
   ]
 }
