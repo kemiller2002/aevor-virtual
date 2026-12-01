@@ -194,7 +194,7 @@ let ``AV-001 the GM's chosen display name travels with the new room, and an empt
 [<Fact>]
 let ``AV-001 GameMasterNamed renames the creator's seat and keeps its game master role`` () =
     let gm = SeatId "seat-gm"
-    let line n event : ProjectedEvent = { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some gm; Audience = Some Table; Event = Some event }
+    let line n event : ProjectedEvent = { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some gm; Audience = Some Table; Event = Some event; EventId = None }
     let facts =
         Facts.ofEvents gm [ line 1L (RoomCreated("Night", { Package = PackageId "aevor-starter"; Revision = 2 }, gm)); line 2L (GameMasterNamed(gm, "Marlowe")) ]
     Assert.Equal("Marlowe", Facts.seatName facts gm)

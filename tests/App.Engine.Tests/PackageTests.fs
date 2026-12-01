@@ -48,7 +48,7 @@ let private package: RulesPackage =
           Groups = GroupPolicy.established } } 
 
 let private line n event : ProjectedEvent =
-    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Event = Some event; Audience = Some Table; Issuer = Some(SeatId "seat-9") }
+    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Event = Some event; Audience = Some Table; Issuer = Some(SeatId "seat-9"); EventId = None }
 
 /// Joined as seat-9; returns the model and the requests the join answer made.
 let private joined () =

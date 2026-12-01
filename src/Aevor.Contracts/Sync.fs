@@ -25,7 +25,12 @@ type ProjectedEvent =
       Audience: Audience option
       /// The seat that issued the command, present exactly when `Event` is, so
       /// history and results can name their owner as text (AV-054, AV-058).
-      Issuer: SeatId option }
+      Issuer: SeatId option
+      /// The id of the stored event, present exactly when `Event` is, so a
+      /// client can name the event it means to correct with `CorrectEvent`
+      /// and recognise the `EventCorrected` that answers it (decision 15).
+      /// Omitted from the JSON when absent, so older bodies decode unchanged.
+      EventId: EventId option }
 
 type CatchUpRequest =
     { Cursor: Cursor

@@ -54,7 +54,7 @@ let private package: RulesPackage =
           Groups = GroupPolicy.established } }
 
 let private line n audience event : ProjectedEvent =
-    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some seat; Audience = Some audience; Event = Some event }
+    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some seat; Audience = Some audience; Event = Some event; EventId = None }
 
 let private fact id card quantity = { Item = ItemId id; Definition = card; Quantity = quantity; Condition = None }
 

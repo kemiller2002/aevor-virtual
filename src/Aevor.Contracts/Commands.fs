@@ -98,12 +98,6 @@ type RoomCommand =
     /// the degree (AV-023, AV-024, DF-AEVOR-2026-0015). The issuer must be able
     /// to read both rolls.
     | ResolveOpposed of first: RollId * second: RollId
-    /// A game master corrects the settlement of a roll (an opposed comparison
-    /// or a settlement against a target) with a reason. It records the
-    /// existing `EventCorrected` against the settling event and reopens the
-    /// roll; the original stays in the history (decision 15). A client names
-    /// the roll because a projection carries no event id to correct.
-    | CorrectSettlement of roll: RollId * explanation: string
     // Cards (Ordo model `card-copy`)
     | Shuffle of PileId
     | DrawCards of rule: string option * source: PileId * count: int

@@ -23,7 +23,8 @@ module Codec =
             .WithOverrides(fun o ->
                 dict
                     [ typeof<DiceResult>, o.WithSkippableOptionFields(SkippableOptionFields.Always)
-                      typeof<RollRequest>, o.WithSkippableOptionFields(SkippableOptionFields.Always) ])
+                      typeof<RollRequest>, o.WithSkippableOptionFields(SkippableOptionFields.Always)
+                      typeof<ProjectedEvent>, o.WithSkippableOptionFields(SkippableOptionFields.Always) ])
             .ToJsonSerializerOptions()
 
     let encode (value: 'T) : string = JsonSerializer.Serialize<'T>(value, options)
