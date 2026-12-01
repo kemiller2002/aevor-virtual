@@ -16,7 +16,8 @@ open Aevor.Engine.View
 module Comparisons =
     let handles =
         set [ "startCompare"; "compareWith"; "confirmCompare"; "cancelCompare"
-              "startTarget"; "targetValue"; "targetAudience"; "confirmTarget"; "cancelTarget" ]
+              "startTarget"; "targetValue"; "targetAudience"; "confirmTarget"; "cancelTarget"
+              "startCorrect"; "correctReason"; "confirmCorrect"; "cancelCorrect" ]
 
     let private signed (n: int) = sprintf "%+d" n
 
@@ -31,15 +32,21 @@ module Comparisons =
     let private degreeText (degree: RolledDegree option) =
         degree |> Option.map (fun d -> $" Degree: {d.Label}.") |> Option.defaultValue ""
 
+    /// A settlement this seat was sent: its words, and the id of the event
+    /// that made it so a game master can correct it.
+    type private Settled = { Text: string; Event: EventId option }
+
     /// What the host sent this seat about settled rolls; the latest per roll
-    /// wins, so a correction followed by a new settlement shows the new one.
-    let private settlements (model: Model) : Map<RollId, string> =
+    /// wins, and a settlement the game master corrected stops counting, so
+    /// the roll offers its controls again (decision 15).
+    let private settled (model: Model) : Map<RollId, Settled> =
         model.Sync.Applied
         |> List.fold
             (fun acc line ->
                 match line.Event with
-                | Some(OpposedResolved r) -> acc.Add(r.First, $"Compared with another roll: margin {signed r.Margin}.{degreeText r.Degree}")
-                | Some(TargetResolved r) -> acc.Add(r.Roll, $"Against target {r.Target}: margin {signed r.Margin}.{degreeText r.Degree}")
+                | Some(OpposedResolved r) -> acc.Add(r.First, { Text = $"Compared with another roll: margin {signed r.Margin}.{degreeText r.Degree}"; Event = line.EventId })
+                | Some(TargetResolved r) -> acc.Add(r.Roll, { Text = $"Against target {r.Target}: margin {signed r.Margin}.{degreeText r.Degree}"; Event = line.EventId })
+                | Some(EventCorrected(target, _, _)) -> acc |> Map.filter (fun _ s -> s.Event <> Some target)
                 | _ -> acc)
             Map.empty
 
@@ -50,11 +57,12 @@ module Comparisons =
 
     /// The fields a roll row carries for these controls.
     let rowFields (model: Model) (r: RollRecord) : (string * Scalar) list =
-        let settled = (settlements model).TryFind r.Result.Roll
+        let settled = (settled model).TryFind r.Result.Roll
         let table = tableOf model r
 
         [ "hasSettlement", Flag settled.IsSome
-          "settlement", Text(settled |> Option.defaultValue "")
+          "settlement", Text(settled |> Option.map _.Text |> Option.defaultValue "")
+          "canCorrect", Flag(isGm model && settled |> Option.exists (fun s -> s.Event.IsSome))
           "canCompare",
           Flag(
               settled.IsNone
@@ -66,7 +74,8 @@ module Comparisons =
           "canTarget", Flag(settled.IsNone && not r.Superseded && (table |> Option.exists (fun t -> t.Basis = TargetMargin)) && isGm model) ]
 
     let private decline (model: Model) (why: string) = { model with Standing = Declined why }, []
-    let private clear (model: Model) = { model with Draft = { model.Draft with Compare = ""; CompareWith = ""; Target = ""; TargetValue = "" } }
+    let private clear (model: Model) =
+        { model with Draft = { model.Draft with Compare = ""; CompareWith = ""; Target = ""; TargetValue = ""; Correct = ""; CorrectReason = "" } }
 
     let update (model: Model) (name: string) (key: string option) (value: string) : Model * Request list =
         let draft f = { model with Draft = f model.Draft }, []
@@ -76,7 +85,20 @@ module Comparisons =
         | "startCompare" -> draft (fun d -> { d with Compare = row; CompareWith = ""; Target = ""; TargetValue = "" })
         | "compareWith" -> draft (fun d -> { d with CompareWith = value })
         | "cancelCompare"
-        | "cancelTarget" -> clear model, []
+        | "cancelTarget"
+        | "cancelCorrect" -> clear model, []
+        | "startCorrect" -> draft (fun d -> { d with Correct = row; CorrectReason = ""; Compare = ""; Target = "" })
+        | "correctReason" -> draft (fun d -> { d with CorrectReason = value })
+        | "confirmCorrect" ->
+            match bySequence model model.Draft.Correct with
+            | Some roll ->
+                match (settled model).TryFind roll.Result.Roll |> Option.bind _.Event with
+                | _ when String.IsNullOrWhiteSpace model.Draft.CorrectReason -> decline model "Say why the settlement is being corrected."
+                | Some id ->
+                    let sent, requests = Act.guarded model "Correct a settlement" (CorrectEvent(id, model.Draft.CorrectReason.Trim()))
+                    (match sent.Standing with Declined _ -> sent | _ -> clear sent), requests
+                | None -> decline model "That roll has no settlement to correct."
+            | None -> decline model "That roll is no longer there."
         | "confirmCompare" ->
             match bySequence model model.Draft.Compare, bySequence model model.Draft.CompareWith with
             | Some first, Some second ->
@@ -109,7 +131,12 @@ module Comparisons =
             let who = r.Issuer |> Option.map names |> Option.defaultValue "The table"
             $"{who}: {r.Result.Total}"
 
-        [ "comparing", Value(Flag comparing.IsSome)
+        let correcting = bySequence model d.Correct
+
+        [ "correcting", Value(Flag correcting.IsSome)
+          "correctTitle", Value(Text(correcting |> Option.map (fun r -> $"Correct the settlement of {label r}") |> Option.defaultValue ""))
+          "correctReason", Value(Text d.CorrectReason)
+          "comparing", Value(Flag comparing.IsSome)
           "targeting", Value(Flag targeting.IsSome)
           "compareTitle", Value(Text(comparing |> Option.map (fun r -> $"Compare {label r} with") |> Option.defaultValue ""))
           "targetTitle", Value(Text(targeting |> Option.map (fun r -> $"Target for {label r}") |> Option.defaultValue ""))
