@@ -40,6 +40,7 @@ let private package (advancements: Advancement list) : RulesPackage =
       Advancements = advancements
       Attributions = []
       Capabilities = []
+      Items = []
       DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
@@ -149,3 +150,34 @@ let ``a practice table has neither control`` () =
     let practice, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Query = "?practice"; Hash = "#/create" }, None))
     for name in [ "showPossessions"; "showAdvancement"; "canChangePossession"; "hasAdvancements"; "noAdvancements" ] do
         Assert.False(flag practice name, name)
+
+[<Fact>]
+let ``a game master picks a deck change the advancement permits and the command is AdvanceCharacterWithDeck (AV-148)`` () =
+    let rule: DeckChangeRule =
+        { Additions = [ { Card = CardDefinitionId "lantern"; Copies = 1 } ]
+          Removals = [ { Card = CardDefinitionId "rope"; Copies = 1 } ]
+          Swaps = [ { Out = CardDefinitionId "rope"; In = CardDefinitionId "lantern"; Copies = 1 } ]
+          RequiresCards = []
+          RequiresAdvancements = []
+          MinSize = None
+          MaxSize = None
+          Timing = NextSession }
+
+    let model = gm [ { advancement "trade" "Trade" with Deck = Some rule }; advancement "plain" "Plain" ]
+    let model = chose model [ "pickAdvanceOwner", "c1" ]
+    // No options until an advancement with a deck rule is chosen.
+    Assert.False(flag model "hasDeckChanges")
+    let model = chose model [ "pickAdvancement", "trade" ]
+    Assert.True(flag model "hasDeckChanges")
+    Assert.Equal<string list>([ "Add Lantern"; "Remove Rope"; "Swap Rope for Lantern" ], rows model "deckChanges" |> List.map (fun r -> r["label"]))
+    // Without a choice it is the plain advancement.
+    Assert.Equal<RoomCommand list>([ AdvanceCharacter(ann, "trade") ], sent (fst (click model "advanceCharacter")))
+    let swap = chose model [ "pickAdvanceDeck", "swap:rope>lantern" ]
+    let advanced, requests = click swap "advanceCharacter"
+    Assert.Equal(1, (https requests).Length)
+    let expected = { Add = []; Remove = []; Swap = [ { Out = CardDefinitionId "rope"; In = CardDefinitionId "lantern"; Copies = 1 } ] }
+    Assert.Equal<RoomCommand list>([ AdvanceCharacterWithDeck(ann, "trade", expected) ], sent advanced)
+    // Choosing another advancement clears the deck choice and its options.
+    let other = chose swap [ "pickAdvancement", "plain" ]
+    Assert.False(flag other "hasDeckChanges")
+    Assert.Equal("", other.Draft.AdvanceDeck)

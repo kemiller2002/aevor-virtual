@@ -22,6 +22,8 @@
     <Compile Include="ExperimentTests.fs" />
     <Compile Include="BuildBonusTests.fs" />
     <Compile Include="PossessionTests.fs" />
+    <Compile Include="ItemLedgerTests.fs" />
+    <Compile Include="DeckChangeTests.fs" />
     <Compile Include="DegreeTests.fs" />
     <Compile Include="ResearchDecisionTests.fs" />
     <Compile Include="ControllerTests.fs" />
