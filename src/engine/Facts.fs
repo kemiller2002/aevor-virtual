@@ -106,7 +106,9 @@ type ResearchFacts =
       Assistance: string list
       /// Observed decisions: subject and seconds, None when not observed (game masters).
       Observed: (string * int option) list
-      Uncertainties: int }
+      Uncertainties: int
+      /// This seat's own debrief, once the table recorded it (AV-067); one per seat.
+      Debrief: string option }
 
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
@@ -149,7 +151,7 @@ type Facts =
 [<RequireQualifiedAccess>]
 module Facts =
     let noResearch =
-        { Consent = None; Flags = []; Blind = None; Assistance = []; Observed = []; Uncertainties = 0 }
+        { Consent = None; Flags = []; Blind = None; Assistance = []; Observed = []; Uncertainties = 0; Debrief = None }
 
     let empty =
         { RoomName = None
@@ -434,6 +436,7 @@ module Facts =
             | FlagExplained(id, seat, note) when seat = viewer ->
                 let flags = facts.Research.Flags |> List.map (fun f -> if f.Id = id then { f with Note = Some note } else f)
                 { facts with Research = { facts.Research with Flags = flags } }
+            | DebriefSubmitted(seat, text) when seat = viewer -> { facts with Research = { facts.Research with Debrief = Some text } }
             | BlindPlaytestDeclared packet -> { facts with Research = { facts.Research with Blind = Some packet } }
             | AuthorAssisted(_, note) -> { facts with Research = { facts.Research with Assistance = facts.Research.Assistance @ [ note ] } }
             | DecisionObserved(_, subject, seconds) ->

@@ -56,6 +56,8 @@ type ResearchDraft =
       Interpretation: string
       Packet: string
       Assistance: string
+      /// The debrief being written, not yet sent (AV-067).
+      Debrief: string
       DecisionSubject: string
       DecisionSeconds: string
       /// Why the last research action was not sent, said in the research section.
@@ -214,6 +216,7 @@ module Model =
               Interpretation = ""
               Packet = ""
               Assistance = ""
+              Debrief = ""
               DecisionSubject = ""
               DecisionSeconds = ""
               Told = ""

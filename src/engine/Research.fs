@@ -20,7 +20,8 @@ module Research =
             [ "consentScope"; "consentExperience"; "recordConsent"; "withdrawConsent"; "flagKind"; "flagNote"; "explainFlag"
               "passageKind"; "passageRef"; "passageText"; "interpretation"; "flagUncertainty"
               "packet"; "declareBlind"; "assistance"; "recordAssistance"
-              "decisionSubject"; "decisionSeconds"; "observeDecision"; "observeUnseen" ]
+              "decisionSubject"; "decisionSeconds"; "observeDecision"; "observeUnseen"
+              "debrief"; "submitDebrief" ]
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
@@ -143,6 +144,12 @@ module Research =
             if trimmed r.Assistance = "" then nothingTyped model "what help was given"
             else
                 send model "assistance" "record author assistance" (RecordAuthorAssistance(trimmed r.Assistance))
+        | "debrief", _ -> draft model (fun d -> { d with Debrief = value })
+        | "submitDebrief", _ ->
+            if model.Facts.RoomState <> Ended then told model "The debrief opens when the session has ended."
+            elif model.Facts.Research.Debrief.IsSome then told model "You have already sent your debrief; there is one for each seat."
+            elif trimmed r.Debrief = "" then nothingTyped model "your debrief"
+            else send model "debrief" "send my debrief" (SubmitDebrief(trimmed r.Debrief))
         | "decisionSubject", _ -> draft model (fun d -> { d with DecisionSubject = value })
         | "decisionSeconds", _ -> draft model (fun d -> { d with DecisionSeconds = value })
         | ("observeDecision" | "observeUnseen"), _ ->
@@ -175,6 +182,13 @@ module Research =
         match seconds with
         | Some s -> $"{s} s"
         | None -> "Not observed"
+
+    /// Says what sending a debrief needs and does, so a decline is no surprise (AV-067, AV-068).
+    let private debriefHint (model: Model) =
+        let agreed = model.Facts.Research.Consent |> Option.exists (fun c -> List.contains ShareDebrief c.Scopes)
+
+        if agreed then "Optional. One debrief for each seat; you cannot change it once it is sent. Only you and the game master can read it."
+        else "Optional. It is recorded only if you agree to share your debrief (tick it under Research above); otherwise nothing is recorded and what you typed stays here."
 
     let view (model: Model) : ViewState =
         let r = model.Draft.Research
@@ -232,6 +246,11 @@ module Research =
           flag "hasObserved" (not facts.Observed.IsEmpty)
           "observed", Items [ for i, (subject, secs) in List.indexed facts.Observed -> [ "key", Text(string i); "subject", Text subject; "seconds", Text(observed secs) ] ]
           text "uncertaintyCount" (if facts.Uncertainties = 0 then "No uncertain passage is recorded for research. Your ruling always stays in the table history; the flag is kept only if you agreed to share flags." else $"{facts.Uncertainties} uncertain passages flagged. Each ruling is also in the table's history.")
+          flag "canDebrief" (on && model.Facts.RoomState = Ended && facts.Debrief.IsNone)
+          text "debriefValue" r.Debrief
+          text "debriefHint" (debriefHint model)
+          flag "hasMyDebrief" facts.Debrief.IsSome
+          text "myDebrief" (facts.Debrief |> Option.map (fun d -> $"Your debrief, as recorded: {d}") |> Option.defaultValue "")
           flag "hasResearchStanding" standing.IsSome
           text "researchStandingState" (standing |> Option.map fst |> Option.defaultValue "idle")
           text "researchStandingText" (standing |> Option.map snd |> Option.defaultValue "") ]

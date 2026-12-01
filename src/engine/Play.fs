@@ -92,6 +92,7 @@ module Play =
                 | "passage" -> { r with PassageRef = ""; PassageText = ""; Interpretation = "" }
                 | "packet" -> { r with Packet = "" }
                 | "assistance" -> { r with Assistance = "" }
+                | "debrief" -> { r with Debrief = "" }
                 | "decision" -> { r with DecisionSubject = ""; DecisionSeconds = "" }
                 | _ -> r
 

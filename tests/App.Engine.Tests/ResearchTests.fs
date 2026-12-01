@@ -176,3 +176,67 @@ let ``renewing consent keeps the recorded experience unless it is changed`` () =
 let ``a practice table and an unseated viewer have no experience question to answer`` () =
     let practice, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Query = "?practice"; Hash = "#/create" }, None))
     Assert.False(flag practice "showResearch")
+
+// -- Debrief (AV-067): one per seat, after the session ends, gated on consent --
+
+let private ended (model: Model) = { model with Facts = { model.Facts with RoomState = Ended } }
+let private typed (model: Model) text = fst (event model "debrief" None (Some text) None)
+
+[<Fact>]
+let ``the debrief control appears only once the session has ended`` () =
+    let model = seated ()
+    Assert.False(flag model "canDebrief")
+    Assert.False(flag { model with Facts = { model.Facts with RoomState = Active } } "canDebrief")
+    Assert.True(flag (ended model) "canDebrief")
+
+[<Fact>]
+let ``a debrief sent before the session ends is refused and nothing is sent`` () =
+    let model, requests = click (typed (seated ()) "Too early") "submitDebrief"
+    Assert.Empty(https requests)
+    Assert.Contains("opens when the session has ended", text model "researchStandingText")
+    Assert.Equal("Too early", text model "debriefValue")
+
+[<Fact>]
+let ``an empty debrief is not sent`` () =
+    let model, requests = click (ended (seated ())) "submitDebrief"
+    Assert.Empty(https requests)
+    Assert.Contains("Write your debrief", text model "researchStandingText")
+
+[<Fact>]
+let ``a debrief is sent as typed, trimmed`` () =
+    let _, requests = click (typed (ended (seated ())) "  It was fun.  ") "submitDebrief"
+    let _, _, url, body = https requests |> List.exactlyOne
+    Assert.EndsWith("/api/rooms/r1/commands", url)
+    Assert.Contains("SubmitDebrief", body.Value)
+    Assert.Contains("It was fun.", body.Value)
+
+[<Fact>]
+let ``a debrief the table declines keeps the typed text and says nothing was recorded`` () =
+    let model, requests = click (typed (ended (seated ())) "It was fun.") "submitDebrief"
+    let id, _, _, _ = https requests |> List.exactlyOne
+    let refused = Codec.encode (CommandOutcome.Rejected { Code = RejectionCode.illegalTransition; Explanation = "Research recording is not possible while this seat has not agreed to it; gameplay is not affected."; Current = Sequence 0L })
+    let model, _ = answer model id 422 refused
+    // The scripted facts are re-derived from the (empty) log on an answer; the session is still ended.
+    let model = ended model
+    Assert.Equal("It was fun.", text model "debriefValue")
+    Assert.Contains("not recorded", text model "researchStandingText")
+    Assert.True(flag model "canDebrief")
+    Assert.Contains("agree to share your debrief", text model "debriefHint")
+
+[<Fact>]
+let ``a recorded debrief ends the control: one per seat, and the text is its author's own`` () =
+    let model = ended (seated ())
+    let agreed = withConsent model { Scopes = [ ShareDebrief ]; Experience = None }
+    Assert.DoesNotContain("agree to share your debrief", text agreed "debriefHint")
+    let done' = { agreed with Facts = { agreed.Facts with Research = { agreed.Facts.Research with Debrief = Some "It was fun." } } }
+    Assert.False(flag done' "canDebrief")
+    Assert.True(flag done' "hasMyDebrief")
+    Assert.Contains("It was fun.", text done' "myDebrief")
+    let again, requests = click (typed done' "Second thoughts") "submitDebrief"
+    Assert.Empty(https requests)
+    Assert.Contains("one for each seat", text again "researchStandingText")
+
+[<Fact>]
+let ``a practice table has no debrief control`` () =
+    let practice, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Query = "?practice"; Hash = "#/create" }, None))
+    Assert.False(flag (ended practice) "canDebrief")
