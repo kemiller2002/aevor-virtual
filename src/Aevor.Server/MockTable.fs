@@ -155,7 +155,7 @@ type MockTable(aegis: Aegis.AegisConfig) =
             let room = roomOf scenario
 
             try
-                let! created = send scenario 0 room Gm Sequence.zero (CreateRoom(scenario.Title, Presets.starterRevision, Some(MockActor.name Gm)))
+                let! created = send scenario 0 room Gm Sequence.zero (CreateRoom(scenario.Title, Presets.defaultStarter, Some(MockActor.name Gm)))
                 let! first = send scenario 1 room P1 Sequence.zero (ClaimSeat(MockActor.name P1))
                 let! second = send scenario 2 room P2 Sequence.zero (ClaimSeat(MockActor.name P2))
 
