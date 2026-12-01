@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T13:40:10.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T13:48:42Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1941,7 +1941,7 @@
         },
         "remoteBranch": "claude/aevor-ui3-spend-check",
         "remoteCommit": "45eb2f4fff46fec0627952ab816d75dd5185d006",
-        "summary": "Spend assertions target Ann\u0027s row before and after resolve",
+        "summary": "Spend assertions target Ann's row before and after resolve",
         "nextAction": "Complete WI-0144 and open the PR",
         "verification": {
           "status": "verified",
@@ -2564,7 +2564,7 @@
         },
         "remoteBranch": "claude/aevor-r7-scripted-split",
         "remoteCommit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
-        "summary": "Scripted.fs split into ScriptedState.fs (type \u002B event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
+        "summary": "Scripted.fs split into ScriptedState.fs (type + event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
         "nextAction": "Record WI-0181 completion evidence and mark PR #72 ready only if the owner asks; do not merge.",
         "verification": {
           "status": "verified",
@@ -2636,7 +2636,7 @@
         },
         "remoteBranch": "claude/aevor-r8-operations",
         "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
-        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink \u002B migration \u002B tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
         "nextAction": "open draft PR, wait for CI",
         "verification": {
           "status": "verified",
@@ -2707,6 +2707,17 @@
       "updatedAt": "2026-12-01T13:19:41Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131942226Z-701ce8c3"
+      ]
+    },
+    {
+      "id": "WI-0211",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:48:42Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T134843435Z-4c37b3dd"
       ]
     }
   ]

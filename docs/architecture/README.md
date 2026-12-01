@@ -14,6 +14,7 @@ the resulting design. `docs/requirements.md` is the requirement authority.
 | [offline-boundary.md](offline-boundary.md) | IndexedDB snapshots through Limen, reconnect and reconciliation | DF-AEVOR-2026-0005 |
 | [fault-boundaries.md](fault-boundaries.md) | Aegis at operational faults; typed domain outcomes | DF-AEVOR-2026-0006 |
 | [capability-inventory.md](capability-inventory.md) | Echelon capability inventory (AV-152), pins and deferrals | DF-AEVOR-2026-0009 |
+| [database-lifecycle.md](database-lifecycle.md) | Declare, plan, review, apply, check, data steps and release for the PostgreSQL schema (Strata 0.1.1) | DF-AEVOR-2026-0022 |
 
 ## Components
 
