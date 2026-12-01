@@ -140,6 +140,27 @@ type RoomEvent =
     /// A group entity whose members share the `pooled` resources and the
     /// group's conditions (AV-038). Table.
     | GroupFormed of group: EntityId * name: string * members: EntityId list * pooled: string list
+    /// A nonplayer creature joins the table by name only (AV-038). Table. A
+    /// creature's capabilities are the game master's knowledge until shown:
+    /// they follow in `CreatureCapabilitiesSet` (game masters) and reach the
+    /// table one at a time in `CapabilityRevealed`. Decided by
+    /// DF-AEVOR-2026-0020; `CreatureAdded` keeps its earlier meaning and is
+    /// only read, never produced, for new creatures.
+    | CreatureIntroduced of EntityId * name: string
+    /// The package capabilities a game master gave a creature (AV-038,
+    /// AV-039). Game masters only: eligibility is decided on the server from
+    /// them, and a player's client never receives them until revealed.
+    | CreatureCapabilitiesSet of EntityId * capabilities: CapabilityDefinition list
+    /// A game master shows the table one of a creature's capabilities, because
+    /// the table has observed it (AV-038). Table. Nothing is un-disclosed
+    /// (AV-050).
+    | CapabilityRevealed of EntityId * CapabilityDefinition
+    /// A game master ends a group; its members keep their own balances and
+    /// conditions, and the pooled balance and group conditions end with it
+    /// (AV-038). Table.
+    | GroupDisbanded of group: EntityId
+    /// A game master takes one member out of a group (AV-038). Table.
+    | GroupMemberRemoved of group: EntityId * removed: EntityId
 
 /// The stored and delivered form of an event. `Audience` is decided by the
 /// rules when the event is produced and enforced by the session host on every

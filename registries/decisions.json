@@ -650,5 +650,49 @@
     "title": "Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner",
     "updated": "2026-12-01",
     "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0020",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0020--creature-capabilities-are-game-master-knowledge-until-revealed-and-four-gameplay-rulings.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T131942226Z-701ce8c3": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:30:00.000Z",
+          "operations": [
+            "created"
+          ]
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/authorization-and-visibility.md",
+      "docs/architecture/command-event-model.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "visibility",
+      "creatures",
+      "groups",
+      "initiative",
+      "encounters"
+    ],
+    "title": "Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
   }
 ]
