@@ -2574,6 +2574,37 @@
       "completedAt": "2026-12-01T11:54:02Z"
     },
     {
+      "id": "WI-0201",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:20:05Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T132006208Z-0c35e802"
+      ],
+      "latestCheckpoint": {
+        "id": "22b708b4501968970761bf42",
+        "recordedAt": "2026-12-01T13:42:04Z",
+        "executionId": "EXE-20261201T132006208Z-0c35e802",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-degree-contract",
+        "commit": "e857bfecdda97f318206f7ab984408c4acf371fa",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-degree-contract",
+        "remoteCommit": "e857bfecdda97f318206f7ab984408c4acf371fa",
+        "summary": "Contract shapes, schema, r2 reshape, DF-0014/0015 pushed",
+        "nextAction": "Open contract PR; then feature PRs",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
       "id": "WI-0190",
       "type": "task",
       "state": "complete",

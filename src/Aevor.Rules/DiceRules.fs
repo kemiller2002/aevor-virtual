@@ -123,17 +123,26 @@ module DiceRules =
             let sum = total faces modifier
             sum, Some(if sum >= t then $"success: {sum} meets {t}" else $"failure: {sum} is below {t}")
 
-    /// The package-defined degree a total reaches, if any (AV-024). Degrees
+    /// The degree of a table that a value reaches, if any (AV-024). Degrees
     /// are data: the package names them and their thresholds, and validation
-    /// keeps them from overlapping, so at most one matches.
-    let degreeOf (degrees: DegreeDefinition list) (total: int) : RolledDegree option =
+    /// keeps them from overlapping, so at most one matches. Bounds are
+    /// inclusive.
+    let degreeOf (degrees: DegreeDefinition list) (value: int) : RolledDegree option =
         degrees
-        |> List.tryFind (fun d -> d.AtLeast |> Option.forall (fun n -> total >= n) && d.AtMost |> Option.forall (fun n -> total <= n))
+        |> List.tryFind (fun d -> d.AtLeast |> Option.forall (fun n -> value >= n) && d.AtMost |> Option.forall (fun n -> value <= n))
         |> Option.map (fun d -> { Id = d.Id; Label = d.Label })
 
-    /// Records the degree the result's total reaches under `degrees`.
-    let withDegree (degrees: DegreeDefinition list) (result: DiceResult) : DiceResult =
-        { result with Degree = degreeOf degrees result.Total }
+    /// Records what a preset roll means: the preset it used and, when its
+    /// table measures the roll's own total, the degree that total reaches.
+    /// A table measuring an opposed margin leaves the degree open until the
+    /// comparison is known (DF-AEVOR-2026-0015).
+    let withPreset (rules: PackageRevision) (preset: DicePreset) (table: DegreeTable option) (result: DiceResult) : DiceResult =
+        { result with
+            Preset = Some { Id = preset.Id; Rules = rules; DegreeTable = table |> Option.map _.Id }
+            Degree =
+              match table with
+              | Some t when t.Basis = RollTotal -> degreeOf t.Degrees result.Total
+              | _ -> None }
 
     /// The outcome of an opposed check between two stored rolls (AV-023).
     type Opposed =
@@ -206,5 +215,6 @@ module DiceRules =
                   Total = sum
                   Interpretation = interpretation
                   Degree = None
+                  Preset = None
                   Source = source
                   Replaces = None }))

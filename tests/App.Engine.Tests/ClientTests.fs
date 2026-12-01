@@ -197,7 +197,7 @@ let ``a private roll reaches the GM and only its sequence reaches players`` () =
     let roll =
         { CommandId = CommandId(System.Guid(7, 0s, 0s, Array.zeroCreate 8)); Room = RoomId "r"; Issuer = Scripted.gameMasterSeat
           CredentialGeneration = 0; BasedOn = Sequence.zero
-          Command = RollDice { Expression = Catalogue.presets.Head.Expression; Audience = GameMasters; ManualFaces = None } }
+          Command = RollDice { Expression = Catalogue.presets.Head.Expression; Audience = GameMasters; ManualFaces = None; Preset = None } }
     let server, _ = Scripted.submit server roll
     let forPlayer = Scripted.catchUp server (Scripted.viewerFor server bo) (Cursor.start (RoomId "r"))
     let forGm = Scripted.catchUp server (Scripted.viewerFor server Scripted.gameMasterSeat) (Cursor.start (RoomId "r"))
@@ -239,7 +239,7 @@ let ``a late reaction is refused with the window-closed code and the table's dec
     let server, bo = Scripted.guest server "Bo" (CommandId(System.Guid(5, 0s, 0s, Array.zeroCreate 8)))
     let send server n issuer command =
         Scripted.submit server { CommandId = CommandId(System.Guid(n, 0s, 0s, Array.zeroCreate 8)); Room = RoomId "r"; Issuer = issuer; CredentialGeneration = 0; BasedOn = Sequence.zero; Command = command }
-    let server, _ = send server 10 bo (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None })
+    let server, _ = send server 10 bo (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None; Preset = None })
     let server, _ = send server 11 Scripted.gameMasterSeat (OpenReactionWindow(RollId "roll-1"))
     let window = ReactionWindowId "window-1"
     let server, first = send server 12 bo (SubmitReaction(window, Pass))

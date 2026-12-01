@@ -85,7 +85,7 @@ let ``a paused room refuses a roll (AV-123)`` () =
         RollDice
             { Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None }
               Audience = Table
-              ManualFaces = None }
+              ManualFaces = None; Preset = None }
 
     match run events gm roll with
     | Error refusal -> Assert.Equal(RejectionCode.roomPaused, refusal.Code)
@@ -99,7 +99,7 @@ let ``a GM-only roll carries the GM audience (AV-021)`` () =
         RollDice
             { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
               Audience = GameMasters
-              ManualFaces = None }
+              ManualFaces = None; Preset = None }
 
     let after = run events gm roll |> ok
     Assert.True(((List.last after).Audience = GameMasters))

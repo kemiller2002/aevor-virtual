@@ -15,10 +15,15 @@ module Codec =
             .WithUnionUnwrapFieldlessTags()
             .WithUnionUnwrapSingleCaseUnions()
             .WithUnionUnwrapRecordCases()
-            // A stored roll has no `Degree` (AV-024): the property is omitted
-            // when absent, so events written before it existed decode and
-            // re-encode byte for byte. Every other option keeps writing null.
-            .WithOverrides(fun o -> dict [ typeof<DiceResult>, o.WithSkippableOptionFields(SkippableOptionFields.Always) ])
+            // A stored roll has no `Degree` or `Preset` (AV-024): absent
+            // properties are omitted, so events written before they existed
+            // decode and re-encode byte for byte, and a roll request without
+            // a preset is the command older clients send. Every other option
+            // keeps writing null.
+            .WithOverrides(fun o ->
+                dict
+                    [ typeof<DiceResult>, o.WithSkippableOptionFields(SkippableOptionFields.Always)
+                      typeof<RollRequest>, o.WithSkippableOptionFields(SkippableOptionFields.Always) ])
             .ToJsonSerializerOptions()
 
     let encode (value: 'T) : string = JsonSerializer.Serialize<'T>(value, options)

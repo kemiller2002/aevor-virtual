@@ -560,6 +560,93 @@
   },
   {
     "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0014",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0014--new-rooms-default-to-starter-rules-revision-2.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132006208Z-0c35e802": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:40:50Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Owner decision 2026-12-01"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "research/decisions/DF-AEVOR-2026-0008--mechanics-as-package-data-and-injected-randomness.md",
+      "research/decisions/DF-AEVOR-2026-0015--degrees-of-success-are-opt-in-per-dice-preset.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "rules-package",
+      "room-creation",
+      "defaults"
+    ],
+    "title": "New rooms default to starter rules revision 2; the server resolves the default, the client omits the revision, and every existing room keeps its pinned rules",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0015",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0015--degrees-of-success-are-opt-in-per-dice-preset.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132006208Z-0c35e802": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:40:51Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Owner decision 2026-12-01"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "research/decisions/DF-AEVOR-2026-0008--mechanics-as-package-data-and-injected-randomness.md",
+      "research/decisions/DF-AEVOR-2026-0014--new-rooms-default-to-starter-rules-revision-2.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "rules-package",
+      "dice",
+      "degrees",
+      "contract"
+    ],
+    "title": "Degrees of success are opt-in per dice preset through named degree tables of the pinned rules package; a stored roll never re-interprets",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
     "id": "DF-AEVOR-2026-0016",
     "owners": [
       "aevor-virtual"

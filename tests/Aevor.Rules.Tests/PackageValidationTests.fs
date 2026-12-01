@@ -23,9 +23,9 @@ let private sample =
       Advancements = []
       Attributions = []
       Capabilities = []
-      Degrees = []
+      DegreeTables = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
-      DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } } ]
+      DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; DegreeTable = None } ]
       Cards = [ card "steady"; card "push" ]
       Decks =
         [ { Id = "personal"
@@ -96,15 +96,47 @@ let ``a turn timer, a narrative prompt and capability ids are checked (AV-037, A
     Assert.True(fields |> Set.exists (fun f -> f.StartsWith "capabilities"))
     Assert.Empty(PackageValidation.validate { sample with Settings = { sample.Settings with Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "Go" } } })
 
-[<Fact>]
-let ``degrees need unique ids, labels, sane ranges and no overlap (AV-024)`` () =
-    let degree id atLeast atMost = { Id = id; Label = id; Summary = ""; AtLeast = atLeast; AtMost = atMost }
-    let problems degrees = PackageValidation.validate { sample with Degrees = degrees } |> List.map _.Field
+let private degree id atLeast atMost = { Id = id; Label = id; Summary = ""; AtLeast = atLeast; AtMost = atMost }
 
-    Assert.Empty(problems [ degree "low" None (Some 6); degree "mid" (Some 7) (Some 9); degree "high" (Some 10) None ])
-    Assert.Contains("degrees", problems [ degree "a" None (Some 6); degree "a" (Some 7) None ])
-    Assert.Contains("degrees[a]", problems [ degree "a" (Some 9) (Some 3) ])
-    Assert.Contains("degrees[a]", problems [ { degree "a" None (Some 3) with Label = " " } ])
-    Assert.Contains("degrees", problems [ degree "a" None (Some 7); degree "b" (Some 7) None ])
-    Assert.Contains("degrees", problems [ degree "a" None None; degree "b" None None ])
+let private withTable degrees =
+    { sample with
+        DicePresets = [ { sample.DicePresets.Head with DegreeTable = Some "t" } ]
+        DegreeTables = [ { Id = "t"; Label = "T"; Basis = RollTotal; Degrees = degrees } ] }
+
+let private tableProblems degrees = PackageValidation.validate (withTable degrees)
+
+[<Fact>]
+let ``a well-formed degree table that a preset references is valid (AV-024)`` () =
+    Assert.Empty(tableProblems [ degree "low" None (Some 6); degree "mid" (Some 7) (Some 9); degree "high" (Some 10) None ])
     Assert.Empty(PackageValidation.validate Presets.starterR2)
+
+[<Fact>]
+let ``a preset naming a table the package does not define is a missing reference (AV-024)`` () =
+    let problems = PackageValidation.validate { sample with DicePresets = [ { sample.DicePresets.Head with DegreeTable = Some "nope" } ] }
+    Assert.Contains({ Field = "dicePresets[check].degreeTable"; Kind = MissingReference; Detail = "Degree table 'nope' is not defined in this package." }, problems)
+
+[<Fact>]
+let ``malformed degree tables are refused with the field named (AV-024)`` () =
+    let fields degrees = tableProblems degrees |> List.map _.Field
+    let kinds degrees = tableProblems degrees |> List.map _.Kind
+
+    // empty
+    Assert.Contains("degreeTables[t]", fields [])
+    // overlapping, and touching bounds (both inclusive) overlap
+    Assert.Contains("degreeTables[t].degrees", fields [ degree "a" None (Some 7); degree "b" (Some 7) None ])
+    Assert.Contains("degreeTables[t].degrees", fields [ degree "a" (Some 1) (Some 9); degree "b" (Some 4) (Some 5) ])
+    Assert.Contains("degreeTables[t].degrees", fields [ degree "a" None None; degree "b" None None ])
+    // adjacent but not overlapping is fine
+    Assert.Empty(fields [ degree "a" None (Some 6); degree "b" (Some 7) None ])
+    // inverted
+    Assert.Contains("degreeTables[t].degrees[a]", fields [ degree "a" (Some 9) (Some 3) ])
+    // no label, duplicate degree ids
+    Assert.Contains("degreeTables[t].degrees[a]", fields [ { degree "a" None (Some 3) with Label = " " } ])
+    Assert.Contains(DuplicateIdentifier, kinds [ degree "a" None (Some 6); degree "a" (Some 7) None ])
+
+[<Fact>]
+let ``duplicate table ids and an unlabelled table are refused (AV-024)`` () =
+    let one = (withTable [ degree "a" None None ]).DegreeTables.Head
+    let problems = PackageValidation.validate { sample with DegreeTables = [ one; { one with Label = " " } ] }
+    Assert.Contains(DuplicateIdentifier, problems |> List.map _.Kind)
+    Assert.Contains("degreeTables[t]", problems |> List.map _.Field)
