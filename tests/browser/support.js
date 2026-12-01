@@ -5,11 +5,41 @@ import { expect } from "@playwright/test";
 export const home = "/src/kernel/index.html?practice";
 export const serverHome = "/src/kernel/index.html";
 
+// Requests the server specs' own route answered from the real host, with what the
+// host answered: set once the whole body has been read, before it is handed to the page.
+const fulfilled = new WeakMap();
+
+/**
+ * Whether a page-level `requestfailed` is a real failure.
+ *
+ * Chromium sometimes reports a request as `net::ERR_ABORTED` after the page has
+ * received and used its complete answer. Traces of two CI failures of
+ * server-summary.spec.js (runs for #81 and #86) show it: the page-level entry has
+ * status 200 but `receive`, body size and content size of -1, while the
+ * context-level entry of the very same request is a 200 with its full body
+ * (1191 bytes), and the spec went on to read the summary from it. The first
+ * summary request was flagged in one run and the second in the other, so it is
+ * not the app superseding a request (the engine sends no cancellations and Limen
+ * aborts only on its timeout, on dispose or on a cancellation). It is ignored
+ * only when the failure is ERR_ABORTED, our route fulfilled the request, the host
+ * answered below 400, and the whole body was read. Everything else, including an
+ * abort with no answer, a 4xx/5xx and any other network error, is still reported.
+ */
+export const classifyFailure = (errorText, answer) =>
+  errorText === "net::ERR_ABORTED" && answer !== undefined && answer.status < 400 && answer.bytes > 0 ? "ignore" : "report";
+
 /** Collects script errors, failed requests and console errors, so a spec can assert there were none. */
 export const watch = (page) => {
   const problems = [];
   page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
-  page.on("requestfailed", (r) => problems.push(`failed ${r.url()}`));
+  page.on("requestfailed", (r) => {
+    const answer = fulfilled.get(r);
+    if (classifyFailure(r.failure()?.errorText, answer) === "ignore") {
+      console.log(`ignored ERR_ABORTED on a completed request: ${r.url()} (${answer.status}, ${answer.bytes} bytes)`);
+    } else {
+      problems.push(`failed ${r.url()}`);
+    }
+  });
   page.on("pageerror", (e) => problems.push(`script error: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && problems.push(`console error: ${m.text()}`));
   return problems;
@@ -61,7 +91,9 @@ export const serverPerson = async (browser) => {
   const context = await browser.newContext({ colorScheme: "light" });
   await context.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
-    await route.fulfill({ response: await route.fetch({ url: `${hostUrl}${url.pathname}${url.search}` }) });
+    const answer = await route.fetch({ url: `${hostUrl}${url.pathname}${url.search}` });
+    fulfilled.set(route.request(), { status: answer.status(), bytes: (await answer.body()).length });
+    await route.fulfill({ response: answer });
   });
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const page = await context.newPage();
