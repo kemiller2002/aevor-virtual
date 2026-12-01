@@ -152,10 +152,10 @@ module Decider =
         | RecoverPossession(item, quantity, target) -> ItemDecisions.recover catalog state envelope.Issuer item quantity target
         | TransferPossession(item, from, target, quantity) -> ItemDecisions.transfer catalog state envelope.Issuer item from target quantity
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
-        | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
+        | CommitHandoff entities -> HandoffDecisions.commit catalog context state envelope.Issuer envelope.Room entities
         | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
         | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
-        | ApplyHandoffEffects _ -> Error(Refusal.illegal "Applying a handoff's effects" "the host does not decide it yet")
+        | ApplyHandoffEffects effects -> HandoffApplyDecisions.apply context state envelope.Issuer effects
         | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration

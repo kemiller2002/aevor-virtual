@@ -26,6 +26,7 @@
     <Compile Include="FamilyTests.fs" />
     <Compile Include="CampaignTests.fs" />
     <Compile Include="HandoffHostTests.fs" />
+    <Compile Include="HandoffEffectsHostTests.fs" />
     <Compile Include="SummaryPracticeTests.fs" />
     <Compile Include="CapacityTests.fs" />
     <Compile Include="OperationsTests.fs" />

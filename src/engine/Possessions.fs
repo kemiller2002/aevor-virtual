@@ -15,7 +15,7 @@ open Aevor.Engine.View
 [<RequireQualifiedAccess>]
 module Possessions =
     let handles =
-        set [ "pickPossessionOwner"; "pickPossessionCard"; "givePossession"; "takePossession"
+        set [ "pickPossessionOwner"; "pickPossessionCard"; "possessionQuantity"; "possessionCondition"; "givePossession"; "takePossession"
               "pickAdvanceOwner"; "pickAdvancement"; "pickAdvanceDeck"; "advanceCharacter" ]
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
@@ -36,7 +36,15 @@ module Possessions =
             decline model "Choose a character and a card first."
         else
             let verb = if held then "Give a possession" else "Take a possession away"
-            Act.guarded model verb (ChangePossession(EntityId d.PossessionOwner, CardDefinitionId d.PossessionCard, held))
+            let quantity = match Int32.TryParse(d.PossessionQuantity.Trim()) with | true, n -> n | _ -> 1
+            let condition = if String.IsNullOrWhiteSpace d.PossessionCondition then None else Some(d.PossessionCondition.Trim())
+            let owner, card = EntityId d.PossessionOwner, CardDefinitionId d.PossessionCard
+
+            if held && (quantity <> 1 || condition.IsSome) then
+                // A stack, or one in a stated condition: the host checks the quantity and the package's named conditions.
+                Act.guarded model verb (GrantPossession(owner, card, quantity, condition))
+            else
+                Act.guarded model verb (ChangePossession(owner, card, held))
 
     /// One permitted change, one copy: "add:card", "remove:card" or "swap:out>in" (AV-148). The player's whole choice is one of the options the pinned package lists.
     let private deckChoice (picked: string) : DeckChoice option =
@@ -86,6 +94,8 @@ module Possessions =
             match name with
             | "pickPossessionOwner" -> draft (fun d -> { d with PossessionOwner = value })
             | "pickPossessionCard" -> draft (fun d -> { d with PossessionCard = value })
+            | "possessionQuantity" -> draft (fun d -> { d with PossessionQuantity = value })
+            | "possessionCondition" -> draft (fun d -> { d with PossessionCondition = value })
             | "givePossession" -> change model true
             | "takePossession" -> change model false
             | "pickAdvanceOwner" -> draft (fun d -> { d with AdvanceOwner = value })
@@ -123,6 +133,8 @@ module Possessions =
           "showAdvancement", Value(Flag on)
           "possessionPeople", choices d.PossessionOwner people
           "possessionCards", choices d.PossessionCard cards
+          "possessionQuantityValue", Value(Text d.PossessionQuantity)
+          "possessionConditionValue", Value(Text d.PossessionCondition)
           "possessionRows",
           Items [ for c in listed -> [ "key", Text(let (EntityId k) = c.Id in k); "name", Text(Facts.ownerLabel facts c.Id); "held", Text(held c) ] ]
           "noPossessionCharacters", Value(Flag(on && who.IsEmpty))

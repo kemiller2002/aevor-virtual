@@ -45,6 +45,11 @@ module Remote =
         let body: CreateRoomBody = { Name = name; DisplayName = None }
         ask PHandoffRoom "POST" $"{roomPath model}/handoffs/{Uri.EscapeDataString h}/room" (Some(Codec.encode body)) model
 
+    /// What confirming a handoff for these characters would record (AV-042).
+    let fetchHandoffPreview (characters: EntityId list) (model: Model) =
+        let ids = characters |> List.map (fun (EntityId e) -> Uri.EscapeDataString e) |> String.concat ","
+        ask PHandoffPreview "GET" $"{roomPath model}/handoff-preview?characters={ids}" None model
+
     let joinRoom (room: RoomId) (invite: string) (name: string) (model: Model) =
         let (RoomId r) = room
         let id = CommandId(Guid.NewGuid())
@@ -250,6 +255,11 @@ module Remote =
             // Nothing reached the server for these: say so and wait.
             | (HttpFailed _ | HttpCancelled), (PCreate | PJoin | PHandoffRoom) -> withProblem "The table could not be reached. Check your connection and try again." model
             | HttpUnknown _, (PCreate | PJoin | PHandoffRoom) -> withProblem "The table may not have answered. Check your connection and try again." model
+            | HttpSucceeded(200, body), PHandoffPreview ->
+                match Codec.decode<HandoffPreview> body with
+                | Ok shown -> { model with HandoffPreview = Some shown }
+                | Error _ -> { model with HandoffPreview = None }
+            | _, PHandoffPreview -> { model with HandoffPreview = None }
             | (HttpFailed _ | HttpCancelled | HttpUnknown _), _ -> dropped model
             | HttpSucceeded(status, body), PCreate ->
                 match status, Codec.decode<RoomCreatedBody> body with

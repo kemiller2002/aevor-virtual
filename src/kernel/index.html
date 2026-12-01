@@ -304,6 +304,10 @@
               <select class="aevor-input" id="possession-owner" data-event="pickPossessionOwner"><option value="">Choose a character</option><template data-each="possessionPeople" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
               <label for="possession-card">Card</label>
               <select class="aevor-input" id="possession-card" data-event="pickPossessionCard"><option value="">Choose a card</option><template data-each="possessionCards" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <label for="possession-quantity">How many</label>
+              <input class="aevor-input" id="possession-quantity" type="text" inputmode="numeric" autocomplete="off" data-on="input" data-event="possessionQuantity" data-bind-value="possessionQuantityValue">
+              <label for="possession-condition">Condition (optional)</label>
+              <input class="aevor-input" id="possession-condition" type="text" autocomplete="off" data-on="input" data-event="possessionCondition" data-bind-value="possessionConditionValue">
               <div class="aevor-actions"><button type="button" class="aevor-button" id="give-possession" data-event="givePossession" data-bind-aria-disabled="rollBlocked">Give</button><button type="button" class="aevor-button" id="take-possession" data-event="takePossession" data-bind-aria-disabled="rollBlocked">Take away</button></div>
             </div>
           </template>
@@ -316,6 +320,7 @@
           <template data-if="noHandoffCharacters"><p class="aevor-empty">No character has joined the table yet.</p></template>
           <ul class="aevor-list" id="handoff-characters" aria-label="Characters to carry on"><template data-each="handoffRows" data-key="key"><li><button type="button" class="aevor-textcard" data-event="pickHandoff" data-bind-aria-pressed="picked"><span data-text="label"></span></button></li></template></ul>
           <p class="aevor-hint" id="handoff-preview" role="status" data-text="handoffPreview"></p>
+          <ul class="aevor-list" id="handoff-effects" aria-label="What confirming would record"><template data-each="handoffEffects" data-key="key"><li class="aevor-window" data-text="text"></li></template></ul>
           <div class="aevor-actions"><button type="button" class="aevor-button" id="commit-handoff" data-event="commitHandoff" data-bind-aria-disabled="handoffBlocked">Confirm the handoff</button></div>
           <template data-if="hasHandoffs">
             <div class="aevor-field" id="handoff-start" role="group" aria-labelledby="h-handoff-start">
@@ -360,10 +365,23 @@
           </div>
         </section>
       </template>
+      <template data-if="showMove">
+        <section class="aevor-section" id="section-give" aria-labelledby="h-give">
+          <header><h2 id="h-give">Give to another character</h2></header>
+          <div class="aevor-field" id="give-form" role="group" aria-labelledby="h-give">
+            <p class="aevor-hint">Uses the item and the number chosen above.</p>
+            <label for="give-target">Who it goes to</label>
+            <select class="aevor-input" id="give-target" data-event="pickTransferTarget"><option value="">Choose a character</option><template data-each="moveTargets" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+            <p class="aevor-hint" id="give-summary" role="status" data-text="giveSummary"></p>
+            <div class="aevor-actions"><button type="button" class="aevor-button" id="give-item" data-event="transferPossession" data-bind-aria-disabled="giveBlocked">Give it</button></div>
+          </div>
+        </section>
+      </template>
       <template data-if="showSceneItems">
         <section class="aevor-section" id="section-scene-items" aria-labelledby="h-scene-items">
           <header><h2 id="h-scene-items">Lying in the scene</h2></header>
-          <ul class="aevor-list" id="scene-item-list" aria-label="Items lying in the scene"><template data-each="sceneItemRows" data-key="key"><li class="aevor-window" data-text="text"></li></template></ul>
+          <ul class="aevor-list" id="scene-item-list" aria-label="Items lying in the scene"><template data-each="sceneItemRows" data-key="key"><li class="aevor-window"><span data-text="text"></span> <button type="button" class="aevor-button" data-event="takeFromScene">Take</button></li></template></ul>
+          <p class="aevor-hint" id="take-hint" data-text="takeHint"></p>
         </section>
       </template>
 
