@@ -20,11 +20,26 @@ module Application =
     /// Builds the application over a composed session host. Request bodies
     /// are bounded (AV-062); no request or header logging is enabled, so a
     /// bearer credential never reaches a log (AV-063).
-    let build (builder: WebApplicationBuilder) (host: SessionHost) : WebApplication =
+    let buildWith (builder: WebApplicationBuilder) (host: SessionHost) (mock: MockTable option) : WebApplication =
         builder.WebHost.ConfigureKestrel(fun options -> options.Limits.MaxRequestBodySize <- Nullable host.Limits.RecoveryFileBytes)
         |> ignore
 
         let app = builder.Build()
+
+        // The mock table (WI-0210): its address, then its faults at the
+        // transport boundary, ahead of the page and the real endpoints. Absent
+        // on every host that does not set Aevor:Mock.
+        mock
+        |> Option.iter (fun table ->
+            app.Use(fun (ctx: HttpContext) (next: RequestDelegate) ->
+                task {
+                    let! launched = MockEndpoints.launch table ctx
+
+                    if not launched then
+                        do! MockFaults.around (MockEndpoints.rejection table) ctx (fun () -> next.Invoke ctx)
+                }
+                :> Task)
+            |> ignore)
 
         // One origin for the page and /api (WI-0062): when a deployment points
         // Aevor:Site:Root at the built static client, this host serves it, so
@@ -97,6 +112,7 @@ module Application =
         |> ignore
 
         Endpoints.map host app
+        mock |> Option.iter (fun table -> MockEndpoints.map table app)
         RecoveryEndpoints.map host app
         FamilyEndpoints.map host app
         ReviewEndpoints.map host app
@@ -105,6 +121,8 @@ module Application =
         Privacy.map host app
         RoomRules.map host app
         app
+
+    let build (builder: WebApplicationBuilder) (host: SessionHost) : WebApplication = buildWith builder host None
 
     /// `Aevor:Database` (environment AEVOR__DATABASE) is the PostgreSQL
     /// connection string. `Aevor:Store=memory` runs an isolated in-memory
@@ -217,7 +235,14 @@ module Program =
 
         match Settings.problems setting with
         | [] ->
-            let app = Application.build builder (Application.compose configuration)
+            let mock = if Settings.mockOn setting then Some(MockTable(Faults.configure [ Aegis.Sinks.noOp ])) else None
+
+            let host =
+                match mock with
+                | Some table -> table.Host
+                | None -> Application.compose configuration
+
+            let app = Application.buildWith builder host mock
             let ready = Application.ready configuration
 
             app.MapGet(

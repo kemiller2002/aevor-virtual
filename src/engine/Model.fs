@@ -136,6 +136,8 @@ type Purpose =
     | PAsk of CommandId
     | PSnapshot
     | PPrivacy
+    /// The host's own description: whether it is the mock table (WI-0210).
+    | PHost
     | PRules
     | PSummary
 
@@ -186,6 +188,8 @@ type Model =
       /// `PrivacyFailed` when it could not be read.
       Privacy: ServerWire.PrivacyStatement option
       PrivacyFailed: bool
+      /// Some "mock" when the host says it is the mock table (WI-0210, DF-AEVOR-2026-0021).
+      Mock: string option
       /// The room's pinned rules package as this seat may read it (AV-008):
       /// None until the host has served it.
       Rules: ServerWire.RoomRules option
@@ -279,6 +283,7 @@ module Model =
           Ticking = false
           Privacy = None
           PrivacyFailed = false
+          Mock = None
           Rules = None
           RulesAskedFor = Set.empty
           Summary = NotAsked

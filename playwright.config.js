@@ -12,6 +12,13 @@ const port = Number(process.env.AEVOR_PAGE_PORT ?? 4321);
 const origin = `http://127.0.0.1:${port}`;
 const hostPort = Number(process.env.AEVOR_HOST_PORT ?? 5088);
 process.env.AEVOR_HOST_PORT = String(hostPort);
+// The mock table (WI-0210) is a third process: the real host, in memory, with
+// Aevor:Mock on. It serves the page itself, so its specs use one origin.
+const mockPort = Number(process.env.AEVOR_MOCK_PORT ?? port + 1000);
+process.env.AEVOR_MOCK_PORT = String(mockPort);
+// The mock-versus-PostgreSQL parity spec needs a disposable database, so it is
+// its own project, present only where that is provisioned (AEVOR_PARITY=1).
+const parity = process.env.AEVOR_PARITY === "1";
 
 // Some environments ship a Chromium that Playwright did not download itself.
 // Where that binary exists it is used as-is; everywhere else Playwright
@@ -32,11 +39,12 @@ export default defineConfig({
   // Chromium always; `AEVOR_BROWSERS=firefox,webkit` adds the others (the
   // server spec runs once, in Chromium).
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions } },
+    { name: "chromium", testIgnore: /parity\.spec\.js/, use: { ...devices["Desktop Chrome"], launchOptions } },
+    ...(parity ? [{ name: "parity", testMatch: /parity\.spec\.js/, use: { ...devices["Desktop Chrome"], launchOptions } }] : []),
     ...(process.env.AEVOR_BROWSERS ?? "")
       .split(",")
       .filter((name) => ["firefox", "webkit"].includes(name))
-      .map((name) => ({ name, testIgnore: /server(-[a-z]+)?\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
+      .map((name) => ({ name, testIgnore: /(server(-[a-z]+)?|mock(-[a-z]+)?|parity)\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
   ],
   webServer: [
     {
@@ -60,6 +68,15 @@ export default defineConfig({
       stderr: "ignore",
       reuseExistingServer: !process.env.CI,
       timeout: 180_000
+    },
+    // The mock table: the same host and build, Aevor:Mock on. tests/browser/mock-*.spec.js drive it.
+    {
+      command: "node tests/browser/serve-mock.mjs",
+      url: `http://127.0.0.1:${mockPort}/health`,
+      stdout: "ignore",
+      stderr: "pipe",
+      reuseExistingServer: !process.env.CI,
+      timeout: 240_000
     }
   ]
 });
