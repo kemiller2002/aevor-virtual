@@ -2812,13 +2812,43 @@
     {
       "id": "WI-0207",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:19:41Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/EntityDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/TurnsAndCreaturesTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:09:47Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131942226Z-701ce8c3"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "451d9b4427e3d9aee86947ae",
+        "recordedAt": "2026-12-01T14:09:41Z",
+        "executionId": "EXE-20261201T131942226Z-701ce8c3",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-gameplay",
+        "commit": "89e3956a6e5a137b22876399b961d59ad2c3b67b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-gameplay",
+        "remoteCommit": "89e3956a6e5a137b22876399b961d59ad2c3b67b",
+        "summary": "Feature PR pushed: creature capability reveal, group ending, reveal-another client fix, tests",
+        "nextAction": "Await CI and merge, then complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T14:09:47Z"
     },
     {
       "id": "WI-0211",
