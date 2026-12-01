@@ -69,7 +69,7 @@ Statuses:
 | AV-004 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
 | AV-005 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` +1 |  |
 | AV-006 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
-| AV-007 | E | B EQ-087 WI-0007 | tested | `Aevor.Table.Tests/GuardTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
+| AV-007 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/GrantTests.fs`, `Aevor.Table.Tests/GuardTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
 | AV-008 | P | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
 | AV-009 | P | A EQ-085 WI-0002 | tested | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PresetTests.fs` |  |
 | AV-010 | P | A EQ-085 WI-0002 | tested | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PresetTests.fs` |  |
@@ -211,7 +211,7 @@ Statuses:
 | AV-146 | C | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-147 | E | A EQ-085 WI-0003 | tested | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-148 | E | A EQ-085 WI-0003 | partial | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` | No deck-list snapshot (WI-0064). |
-| AV-149 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
+| AV-149 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs`, `Aevor.Session.Tests/TestRules.fs` |  |
 | AV-150 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
 | AV-151 | E | D EQ-089 WI-0011 | deferred | — |  |
 | AV-152 | P | E EQ-090 WI-0012 | tested | `Aevor.Foundation.Tests/CapabilityInventoryTests.fs` |  |

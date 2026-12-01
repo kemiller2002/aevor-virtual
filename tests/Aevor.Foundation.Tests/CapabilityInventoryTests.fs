@@ -59,11 +59,12 @@ let ``npm and NuGet pins equal the inventory`` () =
     let packageJson = Repository.read "package.json"
     let packagesProps = Repository.read "Directory.Packages.props"
     let version id = fst adopted.Value[id]
-    let limen, forma, theme = version "limen", version "forma", version "echelon-theme"
+    let limen, forma, theme, folio = version "limen", version "forma", version "echelon-theme", version "folio"
     let aegis, routing = Regex.Escape(version "aegis"), Regex.Escape(version "limen-fsharp")
     Assert.Contains($"\"@echelon-foundry/limen\": \"{limen}\"", packageJson)
     Assert.Contains($"design-system-{forma}.tgz", packageJson)
     Assert.Contains($"echelon-theme-{theme}.tgz", packageJson)
+    Assert.Contains($"print-components-{folio}.tgz", packageJson)
     Assert.Matches(Regex($"EchelonFoundry.Aegis.Core\" Version=\"{aegis}\""), packagesProps)
     Assert.Matches(Regex($"EchelonFoundry.Limen.Routing\" Version=\"{routing}\""), packagesProps)
 

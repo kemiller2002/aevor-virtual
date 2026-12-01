@@ -11,7 +11,7 @@
 | WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | complete | eq-087, package-b, stage-p, implementation-package | high |
 | WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | active | eq-087, package-b, stage-ec, implementation-package | medium |
 | WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | complete | eq-088, package-c, stage-p, implementation-package | high |
-| WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | captured | eq-088, package-c, stage-ec, implementation-package | medium |
+| WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | active | eq-088, package-c, stage-ec, implementation-package | medium |
 | WI-0010 | EQ-089 Playtest evidence, practice and research: pilot (P) requirements | complete | eq-089, package-d, stage-p, implementation-package | high |
 | WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | captured | eq-089, package-d, stage-ec, implementation-package | medium |
 | WI-0012 | EQ-090 Integration, quality, operations and Echelon conformance: pilot (P) requirements | complete | eq-090, package-e, stage-p, implementation-package | high |
@@ -24,6 +24,7 @@
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | captured |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
+| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
 | WI-0060 | Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs) | captured | eq-087, eq-088, integration-limit | high |
 | WI-0061 | contract: CreateRoom carries the GM's display name | captured | eq-087, eq-088, contract, integration-limit | medium |
 | WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | captured | eq-090, package-e, deploy, integration-limit | high |
@@ -36,4 +37,3 @@
 | WI-0069 | Run Strata's plan/apply gate in the PostgreSQL CI job | captured | eq-087, package-b, echelon | medium |
 | WI-0074 | AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players) | captured | eq-090, package-e, residual | high |
 | WI-0075 | AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline | captured | eq-090, package-e, residual | medium |
-| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
