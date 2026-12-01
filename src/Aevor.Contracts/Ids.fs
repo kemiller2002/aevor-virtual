@@ -24,6 +24,8 @@ type OfferId = OfferId of string
 type RulingId = RulingId of string
 type HandoutId = HandoutId of string
 type EntityId = EntityId of string
+type ChoiceId = ChoiceId of string
+type EntryId = EntryId of string
 
 /// The per-room, gap-free, strictly increasing position of an accepted event.
 /// Allocated by the session host inside the committing transaction (AV-043,

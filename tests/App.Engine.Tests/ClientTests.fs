@@ -232,3 +232,47 @@ let ``the handshake accepts Limen core and refuses another contract`` () =
     match answer None with
     | Handshake.Rejected _ -> ()
     | Handshake.Accepted _ -> failwith "accepted no handshake"
+
+[<Fact>]
+let ``a late reaction is refused with the window-closed code and the table's decision stands`` () =
+    let server = Scripted.create (RoomId "r") "Night" "Ann"
+    let server, bo = Scripted.guest server "Bo" (CommandId(System.Guid(5, 0s, 0s, Array.zeroCreate 8)))
+    let send server n issuer command =
+        Scripted.submit server { CommandId = CommandId(System.Guid(n, 0s, 0s, Array.zeroCreate 8)); Room = RoomId "r"; Issuer = issuer; CredentialGeneration = 0; BasedOn = Sequence.zero; Command = command }
+    let server, _ = send server 10 bo (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None })
+    let server, _ = send server 11 Scripted.gameMasterSeat (OpenReactionWindow(RollId "roll-1"))
+    let window = ReactionWindowId "window-1"
+    let server, first = send server 12 bo (SubmitReaction(window, Pass))
+    Assert.True(match first with | CommandOutcome.Accepted _ -> true | _ -> false)
+    let server, _ = send server 13 Scripted.gameMasterSeat (CloseReactionWindow(window, None))
+    match send server 14 bo (SubmitReaction(window, Pass)) |> snd with
+    | CommandOutcome.Rejected r -> Assert.Equal(RejectionCode.windowClosed, r.Code)
+    | CommandOutcome.Accepted _ -> failwith "a late reaction was accepted"
+
+[<Fact>]
+let ``an offer needs exactly the right number of cards and cannot be answered by another seat`` () =
+    let server = Scripted.create (RoomId "r") "Night" "Ann"
+    let server, bo = Scripted.guest server "Bo" (CommandId(System.Guid(5, 0s, 0s, Array.zeroCreate 8)))
+    let server, ada = Scripted.guest server "Ada" (CommandId(System.Guid(6, 0s, 0s, Array.zeroCreate 8)))
+    let send server n issuer command =
+        Scripted.submit server { CommandId = CommandId(System.Guid(n, 0s, 0s, Array.zeroCreate 8)); Room = RoomId "r"; Issuer = issuer; CredentialGeneration = 0; BasedOn = Sequence.zero; Command = command }
+    let server, _ = send server 10 Scripted.gameMasterSeat (OfferCards("a1", "offer", bo))
+    let offer = OfferId "offer-a1"
+    let code outcome = match outcome with | CommandOutcome.Rejected r -> r.Code | CommandOutcome.Accepted _ -> "accepted"
+    Assert.Equal(RejectionCode.invalidInput, code (send server 11 bo (KeepOffered(offer, []))  |> snd))
+    Assert.Equal(RejectionCode.wrongOwner, code (send server 12 ada (KeepOffered(offer, [ CardCopyId "copy-1-4" ])) |> snd))
+
+[<Fact>]
+let ``a player can share only a handout portion they were shown`` () =
+    let server = Scripted.create (RoomId "r") "Night" "Ann"
+    let server, bo = Scripted.guest server "Bo" (CommandId(System.Guid(5, 0s, 0s, Array.zeroCreate 8)))
+    let send server n issuer command =
+        Scripted.submit server { CommandId = CommandId(System.Guid(n, 0s, 0s, Array.zeroCreate 8)); Room = RoomId "r"; Issuer = issuer; CredentialGeneration = 0; BasedOn = Sequence.zero; Command = command }
+    let handout = Catalogue.handout.Id
+    match send server 10 bo (ShareHandoutPortion(handout, "greeting", Table)) |> snd with
+    | CommandOutcome.Rejected r -> Assert.Equal(RejectionCode.wrongOwner, r.Code)
+    | CommandOutcome.Accepted _ -> failwith "shared an unseen portion"
+    let server, _ = send server 11 Scripted.gameMasterSeat (RevealHandoutPortion(handout, "greeting", SeatsAndGameMasters(Set.singleton bo)))
+    match send server 12 bo (ShareHandoutPortion(handout, "greeting", Table)) |> snd with
+    | CommandOutcome.Accepted _ -> ()
+    | CommandOutcome.Rejected r -> failwith r.Code

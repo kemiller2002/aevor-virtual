@@ -234,3 +234,10 @@ a { color: var(--forma-color-accent-primary); text-underline-offset: 0.2em; }
 @media print { .aevor-prefs, .aevor-rehearsal { display: none; } }
 
 .aevor-groups { display: flex; flex-direction: column; gap: var(--aevor-space-4); }
+
+.aevor-facts { margin: 0; display: flex; flex-direction: column; gap: var(--aevor-space-2); }
+.aevor-facts dt { font-weight: 700; font-size: var(--aevor-size-small); text-transform: uppercase; letter-spacing: 0.06em; color: var(--forma-color-text-secondary); }
+.aevor-facts dd { margin: 0; }
+.aevor-section--offer { border-inline-start: var(--aevor-border-heavy) double var(--forma-color-accent-primary); }
+.aevor-window, .aevor-handout { display: flex; flex-direction: column; gap: var(--aevor-space-2); padding: var(--aevor-space-3); background: var(--forma-color-surface-elevated); border: var(--aevor-border-thin) solid var(--forma-color-border-subtle); border-radius: var(--forma-primitive-radius-small); }
+.aevor-handout[data-revealed="false"] { border-style: dashed; }

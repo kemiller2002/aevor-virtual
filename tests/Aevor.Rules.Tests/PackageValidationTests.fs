@@ -11,12 +11,17 @@ let private card id =
       Effect = "Add one to a roll."
       Timing = Some "after a roll"
       Cost = None
-      Flavor = None }
+      Flavor = None
+      Art = None
+      TextOnly = false }
 
 let private sample =
     { Revision = { Package = PackageId "sample"; Revision = 1 }
       Name = "Sample"
       BasedOn = None
+      Occupations = []
+      Advancements = []
+      Attributions = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } } ]
       Cards = [ card "steady"; card "push" ]
@@ -37,6 +42,9 @@ let private sample =
             DealOrder = OneCardPerRound
             Uses = None
             Offer = None
+            Bonuses = []
+            Cost = None
+            Replacement = None
             Visibility = Table } ]
       Settings =
         { Seats = { LateJoin = NoOpeningDeal; Reclaim = RetainHand }

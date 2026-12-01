@@ -79,6 +79,25 @@ type RoomCommand =
     | AdjustResource of entity: EntityId * resource: string * delta: int
     | RecordRuling of text: string
     | CorrectEvent of EventId * explanation: string
+    // Experiments and campaign (WI-0003, WI-0005)
+    | RaiseChoice of ChoiceKind * text: string * subject: RollId option * decider: SeatId option
+    | ResolveChoice of ChoiceId * ChoiceResolution
+    | TransitionRules of PackageRevision
+    | PlayCardFaceDown of CardCopyId
+    | TurnCardUp of CardCopyId
+    | RemoveCard of CardCopyId
+    | RetrieveCard of CardCopyId * SeatId
+    | TransferCard of CardCopyId * SeatId
+    | MoveToPile of CardCopyId * PileId
+    | SetCondition of EntityId * condition: string * active: bool * ConditionExpiry
+    | RecordObjective of EncounterId * text: string * completed: bool
+    | AddNotebookEntry of text: string * NotebookKind * links: HandoutId list
+    | ShareNotebookEntry of EntryId * Audience
+    | UpdateRecap of text: string
+    | SetReminder of text: string
+    | SaveCarryOver of EntityId list
+    | BuildCharacter of name: string * occupation: string * owner: SeatId option
+    | AdvanceCharacter of EntityId * advancement: string
 
 /// What a client sends. `CommandId` is generated on the device before the
 /// first attempt and reused on every retry, so the host can return the

@@ -8,7 +8,29 @@ type Character =
     { Id: EntityId
       Name: string
       Owner: SeatId option
-      Resources: Map<string, int> }
+      Resources: Map<string, int>
+      Conditions: Map<string, ConditionExpiry>
+      Abilities: string list
+      Occupation: string option }
+
+/// A choice, optional effect or proposed detail awaiting a decision, or the
+/// decision once made (AV-024, AV-033, AV-041).
+type Choice =
+    { Id: ChoiceId
+      Kind: ChoiceKind
+      Text: string
+      Subject: RollId option
+      Decider: SeatId option
+      RaisedBy: SeatId
+      Resolution: (ChoiceResolution * SeatId) option }
+
+type NotebookEntry =
+    { Id: EntryId
+      Author: SeatId
+      Text: string
+      Kind: NotebookKind
+      Links: HandoutId list
+      Shared: Audience }
 
 type Encounter =
     { Id: EncounterId
@@ -19,7 +41,9 @@ type Encounter =
       /// The revealed encounter card; stays until replaced (AV-029).
       Card: CardCopy option
       /// `Some outcome` once the encounter has ended.
-      Outcome: string option }
+      Outcome: string option
+      /// Objectives and whether each is complete (AV-036, AV-040).
+      Objectives: Map<string, bool> }
 
 /// One reaction window and what was submitted into it (AV-131..AV-133). Every
 /// intention is preserved, in the order it was recorded.
@@ -96,6 +120,13 @@ type TableState =
       Handouts: Map<HandoutId, Handout>
       HandoutReveals: Map<HandoutId * string, Audience>
       Scene: Map<SceneField, string>
+      Choices: Map<ChoiceId, Choice>
+      /// Face-down cards in play and the seat that played each (AV-032).
+      FaceDown: Map<CardCopyId, SeatId>
+      Notebook: Map<EntryId, NotebookEntry>
+      Recap: string
+      Reminders: Map<SeatId, string list>
+      CarryOvers: CarryOver list
       Sequence: Sequence }
 
 [<RequireQualifiedAccess>]
@@ -128,6 +159,12 @@ module TableState =
           Handouts = Map.empty
           HandoutReveals = Map.empty
           Scene = Map.empty
+          Choices = Map.empty
+          FaceDown = Map.empty
+          Notebook = Map.empty
+          Recap = ""
+          Reminders = Map.empty
+          CarryOvers = []
           Sequence = Sequence.zero }
 
     /// Convention: each draw pile's discards go to its own discard pile.

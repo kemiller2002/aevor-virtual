@@ -79,7 +79,7 @@ module PackageValidation =
             let field = $"dicePresets[{preset.Id}]"
 
             [ match preset.Expression.Operation with
-              | Some op when not (DiceRules.supportedOperations.Contains op) ->
+              | Some op when not (DiceRules.isSupported op) ->
                   yield problem field UnsupportedOperation $"Operation '{op}' is not supported by this rules engine."
               | _ -> ()
 

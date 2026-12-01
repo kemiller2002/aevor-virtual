@@ -103,6 +103,27 @@ module Decider =
         | RevealHandoutPortion(id, portion, audience) -> ScenarioDecisions.reveal state envelope.Issuer id portion audience
         | ShareHandoutPortion(id, portion, audience) -> ScenarioDecisions.share state envelope.Issuer id portion audience
         | UpdateScene(field, text) -> ScenarioDecisions.updateScene state envelope.Issuer field text
+        | RaiseChoice(kind, text, subject, decider) -> ChoiceDecisions.raise context state envelope.Issuer kind text subject decider
+        | ResolveChoice(id, resolution) -> ChoiceDecisions.resolve state envelope.Issuer id resolution
+        | TransitionRules revision -> RulesTransition.transition catalog state envelope.Issuer revision
+        | PlayCardFaceDown card -> CardMoveDecisions.playFaceDown state envelope.Issuer card
+        | TurnCardUp card -> CardMoveDecisions.turnUp state envelope.Issuer card
+        | RemoveCard card -> CardMoveDecisions.remove state envelope.Issuer card
+        | RetrieveCard(card, seat) -> CardMoveDecisions.retrieve state envelope.Issuer card seat
+        | TransferCard(card, seat) -> CardMoveDecisions.transfer catalog state envelope.Issuer card seat
+        | MoveToPile(card, pile) -> CardMoveDecisions.moveToPile state envelope.Issuer card pile
+        | SetCondition(entity, condition, active, expiry) -> TableExtrasDecisions.setCondition state envelope.Issuer entity condition active expiry
+        | RecordObjective(encounter, text, completed) -> TableExtrasDecisions.objective state envelope.Issuer encounter text completed
+        | AddNotebookEntry(text, kind, links) -> TableExtrasDecisions.addNote context state envelope.Issuer text kind links
+        | ShareNotebookEntry(id, audience) -> TableExtrasDecisions.shareNote state envelope.Issuer id audience
+        | UpdateRecap text -> TableExtrasDecisions.recap state envelope.Issuer text
+        | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
+        | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
+        | BuildCharacter _
+        | AdvanceCharacter _ ->
+            Error
+                { Code = "AEVOR.NOT_IMPLEMENTED"
+                  Explanation = "That command is not implemented yet." }
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith

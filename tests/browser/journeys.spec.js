@@ -41,7 +41,7 @@ test("a joining player whose name is taken stays distinguishable (AV-002)", asyn
 test("the table follows a stable order on the player screen (AV-088)", async ({ page }) => {
   await joinAs(page, "table-7", "Bo");
   const headings = await page.locator("#screen-table h2").allTextContents();
-  expect(headings).toEqual(["Encounter", "Your hand", "Roll", "Resolve and resources", "Latest results", "Latest events"]);
+  expect(headings).toEqual(["Encounter", "Scene", "Your hand", "Roll", "Resolve and resources", "Latest results", "Latest events"]);
 });
 
 test("a roll shows its total, faces, modifier and audience (AV-093, AV-092)", async ({ page }) => {
@@ -169,6 +169,6 @@ test("the GM previews a sample player's screen before anyone joins, under the sa
   // The GM sees the roll; the sample player is told only that something is withheld.
   await expect(page.locator("#section-rolls li")).toHaveCount(1);
   await expect(preview).toContainText("0 dice results visible to this player.");
-  await expect(preview).toContainText("1 events are withheld from players");
+  await expect(preview).toContainText("2 events are withheld from players");
   await expect(preview).not.toContainText("rolled");
 });
