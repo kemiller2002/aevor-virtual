@@ -16,7 +16,7 @@
 # taken (deploy/backup.sh) and a failed backup stops the migration.
 #
 # Settings: PGHOST PGUSER PGDATABASE (+PGPASSWORD or PGPASSFILE); for the
-# backup AEVOR_BACKUP_DIR AEVOR_BACKUP_RETAIN_DAYS; optional AEVOR_APP_ROLE
+# backup AEVOR_BACKUP_DIR (AEVOR_BACKUP_RETAIN_DAYS is optional); optional AEVOR_APP_ROLE
 # (an existing login role that receives the application grants), AEVOR_DB_DIR.
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

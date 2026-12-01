@@ -49,3 +49,8 @@ module RejectionCode =
     /// The handoff is not available to this room (unknown, already consumed
     /// by another room, or from another campaign).
     let handoffUnavailable = "AEVOR.HANDOFF.UNAVAILABLE"
+    /// A final debrief arrives before the session has ended (DF-AEVOR-2026-0018).
+    let sessionNotEnded = "AEVOR.RESEARCH.SESSION_NOT_ENDED"
+    /// A seat that already has a recorded debrief sends another with a new
+    /// command id: its first submission stands (DF-AEVOR-2026-0018).
+    let debriefAlreadySubmitted = "AEVOR.RESEARCH.DEBRIEF_ALREADY_SUBMITTED"

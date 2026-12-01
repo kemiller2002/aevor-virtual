@@ -20,7 +20,7 @@ let private privateRoll =
     RollDice
         { Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 37; Operation = None }
           Audience = GameMasters
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 let private history (s: Stores) room = s.Events.ReadAfter room Sequence.zero |> Async.RunSynchronously
 
