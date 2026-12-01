@@ -1337,6 +1337,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0143",
+      "title": "Client: compact creature reference with only active capabilities, groups and pooled balances (AV-038)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T06:05:23Z",
+      "updatedAt": "2026-12-01T06:19:35.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0144",
       "title": "Test: the Resolve spend assertions in server-table.spec.js prove the spend (AV-131, AV-132)",
       "description": null,

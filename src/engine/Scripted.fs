@@ -37,6 +37,13 @@ module Scripted =
           TimerSeconds = Some 90
           NarrativePrompt = Some "What does your character do, in a sentence?" }
 
+    /// The capabilities the rehearsal package lets a game master give a
+    /// creature (AV-038), with the conditions that suppress each.
+    let capabilities: CapabilityDefinition list =
+        [ { Id = "bite"; Label = "Bite"; Summary = "Harms someone within reach."; SuppressedBy = [] }
+          { Id = "pounce"; Label = "Pounce"; Summary = "Closes the distance and knocks a target down."; SuppressedBy = [ "prone" ] }
+          { Id = "howl"; Label = "Howl"; Summary = "Calls the rest of the pack."; SuppressedBy = [ "silenced" ] } ]
+
     let private sequenceOf (log: EventEnvelope list) =
         log |> List.tryLast |> Option.map (fun e -> Sequence.value e.Sequence) |> Option.defaultValue 0L
 
@@ -99,8 +106,10 @@ module Scripted =
         events s |> List.filter (function | CardMoved(_, InPile p, InHand x) -> x = seat && p = pile seat | _ -> false) |> List.length
 
     let private balance (s: Scripted) (entity: EntityId) (resource: string) =
+        // A group's pool starts at the package's starting value, as on the host.
+        let start = if events s |> List.exists (function | GroupFormed(g, _, _, pooled) -> g = entity && List.contains resource pooled | _ -> false) then 3 else 0
         events s
-        |> List.fold (fun v e -> match e with | ResourceAdjusted(x, r, _, after) when x = entity && r = resource -> after | _ -> v) 0
+        |> List.fold (fun v e -> match e with | ResourceAdjusted(x, r, _, after) when x = entity && r = resource -> after | _ -> v) start
 
     let private refusal (s: Scripted) code text =
         Rejected { Code = code; Explanation = text; Current = Sequence(sequenceOf s.Log) }
@@ -258,7 +267,9 @@ module Scripted =
         events s |> List.tryPick (function | CharacterAdded(x, _, owner) when x = entity -> Some owner | _ -> None) |> Option.flatten
 
     let private nameOf (s: Scripted) (entity: EntityId) =
-        events s |> List.tryPick (function | CharacterAdded(x, name, _) when x = entity -> Some name | _ -> None) |> Option.defaultValue "another participant"
+        events s
+        |> List.tryPick (function | CharacterAdded(x, name, _) | CreatureAdded(x, name, _) when x = entity -> Some name | _ -> None)
+        |> Option.defaultValue "another participant"
 
     /// The controller of an entity: its owner, else the game masters.
     let private controls (s: Scripted) (issuer: SeatId) (entity: EntityId) =
@@ -277,11 +288,12 @@ module Scripted =
             s, refusal s "AEVOR.TURN.NOT_YOUR_TURN" $"It is {nameOf s current}'s turn. You can still react when a window is open."
         | _ -> run ()
 
-    let private dispatchTurns (s: Scripted) (id: CommandId) (issuer: SeatId) (command: RoomCommand) =
+    let private dispatchEntities (s: Scripted) (id: CommandId) (issuer: SeatId) (command: RoomCommand) =
         match command with
         | SetTurnOrder(encounter, order) ->
             gmOnly s issuer (fun () ->
-                let known = order |> List.forall (fun e -> (ownerOf s e).IsSome)
+                let entities = events s |> List.choose (function | CharacterAdded(x, _, _) | CreatureAdded(x, _, _) -> Some x | _ -> None)
+                let known = order |> List.forall (fun e -> List.contains e entities)
 
                 if order.IsEmpty || not known || (List.distinct order).Length <> order.Length then
                     s, refusal s RejectionCode.invalidInput "Every entry of the initiative order must be a character at this table, once."
@@ -308,6 +320,20 @@ module Scripted =
 
                         emit s id issuer [ Table, TurnEnded(encounter, current, narration, gm && not controller && late); started s encounter next ]
                 | _ -> s, refusal s RejectionCode.invalidInput "No turn is running in that encounter.")
+        | AddCreature(name, ids) ->
+            gmOnly s issuer (fun () ->
+                let defs = ids |> List.choose (fun i -> capabilities |> List.tryFind (fun c -> c.Id = i))
+
+                if String.IsNullOrWhiteSpace name then s, refusal s RejectionCode.invalidInput "A creature needs a name."
+                elif defs.Length <> ids.Length then s, refusal s RejectionCode.invalidInput "The package defines no such capability."
+                else emit s id issuer [ Table, CreatureAdded(EntityId $"creature-{sequenceOf s.Log + 1L}", name.Trim(), defs) ])
+        | FormGroup(name, members, pooled) ->
+            gmOnly s issuer (fun () ->
+                if String.IsNullOrWhiteSpace name then s, refusal s RejectionCode.invalidInput "A group needs a name."
+                elif members.IsEmpty then s, refusal s RejectionCode.invalidInput "A group names each member once and has at least one."
+                else emit s id issuer [ Table, GroupFormed(EntityId $"group-{sequenceOf s.Log + 1L}", name.Trim(), members, pooled) ])
+        | SetCondition(entity, condition, active, expiry) ->
+            gmOnly s issuer (fun () -> emit s id issuer [ Table, ConditionChanged(entity, condition, active, expiry) ])
         | _ -> s, refusal s RejectionCode.invalidInput "The rehearsal table does not run that command."
 
     let private dispatch (s: Scripted) (envelope: CommandEnvelope) =
@@ -318,7 +344,10 @@ module Scripted =
         | RollDice request -> play s id issuer (fun () -> inTurn s issuer (fun () -> roll s id issuer request None))
         | Reroll(original, request) -> play s id issuer (fun () -> inTurn s issuer (fun () -> roll s id issuer request (Some original)))
         | SetTurnOrder _
-        | EndTurn _ -> dispatchTurns s id issuer envelope.Command
+        | EndTurn _
+        | AddCreature _
+        | FormGroup _
+        | SetCondition _ -> dispatchEntities s id issuer envelope.Command
         | DrawCards(_, source, count) ->
             play s id issuer (fun () ->
               inTurn s issuer (fun () ->

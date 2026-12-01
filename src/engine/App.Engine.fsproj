@@ -39,6 +39,7 @@
     <Compile Include="Remote.fs" />
     <Compile Include="Act.fs" />
     <Compile Include="Turns.fs" />
+    <Compile Include="Creatures.fs" />
     <Compile Include="Rehearse.fs" />
     <Compile Include="Update.fs" />
     <Compile Include="Extras.fs" />

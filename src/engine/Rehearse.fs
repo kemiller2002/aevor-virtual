@@ -121,4 +121,13 @@ module Rehearse =
             match model.Facts.Encounter with
             | Some e -> actAs model ada (fun _ -> Some(EndTurn(e.Id, Some "Ada slips past the guard.")))
             | None -> model, []
+        // Creatures and groups (AV-038): a condition on the group, a spend from its pool.
+        | "rehearseGmKnocksGroupProne" ->
+            match model.Facts.Groups |> List.tryLast with
+            | Some g -> actAs model Scripted.gameMasterSeat (fun _ -> Some(SetCondition(g.Id, "prone", true, UntilEndOfEncounter)))
+            | None -> model, []
+        | "rehearseGmSpendsPool" ->
+            match model.Facts.Groups |> List.tryLast with
+            | Some g -> actAs model Scripted.gameMasterSeat (fun _ -> Some(AdjustResource(g.Id, Catalogue.resolveResource, -1)))
+            | None -> model, []
         | _ -> invalidOp $"Unknown event name: {name}"

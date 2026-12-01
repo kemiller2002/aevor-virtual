@@ -86,7 +86,7 @@ Statuses:
 | AV-035 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/EncounterCharacterTests.fs`, `App.Engine.Tests/RemoteTests.fs` |  |
 | AV-036 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
 | AV-037 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/TurnsCreaturesHostTests.fs`, `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PackageValidationTests.fs`, `Aevor.Session.Tests/CodecTests.fs` +6 | Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The client shows whose turn it is, the order, an advisory countdown and the prompt, ends turns and states out-of-turn refusals (WI-0142, browser/turns.spec.js on the practice table); a real table stays conversational (browser/server-turns.spec.js). Setting an order at a real table waits for the served package (WI-0060). |
-| AV-038 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/TurnsCreaturesHostTests.fs`, `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PackageValidationTests.fs`, `Aevor.Session.Tests/CodecTests.fs` +3 | CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The view is C's. |
+| AV-038 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/TurnsCreaturesHostTests.fs`, `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PackageValidationTests.fs`, `Aevor.Session.Tests/CodecTests.fs` +6 | CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The client shows the reference with only active capabilities (own and group conditions), groups and their pooled balances, and lets a GM add creatures and form groups (WI-0143, browser/creatures.spec.js, browser/server-turns.spec.js). Capabilities to choose at a real table wait for the served package (WI-0060). |
 | AV-039 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs` |  |
 | AV-040 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-041 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
@@ -105,7 +105,7 @@ Statuses:
 | AV-054 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-055 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-056 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
-| AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/table-extras.spec.js` |  |
+| AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-058 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-059 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
 | AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs` +4 |  |

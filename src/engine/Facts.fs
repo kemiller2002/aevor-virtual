@@ -75,6 +75,19 @@ type TurnFact =
       /// The narrative prompt the turn answers, when the package has one.
       Prompt: string option }
 
+/// A nonplayer creature and the capabilities the pinned package gave it (AV-038).
+type CreatureFact =
+    { Id: EntityId
+      Name: string
+      Capabilities: CapabilityDefinition list }
+
+/// A group whose members share the pooled resources and the group's conditions (AV-038).
+type GroupFact =
+    { Id: EntityId
+      Name: string
+      Members: EntityId list
+      Pooled: string list }
+
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
 type Facts =
@@ -106,7 +119,11 @@ type Facts =
       /// Rulings the game master recorded, in order (AV-132).
       Rulings: (RulingId * string) list
       /// The initiative order, when a game master set one (AV-037).
-      Turn: TurnFact option }
+      Turn: TurnFact option
+      Creatures: CreatureFact list
+      Groups: GroupFact list
+      /// Each entity's own active conditions (AV-038, AV-039).
+      Conditions: Map<EntityId, Set<string>> }
 
 [<RequireQualifiedAccess>]
 module Facts =
@@ -131,7 +148,10 @@ module Facts =
           Scene = []
           Launched = None
           Rulings = []
-          Turn = None }
+          Turn = None
+          Creatures = []
+          Groups = []
+          Conditions = Map.empty }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -142,13 +162,22 @@ module Facts =
     let characterOf (facts: Facts) (seat: SeatId option) =
         seat |> Option.bind (fun me -> facts.Characters |> List.tryFind (fun c -> c.Owner = Some me))
 
-    /// Whose a resource row is: the character's name when it is known.
+    /// Whose a resource row is: the character's, creature's or group's name when it is known.
     let ownerLabel (facts: Facts) (entity: EntityId) =
-        match facts.Characters |> List.tryFind (fun c -> c.Id = entity) with
-        | Some c -> c.Name
-        | None ->
+        match facts.Characters |> List.tryFind (fun c -> c.Id = entity), facts.Groups |> List.tryFind (fun g -> g.Id = entity) with
+        | Some c, _ -> c.Name
+        | None, Some g -> g.Name
+        | None, None ->
             let (EntityId id) = entity
             seatName facts (SeatId id)
+
+    let groupOf (facts: Facts) (entity: EntityId) =
+        facts.Groups |> List.tryFind (fun g -> List.contains entity g.Members)
+
+    /// Active conditions: the entity's own and its group's (AV-038).
+    let conditionsOf (facts: Facts) (entity: EntityId) =
+        let own e = facts.Conditions.TryFind e |> Option.defaultValue Set.empty
+        own entity + (groupOf facts entity |> Option.map (fun g -> own g.Id) |> Option.defaultValue Set.empty)
 
     let isGameMaster (facts: Facts) (seat: SeatId) =
         facts.Seats.TryFind seat |> Option.exists (fun s -> Role.isGameMaster s.Roles)
@@ -226,6 +255,13 @@ module Facts =
             Some $"{who} revealed part of {title}."
         | ScenarioLaunched(scenario, _) -> Some $"{who} launched the scenario {Catalogue.scenarioName scenario}."
         | SceneChanged(field, text) -> Some $"Scene: {sceneLabel field} is now {text}"
+        | CreatureAdded(_, name, _) -> Some $"{who} added the creature {name}."
+        | GroupFormed(_, name, members, pooled) ->
+            let names = members |> List.map (ownerLabel facts) |> String.concat ", "
+            let shared = if pooled.IsEmpty then "" else " They share " + (pooled |> List.map Catalogue.resourceLabel |> String.concat ", ") + "."
+            Some $"{who} formed the group {name}: {names}.{shared}"
+        | ConditionChanged(entity, condition, true, _) -> Some $"{ownerLabel facts entity} is now {condition}."
+        | ConditionChanged(entity, condition, false, _) -> Some $"{ownerLabel facts entity} is no longer {condition}."
         | TurnOrderSet(_, order) ->
             let names = order |> List.map (ownerLabel facts) |> String.concat ", "
             Some $"{who} set the turn order: {names}."
@@ -313,6 +349,17 @@ module Facts =
                 { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }
             | ExchangeAdvanced(_, _) -> { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Exchange = e.Exchange + 1 }) }
             | EncounterEnded(_, _) -> { facts with Encounter = None; Turn = None }
+            // A creature is an entity like a character, with no owning seat: names,
+            // turn order and resources find it the same way (AV-038).
+            | CreatureAdded(id, name, capabilities) ->
+                { facts with
+                    Characters = (facts.Characters |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Owner = None } ]
+                    Creatures = (facts.Creatures |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Capabilities = capabilities } ] }
+            | GroupFormed(id, name, members, pooled) ->
+                { facts with Groups = (facts.Groups |> List.filter (fun g -> g.Id <> id)) @ [ { Id = id; Name = name; Members = members; Pooled = pooled } ] }
+            | ConditionChanged(entity, condition, active, _) ->
+                let now = facts.Conditions.TryFind entity |> Option.defaultValue Set.empty
+                { facts with Conditions = facts.Conditions.Add(entity, (if active then now.Add condition else now.Remove condition)) }
             | TurnOrderSet(encounter, order) ->
                 { facts with Turn = Some { Encounter = encounter; Order = order; Current = None; Deadline = None; Prompt = None } }
             | TurnStarted(encounter, entity, deadline, prompt) ->

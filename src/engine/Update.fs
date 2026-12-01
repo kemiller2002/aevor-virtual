@@ -401,6 +401,7 @@ module Update =
         // The rehearsal table's controls.
         | rehearsal when rehearsal.StartsWith "rehearse" -> Rehearse.update model rehearsal
         | turn when Turns.handles.Contains turn -> Turns.update model turn key value
+        | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value
         | _ -> invalidOp $"Unknown event name: {name}"
 
     let private started (model: Model) =

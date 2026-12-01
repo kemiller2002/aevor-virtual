@@ -27,7 +27,7 @@
       "note": "Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The client shows whose turn it is, the order, an advisory countdown and the prompt, ends turns and states out-of-turn refusals (WI-0142, browser/turns.spec.js on the practice table); a real table stays conversational (browser/server-turns.spec.js). Setting an order at a real table waits for the served package (WI-0060)."
     },
     "AV-038": {
-      "note": "CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The view is C's."
+      "note": "CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The client shows the reference with only active capabilities (own and group conditions), groups and their pooled balances, and lets a GM add creatures and form groups (WI-0143, browser/creatures.spec.js, browser/server-turns.spec.js). Capabilities to choose at a real table wait for the served package (WI-0060)."
     },
     "AV-044": {
       "status": "partial",

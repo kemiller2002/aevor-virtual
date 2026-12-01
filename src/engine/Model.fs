@@ -71,7 +71,13 @@ type Draft =
       /// The initiative order the game master is choosing, first to last (AV-037).
       TurnPick: EntityId list
       /// The answer to the turn's narrative prompt, not yet sent (AV-037).
-      Narration: string }
+      Narration: string
+      /// A creature and a group the game master is composing (AV-038).
+      CreatureName: string
+      CreaturePick: string list
+      GroupName: string
+      GroupMembers: EntityId list
+      GroupPooled: string list }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -163,7 +169,12 @@ module Model =
           LaunchPick = Map.empty
           CloseRuling = ""
           TurnPick = []
-          Narration = "" }
+          Narration = ""
+          CreatureName = ""
+          CreaturePick = []
+          GroupName = ""
+          GroupMembers = []
+          GroupPooled = [] }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page
