@@ -80,10 +80,21 @@
 | WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | complete |  | medium |
 | WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
 | WI-0205 | Decision 6: accept final debriefs only after the session ends | complete |  | medium |
-| WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
+| WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | complete |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
 | WI-0210 | Local developer entry point and mock mode for the real UI | active |  | medium |
 | WI-0211 | Strata-supported database update path and upgrade rehearsal | complete |  | medium |
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
+| WI-0220 | Decision 3 (E4): recorded human review before exporting free text | active |  | medium |
+| WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | ready |  | medium |
+| WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |
+| WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
+| WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
+| WI-0225 | Decision 9: versioned export with fork lineage | ready |  | medium |
+| WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
+| WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
+| WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
+| WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | active |  | medium |
+| WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |

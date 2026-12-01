@@ -135,11 +135,17 @@ module Decider =
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
         | AdvanceCharacterWithDeck(entity, advancement, choice) -> BuildDecisions.advance catalog context state envelope.Issuer entity advancement choice
+        | ApproveAdvancement _
+        | RejectAdvancement _
+        | OverrideAdvancement _ -> Error(Refusal.illegal "Advancement approval" "it is not available in this build yet")
         | AdvanceCharacter(entity, advancement) ->
             BuildDecisions.advance catalog context state envelope.Issuer entity advancement { Add = []; Remove = []; Swap = [] }
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
+        // Text review: the review feature PR decides these (DF-AEVOR-2026-0019 item 3).
+        | ReviseText _
+        | ReviewText _ -> Error(Refusal.illegal "That text review command" "the host does not decide it yet")
         | RecordConsent consent -> ResearchDecisions.consent state envelope.Issuer consent
         | FlagUncertainty(passage, interpretation) -> ResearchDecisions.uncertainty context state envelope.Issuer passage interpretation
         | DeclareBlindPlaytest packet -> ResearchDecisions.declareBlind state envelope.Issuer packet
@@ -160,6 +166,8 @@ module Decider =
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
+        | RevealCapabilityTo _
+        | LeaveGroup _
         | RevealCapability _
         | DisbandGroup _
         | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")

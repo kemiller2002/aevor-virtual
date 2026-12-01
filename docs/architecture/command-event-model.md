@@ -97,8 +97,16 @@ Creature and group events (WI-0207, DF-AEVOR-2026-0020): a creature joins as
 (Table) for one capability the table has observed. `CreatureAdded` keeps its meaning for events
 already stored and is no longer produced; a viewer who is not a game master reads it without
 its capability list. `DisbandGroup` and `RemoveFromGroup` produce `GroupDisbanded` and
-`GroupMemberRemoved` (Table). The contract PR adds the shapes; the table refuses the three
+`GroupMemberRemoved` (Table). Round 11 (owner decisions 10, 11): `RevealCapabilityTo` shows selected seats one capability (`CapabilityRevealed` to those seats and game masters), `LeaveGroup` lets a player take their own character out of a group when `PackageSettings.Groups.PlayersMayLeave` is set (the default for a package that omits it is false). The contract PR adds the shapes; the table refuses the three
 commands until the feature PR decides them.
+
+Advancement choices (WI-0232, DF-AEVOR-2026-0016 v1.1.0): `Advancement.Unlocks` (occupation, resource
+threshold, ability, earlier advancement, possession, condition) and `Advancement.Approval` are package
+data, omitted from the JSON when default. A player's `AdvanceCharacterWithDeck` either applies or, when
+the package requires approval, is recorded as `AdvancementRequested`; `ApproveAdvancement` and
+`RejectAdvancement` answer it (`AdvancementDecided`), and `OverrideAdvancement` is the game master's
+recorded bypass (`AdvancementOverridden`). All three events reach the owner and game masters only. The
+contract PR adds the shapes; the table refuses the three new commands until the feature PR decides them.
 
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
