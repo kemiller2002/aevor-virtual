@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:14:24.0000000+00:00",
+  "updatedAt": "2026-12-01T00:43:14Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -422,13 +422,43 @@
     {
       "id": "WI-0005",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:14:24Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/Decider.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/BuildBonusTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:42:58Z",
       "telemetryExecutionIds": [
         "EXE-20261201T001425422Z-91266b67"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "a719267d7c68bfa175a81379",
+        "recordedAt": "2026-12-01T00:42:53Z",
+        "executionId": "EXE-20261201T001425422Z-91266b67",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-complete-a-items",
+        "commit": "18c368b43a29c927a760cd792931ce83176f5958",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "18c368b43a29c927a760cd792931ce83176f5958",
+        "summary": "Package A E/C table work merged in #14, #17, #19, #20, #22",
+        "nextAction": "Complete WI-0005",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:42:58Z"
     },
     {
       "id": "WI-0007",
@@ -501,6 +531,88 @@
         }
       },
       "completedAt": "2026-12-01T00:04:41Z"
+    },
+    {
+      "id": "WI-0041",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/ScenarioDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/ScenarioTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:43:13Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T004300642Z-1c8bc39c"
+      ],
+      "latestCheckpoint": {
+        "id": "9c2fbad44063b7c3b433e24e",
+        "recordedAt": "2026-12-01T00:43:07Z",
+        "executionId": "EXE-20261201T004300642Z-1c8bc39c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-complete-a-items",
+        "commit": "18c368b43a29c927a760cd792931ce83176f5958",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "18c368b43a29c927a760cd792931ce83176f5958",
+        "summary": "Delivered by PR #22 (merged 18c368b)",
+        "nextAction": "Complete WI-0041",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:43:13Z"
+    },
+    {
+      "id": "WI-0042",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/CharacterDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/ControllerTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:43:14Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T004301837Z-6e46a36b"
+      ],
+      "latestCheckpoint": {
+        "id": "e3dd289a750490ea480ccb1f",
+        "recordedAt": "2026-12-01T00:43:08Z",
+        "executionId": "EXE-20261201T004301837Z-6e46a36b",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-complete-a-items",
+        "commit": "18c368b43a29c927a760cd792931ce83176f5958",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "18c368b43a29c927a760cd792931ce83176f5958",
+        "summary": "Delivered by PR #22 (merged 18c368b)",
+        "nextAction": "Complete WI-0042",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:43:14Z"
     }
   ]
 }
