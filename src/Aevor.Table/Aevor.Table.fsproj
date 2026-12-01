@@ -21,6 +21,7 @@
     <Compile Include="ScenarioDecisions.fs" />
     <Compile Include="SeatPolicyDecisions.fs" />
     <Compile Include="CardMoveDecisions.fs" />
+    <Compile Include="BuildDecisions.fs" />
     <Compile Include="ChoiceDecisions.fs" />
     <Compile Include="RulesTransition.fs" />
     <Compile Include="CharacterDecisions.fs" />

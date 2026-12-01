@@ -18,6 +18,7 @@
     <Compile Include="PackageJsonRead.fs" />
     <Compile Include="PackageJson.fs" />
     <Compile Include="PackageTools.fs" />
+    <Compile Include="BuildRules.fs" />
     <Compile Include="Fixtures.fs" />
     <Compile Include="ScenarioRules.fs" />
   </ItemGroup>

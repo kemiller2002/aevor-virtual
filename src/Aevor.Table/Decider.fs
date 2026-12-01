@@ -119,11 +119,8 @@ module Decider =
         | UpdateRecap text -> TableExtrasDecisions.recap state envelope.Issuer text
         | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
-        | BuildCharacter _
-        | AdvanceCharacter _ ->
-            Error
-                { Code = "AEVOR.NOT_IMPLEMENTED"
-                  Explanation = "That command is not implemented yet." }
+        | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
+        | AdvanceCharacter(entity, advancement) -> BuildDecisions.advance catalog state envelope.Issuer entity advancement
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith
