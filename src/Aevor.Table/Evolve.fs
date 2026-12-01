@@ -206,6 +206,22 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | EventCorrected _ -> state
+        | FrictionFlagged(id, kind, seat, place, rules) ->
+            { state with
+                Flags =
+                    state.Flags.Add(
+                        id,
+                        { Id = id
+                          Seat = seat
+                          Kind = kind
+                          Place = place
+                          Rules = rules
+                          Explanation = None }
+                    ) }
+        | FlagExplained(id, _, text) ->
+            { state with
+                Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
+        | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
         | OfferMade(id, seat, keep, offered, remainder, source) ->
             { state with
                 Offers =
