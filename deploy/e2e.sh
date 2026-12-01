@@ -10,12 +10,14 @@
 #   1. two builds of the same commit are byte-identical (reproducible);
 #   2. the host refuses to start without its configuration, names each missing
 #      setting, and never prints a value;
-#   3. a fresh instance migrates (twice: idempotent), starts, answers /health
+#   3. a fresh instance migrates through Strata (refused without approval of the
+#      plan, applied with it, twice: idempotent), starts, answers /health
 #      and /health/ready, and serves the page and /api from one origin;
 #   4. a room is created through the real API;
 #   5. an upgrade to a rebuilt artifact with a pending migration takes a backup
-#      first, applies it once, refuses an edited applied file, rolls back a
-#      failing file, and the room survives byte-for-byte;
+#      first, applies it once, refuses an edited applied data step, rolls back a
+#      failing one, evolves the schema by editing a declared file (Strata), and
+#      the room survives byte-for-byte;
 #   6. a backup restores into an empty database, the restored instance serves
 #      the room and accepts new writes, and retention expires old backups.
 # AEVOR_E2E_OUT_V1 / AEVOR_E2E_OUT_V2 name existing builds to reuse.
@@ -23,7 +25,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need PGHOST PGUSER PGPASSWORD
 export PGDATABASE="${PGDATABASE:-postgres}" PGPORT="${PGPORT:-5432}"
-for tool in jq curl psql pg_dump pg_restore dotnet python3; do command -v "$tool" >/dev/null || die "$tool is required"; done
+for tool in jq curl psql pg_dump pg_restore dotnet python3 strata; do command -v "$tool" >/dev/null || die "$tool is required"; done
 
 run="$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')"
 work="$(mktemp -d)"
@@ -96,10 +98,14 @@ echo "== 3. fresh deploy" >&2
 backup_env
 PGDATABASE="$admin_db" sql -c "CREATE DATABASE $db" -c "CREATE ROLE $app LOGIN PASSWORD '$app_pw'"
 export AEVOR_APP_ROLE="$app"
-as_db "$db" "$DEPLOY_DIR/migrate.sh" 2>"$work/m1.log" || { cat "$work/m1.log" >&2; fail "fresh migrate"; }
+as_db "$db" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 && fail "fresh migrate applied a plan nobody approved" || pass "a plan that needs approval is refused without it"
+[ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.room') IS NULL")" = t ] && pass "the refusal changed nothing" || fail "refusal changed the database"
+plan_id="$(as_db "$db" bash -c 'source "$0"; strata_plan_id' "$DEPLOY_DIR/lib.sh")"
+as_db "$db" env AEVOR_STRATA_APPROVE="$plan_id" "$DEPLOY_DIR/migrate.sh" 2>"$work/m1.log" || { cat "$work/m1.log" >&2; fail "fresh migrate"; }
+tables="$(as_db "$db" sql -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='aevor'")"
+[ "$tables" -ge 6 ] || fail "only $tables tables"
+pass "fresh migrate applied Strata's approved plan: $tables tables"
 files="$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")"
-[ "$files" -ge 10 ] || fail "ledger holds $files files"
-pass "fresh migrate applied $files schema files"
 [ -z "$(ls "$work/backups" 2>/dev/null)" ] && pass "no backup of an empty database" || fail "backed up an empty database"
 out="$(as_db "$db" "$DEPLOY_DIR/migrate.sh" 2>&1)"; [[ "$out" == *"nothing to apply"* ]] && pass "second migrate applied nothing (idempotent)" || fail "second migrate"
 [ "$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")" = "$files" ] && pass "ledger unchanged" || fail "ledger changed"
@@ -140,9 +146,13 @@ printf 'CREATE TABLE aevor.e2e_half (a int);\nSELECT 1/0;\n' > "$work/db-broken/
 as_db "$db" env AEVOR_DB_DIR="$work/db-broken" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 && fail "broken migration succeeded"
 [ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.e2e_half') IS NULL")" = t ] && pass "a failing migration rolled back completely" || fail "half-applied"
 [ "$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")" = "$((files + 1))" ] && pass "ledger records only what applied" || fail "ledger"
-cp -R "$v2/db" "$work/db-edited"; echo "-- edited" >> "$work/db-edited/schema/aevor/tables/room.sql"
-out="$(as_db "$db" env AEVOR_DB_DIR="$work/db-edited" "$DEPLOY_DIR/migrate.sh" 2>&1)" && fail "edited file applied"; [[ "$out" == *"room.sql changed after it was applied"* ]] && pass "an edited applied file is refused" || fail "drift not refused"
+cp -R "$work/db-next" "$work/db-edited"; echo "-- edited" >> "$work/db-edited/migrations/0001_e2e_marker.sql"
+out="$(as_db "$db" env AEVOR_DB_DIR="$work/db-edited" "$DEPLOY_DIR/migrate.sh" 2>&1)" && fail "edited data step applied"; [[ "$out" == *"0001_e2e_marker.sql changed after it was applied"* ]] && pass "an edited applied data step is refused" || fail "drift not refused"
 out="$(as_db "$db" env AEVOR_DB_DIR="$work/db-next" "$DEPLOY_DIR/migrate.sh" 2>&1)"; [[ "$out" == *"nothing to apply"* ]] && pass "upgrade repeated: nothing to apply" || fail "upgrade repeat"
+cp -R "$work/db-next" "$work/db-evolved"
+sed -i 's/last_sequence bigint NOT NULL DEFAULT 0,/last_sequence bigint NOT NULL DEFAULT 0,\n    e2e_extra text,/' "$work/db-evolved/schema/aevor/tables/room.sql"
+as_db "$db" env AEVOR_DB_DIR="$work/db-evolved" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 || fail "schema evolution through Strata"
+[ "$(as_db "$db" sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='aevor' AND table_name='room' AND column_name='e2e_extra'")" = 1 ] && pass "editing a declared file evolves the schema through Strata" || fail "column not added"
 start_host "$v2" "$db"
 [ "$(status_name)" = "Deploy night" ] && [ "$(read_room | sha256sum)" = "$before" ] && pass "room survived the upgrade, events byte-identical" || fail "room lost in upgrade"
 
