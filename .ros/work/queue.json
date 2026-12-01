@@ -1043,6 +1043,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0130",
+      "title": "Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:22:25Z",
+      "updatedAt": "2026-12-01T03:23:41Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0104",
       "title": "Pin Conditor 0.10.32 in CI (install.sh retries transient downloads)",
       "description": null,
