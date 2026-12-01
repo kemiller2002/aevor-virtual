@@ -31,6 +31,7 @@
     <Compile Include="PrivacyStatementTests.fs" />
     <Compile Include="TurnsCreaturesHostTests.fs" />
     <Compile Include="CreationTests.fs" />
+    <Compile Include="RoomRulesTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -14,8 +14,7 @@
       "note": "The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it from a labelled field and every seat shows it (WI-0140, browser/server-identity.spec.js)."
     },
     "AV-008": {
-      "status": "partial",
-      "note": "Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play."
+      "note": "Rooms pin a package revision; GET /api/rooms/{room}/rules serves it to the room's seats (a game master all of it; a player its decks' cards and what it was shown, no GM deck or creature capabilities: RoomRulesTests). The client reads it after taking a seat, names cards from it and shows its name and revision in play and in print (WI-0060, PackageTests, browser/server-rules.spec.js). The practice table keeps its own reference package."
     },
     "AV-030": {
       "note": "Domain refusals and DrawShort reasons carry the explanation (DealAndReactionTests); the client renders the refusal explanation (C)."

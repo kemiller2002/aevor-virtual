@@ -15,10 +15,8 @@ module Turns =
     let private text name value = name, Value(Text value)
     let private flag name value = name, Value(Flag value)
 
-    /// The pinned package's turn mechanics, where the client knows them: the
-    /// rehearsal package at a practice table. A real table's package is not
-    /// served to the client yet (WI-0060), so no order is offered there.
-    let policy (model: Model) = if model.Practice then Some Scripted.turns else None
+    /// The pinned package's turn mechanics; None until the host has served it.
+    let policy (model: Model) = Package.turns model
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 

@@ -1,0 +1,66 @@
+namespace Aevor.Engine
+
+open Aevor.Contracts
+
+/// The rules package the table plays (AV-008): at a real table, the room's
+/// pinned package as the host serves it to this seat
+/// (GET /api/rooms/{room}/rules); at a practice table, the rehearsal package
+/// the scripted table plays. The client shows these definitions; it never
+/// decides what one does (AV-075).
+[<RequireQualifiedAccess>]
+module Package =
+    let private served (model: Model) = if model.Practice then None else model.Rules |> Option.map _.Package
+
+    /// A card's definition, by id.
+    let card (model: Model) : CardDefinitionId -> CardDefinition option =
+        match served model with
+        | Some package ->
+            let index = package.Cards |> List.map (fun d -> d.Id, d) |> Map.ofList
+            index.TryFind
+        | None when model.Practice -> Catalogue.tryFind
+        | None -> fun _ -> None
+
+    /// Every card this seat may read: what a game master may print (AV-059).
+    let cards (model: Model) =
+        match served model with
+        | Some package -> package.Cards
+        | None when model.Practice -> Catalogue.all
+        | None -> []
+
+    /// The package's name and revision, shown during play (AV-008).
+    let label (model: Model) =
+        match served model with
+        | Some package ->
+            let (PackageId id) = package.Revision.Package
+            $"Rules: {package.Name} ({id}, revision {package.Revision.Revision})"
+        | None when model.Practice -> $"Rules: {Scripted.packageName} (practice only)"
+        | None -> ""
+
+    /// The turn mechanics (AV-037); None while the package is unknown.
+    let turns (model: Model) =
+        match served model with
+        | Some package -> Some package.Settings.Turns
+        | None when model.Practice -> Some Scripted.turns
+        | None -> None
+
+    /// The capabilities a game master may give a creature (AV-038).
+    let capabilities (model: Model) =
+        match served model with
+        | Some package -> package.Capabilities
+        | None when model.Practice -> Scripted.capabilities
+        | None -> []
+
+    /// The resources a group may pool (AV-038).
+    let resources (model: Model) =
+        match served model with
+        | Some package -> package.Resources |> List.map (fun r -> r.Id, r.Label)
+        | None -> [ Catalogue.resolveResource, Catalogue.resourceLabel Catalogue.resolveResource ]
+
+    /// Card definitions the table has named that the served package does not
+    /// hold: an encounter card revealed since the rules were read.
+    let missing (model: Model) =
+        match served model with
+        | Some package ->
+            let known = package.Cards |> List.map _.Id |> Set.ofList
+            Set.difference (Facts.definitions model.Facts) known
+        | None -> Set.empty

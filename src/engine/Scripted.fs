@@ -29,6 +29,10 @@ module Scripted =
     let private epoch = DateTimeOffset(2026, 10, 1, 18, 0, 0, TimeSpan.Zero)
     let private revision = { Package = PackageId "aevor-reference"; Revision = 1 }
 
+    /// The rehearsal package's name, shown in play (AV-008).
+    let packageName = "Aevor reference"
+
+
     /// The rehearsal package's turn mechanics (AV-037): initiative, a timer and
     /// a prompt, so a game master can rehearse them. Real tables follow the
     /// pinned package, whose default is conversational order.

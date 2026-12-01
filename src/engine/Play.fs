@@ -61,7 +61,7 @@ module Play =
     /// Recomputes facts and what follows from them after the sync state moved.
     let refresh (model: Model) =
         let seat = model.Seat |> Option.defaultValue guestSeat
-        let facts = Facts.ofEvents seat model.Sync.Applied
+        let facts = Facts.ofEventsWith (Package.card model) seat model.Sync.Applied
 
         let fresh =
             facts.History |> List.filter (fun l -> l.Sequence > model.Announced) |> List.rev

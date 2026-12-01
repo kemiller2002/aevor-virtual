@@ -39,7 +39,7 @@ module Project =
 
         model.Facts.Hand
         |> List.map (fun copy ->
-            let def = Catalogue.tryFind copy.Definition
+            let def = Package.card model copy.Definition
             let selected = model.Draft.Inspected = Some copy.Id
             let (CardCopyId key) = copy.Id
 
@@ -144,7 +144,7 @@ module Project =
         let def =
             model.Draft.Inspected
             |> Option.bind (fun id -> model.Facts.Hand |> List.tryFind (fun c -> c.Id = id))
-            |> Option.bind (fun c -> Catalogue.tryFind c.Definition)
+            |> Option.bind (fun c -> Package.card model c.Definition)
 
         let field (f: CardDefinition -> string option) = def |> Option.bind f |> Option.defaultValue ""
 
@@ -161,7 +161,7 @@ module Project =
 
     let private encounter (model: Model) =
         let e = model.Facts.Encounter
-        let card = e |> Option.bind _.Card |> Option.bind (fun c -> Catalogue.tryFind c.Definition)
+        let card = e |> Option.bind _.Card |> Option.bind (fun c -> Package.card model c.Definition)
         let cfield (f: CardDefinition -> string option) = card |> Option.bind f |> Option.defaultValue ""
 
         [ flag "hasEncounter" e.IsSome
@@ -184,6 +184,7 @@ module Project =
         let gm = me |> Option.exists (Facts.isGameMaster facts)
 
         [ text "roomName" (facts.RoomName |> Option.defaultValue "Table")
+          text "packageLabel" (Package.label model)
           text "seatName" (me |> Option.map (names facts) |> Option.defaultValue "")
           text "roleLabel" (if gm then "Game master" else "Player")
           flag "isGm" gm

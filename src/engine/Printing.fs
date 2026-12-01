@@ -50,13 +50,13 @@ module Printing =
         let of' source (copies: CardCopy list) =
             copies
             |> List.choose (fun copy ->
-                Catalogue.tryFind copy.Definition
+                Package.card model copy.Definition
                 |> Option.map (fun d ->
                     let (CardCopyId key) = copy.Id
                     { Key = $"{source}/{key}"; Source = source; Definition = d }))
 
         if gm then
-            Catalogue.all |> List.map (fun d -> let (CardDefinitionId id) = d.Id in { Key = $"package/{id}"; Source = "From the package"; Definition = d })
+            Package.cards model |> List.map (fun d -> let (CardDefinitionId id) = d.Id in { Key = $"package/{id}"; Source = "From the package"; Definition = d })
         else
             of' "In your hand" facts.Hand
             @ of' "In play" facts.InPlay
@@ -115,7 +115,7 @@ module Printing =
         [ text "printTitle" (facts.RoomName |> Option.defaultValue "Table")
           text "printFor" (model.Seat |> Option.map (fun s -> $"Printed for {Facts.seatName facts s}, {role}.") |> Option.defaultValue "")
           text "printScope" (if gm then "As game master you may print the package's whole card list." else "This printout holds only what you may see: your own cards, an encounter card once it is revealed, and handout portions shown to you.")
-          text "printPackage" "Cards: the starter rules package this table uses."
+          text "printPackage" (match Package.label model with | "" -> "Cards: the rules package this table uses." | label -> label)
           text "tableLink" $"#/room/{room}"
           text "printLink" $"#/room/{room}/print"
           flag "hasPrintCards" (not cards.IsEmpty)

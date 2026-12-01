@@ -57,8 +57,9 @@ is not met until Folio supplies the primitive. The cards' own anatomy (`aevor-ca
 
 ### Limits
 
-- The pinned package is not yet served to the client; the printed card list is the client's
-  catalogue (`Catalogue.fs`, the starter package stand-in). When the server serves the package,
-  `Catalogue.all` is what changes.
+- At a real table the printed card list is the room's pinned package as the host serves it to
+  this seat (`GET /api/rooms/{room}/rules`, `Package.fs`, WI-0060): a game master's is the whole
+  package, a player's only what they may see. A practice table prints its own reference package
+  (`Catalogue.fs`).
 - Physical-table usability testing (AV-059) needs people at a table with printed cards; it has not
   been run. The automated checks cover only the print output.

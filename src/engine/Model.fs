@@ -95,6 +95,7 @@ type Purpose =
     | PAsk of CommandId
     | PSnapshot
     | PPrivacy
+    | PRules
 
 /// The real session server (AV-154). Absent at a practice table, where the
 /// scripted table answers instead (AV-138).
@@ -143,6 +144,12 @@ type Model =
       /// `PrivacyFailed` when it could not be read.
       Privacy: ServerWire.PrivacyStatement option
       PrivacyFailed: bool
+      /// The room's pinned rules package as this seat may read it (AV-008):
+      /// None until the host has served it.
+      Rules: ServerWire.RoomRules option
+      /// The card definitions the rules were last asked for because the table
+      /// named them and the package did not hold them; asked again only for new ones.
+      RulesAskedFor: Set<CardDefinitionId>
       /// Requests the engine will ask of the browser with its next reply.
       Outbox: Request list }
 
@@ -203,6 +210,8 @@ module Model =
           Ticking = false
           Privacy = None
           PrivacyFailed = false
+          Rules = None
+          RulesAskedFor = Set.empty
           Outbox = [] }
 
     /// The next correlation id the engine mints (the one place one is made).
