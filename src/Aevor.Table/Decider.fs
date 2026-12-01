@@ -121,10 +121,11 @@ module Decider =
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
         | AdvanceCharacter(entity, advancement) -> BuildDecisions.advance catalog state envelope.Issuer entity advancement
-        | ChangeController _ ->
-            Error
-                { Code = "AEVOR.NOT_IMPLEMENTED"
-                  Explanation = "That command is not implemented yet." }
+        | ChangeController(entity, seat) ->
+            CharacterDecisions.changeController state envelope.Issuer entity seat
+            |> Result.map (fun changed ->
+                let after = Evolve.speculate envelope.Issuer state changed
+                changed @ SeatPolicyDecisions.afterControllerChange catalog context after seat)
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith
