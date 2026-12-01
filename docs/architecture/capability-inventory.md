@@ -21,7 +21,7 @@ fails when a use disappears, so a removed integration cannot stay listed as adop
 
 | System | Pin | Serves | Entry point | Evidence | Status |
 |---|---|---|---|---|---|
-| conditor | 0.10.31 (native release) | bootstrap, clean-checkout verify | `conditor.json`, `.conditor/lock.json` | CI `Conditor verify` | verified |
+| conditor | 0.10.32 (native release) | bootstrap, clean-checkout verify | `conditor.json`, `.conditor/lock.json` | CI `Conditor verify` | verified |
 | praxis | 3.26.0 | work records, decisions, validation, requirement catalogue | `./praxis`, `requirements/av-catalog.json` | CI `Praxis validation`; manifest check; TraceabilityTests | verified |
 | ordo | 1.20.0 | room, seat, card, reaction transitions | `.echelon/state-model.json`, `src/Aevor.Table/Lifecycles.fs` | StateModelTests; `ordo verify --integrity-only` | verified |
 | limen | 0.9.1 | browser effects | `src/kernel/host.js` (BrowserKernel), `src/engine/Runtime.fs` | Playwright specs in CI `Build and test` | verified |
