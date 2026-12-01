@@ -8,12 +8,20 @@ open Aevor.Contracts
 /// sequence advanced, but nothing of the content.
 [<RequireQualifiedAccess>]
 module Projection =
+    /// A creature stored with its capabilities before they became the game
+    /// master's knowledge (`CreatureAdded`, DF-AEVOR-2026-0020) reaches anyone
+    /// else without them.
+    let private withheld (viewer: Viewer) (event: RoomEvent) =
+        match event with
+        | CreatureAdded(id, name, _) when not (Role.isGameMaster viewer.Roles) -> CreatureAdded(id, name, [])
+        | other -> other
+
     let project (viewer: Viewer) (envelope: EventEnvelope) : ProjectedEvent =
         let visible = Audience.admits viewer envelope.Audience
 
         { Sequence = envelope.Sequence
           CausedBy = envelope.CausedBy
-          Event = if visible then Some envelope.Event else None
+          Event = if visible then Some(withheld viewer envelope.Event) else None
           Audience = if visible then Some envelope.Audience else None
           Issuer = if visible then Some envelope.Issuer else None }
 

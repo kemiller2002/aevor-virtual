@@ -178,7 +178,7 @@ module Scripted =
 
     let private nameOf (s: Scripted) (entity: EntityId) =
         events s
-        |> List.tryPick (function | CharacterAdded(x, name, _) | CreatureAdded(x, name, _) when x = entity -> Some name | _ -> None)
+        |> List.tryPick (function | CharacterAdded(x, name, _) | CreatureAdded(x, name, _) | CreatureIntroduced(x, name) when x = entity -> Some name | _ -> None)
         |> Option.defaultValue "another participant"
 
     /// The controller of an entity: its owner, else the game masters.
@@ -202,7 +202,7 @@ module Scripted =
         match command with
         | SetTurnOrder(encounter, order) ->
             gmOnly s issuer (fun () ->
-                let entities = events s |> List.choose (function | CharacterAdded(x, _, _) | CreatureAdded(x, _, _) -> Some x | _ -> None)
+                let entities = events s |> List.choose (function | CharacterAdded(x, _, _) | CreatureAdded(x, _, _) | CreatureIntroduced(x, _) -> Some x | _ -> None)
                 let known = order |> List.forall (fun e -> List.contains e entities)
 
                 if order.IsEmpty || not known || (List.distinct order).Length <> order.Length then
@@ -236,7 +236,22 @@ module Scripted =
 
                 if String.IsNullOrWhiteSpace name then s, refusal s RejectionCode.invalidInput "A creature needs a name."
                 elif defs.Length <> ids.Length then s, refusal s RejectionCode.invalidInput "The package defines no such capability."
-                else emit s id issuer [ Table, CreatureAdded(EntityId $"creature-{sequenceOf s.Log + 1L}", name.Trim(), defs) ])
+                else
+                    let creature = EntityId $"creature-{sequenceOf s.Log + 1L}"
+                    emit s id issuer [ Table, CreatureIntroduced(creature, name.Trim()); GameMasters, CreatureCapabilitiesSet(creature, defs) ])
+        | RevealCapability(entity, capability) ->
+            gmOnly s issuer (fun () ->
+                let known = events s |> List.tryPick (function | CreatureCapabilitiesSet(x, defs) when x = entity -> defs |> List.tryFind (fun d -> d.Id = capability) | _ -> None)
+
+                match known with
+                | Some definition -> emit s id issuer [ Table, CapabilityRevealed(entity, definition) ]
+                | None -> s, refusal s RejectionCode.invalidInput "That creature does not have that capability.")
+        | DisbandGroup group ->
+            gmOnly s issuer (fun () ->
+                let live = events s |> List.fold (fun n -> function | GroupFormed(g, _, _, _) when g = group -> n + 1 | GroupDisbanded g when g = group -> n - 1 | _ -> n) 0
+
+                if live > 0 then emit s id issuer [ Table, GroupDisbanded group ]
+                else s, refusal s RejectionCode.invalidInput "That group does not exist.")
         | FormGroup(name, members, pooled) ->
             gmOnly s issuer (fun () ->
                 if String.IsNullOrWhiteSpace name then s, refusal s RejectionCode.invalidInput "A group needs a name."
@@ -256,6 +271,8 @@ module Scripted =
         | SetTurnOrder _
         | EndTurn _
         | AddCreature _
+        | RevealCapability _
+        | DisbandGroup _
         | FormGroup _
         | SetCondition _ -> dispatchEntities s id issuer envelope.Command
         | DrawCards(_, source, count) ->

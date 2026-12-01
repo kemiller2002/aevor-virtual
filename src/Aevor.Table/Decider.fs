@@ -141,9 +141,9 @@ module Decider =
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
-        | RevealCapability _
-        | DisbandGroup _
-        | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")
+        | RevealCapability(entity, capability) -> EntityDecisions.revealCapability state envelope.Issuer entity capability
+        | DisbandGroup group -> EntityDecisions.disbandGroup state envelope.Issuer group
+        | RemoveFromGroup(group, removed) -> EntityDecisions.removeFromGroup state envelope.Issuer group removed
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->

@@ -25,8 +25,9 @@ module RoomRules =
     /// the player decks, the cards in them and every card its own projection
     /// has already shown it (an encounter card once revealed), the draw rules
     /// on those decks, and the package's other rules. Creature capabilities
-    /// are left out: each reaches the table with its creature (CreatureAdded).
-    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) : RulesPackage =
+    /// are the game master's until revealed (DF-AEVOR-2026-0020): a seat reads
+    /// only those its projection has shown it (`CapabilityRevealed`).
+    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) (revealed: Set<string>) : RulesPackage =
         if gameMaster then
             package
         else
@@ -38,17 +39,23 @@ module RoomRules =
                 Decks = decks
                 Cards = package.Cards |> List.filter (fun c -> inDecks.Contains c.Id || seen.Contains c.Id)
                 DrawRules = package.DrawRules |> List.filter (fun r -> ids.Contains r.Source)
-                Capabilities = [] }
+                Capabilities = package.Capabilities |> List.filter (fun c -> revealed.Contains c.Id) }
 
-    /// The card definitions a seat's projected events name.
+    /// The card definitions a seat's projected events name: cards moved to it
+    /// or revealed, and possessions its character holds.
     let seenBy (events: ProjectedEvent list) =
         events
         |> List.choose (fun e ->
             match e.Event with
             | Some(CardMoved(copy, _, _))
             | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
+            | Some(PossessionChanged(_, item, true)) -> Some item
             | _ -> None)
         |> Set.ofList
+
+    /// The capabilities a seat's projected events revealed.
+    let revealedTo (events: ProjectedEvent list) =
+        events |> List.choose (fun e -> match e.Event with | Some(CapabilityRevealed(_, c)) -> Some c.Id | _ -> None) |> Set.ofList
 
     let read (host: SessionHost) (ctx: HttpContext) : Task =
         task {
@@ -63,18 +70,18 @@ module RoomRules =
                 | Some viewer, Some package ->
                     let gm = Role.isGameMaster viewer.Roles
 
-                    let! seen =
+                    let! seen, revealed =
                         if gm then
-                            Task.FromResult Set.empty
+                            Task.FromResult(Set.empty, Set.empty)
                         else
                             task {
                                 match! Endpoints.run (Reads.snapshot host.Pipeline.Checkpoints host.Pipeline.Store access) with
-                                | Ok snapshot -> return seenBy snapshot.View
-                                | Error _ -> return Set.empty
+                                | Ok snapshot -> return seenBy snapshot.View, revealedTo snapshot.View
+                                | Error _ -> return Set.empty, Set.empty
                             }
 
                     host.Monitor.Count "read rules"
-                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen; Complete = gm }: Wire.RoomRules)
+                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen revealed; Complete = gm }: Wire.RoomRules)
         }
 
     let map (host: SessionHost) (app: WebApplication) =

@@ -216,6 +216,7 @@
           <div class="aevor-actions" role="group" aria-label="Encounter and exchange controls">
             <template data-if="canStartEncounter"><button type="button" class="aevor-button aevor-button--primary" data-event="startEncounter" data-bind-aria-disabled="rollBlocked">Start the encounter</button></template>
             <template data-if="canRevealCard"><button type="button" class="aevor-button" data-event="revealEncounterCard" data-bind-aria-disabled="rollBlocked">Reveal its card</button></template>
+            <template data-if="canRevealAnother"><button type="button" class="aevor-button" data-event="revealEncounterCard" data-bind-aria-disabled="rollBlocked">Reveal another card</button></template>
             <template data-if="canAdvance"><button type="button" class="aevor-button" data-event="advanceExchange" data-bind-aria-disabled="rollBlocked">Advance the exchange</button></template>
             <template data-if="canEndEncounter"><button type="button" class="aevor-button" data-event="endEncounter" data-bind-aria-disabled="rollBlocked">End the encounter</button></template>
           </div>
@@ -255,9 +256,16 @@
           </ul>
           <ul class="aevor-list" aria-label="Groups">
             <template data-each="groups" data-key="key">
-              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p></li>
+              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p><button type="button" class="aevor-button" data-event="disbandGroup" data-bind-hidden="noControls" data-bind-aria-disabled="rollBlocked">End this group</button></li>
             </template>
           </ul>
+          <template data-if="canRevealCapability">
+            <ul class="aevor-list" aria-label="Capabilities not yet shown to the table">
+              <template data-each="unshownCapabilities" data-key="key">
+                <li><span data-text="label"></span> <button type="button" class="aevor-button" data-event="revealCapability" data-bind-aria-disabled="rollBlocked">Show the table</button></li>
+              </template>
+            </ul>
+          </template>
           <template data-if="canAddCreature">
             <form class="aevor-field" id="creature-form" data-event="addCreature" novalidate>
               <label for="creature-name">Creature name</label>
