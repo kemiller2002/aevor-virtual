@@ -148,6 +148,102 @@ module PackageValidation =
                       yield problem "settings.reactionPolicy.priority" UnsupportedOperation $"'{entry}' is not a reaction class."
           | None -> () ]
 
+    let private extras (package: RulesPackage) =
+        let resources = package.Resources |> List.map _.Id |> Set.ofList
+        let ruleIds = package.DrawRules |> List.map _.Id |> Set.ofList
+        let cardIds = package.Cards |> List.map (fun c -> let (CardDefinitionId id) = c.Id in id) |> Set.ofList
+
+        [ for rule in package.DrawRules do
+              let field = $"drawRules[{rule.Id}]"
+              yield! duplicates $"{field}.bonuses" (rule.Bonuses |> List.map _.Id)
+
+              // Equal priorities would leave the stacking order ambiguous (AV-117).
+              for (priority, group) in rule.Bonuses |> List.groupBy _.Priority do
+                  if group.Length > 1 then
+                      let names = group |> List.map _.Id |> String.concat ", "
+                      yield problem $"{field}.bonuses" InvalidRange $"Bonuses {names} share priority {priority}; give each a distinct priority."
+
+              for b in rule.Bonuses do
+                  if b.Extra < 1 then
+                      yield problem $"{field}.bonuses[{b.Id}]" InvalidRange "A bonus adds at least one card."
+
+                  match b.Condition with
+                  | ResourceAtLeast(r, _) when not (resources.Contains r) ->
+                      yield problem $"{field}.bonuses[{b.Id}]" MissingReference $"Resource '{r}' is not defined in this package."
+                  | _ -> ()
+
+              match rule.Cost with
+              | Some c when not (resources.Contains c.Resource) ->
+                  yield problem $"{field}.cost" MissingReference $"Resource '{c.Resource}' is not defined in this package."
+              | Some c when c.Amount < 1 -> yield problem $"{field}.cost" InvalidRange "A cost is at least 1."
+              | _ -> ()
+
+              match rule.Replacement with
+              | Some r when not (ruleIds.Contains r) -> yield problem $"{field}.replacement" MissingReference $"Rule '{r}' is not defined in this package."
+              | Some r when r = rule.Id -> yield problem $"{field}.replacement" InvalidRange "A rule cannot replace itself."
+              | Some _ ->
+                  // Follow the chain at most once around: a cycle never ends (AV-117).
+                  let next id = package.DrawRules |> List.tryFind (fun x -> x.Id = id) |> Option.bind _.Replacement
+
+                  let rec walk id seen =
+                      match next id with
+                      | None -> false
+                      | Some n when Set.contains n seen -> true
+                      | Some n -> walk n (Set.add n seen)
+
+                  if walk rule.Id (Set.singleton rule.Id) then
+                      yield problem $"{field}.replacement" InvalidRange "Replacement rules form a cycle."
+              | None -> ()
+
+          let granted =
+              (package.Occupations |> List.collect _.Abilities) @ (package.Advancements |> List.collect _.Grants) |> Set.ofList
+
+          yield! duplicates "occupations" (package.Occupations |> List.map _.Id)
+          yield! duplicates "advancements" (package.Advancements |> List.map _.Id)
+
+          for o in package.Occupations do
+              let field = $"occupations[{o.Id}]"
+
+              for (resource, amount) in o.Allocations do
+                  match package.Resources |> List.tryFind (fun r -> r.Id = resource) with
+                  | None -> yield problem field MissingReference $"Resource '{resource}' is not defined in this package."
+                  | Some d when amount < d.Minimum || amount > d.Maximum ->
+                      yield problem field InvalidRange $"{resource} {amount} is outside {d.Minimum}..{d.Maximum}."
+                  | Some _ -> ()
+
+              for need in o.Requires do
+                  if not (List.contains need o.Abilities) then
+                      yield problem field MissingReference $"It requires '{need}', which the occupation does not grant."
+
+              for clash in o.Conflicts do
+                  if List.contains clash o.Abilities then
+                      yield problem field InvalidRange $"It both grants and conflicts with '{clash}'."
+
+              match o.StartingDeck with
+              | Some d when not (package.Decks |> List.exists (fun x -> x.Id = d && (match x.Kind with PersonalDeck _ -> true | _ -> false))) ->
+                  yield problem field MissingReference $"Starting deck '{d}' is not a personal deck of this package."
+              | _ -> ()
+
+          for a in package.Advancements do
+              let field = $"advancements[{a.Id}]"
+
+              for need in a.Requires do
+                  if not (granted.Contains need) then
+                      yield problem field MissingReference $"It requires '{need}', which nothing grants."
+
+              for (resource, _) in a.ResourceChanges do
+                  if not (resources.Contains resource) then
+                      yield problem field MissingReference $"Resource '{resource}' is not defined in this package."
+
+          for a in package.Attributions do
+              if not (cardIds.Contains a.Subject) then
+                  yield problem "attributions" MissingReference $"'{a.Subject}' is not a card of this package."
+
+          for c in package.Cards do
+              if c.TextOnly && c.Art.IsSome then
+                  let (CardDefinitionId id) = c.Id
+                  yield problem $"cards[{id}]" InvalidRange "A text-only card has no art." ]
+
     /// Every problem found; an empty list means the package may be activated.
     let validate (package: RulesPackage) : PackageProblem list =
         [ yield! duplicates "cards" (package.Cards |> List.map (fun c -> let (CardDefinitionId id) = c.Id in id))
@@ -162,7 +258,8 @@ module PackageValidation =
           yield! dice package
           yield! decks package
           yield! drawRules package
-          yield! reactions package ]
+          yield! reactions package
+          yield! extras package ]
 
     /// As `validate`, and also checks that the declared base revision is one
     /// the installation knows (AV-014).

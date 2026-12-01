@@ -72,7 +72,13 @@ module PackageTools =
             else
                 []
 
-        match versionProblems @ PackageValidation.validateWith published package with
+        // Imported text and art may be published only with permission (AV-017).
+        let permissionProblems =
+            [ for a in package.Attributions do
+                  if a.Permission <> Permitted then
+                      yield { Field = "attributions"; Kind = InvalidRange; Detail = $"'{a.Subject}' from {a.Source} has no publication permission." } ]
+
+        match versionProblems @ permissionProblems @ PackageValidation.validateWith published package with
         | [] -> Ok package
         | problems -> Error problems
 
