@@ -2720,13 +2720,43 @@
     {
       "id": "WI-0205",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:21:11Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/ResearchDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/DebriefTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:27Z",
       "telemetryExecutionIds": [
         "EXE-20261201T132112290Z-be72e1aa"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "b31cd0ac66df35f1ed0a26c6",
+        "recordedAt": "2026-12-01T14:20:23Z",
+        "executionId": "EXE-20261201T132112290Z-be72e1aa",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-debrief-after-end",
+        "commit": "a8e26c21bb5601caa7d0574cafa7098e6260d212",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-debrief-after-end",
+        "remoteCommit": "a8e26c21bb5601caa7d0574cafa7098e6260d212",
+        "summary": "Decision 6 implemented and tested",
+        "nextAction": "Complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T14:20:27Z"
     },
     {
       "id": "WI-0206",
