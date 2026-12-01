@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Practice.fs" />
     <Compile Include="Consent.fs" />
+    <Compile Include="Review.fs" />
     <Compile Include="SessionSummary.fs" />
     <Compile Include="Counts.fs" />
     <Compile Include="Timing.fs" />

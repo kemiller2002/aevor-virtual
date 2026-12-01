@@ -65,3 +65,26 @@ let viewerOf events seat =
 /// Every listed seat agrees to all research recording (AV-068).
 let consenting (room: RoomId) (seats: SeatId list) (events: EventEnvelope list) =
     seats |> List.fold (fun ev seat -> step room ev seat (RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None })) events
+
+/// The designated reviewer's decision about the current version of a passage,
+/// recorded the way the host does (DF-AEVOR-2026-0019 item 3).
+let reviewAs (room: RoomId) (events: EventEnvelope list) (passage: Aevor.Research.Passage) (outcome: ReviewOutcome) =
+    step
+        room
+        events
+        TextReviewDecisions.reviewerIssuer
+        (ReviewText
+            { Text = passage.Ref
+              Version = passage.Version
+              Reviewer = "Test Reviewer"
+              Scope = Aevor.Research.Review.scopeFor passage.Ref
+              Outcome = outcome
+              At = at })
+
+/// Approves every passage the reviewer may read at its current version.
+let approveAll (room: RoomId) (events: EventEnvelope list) =
+    let consents = Aevor.Research.Consent.latest events
+
+    Aevor.Research.Review.passages events
+    |> Aevor.Research.Review.readable consents
+    |> List.fold (fun acc p -> reviewAs room acc p Approved) events
