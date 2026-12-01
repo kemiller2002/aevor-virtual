@@ -21,6 +21,19 @@ const launchStarterScenario = async (gm, assignments) => {
   await expect(scenario).toHaveCount(0);
 };
 
+/**
+ * The Resolve row of the character Ann controls (the scenario's first slot). The
+ * launch leaves it at its starting 3, so it has no row yet, and sets the second
+ * character's to 2 ("Down 1 from 3."); a spend is proved only by this row
+ * appearing with its value and its change together.
+ */
+const annsResolve = (page) => page.locator("#section-resources li").filter({ hasText: "First pregenerated character: Resolve" });
+const expectResolve = async (page, value, change) => {
+  const row = annsResolve(page);
+  await expect(row.locator(".aevor-resource__value")).toHaveText(value, { timeout: 15_000 });
+  await expect(row).toContainText(change);
+};
+
 test("a GM and two players change the scene and react to a roll through the real host", async ({ browser }) => {
   test.setTimeout(180_000);
   const gm = await person(browser);
@@ -132,14 +145,15 @@ test("a GM and two players change the scene and react to a roll through the real
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(2, { timeout: 15_000 });
   await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
   await expect(ann.page.getByRole("button", { name: "Spend 1 Resolve" })).toBeVisible({ timeout: 15_000 });
+  for (const who of [ann, bo]) await expect(annsResolve(who.page)).toHaveCount(0);
   await ann.page.getByRole("button", { name: "Spend 1 Resolve" }).click();
-  await expect(ann.page.locator("#section-resources")).toContainText("Down 1 from 3.", { timeout: 15_000 });
-  await expect(bo.page.locator("#section-resources")).toContainText("Down 1 from 3.", { timeout: 15_000 });
   await expect(gm.page.locator("#section-history")).toContainText("Ann spent 1 Resolve.", { timeout: 15_000 });
   await bo.page.getByRole("button", { name: "Pass" }).click();
   await gm.page.getByRole("button", { name: "Close the window" }).click();
   await gm.page.getByRole("button", { name: "Mark it resolved" }).click();
   await expect(bo.page.locator("#section-history li").filter({ hasText: "The reaction window was resolved." })).toHaveCount(2, { timeout: 15_000 });
+  // The spend is settled when the window is resolved: only it moves Ann's row from 3 to 2.
+  for (const who of [gm, ann, bo]) await expectResolve(who.page, "2", "Down 1 from 3.");
 
   for (const who of [gm, ann, bo]) {
     expect(who.problems.filter((p) => !p.includes("favicon"))).toEqual([]);
@@ -230,6 +244,7 @@ test("the GM closes a window with a ruling when intentions compete, and it can t
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(1, { timeout: 15_000 });
   await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
   await expect(ann.page.getByRole("button", { name: "Spend 1 Resolve" })).toBeVisible({ timeout: 15_000 });
+  await expect(annsResolve(ann.page)).toHaveCount(0);
   await ann.page.getByRole("button", { name: "Spend 1 Resolve" }).click();
   await bo.page.getByRole("button", { name: "Pass" }).click();
   const windows = gm.page.locator("#section-reactions");
@@ -244,7 +259,7 @@ test("the GM closes a window with a ruling when intentions compete, and it can t
   await expect(bo.page.locator("#section-reactions")).toContainText("Closed with the ruling: Ann's spend goes first.", { timeout: 15_000 });
   await windows.getByRole("button", { name: "Mark it resolved" }).click();
   await expect(ann.page.locator("#section-history")).toContainText("The reaction window was resolved.", { timeout: 15_000 });
-  await expect(ann.page.locator("#section-resources")).toContainText("Down 1 from 3.", { timeout: 15_000 });
+  await expectResolve(ann.page, "2", "Down 1 from 3.");
 
   for (const who of [gm, ann, bo]) {
     expect(who.problems.filter((p) => !p.includes("favicon"))).toEqual([]);

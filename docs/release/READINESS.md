@@ -105,7 +105,7 @@ Statuses:
 | AV-054 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-055 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-056 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
-| AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/table-extras.spec.js` |  |
+| AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-058 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-059 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
 | AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs` +4 |  |

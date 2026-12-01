@@ -61,3 +61,4 @@
 | WI-0141 | Client: show the participant privacy statement before joining and at the table (AV-064) | complete |  | medium |
 | WI-0142 | Client: turn order, advisory countdown, narrative prompt and out-of-turn refusals (AV-037) | complete |  | medium |
 | WI-0143 | Client: compact creature reference with only active capabilities, groups and pooled balances (AV-038) | complete |  | medium |
+| WI-0144 | Test: the Resolve spend assertions in server-table.spec.js prove the spend (AV-131, AV-132) | complete |  | medium |
