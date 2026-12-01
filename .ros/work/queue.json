@@ -1729,10 +1729,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T14:55:58Z",
-      "updatedAt": "2026-12-01T14:56:02Z",
+      "updatedAt": "2026-12-01T15:07:03Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

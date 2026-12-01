@@ -78,4 +78,4 @@
 | WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
 | WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
-| WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | ready |  | medium |
+| WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
