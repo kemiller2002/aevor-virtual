@@ -70,6 +70,26 @@ let ``turn, creature and group commands and events have a stable wire shape (AV-
     )
 
 [<Fact>]
+let ``creature introduction, capability reveal and group ending have a stable wire shape (DF-AEVOR-2026-0020)`` () =
+    let wolf, pack = EntityId "wolf", EntityId "pack"
+    let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }
+    Assert.Equal("""{"kind":"RevealCapability","fields":{"entity":"wolf","capability":"bite"}}""", Codec.encode (RevealCapability(wolf, "bite")))
+    Assert.Equal("""{"kind":"DisbandGroup","fields":{"group":"pack"}}""", Codec.encode (DisbandGroup pack))
+    Assert.Equal("""{"kind":"RemoveFromGroup","fields":{"group":"pack","removed":"wolf"}}""", Codec.encode (RemoveFromGroup(pack, wolf)))
+    Assert.Equal("""{"kind":"CreatureIntroduced","fields":{"Item1":"wolf","name":"Wolf"}}""", Codec.encode (CreatureIntroduced(wolf, "Wolf")))
+
+    for event in
+        [ CreatureIntroduced(wolf, "Wolf")
+          CreatureCapabilitiesSet(wolf, [ bite ])
+          CapabilityRevealed(wolf, bite)
+          GroupDisbanded pack
+          GroupMemberRemoved(pack, wolf) ] do
+        roundTrip event
+
+    for command in [ RevealCapability(wolf, "bite"); DisbandGroup pack; RemoveFromGroup(pack, wolf) ] do
+        roundTrip command
+
+[<Fact>]
 let ``a capability is active unless an active condition suppresses it; packages default to conversational order (AV-037, AV-038)`` () =
     let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }
     Assert.True(Capability.isActive Set.empty bite)
