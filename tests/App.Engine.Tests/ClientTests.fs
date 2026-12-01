@@ -15,7 +15,7 @@ let private routing =
     | Ok r -> r
     | Error e -> failwith $"%A{e}"
 
-let private page = { Origin = "https://example.org"; Path = "/app/"; Query = ""; Hash = "" }
+let private page = { Origin = "https://example.org"; Path = "/app/"; Query = "?practice"; Hash = "" }
 
 let private start hash =
     let model, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Hash = hash }, None))

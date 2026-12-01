@@ -57,6 +57,28 @@ type Rehearsal =
       Withheld: (CommandId * CommandOutcome) list
       Guest: SeatId option }
 
+/// What an in-flight Http request is for.
+type Purpose =
+    | PCreate
+    | PJoin
+    | PSend of CommandId
+    | PRead
+    | PAsk of CommandId
+    | PSnapshot
+
+/// The real session server (AV-154). Absent at a practice table, where the
+/// scripted table answers instead (AV-138).
+type RemoteState =
+    { Credential: string option
+      Invite: string option
+      InFlight: Map<string, Purpose>
+      /// The commands still awaiting an outcome, so one that never committed
+      /// can be sent again under the same id (AV-126).
+      Envelopes: Map<CommandId, RoomCommand>
+      Polling: bool
+      /// A seat key and offline record are being read for a cold start.
+      Resuming: bool }
+
 type Model =
     { Page: PageAddress
       Routing: Routing
@@ -78,7 +100,12 @@ type Model =
       Announcement: string
       LinkNote: string
       LinkText: string
-      Problem: string }
+      Problem: string
+      /// A practice table: scripted in this browser, no server (AV-138).
+      Practice: bool
+      Remote: RemoteState
+      /// Requests the engine will ask of the browser with its next reply.
+      Outbox: Request list }
 
 [<RequireQualifiedAccess>]
 module Model =
@@ -121,7 +148,10 @@ module Model =
           Announcement = ""
           LinkNote = ""
           LinkText = ""
-          Problem = "" }
+          Problem = ""
+          Practice = page.Query.Contains "practice"
+          Remote = { Credential = None; Invite = None; InFlight = Map.empty; Envelopes = Map.empty; Polling = false; Resuming = false }
+          Outbox = [] }
 
     /// The next correlation id the engine mints (the one place one is made).
     let mint (prefix: string) (model: Model) =
