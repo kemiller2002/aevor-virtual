@@ -45,6 +45,7 @@ test_browser() {
 test_parity() {
   [ -n "${AEVOR_TEST_DATABASE:-}" ] || die "the parity spec needs AEVOR_TEST_DATABASE (a PostgreSQL role that can create databases). It creates and drops its own."
   have psql || die "psql is required by the parity spec (postgresql-client-16)."
+  have strata || die "strata is required by the parity spec (./dev db apply runs it; see .github/actions/install-strata)."
   say "mock-versus-PostgreSQL parity"
   AEVOR_PARITY=1 npx playwright test --project=parity "$@"
 }

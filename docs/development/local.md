@@ -49,9 +49,10 @@ Options: `--port N`, `--store memory|postgres`, `--no-build`.
 
 ### `./dev db`
 
-`tools/dev/db.sh` (work item WI-0211) owns `plan`, `apply` and `verify`. Until it is merged,
-`./dev db ...` prints "not yet available" and exits 1. Until then the schema can be applied with
-`deploy/migrate.sh` (see `deploy/`), which `./dev test parity` uses.
+`tools/dev/db.sh` (work item WI-0211, DF-AEVOR-2026-0022) owns `status`, `create`, `plan`, `apply` and
+`verify`; `./dev db ...` hands over to it unchanged. If that file is ever absent, `./dev db` prints
+"not yet available" and exits 1. `./dev test parity` applies its disposable schema with
+`./dev db apply --approve <plan id>`, so it needs Strata (`strata`, pinned by `.echelon/strata.json`).
 
 ## Mock table
 
@@ -111,8 +112,8 @@ and `parity.spec.js`.
 ### Parity
 
 `./dev test parity` (CI: the PostgreSQL job) runs deal, play a card, start the encounter on the mock
-and on the ordinary host over a disposable database `aevor_dev_parity_<random>` that it creates with
-`deploy/migrate.sh` and drops, then compares per seat the visible event lines, hand sizes, encounter
+and on the ordinary host over a disposable database `aevor_e2e_parity_<random>` that it creates, migrates with
+`./dev db apply` and drops, then compares per seat the visible event lines, hand sizes, encounter
 card and the delivered event kinds. Card numbers and the order seats are dealt in come from random
 shuffles and seat ids and are normalised away. It needs `AEVOR_TEST_DATABASE` (a role that may
 `CREATE DATABASE`) and `psql`.

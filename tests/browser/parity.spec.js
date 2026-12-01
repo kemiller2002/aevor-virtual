@@ -15,7 +15,7 @@ import { capture, mockOrigin, mockSeat } from "./mock-support.js";
 const connection = Object.fromEntries(
   (process.env.AEVOR_TEST_DATABASE ?? "").split(";").filter(Boolean).map((part) => [part.slice(0, part.indexOf("=")).trim(), part.slice(part.indexOf("=") + 1).trim()])
 );
-const database = `aevor_dev_parity_${Math.random().toString(16).slice(2, 10)}`;
+const database = `aevor_e2e_parity_${Math.random().toString(16).slice(2, 10)}`;
 const pg = (name) => ({
   ...process.env,
   PGHOST: connection.Host ?? "localhost",
@@ -40,8 +40,12 @@ test.beforeAll(async () => {
   test.setTimeout(240_000);
   expect(connection.Host, "AEVOR_TEST_DATABASE names the PostgreSQL server").toBeTruthy();
   psql(connection.Database ?? "postgres", `CREATE DATABASE ${database}`);
-  // The schema, by the repository's own deploy script (./dev db is not merged yet).
-  execFileSync("deploy/migrate.sh", [], { env: pg(database), stdio: "pipe" });
+  // The schema the supported way: `./dev db apply`, which is deploy/migrate.sh and Strata. A fresh database
+  // needs its plan approved, so the plan id is read first (as deploy/e2e.sh and the upgrade rehearsal do).
+  // The name matches the disposable pattern tools/dev/db.sh accepts (aevor_e2e_*).
+  const env = { ...pg(database), AEVOR_DEV_DB: database };
+  const plan = execFileSync("bash", ["-c", 'source deploy/lib.sh; strata_plan_id'], { env, stdio: "pipe" }).toString().trim();
+  execFileSync("./dev", ["db", "apply", "--approve", plan], { env, stdio: "pipe" });
   const port = await freePort();
   base = `http://127.0.0.1:${port}`;
   const url = `Host=${connection.Host ?? "localhost"};Port=${connection.Port ?? "5432"};Username=${connection.Username};Password=${connection.Password ?? ""};Database=${database}`;

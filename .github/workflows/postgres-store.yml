@@ -136,6 +136,8 @@ jobs:
       - name: Install chromium's OS dependencies (cached, bounded retries)
         timeout-minutes: 16
         run: tools/ci/install-browser-deps.sh chromium
+      # `./dev db apply` runs Strata, as deployment does.
+      - uses: ./.github/actions/install-strata
       - name: Mock-versus-PostgreSQL parity
         run: npx playwright test --project=parity
       - name: Upload browser traces on failure
