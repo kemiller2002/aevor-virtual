@@ -1,6 +1,7 @@
 -- The privileged purge path (AV-065, DF-AEVOR-2026-0012): removes every row
 -- of one room and records a tombstone outside it, in one transaction. Only a
--- session whose login role is a member of aevor_purger may run it; the
+-- session whose login role inherits aevor_purger (pg_has_role USAGE: a creator's
+-- non-inherited admin membership does not count) may run it; the
 -- application role is not. A room whose history a fork still shares is
 -- refused until its forks are purged.
 CREATE FUNCTION aevor.purge_room(p_room text, p_requested_by text) RETURNS jsonb
@@ -12,7 +13,7 @@ DECLARE
     removed jsonb;
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aevor_purger')
-       OR NOT pg_has_role(session_user, 'aevor_purger', 'MEMBER') THEN
+       OR NOT pg_has_role(session_user, 'aevor_purger', 'USAGE') THEN
         RAISE EXCEPTION 'purging a room requires the aevor_purger role' USING ERRCODE = '42501';
     END IF;
     removed := aevor.room_scope(p_room);
