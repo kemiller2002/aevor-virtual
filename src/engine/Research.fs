@@ -17,7 +17,7 @@ module Research =
 
     let handles =
         set
-            [ "consentScope"; "recordConsent"; "withdrawConsent"; "flagKind"; "flagNote"; "explainFlag"
+            [ "consentScope"; "consentExperience"; "recordConsent"; "withdrawConsent"; "flagKind"; "flagNote"; "explainFlag"
               "passageKind"; "passageRef"; "passageText"; "interpretation"; "flagUncertainty"
               "packet"; "declareBlind"; "assistance"; "recordAssistance"
               "decisionSubject"; "decisionSeconds"; "observeDecision"; "observeUnseen" ]
@@ -45,6 +45,19 @@ module Research =
     let private kindLabel k = kinds |> List.pick (fun (x, _, l) -> if x = k then Some l else None)
 
     let private passageKinds = [ RulePassage, "rule", "A rule"; CardPassage, "card", "A card"; ScenarioPassage, "scenario", "A scenario" ]
+
+    /// How familiar the participant says they are; entirely optional (AV-068, AV-072).
+    let experiences =
+        [ Some Newcomer, "newcomer", "Newcomer: I am new to the game"
+          Some Familiar, "familiar", "Familiar: I have played a few times"
+          Some Veteran, "veteran", "Veteran: I know it well"
+          None, "none", "I would rather not say" ]
+
+    let private recordedExperience (model: Model) = model.Facts.Research.Consent |> Option.bind _.Experience
+
+    /// The choice shown: the one being made, else the one on record, which a
+    /// new consent keeps unless the participant changes it.
+    let private chosenExperience (model: Model) = model.Draft.Research.Experience |> Option.defaultValue (recordedExperience model)
 
     /// The scopes shown ticked: the ones being chosen, else those on record.
     let private ticked (model: Model) =
@@ -85,10 +98,14 @@ module Research =
             let scope = scopes |> List.pick (fun (s, key, _) -> if key = k then Some s else None)
             let next = if defaultArg isChecked false then (if List.contains scope now then now else now @ [ scope ]) else now |> List.filter ((<>) scope)
             draft model (fun d -> { d with Scopes = Some next })
+        | "consentExperience", Some k ->
+            match experiences |> List.tryFind (fun (_, key, _) -> key = k) with
+            | Some(chosen, _, _) -> draft model (fun d -> { d with Experience = Some chosen })
+            | None -> model, []
         | "recordConsent", _ ->
-            send model "scopes" "record my choices" (RecordConsent { Scopes = ticked model; Experience = model.Facts.Research.Consent |> Option.bind _.Experience })
+            send model "scopes" "record my choices" (RecordConsent { Scopes = ticked model; Experience = chosenExperience model })
         | "withdrawConsent", _ ->
-            send model "scopes" "withdraw my consent" (RecordConsent { Scopes = []; Experience = model.Facts.Research.Consent |> Option.bind _.Experience })
+            send model "scopes" "withdraw my consent" (RecordConsent { Scopes = []; Experience = recordedExperience model })
         | "flagKind", Some k ->
             match kinds |> List.tryFind (fun (_, key, _) -> key = k) with
             | Some(kind, _, label) -> send model "" $"flag: {label}" (FlagFriction kind)
@@ -184,6 +201,8 @@ module Research =
           text "consentSummary" (consentSummary model)
           "consentScopes",
           Items [ for s, key, label in scopes -> [ "key", Text key; "label", Text label; "checked", Flag(List.contains s ticks) ] ]
+          "experienceChoices",
+          Items [ for e, key, label in experiences -> [ "key", Text key; "label", Text label; "checked", Flag(e = chosenExperience model) ] ]
           "flagKinds", Items [ for _, key, label in kinds -> [ "key", Text key; "label", Text label; "blocked", Flag blocked ] ]
           flag "hasMyFlags" (not facts.Flags.IsEmpty)
           "myFlags",

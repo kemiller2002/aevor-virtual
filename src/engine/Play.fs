@@ -87,7 +87,7 @@ module Play =
         | Some(Confirmed _, group) ->
             let cleared =
                 match group with
-                | "scopes" -> { r with Scopes = None }
+                | "scopes" -> { r with Scopes = None; Experience = None }
                 | "note" -> { r with Note = "" }
                 | "passage" -> { r with PassageRef = ""; PassageText = ""; Interpretation = "" }
                 | "packet" -> { r with Packet = "" }

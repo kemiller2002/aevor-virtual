@@ -117,3 +117,62 @@ let ``a note needs words, and the game master's seconds need to be seconds`` () 
     let model, requests = click model "observeDecision"
     Assert.Empty(https requests)
     Assert.Contains("whole seconds", text model "researchStandingText")
+
+// -- Experience (AV-068, AV-072): optional, kept when a consent is renewed ----
+
+let private withConsent (model: Model) (consent: ResearchConsent) =
+    { model with Facts = { model.Facts with Research = { model.Facts.Research with Consent = Some consent } } }
+
+let private experienceChoices (model: Model) =
+    match value model "experienceChoices" with
+    | View.Items rows ->
+        rows |> List.map (fun r -> (match r |> List.find (fun (k, _) -> k = "key") |> snd with View.Text t -> t | _ -> ""), (match r |> List.find (fun (k, _) -> k = "checked") |> snd with View.Flag f -> f | _ -> false))
+    | _ -> failwith "experienceChoices"
+
+let private sentExperience requests =
+    let _, _, _, body = https requests |> List.exactlyOne
+    body.Value
+
+[<Fact>]
+let ``the experience question is optional: no choice is made until the participant makes one`` () =
+    let model = seated ()
+    Assert.Equal<(string * bool) list>([ "newcomer", false; "familiar", false; "veteran", false; "none", true ], experienceChoices model)
+    let _, requests = click model "recordConsent"
+    let body = sentExperience requests
+    Assert.DoesNotContain("Newcomer", body)
+    Assert.DoesNotContain("Familiar", body)
+    Assert.DoesNotContain("Veteran", body)
+
+[<Theory>]
+[<InlineData("newcomer", "Newcomer")>]
+[<InlineData("familiar", "Familiar")>]
+[<InlineData("veteran", "Veteran")>]
+let ``a chosen experience travels with the consent`` (key: string, name: string) =
+    let model, _ = event (seated ()) "consentExperience" (Some key) None None
+    Assert.True(experienceChoices model |> List.contains (key, true))
+    let _, requests = click model "recordConsent"
+    Assert.Contains(name, sentExperience requests)
+
+[<Fact>]
+let ``renewing consent keeps the recorded experience unless it is changed`` () =
+    let model = withConsent (seated ()) { Scopes = [ ShareFlags ]; Experience = Some Familiar }
+    Assert.True(experienceChoices model |> List.contains ("familiar", true))
+    let model, _ = event model "consentScope" (Some "timing") None (Some true)
+    let _, requests = click model "recordConsent"
+    Assert.Contains("Familiar", sentExperience requests)
+    // Withdrawing consent does not erase what the seat said about itself either.
+    let _, requests = click model "withdrawConsent"
+    Assert.Contains("Familiar", sentExperience requests)
+    // Changing it replaces it; choosing not to say clears it.
+    let changed, _ = event model "consentExperience" (Some "veteran") None None
+    let _, requests = click changed "recordConsent"
+    Assert.Contains("Veteran", sentExperience requests)
+    Assert.DoesNotContain("Familiar", sentExperience requests)
+    let cleared, _ = event model "consentExperience" (Some "none") None None
+    let _, requests = click cleared "recordConsent"
+    Assert.DoesNotContain("Familiar", sentExperience requests)
+
+[<Fact>]
+let ``a practice table and an unseated viewer have no experience question to answer`` () =
+    let practice, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Query = "?practice"; Hash = "#/create" }, None))
+    Assert.False(flag practice "showResearch")

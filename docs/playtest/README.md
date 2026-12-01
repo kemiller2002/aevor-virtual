@@ -26,6 +26,6 @@ Gaps recorded: the simulation and its input catalogue do not exist in any Echelo
 
 Rules: a flag or debrief reaches only its author's seat and game masters; the summary is built from events the viewer's audience admits and only a game master may ask; a room whose id starts `practice-` is never counted and has no summary.
 
-The Research section of the table (`#section-research`, game master records in `#section-research-gm`) is the client for consent, flags, uncertainty, blind mode, assistance and observed decisions (WI-0162); a practice room has none. Proof: `tests/browser/server-research.spec.js`, `tests/browser/research.spec.js`, `tests/App.Engine.Tests/ResearchTests.fs`.
+The Research section of the table (`#section-research`, game master records in `#section-research-gm`) is the client for consent, flags, uncertainty, blind mode, assistance and observed decisions (WI-0162); a practice room has none. The consent screen also carries the optional experience choice (Newcomer, Familiar, Veteran or not said) that AV-072 compares by (WI-0170). Proof: `tests/browser/server-research.spec.js`, `tests/browser/server-experience.spec.js`, `tests/browser/research.spec.js`, `tests/App.Engine.Tests/ResearchTests.fs`.
 
 The summary has an HTTP read (`GET /api/rooms/{room}/summary`); its screen is Package C.
