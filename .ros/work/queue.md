@@ -49,4 +49,4 @@
 | WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
 | WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
 | WI-0131 | Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded | complete |  | medium |
-| WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | ready |  | medium |
+| WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | complete |  | medium |
