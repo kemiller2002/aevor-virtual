@@ -21,7 +21,7 @@ module Research =
               "passageKind"; "passageRef"; "passageText"; "interpretation"; "flagUncertainty"
               "packet"; "declareBlind"; "assistance"; "recordAssistance"
               "decisionSubject"; "decisionSeconds"; "observeDecision"; "observeUnseen"
-              "debrief"; "submitDebrief" ]
+              "debrief"; "submitDebrief"; "revision"; "submitRevision" ]
 
     /// The words the host refuses with (`AEVOR.RESEARCH.SESSION_NOT_ENDED`,
     /// `AEVOR.RESEARCH.DEBRIEF_ALREADY_SUBMITTED`), so a page that checks first
@@ -97,6 +97,38 @@ module Research =
         | true, n when n >= 0 && n <= 3600 -> Some n
         | _ -> None
 
+    /// What a passage is called to its author.
+    let private passageLabel (text: TextRef) =
+        match text with
+        | DebriefText _ -> "Your debrief"
+        | FlagExplanationText _ -> "Your note on a flag"
+        | ObservationText _ -> "Your observation"
+
+    /// The words of one of this seat's own passages, as the table last recorded them.
+    let private wordsOf (model: Model) (text: TextRef) =
+        match text with
+        | DebriefText _ -> model.Facts.Research.Debrief
+        | FlagExplanationText id -> model.Facts.Research.Flags |> List.tryPick (fun f -> if f.Id = id then f.Note else None)
+        | ObservationText _ -> None
+
+    /// The passage the reviewer asked this seat to revise, with its current words.
+    let private revisionAsked (model: Model) : (TextRef * string) option =
+        model.Facts.Research.Reviews
+        |> Map.toList
+        |> List.tryPick (fun (text, outcome) -> if outcome = RevisionRequested then wordsOf model text |> Option.map (fun w -> text, w) else None)
+
+    let private reviewKey (text: TextRef) =
+        match text with
+        | DebriefText _ -> "debrief"
+        | FlagExplanationText(FlagId id) -> $"flag-{id}"
+        | ObservationText(EventId id) -> $"observation-{id}"
+
+    let private reviewState (outcome: ReviewOutcome) =
+        match outcome with
+        | Approved -> "The reviewer approved this version for the research export."
+        | Omitted -> "The reviewer left this out of the research export."
+        | RevisionRequested -> "The reviewer asks you for a revised version. Nothing was changed or removed for you."
+
     let update (model: Model) (name: string) (key: string option) (value: string) (isChecked: bool option) : Model * Request list =
         let r = model.Draft.Research
         let trimmed (s: string) = s.Trim()
@@ -158,6 +190,12 @@ module Research =
             elif model.Facts.Research.Debrief.IsSome then told model debriefAlreadySubmittedText
             elif trimmed r.Debrief = "" then nothingTyped model "your debrief"
             else send model "debrief" "send my debrief" (SubmitDebrief(trimmed r.Debrief))
+        | "revision", _ -> draft model (fun d -> { d with Revision = value })
+        | "submitRevision", _ ->
+            match revisionAsked model with
+            | None -> model, []
+            | Some _ when trimmed r.Revision = "" -> nothingTyped model "your revised words"
+            | Some(text, _) -> send model "revision" "send my revised words" (ReviseText(text, trimmed r.Revision))
         | "decisionSubject", _ -> draft model (fun d -> { d with DecisionSubject = value })
         | "decisionSeconds", _ -> draft model (fun d -> { d with DecisionSeconds = value })
         | ("observeDecision" | "observeUnseen"), _ ->
@@ -259,6 +297,14 @@ module Research =
           text "debriefHint" (debriefHint model)
           flag "hasMyDebrief" facts.Debrief.IsSome
           text "myDebrief" (facts.Debrief |> Option.map (fun d -> $"Your debrief, as recorded: {d}") |> Option.defaultValue "")
+          flag "hasReviews" (not facts.Reviews.IsEmpty)
+          "myReviews",
+          Items
+              [ for KeyValue(text, outcome) in facts.Reviews ->
+                    [ "key", Text(reviewKey text); "label", Text(passageLabel text); "state", Text(reviewState outcome) ] ]
+          flag "canRevise" (on && (revisionAsked model).IsSome)
+          text "revisionFor" (revisionAsked model |> Option.map (fun (_, w) -> $"Your words, as the reviewer read them: {w}") |> Option.defaultValue "")
+          text "revisionValue" r.Revision
           flag "hasResearchStanding" standing.IsSome
           text "researchStandingState" (standing |> Option.map fst |> Option.defaultValue "idle")
           text "researchStandingText" (standing |> Option.map snd |> Option.defaultValue "") ]

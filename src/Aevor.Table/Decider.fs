@@ -145,9 +145,8 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
-        // Text review: the review feature PR decides these (DF-AEVOR-2026-0019 item 3).
-        | ReviseText _
-        | ReviewText _ -> Error(Refusal.illegal "That text review command" "the host does not decide it yet")
+        | ReviseText(text, revised) -> TextReviewDecisions.revise state envelope.Issuer text revised
+        | ReviewText decision -> TextReviewDecisions.review state envelope.Issuer decision
         | RecordConsent consent -> ResearchDecisions.consent state envelope.Issuer consent
         | FlagUncertainty(passage, interpretation) -> ResearchDecisions.uncertainty context state envelope.Issuer passage interpretation
         | DeclareBlindPlaytest packet -> ResearchDecisions.declareBlind state envelope.Issuer packet
@@ -201,6 +200,7 @@ module Decider =
         | FlagFriction _
         | ExplainFlag _
         | SubmitDebrief _
+        | ReviseText _
         | RecordConsent _ -> false
         | RemoveSeat seat when seat = envelope.Issuer -> false
         | _ -> observerOnly
