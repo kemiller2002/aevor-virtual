@@ -269,10 +269,10 @@
         "implementation-package"
       ],
       "priority": "medium",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:04.931Z",
-      "updatedAt": "2026-11-30T22:51:04.931Z",
+      "updatedAt": "2026-12-01T07:48:18Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1388,6 +1388,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T07:25:31Z",
       "updatedAt": "2026-12-01T07:36:10Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0160",
+      "title": "x",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:00:00Z",
+      "updatedAt": "2026-12-01T00:00:00Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

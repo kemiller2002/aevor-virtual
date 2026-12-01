@@ -211,6 +211,12 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | EventCorrected _
+        | ConsentRecorded _
+        | FlagLinked _
+        | UncertaintyFlagged _
+        | BlindPlaytestDeclared _
+        | AuthorAssisted _
+        | DecisionObserved _
         | TurnEnded _ -> state
         | TurnOrderSet _
         | TurnStarted _

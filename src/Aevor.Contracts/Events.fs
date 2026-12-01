@@ -96,6 +96,22 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// A seat's research consent as of now; the latest one per seat counts
+    /// (AV-068). Visible to the seat and game masters.
+    | ConsentRecorded of SeatId * ResearchConsent
+    /// The sequence the flagging participant had applied when raising `FlagId`:
+    /// the table action the flag is linked to (AV-151). Seat and game masters.
+    | FlagLinked of FlagId * basedOn: Sequence
+    /// A game master's uncertainty about a passage and the ruling that records
+    /// the interpretation used (AV-141). Game masters only.
+    | UncertaintyFlagged of FlagId * seat: SeatId * Passage * RulingId * FlagPlace
+    /// The room is a blind playtest of the packet version (AV-140). Game masters.
+    | BlindPlaytestDeclared of packet: string
+    /// Author assistance during a blind playtest (AV-140). Game masters.
+    | AuthorAssisted of SeatId * note: string
+    /// An observed decision duration; `None` means not observed (AV-071).
+    /// Game masters.
+    | DecisionObserved of SeatId * subject: string * seconds: int option
     /// The display name the creating game master chose, recorded right after
     /// `RoomCreated` when `CreateRoom` carries one (AV-001, WI-0061). Without
     /// it the creator's seat keeps the default label "Game master". Table

@@ -77,3 +77,32 @@ let ``a capability is active unless an active condition suppresses it; packages 
     Assert.False(Capability.isActive (set [ "muzzled" ]) bite)
     Assert.Equal(TurnPolicy.conversational, Aevor.Rules.Presets.starter.Settings.Turns)
     Assert.Equal(Conversational, TurnPolicy.conversational.Order)
+
+[<Fact>]
+let ``experiment commands and events survive the codec (AV-068, AV-071, AV-140, AV-141, AV-151)`` () =
+    let rev = { Package = PackageId "starter"; Revision = 2 }
+    let passage = { Kind = RulePassage; Reference = "rules/3.2"; Revision = rev; Text = "A reaction may be played once." }
+    let consent = { Scopes = [ ShareFlags; ShareTiming ]; Experience = Some Newcomer }
+
+    for command in
+        [ RecordConsent consent
+          RecordConsent { Scopes = []; Experience = None }
+          FlagUncertainty(passage, "Once per roll.")
+          DeclareBlindPlaytest "packet-1.0"
+          RecordAuthorAssistance "Explained the Resolve rule."
+          ObserveDecision("choose card", Some 40)
+          ObserveDecision("choose card", None)
+          FlagFriction RuleLookup
+          FlagFriction AutomatedOperation
+          FlagFriction CumbersomeOnPaper ] do
+        roundTrip command
+
+    for event in
+        [ ConsentRecorded(ada, consent)
+          FlagLinked(FlagId "f1", Sequence 7L)
+          UncertaintyFlagged(FlagId "f2", gm, passage, RulingId "r1", { Encounter = None; Exchange = None })
+          BlindPlaytestDeclared "packet-1.0"
+          AuthorAssisted(gm, "Explained the Resolve rule.")
+          DecisionObserved(ada, "choose card", Some 40)
+          DecisionObserved(ada, "choose card", None) ] do
+        roundTrip event
