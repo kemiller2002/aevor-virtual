@@ -95,3 +95,16 @@ let ``a turn timer, a narrative prompt and capability ids are checked (AV-037, A
     Assert.True(fields.Contains "settings.turns.narrativePrompt")
     Assert.True(fields |> Set.exists (fun f -> f.StartsWith "capabilities"))
     Assert.Empty(PackageValidation.validate { sample with Settings = { sample.Settings with Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "Go" } } })
+
+[<Fact>]
+let ``degrees need unique ids, labels, sane ranges and no overlap (AV-024)`` () =
+    let degree id atLeast atMost = { Id = id; Label = id; Summary = ""; AtLeast = atLeast; AtMost = atMost }
+    let problems degrees = PackageValidation.validate { sample with Degrees = degrees } |> List.map _.Field
+
+    Assert.Empty(problems [ degree "low" None (Some 6); degree "mid" (Some 7) (Some 9); degree "high" (Some 10) None ])
+    Assert.Contains("degrees", problems [ degree "a" None (Some 6); degree "a" (Some 7) None ])
+    Assert.Contains("degrees[a]", problems [ degree "a" (Some 9) (Some 3) ])
+    Assert.Contains("degrees[a]", problems [ { degree "a" None (Some 3) with Label = " " } ])
+    Assert.Contains("degrees", problems [ degree "a" None (Some 7); degree "b" (Some 7) None ])
+    Assert.Contains("degrees", problems [ degree "a" None None; degree "b" None None ])
+    Assert.Empty(PackageValidation.validate Presets.starterR2)

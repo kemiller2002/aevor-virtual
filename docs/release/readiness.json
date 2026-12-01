@@ -72,8 +72,7 @@
       "note": "Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075."
     },
     "AV-024": {
-      "note": "Degrees of success are free text (WI-0063).",
-      "status": "partial"
+      "note": "The package defines named degrees of success as data (DegreeDefinition: id, label, summary, inclusive total thresholds); validation rejects duplicate, empty-label, inverted or overlapping degrees; a roll stores the degree its total reaches, copied from the pinned package, and reaches the table with the roll's own audience (DegreeTests, DegreeViewTests, PackageValidationTests, CodecTests). Starter revision 2 ships provisional degrees; revision 1 is unchanged. The roll list shows the degree label (CreatureTests). Costs, injuries and unresolved choices are the existing ChoiceRaised/ResolveChoice and ruling paths (WI-0063)."
     },
     "AV-042": {
       "status": "partial",

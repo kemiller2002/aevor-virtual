@@ -67,3 +67,18 @@ let ``AV-038 a creature with no name is declined in words, and nothing is sent``
     let after = click gm "addCreature"
     Assert.Equal(Declined "Name the creature before adding it.", after.Standing)
     Assert.Empty after.Facts.Creatures
+
+[<Fact>]
+let ``AV-024 a roll row shows the package's degree label only when the roll has one`` () =
+    let result degree : DiceResult =
+        { Roll = RollId "r1"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+          Faces = [ { Sides = 6; Face = 4 }; { Sides = 6; Face = 5 } ]; Modifier = 0; Total = 9; Interpretation = None
+          Degree = degree; Source = ServerSampled; Replaces = None }
+    let row degree =
+        let m = Model.initial (match Routes.define () with Ok r -> r | Error e -> failwithf "%A" e) page
+        let facts = Facts.ofEvents (SeatId "gm") [ line 1L (DiceRolled(result degree)) ]
+        rows { m with Facts = facts } "rolls" |> List.exactlyOne
+    let flag (r: (string * View.Scalar) list) name = List.find (fst >> (=) name) r |> snd
+    Assert.Equal(View.Flag true, flag (row (Some { Id = "partial"; Label = "Success at a cost" })) "hasDegree")
+    Assert.Equal("Degree: Success at a cost", field (row (Some { Id = "partial"; Label = "Success at a cost" })) "degree")
+    Assert.Equal(View.Flag false, flag (row None) "hasDegree")

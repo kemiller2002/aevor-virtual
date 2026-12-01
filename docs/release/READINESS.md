@@ -18,7 +18,7 @@ Statuses:
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
 | pilot | 114 | 3 | 2 | 0 | 0 | 119 |
-| experiments | 34 | 4 | 0 | 0 | 3 | 41 |
+| experiments | 35 | 3 | 0 | 0 | 3 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
 **Pilot release:** 5 of 119 pilot requirements are not yet `tested`; they are listed first below.
@@ -67,10 +67,10 @@ Statuses:
 | AV-018 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
 | AV-019 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` |  |
 | AV-020 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
-| AV-021 | P | A EQ-086 WI-0004 | tested | `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
+| AV-021 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/DegreeViewTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `Aevor.Table.Tests/DegreeTests.fs` +1 |  |
 | AV-022 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
 | AV-023 | E | A EQ-085 WI-0003 | tested | `Aevor.Rules.Tests/DiceOperationTests.fs` |  |
-| AV-024 | E | A EQ-085 WI-0003 | partial | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ExperimentTests.fs` | Degrees of success are free text (WI-0063). |
+| AV-024 | E | A EQ-085 WI-0003 | tested | `Aevor.Persistence.Tests/DegreeViewTests.fs`, `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PackageValidationTests.fs`, `Aevor.Session.Tests/CodecTests.fs` +3 | The package defines named degrees of success as data (DegreeDefinition: id, label, summary, inclusive total thresholds); validation rejects duplicate, empty-label, inverted or overlapping degrees; a roll stores the degree its total reaches, copied from the pinned package, and reaches the table with the roll's own audience (DegreeTests, DegreeViewTests, PackageValidationTests, CodecTests). Starter revision 2 ships provisional degrees; revision 1 is unchanged. The roll list shows the degree label (CreatureTests). Costs, injuries and unresolved choices are the existing ChoiceRaised/ResolveChoice and ruling paths (WI-0063). |
 | AV-025 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-026 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-027 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
