@@ -157,8 +157,8 @@ module Export =
             let included = Consent.seatsFor consents ShareInExport
             let state = Decider.fold events
             let pid = pseudonym salt room
-            let counts = Counts.buildFor Counts.defaults included events
-            let coverage = Counts.coverage included events
+            let counts = Counts.buildEligible Counts.defaults included (fun seat at -> eligible ShareInExport seat at) events
+            let coverage = Counts.coverageEligible (fun seat at -> eligible ShareInExport seat at) events
 
             let tableSize =
                 state.Seats |> Map.values |> Seq.filter (fun s -> s.State <> Removed && s.Roles.Contains Player) |> Seq.length

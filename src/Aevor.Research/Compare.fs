@@ -51,19 +51,21 @@ module Compare =
         | ByExperience -> "experience"
         | ByGroupSize -> "group size"
 
-    let recordFor (family: Map<SeatId, ResearchConsent> option) (salt: string) (events: EventEnvelope list) : SessionRecord option =
+    let recordFor (family: ConsentRecord list option) (salt: string) (events: EventEnvelope list) : SessionRecord option =
         match events with
         | [] -> None
         | first :: _ when Practice.isPractice first.Room -> None
         | first :: _ ->
-            let consents = family |> Option.defaultWith (fun () -> Consent.latest events)
+            // Consent is the family's when the host knows it, and is judged per event.
+            let records = family |> Option.defaultWith (fun () -> FamilyConsent.records [ events ])
+            let consents = FamilyConsent.current records
+            let eligible scope seat at = FamilyConsent.eligible records scope seat at
             let sharing = Consent.seatsFor consents ShareInExport
 
             if sharing.IsEmpty then
                 None
             else
                 let state = Decider.fold events
-                let allows = Consent.allows consents
 
                 let experiences =
                     sharing |> Set.toList |> List.choose (fun s -> consents[s].Experience) |> List.distinct
@@ -85,8 +87,8 @@ module Compare =
                         | [ one ] -> string one
                         | _ -> "mixed"
                       GroupSize = state.Seats |> Map.values |> Seq.filter (fun s -> s.State <> Removed && s.Roles.Contains Player) |> Seq.length
-                      Counts = Counts.buildFor Counts.defaults sharing events
-                      Flags = events |> List.sumBy (fun e -> match e.Event with FrictionFlagged(_, _, s, _, _) when allows ShareFlags s -> 1 | _ -> 0)
+                      Counts = Counts.buildEligible Counts.defaults sharing (fun seat at -> eligible ShareInExport seat at) events
+                      Flags = events |> List.sumBy (fun e -> match e.Event with FrictionFlagged(_, _, s, _, _) when eligible ShareFlags s e.RecordedAt -> 1 | _ -> 0)
                       Notes = notes }
 
     let private key dim (r: SessionRecord) =
