@@ -11,13 +11,13 @@
     {
       "system": "conditor",
       "status": "verified",
-      "version": "0.10.31",
+      "version": "0.10.32",
       "conditorManaged": false,
-      "canonicalSource": "kemiller2002/conditor release v0.10.31 (native binary; not a release-set component)",
+      "canonicalSource": "kemiller2002/conditor release v0.10.32 (native binary; not a release-set component)",
       "surface": "Bootstrap and clean-checkout verification of pinned capabilities",
       "contract": "conditor.json schemaVersion 1; .conditor/lock.json",
       "consumingEntryPoint": "conditor init / conditor verify --manifest conditor.json",
-      "verification": "CI 'Conditor verify' (.github/workflows/conditor-verify.yml): installs Conditor 0.10.31, applies the reviewed workstation plan and runs conditor verify on every pull request and push to main",
+      "verification": "CI 'Conditor verify' (.github/workflows/conditor-verify.yml): installs Conditor 0.10.32, applies the reviewed workstation plan and runs conditor verify on every pull request and push to main",
       "requirements": [
         "AV-153",
         "AV-164"
