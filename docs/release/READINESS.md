@@ -17,11 +17,11 @@ Statuses:
 
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
-| pilot | 106 | 5 | 5 | 3 | 0 | 119 |
+| pilot | 107 | 5 | 5 | 2 | 0 | 119 |
 | experiments | 27 | 2 | 0 | 0 | 12 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
-**Pilot release:** 13 of 119 pilot requirements are not yet `tested`; they are listed first below.
+**Pilot release:** 12 of 119 pilot requirements are not yet `tested`; they are listed first below.
 
 ## Release conditions outside single requirements
 
@@ -42,7 +42,6 @@ Statuses:
 | AV-038 | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
 | AV-058 | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
-| AV-064 | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
 | AV-079 | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
 | AV-085 | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
 | AV-086 | C EQ-088 WI-0008 | untested | — | No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C). |
@@ -118,7 +117,7 @@ Statuses:
 | AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +1 |  |
 | AV-062 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs` |  |
 | AV-063 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
-| AV-064 | P | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
+| AV-064 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/PrivacyStatementTests.fs` | GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client renders it (C); the backup retention period is set at deployment (WI-0062). |
 | AV-065 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
 | AV-066 | P | D EQ-089 WI-0010 | tested | `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |
 | AV-067 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |

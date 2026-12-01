@@ -15,6 +15,7 @@
     <Compile Include="Endpoints.fs" />
     <Compile Include="Family.fs" />
     <Compile Include="Campaign.fs" />
+    <Compile Include="Privacy.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
