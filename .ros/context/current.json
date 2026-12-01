@@ -2975,7 +2975,27 @@
       "updatedAt": "2026-12-01T18:34:44Z",
       "telemetryExecutionIds": [
         "EXE-20261201T183445864Z-63829077"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "6d3ab9199c95b70f3320bf8f",
+        "recordedAt": "2026-12-01T18:44:13Z",
+        "executionId": "EXE-20261201T183445864Z-63829077",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ops-correlation",
+        "commit": "9e23287db146460c322575009b300bcc5148c81b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ops-correlation",
+        "remoteCommit": "9e23287db146460c322575009b300bcc5148c81b",
+        "summary": "Correlation id, expiry, rotation implemented; tests and e2e pass locally; pushed",
+        "nextAction": "open PR, wait for CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
