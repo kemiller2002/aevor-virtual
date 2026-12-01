@@ -35,7 +35,7 @@
 }
 
 /* ---- High contrast (AV-097, AV-098) ---- */
-[data-aevor-theme="high"][data-forma-brand="aevor"] {
+[data-aevor-theme="high"][data-forma-brand] {
   --forma-color-text-primary: #ffffff;
   --forma-color-text-heading: #ffffff;
   --forma-color-text-secondary: #ffffff;
@@ -65,7 +65,7 @@
   --aevor-border-strong: 3px;
 }
 @media (prefers-contrast: more) {
-  [data-aevor-theme="system"][data-forma-brand="aevor"] {
+  [data-aevor-theme="system"][data-forma-brand] {
     --forma-color-text-primary: #ffffff; --forma-color-text-heading: #ffffff; --forma-color-text-secondary: #ffffff;
     --forma-color-text-on-secondary-surface: #ffffff; --forma-color-text-inverse: #000000; --forma-color-text-muted: #ffffff;
     --forma-color-surface-primary: #000000; --forma-color-surface-secondary: #000000; --forma-color-surface-elevated: #000000;
@@ -241,3 +241,57 @@ a { color: var(--forma-color-accent-primary); text-underline-offset: 0.2em; }
 .aevor-section--offer { border-inline-start: var(--aevor-border-heavy) double var(--forma-color-accent-primary); }
 .aevor-window, .aevor-handout { display: flex; flex-direction: column; gap: var(--aevor-space-2); padding: var(--aevor-space-3); background: var(--forma-color-surface-elevated); border: var(--aevor-border-thin) solid var(--forma-color-border-subtle); border-radius: var(--forma-primitive-radius-small); }
 .aevor-handout[data-revealed="false"] { border-style: dashed; }
+
+/* ---- Theme packs: logo, frame and art are optional; the base emblem and rule stand in (AV-103, AV-085) ---- */
+.aevor-emblem--pack { object-fit: contain; }
+.aevor-frame { inline-size: 100%; block-size: 1rem; object-fit: fill; display: block; }
+.aevor-art { inline-size: 100%; max-block-size: 7.5rem; object-fit: contain; display: block; }
+
+/* ---- Density: spacing and type step down; targets and rules text never do (AV-104) ---- */
+.aevor-app[data-aevor-density="compact"] {
+  --aevor-space-2: 0.375rem;
+  --aevor-space-3: 0.5rem;
+  --aevor-space-4: 0.75rem;
+  --aevor-space-5: 1rem;
+  --aevor-size-lead: 1.125rem;
+  --aevor-size-display: 1.5rem;
+  --aevor-size-result: 2rem;
+}
+.aevor-app[data-aevor-density="compact"] .aevor-section { padding: var(--aevor-space-3); gap: var(--aevor-space-2); }
+.aevor-app[data-aevor-density="compact"] .aevor-hand { gap: var(--aevor-space-1); }
+
+/* ---- Hand views: text first and illustrated carry the same facts (AV-105) ---- */
+.aevor-card__eligibility { font-size: var(--aevor-size-small); font-weight: 600; }
+.aevor-card__timing:empty, .aevor-card__cost:empty, .aevor-card__flavor:empty, .aevor-card__effect:empty { display: none; }
+.aevor-textcards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--aevor-space-2); }
+.aevor-textcard { inline-size: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: var(--aevor-space-1); text-align: start; padding: var(--aevor-space-3); font: inherit; color: var(--forma-color-text-primary); background: var(--forma-color-surface-elevated); border: var(--aevor-border-strong) solid var(--forma-color-border-functional); border-radius: var(--forma-primitive-radius-small); cursor: pointer; min-block-size: max(44px, var(--aevor-target)); }
+.aevor-textcard[aria-pressed="true"] { border: var(--aevor-border-heavy) double var(--forma-color-accent-primary); background: var(--forma-color-surface-primary); }
+
+/* ---- Print view: Folio lays the document out; this maps Aevor's tokens onto it (AV-106, AV-156) ---- */
+@media screen { html { font-size: 100%; } }
+.aevor-printview {
+  --ef-print-text: var(--forma-color-text-primary);
+  --ef-print-muted: var(--forma-color-text-secondary);
+  --ef-print-rule: var(--forma-color-border-functional);
+  --ef-print-accent: var(--forma-color-accent-primary);
+  --ef-print-surface: var(--forma-color-surface-secondary);
+  --ef-print-font-family: var(--aevor-font-body);
+  --ef-print-column-count: 2;
+  background: var(--forma-color-surface-primary);
+  color: var(--forma-color-text-primary);
+}
+/* A category has its word, its mark and its own border, so it survives grayscale (AV-106). */
+.aevor-printcard { break-inside: avoid; margin-block: 0 var(--aevor-space-3); border-width: 2px; }
+.aevor-printcard[data-category="personal"] { border-style: solid; }
+.aevor-printcard[data-category="encounter"] { border-style: double; border-width: 5px; }
+.aevor-printcard[data-category="universal"] { border-style: dashed; }
+@media print {
+  @page {
+    @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 9pt; }
+  }
+  .aevor-noprint, #announcer { display: none !important; }
+  .aevor-printview { --ef-print-font-size: 10.5pt; padding: 0; max-inline-size: none; }
+  ef-print-columns { column-count: 2; }
+}
+@media (max-width: 40rem) { .aevor-printview { --ef-print-column-count: 1; } }
+.aevor-slot { display: contents; }

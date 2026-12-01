@@ -20,19 +20,27 @@ dotnet run --project "$work/compiler/BrandCompiler.fsproj" -- "$root/brand" "$ou
 # page binds data-aevor-theme instead: "system" leaves Forma's own
 # prefers-color-scheme rule in charge, and "light" and "dark" re-emit the very
 # same compiled declarations under that attribute.
-python3 - "$out/aevor.css" "$out/aevor-theme.css" <<'PY'
-import re, sys
-css = open(sys.argv[1]).read()
+python3 - "$out" <<'PY'
+import glob, os, re, sys
+out = sys.argv[1]
 blocks = []
-for theme in ("light", "dark"):
-    m = re.search(r'\[data-forma-theme="%s"\] \[data-forma-brand="aevor"\][^{]*\{(.*?)\n\}' % theme, css, re.S)
-    blocks.append('[data-aevor-theme="%s"][data-forma-brand="aevor"] {%s\n}\n' % (theme, m.group(1)))
-open(sys.argv[2], "w").write("/* Generated from aevor.css by brand/compile.sh. Do not edit directly. */\n" + "".join(blocks))
+# Every compiled brand (the base theme and each theme pack) gets the same
+# explicit light/dark selectors, so a participant's theme choice works under
+# any pack.
+for path in sorted(glob.glob(os.path.join(out, "*.css"))):
+    brand = os.path.basename(path)[:-4]
+    css = open(path).read()
+    for theme in ("light", "dark"):
+        m = re.search(r'\[data-forma-theme="%s"\] \[data-forma-brand="%s"\][^{]*\{(.*?)\n\s*\}' % (theme, re.escape(brand)), css, re.S)
+        blocks.append('[data-aevor-theme="%s"][data-forma-brand="%s"] {%s\n}\n' % (theme, brand, m.group(1)))
+open(os.path.join(out, "aevor-theme.css"), "w").write("/* Generated from the compiled brands by brand/compile.sh. Do not edit directly. */\n" + "".join(blocks))
 PY
+# A pack's optional assets (logo, frame, art) ship beside the compiled CSS.
+if [ -d "$root/brand/assets" ]; then cp -r "$root/brand/assets"/. "$out"/; fi
 
 if [ "${1:-}" = "--check" ]; then
   diff -r "$out" "$root/src/kernel/brand" && echo "src/kernel/brand/ is current."
 else
-  rm -rf "$root/src/kernel/brand"; mkdir -p "$root/src/kernel/brand"; cp "$out"/* "$root/src/kernel/brand/"
+  rm -rf "$root/src/kernel/brand"; mkdir -p "$root/src/kernel/brand"; cp -r "$out"/* "$root/src/kernel/brand/"
   echo "Wrote src/kernel/brand/."
 fi
