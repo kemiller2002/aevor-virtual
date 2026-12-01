@@ -1127,6 +1127,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0133",
+      "title": "Close a reaction window with a GM ruling when intentions compete (AV-132)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:59:36Z",
+      "updatedAt": "2026-12-01T03:59:37Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0110",
       "title": "Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133)",
       "description": null,

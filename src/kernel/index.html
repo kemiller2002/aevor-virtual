@@ -332,6 +332,14 @@
       <template data-if="hasWindows">
         <section class="aevor-section" id="section-reactions" aria-labelledby="h-reactions">
           <header><h2 id="h-reactions">Reactions</h2></header>
+          <template data-if="canChooseRuling">
+            <fieldset class="aevor-choices"><legend>Close the window with</legend>
+              <template data-each="closeRulings" data-key="key">
+                <label class="aevor-choice"><input type="radio" name="close-ruling" data-event="closeRuling" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+              </template>
+            </fieldset>
+            <p class="aevor-hint">When reactions compete and the rules give no order, record a ruling above first, then choose it here.</p>
+          </template>
           <ul class="aevor-list" aria-label="Reaction windows, newest first">
             <template data-each="windows" data-key="key">
               <li class="aevor-window">

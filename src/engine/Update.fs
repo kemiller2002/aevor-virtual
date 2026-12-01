@@ -344,7 +344,12 @@ module Update =
             match model.Facts.Rolls |> List.tryHead with
             | Some latest -> fact "Open a reaction window" (OpenReactionWindow latest.Result.Roll)
             | None -> model, []
-        | "closeWindow" -> windowCommand model key "Close the reaction window" (fun w -> CloseReactionWindow(w, None))
+        | "closeRuling" -> editDraft (fun d -> { d with CloseRuling = (if value = "none" then "" else value) }) model
+        | "closeWindow" ->
+            // A window whose intentions compete needs the GM's ruling to settle (AV-132).
+            let ruling = if model.Draft.CloseRuling = "" then None else Some(RulingId model.Draft.CloseRuling)
+            let sent, requests = windowCommand model key "Close the reaction window" (fun w -> CloseReactionWindow(w, ruling))
+            { sent with Draft = { sent.Draft with CloseRuling = "" } }, requests
         | "resolveWindow" -> windowCommand model key "Resolve the reaction window" ResolveReactionWindow
         | "reactPlay" ->
             match model.Draft.Inspected with
