@@ -19,7 +19,7 @@ let private postgres (test: unit -> unit) =
     | Some _ -> test ()
 
 let private forkAt (gm: Device) (at: Sequence) =
-    gm.Send(HttpMethod.Post, gm.RoomPath "/forks", Codec.encode ({ At = at; Change = "Try the encounter with one fewer card" }: Wire.Fork))
+    gm.Send(HttpMethod.Post, gm.RoomPath "/forks", Codec.encode ({ At = at; Change = "Try the encounter with one fewer card"; Rules = None }: Wire.Fork))
 
 let private state (s: Stores) room = Checkpoints.load Checkpoints.none s.Events room |> run
 
@@ -69,6 +69,48 @@ let ``a fork resumes the parent's exact state at its boundary, with its own acce
         let inherited = state s grandchild.Room
         Assert.Equal(next.Last, inherited.Sequence)
         Assert.Equal<int>(parentAtBoundary.Seats.Count, inherited.Seats.Count))
+
+[<Fact>]
+let ``a fork under a later rules revision migrates in its own events and leaves the parent's history exact (AV-149)`` () =
+    postgres (fun () ->
+        use s = stores Postgres
+        use server = new Server(s)
+        let gm, players, created = table server [ "Ada" ]
+        let ada = players[0]
+        ada.Command TestRules.personalDraw |> accepted |> ignore
+        let hero = character ada
+        // Resolve 3 -> 5: legal under revision 1, outside revision 2's range.
+        let raised = ada.Command(AdjustResource(hero, "resolve", 2)) |> accepted
+        let at = raised.Last
+        let forkWith rules =
+            gm.Send(HttpMethod.Post, gm.RoomPath "/forks", Codec.encode ({ At = at; Change = "Tighter Resolve"; Rules = rules }: Wire.Fork))
+        // A revision this host does not have, or whose migration cannot apply, creates nothing.
+        Assert.Equal(422, (forkWith (Some { TestRules.revision with Revision = 99 })).Status)
+        Assert.Equal(422, (forkWith (Some TestRules.cardlessRevision)).Status)
+        let before = s.Events.ReadAfter created.Room Sequence.zero |> run
+        let forked = decode<Wire.RoomForked> (forkWith (Some TestRules.laterRevision))
+        Assert.Equal<EventEnvelope list>(before, s.Events.ReadAfter created.Room Sequence.zero |> run)
+        let inFork = state s forked.Room
+        Assert.Equal(Some TestRules.laterRevision, inFork.Rules)
+        Assert.Equal(Active, inFork.State)
+        Assert.Equal(4, Aevor.Table.TableState.balance TestRules.laterPackage inFork.Characters[hero] "resolve")
+        // The migration is the fork's own history: pause, transition, clamp, resume.
+        use forkGm = new Device(server)
+        forkGm.Room <- forked.Room
+        forkGm.Credential <- forked.Credential
+        let own =
+            (decode<CatchUpResponse> (forkGm.Events at)).Events |> List.choose _.Event
+        Assert.Contains(own, fun e -> e = RulesTransitioned(TestRules.revision, TestRules.laterRevision))
+        Assert.Contains(own, fun e -> e = ResourceAdjusted(hero, "resolve", 5, 4))
+        // The original values stay in the shared history, read through the fork.
+        let shared = (decode<CatchUpResponse> (forkGm.Events Sequence.zero)).Events |> List.choose _.Event
+        Assert.Contains(shared, fun e -> e = ResourceAdjusted(hero, "resolve", 3, 5))
+        // The parent still plays under its own revision.
+        Assert.Equal(Some TestRules.revision, (state s created.Room).Rules)
+        // A fork without a change keeps the parent's revision, as before.
+        let plain = decode<Wire.RoomForked> (forkWith None)
+        Assert.Equal(Some TestRules.revision, (state s plain.Room).Rules)
+        Assert.Equal(Some TestRules.revision, (state s (decode<Wire.RoomForked> (forkWith (Some TestRules.revision))).Room).Rules))
 
 [<Fact>]
 let ``deletion shows its scope, needs that exact confirmation, refuses shared history and leaves a tombstone (AV-065)`` () =

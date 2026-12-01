@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T01:23:58Z",
+  "updatedAt": "2026-12-01T01:23:58.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -527,20 +527,20 @@
         "EXE-20261130T235533328Z-e9321a36"
       ],
       "latestCheckpoint": {
-        "id": "e577b66c57d12c4dd0de6279",
-        "recordedAt": "2026-12-01T00:43:19Z",
+        "id": "09180e1e8d318b2635814ad4",
+        "recordedAt": "2026-12-01T01:19:55Z",
         "executionId": "EXE-20261130T235533328Z-e9321a36",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-b-lineage",
-        "commit": "d09c35769708518218d1d3e85ccc4e92403f7efd",
+        "branch": "claude/aevor-b-grants-campaign",
+        "commit": "52ac28787a840eeea02d9792c48d291ca2a211d7",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-b-lineage",
-        "remoteCommit": "d09c35769708518218d1d3e85ccc4e92403f7efd",
-        "summary": "Forks, deletion, capacity pushed on claude/aevor-b-lineage (stacked on contract #24)",
-        "nextAction": "Open PR; AV-007 grants and AV-081 campaign items remain",
+        "remoteBranch": "claude/aevor-b-grants-campaign",
+        "remoteCommit": "52ac28787a840eeea02d9792c48d291ca2a211d7",
+        "summary": "AV-007 grants and fork rules revision implemented and tested; AV-081 pending",
+        "nextAction": "AV-081 contract PR (reopen), then practice routing and GM summary endpoint",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
@@ -710,6 +710,37 @@
         }
       },
       "completedAt": "2026-12-01T01:23:58Z"
+    },
+    {
+      "id": "WI-0009",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T00:45:52Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T004552887Z-b9b91593"
+      ],
+      "latestCheckpoint": {
+        "id": "9908cfe90345a05145ad6d81",
+        "recordedAt": "2026-12-01T00:48:11Z",
+        "executionId": "EXE-20261201T004552887Z-b9b91593",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-contract-folio",
+        "commit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-contract-folio",
+        "remoteCommit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "summary": "Folio 0.4.1 adopted via contract PR",
+        "nextAction": "Feature PR: themes, density, text-first hand, print view",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
