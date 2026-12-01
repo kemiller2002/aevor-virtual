@@ -169,7 +169,27 @@
       "updatedAt": "2026-11-30T23:32:00Z",
       "telemetryExecutionIds": [
         "EXE-20261130T232023348Z-7d1c3ab7"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "d01a79675987f5032d5dd7ec",
+        "recordedAt": "2026-12-01T00:05:44Z",
+        "executionId": "EXE-20261130T232023348Z-7d1c3ab7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-a-complete-pilot",
+        "commit": "f2c67b2db1a1e790d8c83374f8001f2a7a4c3cbe",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-a-complete-pilot",
+        "remoteCommit": "f2c67b2db1a1e790d8c83374f8001f2a7a4c3cbe",
+        "summary": "Pilot scope delivered in PRs #5, #6, #8, #11 (rules, table domain, offers, policies, custody, scenarios, handouts, JSON packages); residuals captured as WI-0016 and WI-0017",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0004",
@@ -180,7 +200,27 @@
       "updatedAt": "2026-11-30T23:32:00Z",
       "telemetryExecutionIds": [
         "EXE-20261130T232023561Z-0c09b58d"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "8e61e9caaaa40ea60ab9bd66",
+        "recordedAt": "2026-12-01T00:05:46Z",
+        "executionId": "EXE-20261130T232023561Z-0c09b58d",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-a-complete-pilot",
+        "commit": "f2c67b2db1a1e790d8c83374f8001f2a7a4c3cbe",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-a-complete-pilot",
+        "remoteCommit": "f2c67b2db1a1e790d8c83374f8001f2a7a4c3cbe",
+        "summary": "Pilot scope delivered in PRs #5, #6, #8, #11 (rules, table domain, offers, policies, custody, scenarios, handouts, JSON packages); residuals captured as WI-0016 and WI-0017",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0008",
