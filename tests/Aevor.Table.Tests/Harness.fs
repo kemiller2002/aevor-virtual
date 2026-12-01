@@ -134,7 +134,33 @@ let physical =
               Entries = [ "p1"; "p2"; "p3" ] |> List.map (fun c -> { Card = CardDefinitionId c; Copies = 1 }) } ]
         DrawRules = [ rule "grab" PlayerRequested "table" (Fixed 1) PartialFulfilment DrawToCapacity ] }
 
-let private known = [ lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+let private nextRevision name n = { Package = PackageId name; Revision = n }
+
+/// Revision 2 of the starter: Resolve's ceiling drops to 2 (clamps live values).
+let tighter =
+    { Presets.starter with
+        Revision = nextRevision "aevor-starter" 2
+        BasedOn = Some Presets.starterRevision
+        Resources = Presets.starter.Resources |> List.map (fun r -> { r with Maximum = 2; Starting = 2 }) }
+
+/// Revision 3 of the starter without the cards the table already holds.
+let withoutCards =
+    { Presets.starter with
+        Revision = nextRevision "aevor-starter" 3
+        BasedOn = Some Presets.starterRevision
+        Cards = Presets.starter.Cards |> List.filter (fun c -> c.CardType <> "universal")
+        Decks = Presets.starter.Decks |> List.filter (fun d -> d.Id = "encounter")
+        DrawRules = [] }
+
+/// A named pile for a shared hand (AV-032).
+let sharedHand =
+    { Presets.starter with
+        Revision = revision "shared-hand"
+        Decks =
+          Presets.starter.Decks
+          @ [ { Id = "hand"; Label = "Shared hand"; Kind = NamedPile "hand"; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "universal-1"; Copies = 1 } ] } ] }
+
+let private known = [ tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
