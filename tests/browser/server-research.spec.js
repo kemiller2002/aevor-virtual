@@ -90,7 +90,7 @@ test("consent, flags and the game master's research records through the real hos
   await theirs.getByLabel("Which one").fill("Rule 4.2");
   await theirs.getByLabel("Its exact text").fill("Draw until the table is satisfied.");
   await theirs.getByLabel("How you read it, and played on").fill("Draw two.");
-  await theirs.getByRole("button", { name: "Flag it and record the ruling" }).click();
+  await theirs.getByRole("button", { name: "Flag it and keep playing" }).click();
   await expect(gm.page.locator("#section-history")).toContainText("Ruling: Draw two.", { timeout: 15_000 });
 
   await theirs.getByRole("button", { name: "Record the decision" }).click();
