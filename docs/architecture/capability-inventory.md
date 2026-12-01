@@ -17,7 +17,7 @@ Chrona and Summa pin). Decision: DF-AEVOR-2026-0009.
 
 | System | Pin | Serves | Entry point | Evidence | Status |
 |---|---|---|---|---|---|
-| conditor | 0.10.30 (native release) | bootstrap, clean-checkout verify | `conditor.json`, `.conditor/lock.json` | CI `Conditor verify` | pinned |
+| conditor | 0.10.31 (native release) | bootstrap, clean-checkout verify | `conditor.json`, `.conditor/lock.json` | CI `Conditor verify` | pinned |
 | praxis | 3.26.0 | work records, decisions, validation, requirement catalogue | `./praxis`, `requirements/av-catalog.json` | CI `Praxis validation`; manifest check; TraceabilityTests | verified |
 | ordo | 1.20.0 | room, seat, card, reaction transitions | `.echelon/state-model.json`, `src/Aevor.Table/Lifecycles.fs` | StateModelTests; `ordo verify --integrity-only` | verified |
 | limen | 0.9.1 | browser effects | `src/kernel/bootstrap.ts`, `limen.config.json` | type-check and browser smoke in CI | planned |
