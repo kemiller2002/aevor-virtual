@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T05:50:55Z",
+  "updatedAt": "2026-12-01T06:04:35.000Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -1830,13 +1830,43 @@
     {
       "id": "WI-0142",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T05:50:55Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Turns.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/turns.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T06:04:35.000Z",
       "telemetryExecutionIds": [
         "EXE-20261201T055056297Z-fc83039c"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "977f415c5bc109f2883b171c",
+        "recordedAt": "2026-12-01T06:04:34.000Z",
+        "executionId": "EXE-20261201T055056297Z-fc83039c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ui3-turns",
+        "commit": "3853c36d45db814f82d456b5b9d4a006143deda3",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ui3-turns",
+        "remoteCommit": "3853c36d45db814f82d456b5b9d4a006143deda3",
+        "summary": "Turn order view, countdown, prompt, refusals; practice and real-host browser tests pass",
+        "nextAction": "Complete WI-0142 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T06:04:35.000Z"
     }
   ]
 }
