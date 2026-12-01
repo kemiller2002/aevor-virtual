@@ -31,7 +31,7 @@ module Decider =
     /// Decides a command against the pinned package from `catalog`. The
     /// session host passes the packages it has stored; `decide` uses the
     /// ones shipped in this build.
-    let decideIn
+    let private decideCommand
         (catalog: DrawDecisions.Catalog)
         (scenarios: ScenarioDecisions.Catalog)
         (context: DecisionContext)
@@ -130,6 +130,43 @@ module Decider =
             |> Result.map (fun changed ->
                 let after = Evolve.speculate envelope.Issuer state changed
                 changed @ SeatPolicyDecisions.afterControllerChange catalog context after seat)
+
+    /// What an observer-only seat may still do: leave, ask for a break and
+    /// keep private notes, flag friction and debrief (research evidence is
+    /// everyone's). Everything else changes the table and is refused
+    /// before any decision module runs (AV-007).
+    let private observerMayNot (state: TableState) (envelope: CommandEnvelope) =
+        let observerOnly =
+            state.Seats
+            |> Map.tryFind envelope.Issuer
+            |> Option.exists (fun s ->
+                s.State <> Removed
+                && s.Roles.Contains Observer
+                && not (s.Roles.Contains Player)
+                && not (Role.isGameMaster s.Roles))
+
+        match envelope.Command with
+        | RequestBreak
+        | AddNotebookEntry _
+        | SetReminder _
+        | FlagFriction _
+        | ExplainFlag _
+        | SubmitDebrief _ -> false
+        | RemoveSeat seat when seat = envelope.Issuer -> false
+        | _ -> observerOnly
+
+    /// Decides a command against the pinned package from `catalog`.
+    let decideIn
+        (catalog: DrawDecisions.Catalog)
+        (scenarios: ScenarioDecisions.Catalog)
+        (context: DecisionContext)
+        (state: TableState)
+        (envelope: CommandEnvelope)
+        : Result<Decided list, Refusal> =
+        if observerMayNot state envelope then
+            Error(Guards.refuse RejectionCode.notAuthorized "An observer watches the table and cannot act on it.")
+        else
+            decideCommand catalog scenarios context state envelope
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith
