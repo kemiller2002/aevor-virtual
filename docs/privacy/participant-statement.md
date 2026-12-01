@@ -37,4 +37,6 @@ Participant-facing statement for AV-064. The host serves the same text as JSON a
 ## Research is optional
 
 - Playing never requires flagging confusion, writing a debrief or anything else for research.
-- No research dataset is collected or exported from this host yet. Consent will be asked, with its scope, before any optional research data is collected.
+- Flags, debriefs and observed timings are recorded only for a seat that has agreed to share them, and only the scopes it agreed to. You can change or withdraw consent at any time; the latest choice counts for every report and export, and it never affects play.
+- A game master can export research data of the seats that agreed to share in exports. It uses pseudonymous participant codes, never display names, and includes your own words only if you agreed to share that kind of text. Practice rooms are never counted or exported.
+- Research data from participants is not published to public repositories.

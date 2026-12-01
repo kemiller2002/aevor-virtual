@@ -18,7 +18,7 @@ Statuses:
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
 | pilot | 113 | 4 | 2 | 0 | 0 | 119 |
-| experiments | 27 | 2 | 0 | 0 | 12 | 41 |
+| experiments | 30 | 8 | 0 | 0 | 3 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
 **Pilot release:** 6 of 119 pilot requirements are not yet `tested`; they are listed first below.
@@ -76,7 +76,7 @@ Statuses:
 | AV-026 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-027 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
 | AV-028 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
-| AV-029 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs` |  |
+| AV-029 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `App.Engine.Tests/PackageTests.fs`, `browser/server-reveal.spec.js` |  |
 | AV-030 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DealAndReactionTests.fs` | Domain refusals and DrawShort reasons carry the explanation (DealAndReactionTests); the client renders the refusal explanation (C). |
 | AV-031 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DealAndReactionTests.fs`, `Aevor.Table.Tests/Harness.fs` | Card reactions against an unresolved action record the submission and, at resolution, the card's move (DealAndReactionTests). |
 | AV-032 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
@@ -107,7 +107,7 @@ Statuses:
 | AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-058 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-059 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
-| AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs` +4 |  |
+| AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs` +5 |  |
 | AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +2 |  |
 | AV-062 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs` |  |
 | AV-063 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
@@ -115,12 +115,12 @@ Statuses:
 | AV-065 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
 | AV-066 | P | D EQ-089 WI-0010 | tested | `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |
 | AV-067 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |
-| AV-068 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-069 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-070 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-071 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-072 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-073 | E | D EQ-089 WI-0011 | deferred | — |  |
+| AV-068 | E | D EQ-089 WI-0011 | partial | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Research.Tests/Harness.fs`, `Aevor.Session.Tests/CodecTests.fs` +2 | RecordConsent records scope per seat; flags, debriefs, timing and export honour the latest consent and a decline never blocks play (ResearchDecisionTests, ExperimentTests, PracticeTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host. |
+| AV-069 | E | D EQ-089 WI-0011 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/ExperimentTests.fs` | GET /api/rooms/{room}/research-export returns versioned JSON events, participant and session CSVs and a data dictionary, with pseudonyms, only for consenting seats (ExperimentTests, SummaryPracticeTests). |
+| AV-070 | E | D EQ-089 WI-0011 | tested | `Aevor.Research.Tests/ExperimentTests.fs` | Counts.build separates never drawn, held but unused and played, with opportunities, Resolve spent, injuries, rulings and corrections (ExperimentTests). |
+| AV-071 | E | D EQ-089 WI-0011 | partial | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` | Timing.build keeps action gaps, observed decisions and server latency apart and marks pauses, interruptions and missing observations; the host does not yet record per-command latency, so it reports Missing (WI-0161). Observed decisions need a screen (WI-0162). |
+| AV-072 | E | D EQ-089 WI-0011 | tested | `Aevor.Research.Tests/ExperimentTests.fs` | Compare.by groups sessions by scenario, package, experience and group size with sample sizes, denominators and shared notes (ExperimentTests). Domain function only; no screen or endpoint yet. |
+| AV-073 | E | D EQ-089 WI-0011 | partial | `Aevor.Research.Tests/ExperimentTests.fs` | Simulation.map maps encounter outcomes to inputs from research/playtest/simulation-inputs.json and lists unmatched and hand-decided cases apart (ExperimentTests). No Echelon system provides the simulation or its input catalogue; the file is a provisional placeholder (WI-0160). |
 | AV-074 | P | E EQ-090 WI-0012 | tested | ArchitectureTests (F# component dependency directions), StoreTests (append-only events), browser specs (Limen WASM client with Forma) | The WASM client plays against the host through the real transport (PR #23); server.spec.js covers it in CI. |
 | AV-075 | P | A EQ-085 WI-0002 | tested | `Aevor.Foundation.Tests/ArchitectureTests.fs` |  |
 | AV-076 | P | B EQ-087 WI-0006 | tested | LatencyTests (incremental polling on the event cursor, DF-AEVOR-2026-0003) | Push delivery is permitted, not built. |
@@ -185,10 +185,10 @@ Statuses:
 | AV-135 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-136 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
 | AV-137 | P | A EQ-085 WI-0002 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js` |  |
-| AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/PracticeTests.fs`, `browser/support.js` | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
+| AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Research.Tests/PracticeTests.fs`, `browser/support.js` | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
 | AV-139 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
-| AV-140 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-141 | E | D EQ-089 WI-0011 | deferred | — |  |
+| AV-140 | E | D EQ-089 WI-0011 | partial | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` | DeclareBlindPlaytest and RecordAuthorAssistance mark a blind run and its assistance, and the summary identifies an assisted run (ExperimentTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host. The customer-facing packet itself is not produced by this repository. |
+| AV-141 | E | D EQ-089 WI-0011 | partial | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` | FlagUncertainty records the passage text with its revision and the interpretation as a ruling, then play continues; the summary links text, encounter and ruling after the packet is revised (ExperimentTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host. |
 | AV-142 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js`; browser/server-table.spec.js: the GM reveals a portion to Ann only; Bo and the other portions never reach a player (WI-0070, PR #38) |  |
 | AV-143 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js`; browser/server-table.spec.js: staged reveal to one named seat against the real host (WI-0070, PR #38) |  |
 | AV-144 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js`; browser/server-table.spec.js: the scene update reaches both players through the real host (PR #32, PR #38) |  |
@@ -198,7 +198,7 @@ Statuses:
 | AV-148 | E | A EQ-085 WI-0003 | partial | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` | No deck-list snapshot (WI-0064). |
 | AV-149 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs`, `Aevor.Session.Tests/TestRules.fs` |  |
 | AV-150 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
-| AV-151 | E | D EQ-089 WI-0011 | deferred | — |  |
+| AV-151 | E | D EQ-089 WI-0011 | partial | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` | Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host. |
 | AV-152 | P | E EQ-090 WI-0012 | tested | `Aevor.Foundation.Tests/CapabilityInventoryTests.fs` |  |
 | AV-153 | P | E EQ-090 WI-0012 | tested | `Aevor.Table.Tests/StateModelTests.fs` |  |
 | AV-154 | P | C EQ-088 WI-0008 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `App.Engine.Tests/RemoteTests.fs`, `App.Engine.Tests/RouteTests.fs`, `browser/journeys.spec.js` |  |
