@@ -18,6 +18,7 @@ let private seen (device: Device) =
         match e.Event with
         | Some(CardMoved(copy, _, _))
         | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
+        | Some(PossessionChanged(_, item, true)) -> Some item
         | _ -> None)
     |> Set.ofList
 
@@ -98,3 +99,21 @@ let ``AV-008 the rules are read only with a seat credential of that room`` (back
     use otherAda = otherAda
     otherAda.Room <- gm.Room
     Assert.Equal(401, (rulesOf otherAda).Status)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``AV-008 a player reads a creature capability definition only once the table was shown it (DF-AEVOR-2026-0020)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    gm.Command(AddCreature("Wolf", [ "bite" ])) |> accepted |> ignore
+    let wolf =
+        (decode<CatchUpResponse> (gm.Events Sequence.zero)).Events
+        |> List.pick (fun e -> match e.Event with Some(CreatureIntroduced(id, _)) -> Some id | _ -> None)
+
+    let ids (device: Device) = (decode<Wire.RoomRules> (rulesOf device)).Package.Capabilities |> List.map _.Id
+    Assert.Empty(ids ada)
+    Assert.Equal<string list>([ "bite" ], ids gm)
+    gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
+    Assert.Equal<string list>([ "bite" ], ids ada)

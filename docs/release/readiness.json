@@ -14,7 +14,7 @@
       "note": "The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it from a labelled field and every seat shows it (WI-0140, browser/server-identity.spec.js)."
     },
     "AV-008": {
-      "note": "Rooms pin a package revision; GET /api/rooms/{room}/rules serves it to the room's seats (a game master all of it; a player its decks' cards and what it was shown, no GM deck or creature capabilities: RoomRulesTests). The client reads it after taking a seat, names cards from it and shows its name and revision in play and in print (WI-0060, PackageTests, browser/server-rules.spec.js). The practice table keeps its own reference package."
+      "note": "Rooms pin a package revision; GET /api/rooms/{room}/rules serves it to the room's seats (a game master all of it; a player its decks' cards and what it was shown, no GM deck or creature capabilities: RoomRulesTests). The client reads it after taking a seat, names cards from it and shows its name and revision in play and in print (WI-0060, PackageTests, browser/server-rules.spec.js). The practice table keeps its own reference package. WI-0207: a player reads a creature capability definition only once revealed, and the card text of a possession its character holds (RoomRulesTests)."
     },
     "AV-030": {
       "note": "Domain refusals and DrawShort reasons carry the explanation (DealAndReactionTests); the client renders the refusal explanation (C)."
@@ -23,10 +23,10 @@
       "note": "Card reactions against an unresolved action record the submission and, at resolution, the card's move (DealAndReactionTests)."
     },
     "AV-037": {
-      "note": "Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The client shows whose turn it is, the order, an advisory countdown and the prompt, ends turns and states out-of-turn refusals (WI-0142, browser/turns.spec.js on the practice table); a real table stays conversational (browser/server-turns.spec.js). Setting an order at a real table waits for the served package (WI-0060)."
+      "note": "Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The client shows whose turn it is, the order, an advisory countdown and the prompt, ends turns and states out-of-turn refusals (WI-0142, browser/turns.spec.js on the practice table); a real table stays conversational (browser/server-turns.spec.js). Setting an order at a real table waits for the served package (WI-0060). WI-0207 (DF-AEVOR-2026-0020): initiative orders entities, not seats; a seat with two characters acts on each one's turn (TurnsAndCreaturesTests); no behaviour change."
     },
     "AV-038": {
-      "note": "CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The client shows the reference with only active capabilities (own and group conditions), groups and their pooled balances, and lets a GM add creatures and form groups (WI-0143, browser/creatures.spec.js, browser/server-turns.spec.js). Capabilities to choose at a real table wait for the served package (WI-0060)."
+      "note": "Changed in WI-0207 (DF-AEVOR-2026-0020): a creature joins as CreatureIntroduced (name, Table) with CreatureCapabilitiesSet (game masters only); the GM shows one capability at a time with RevealCapability (CapabilityRevealed, Table); stored CreatureAdded reaches non-GMs without capabilities (TurnsAndCreaturesTests, ProjectionTests, TurnsCreaturesHostTests, CreatureTests). A GM can end a group or remove a member (DisbandGroup, RemoveFromGroup; TurnsAndCreaturesTests); a player leaving a group awaits an owner decision. Already complied: the compact reference lists only active capabilities (own and group conditions) and groups share pooled resources and conditions (TurnsAndCreaturesTests, browser/creatures.spec.js). The client shows the reference, lets a GM add creatures, form and end groups and show the table a capability."
     },
     "AV-044": {
       "status": "partial",
@@ -141,6 +141,12 @@
     },
     "AV-151": {
       "note": "Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). Each is one press in the Research section, explained once, with an optional note later (server-research.spec.js)."
+    },
+    "AV-029": {
+      "note": "The GM reveals the encounter card and a further reveal replaces it (CardTableTests); the host's automatic reveal at encounter start no longer removes the control: the client offers 'Reveal another card' while a card is in play, tested against the real host (browser/server-reveal-another.spec.js; WI-0207, DF-AEVOR-2026-0020). Already complied: the domain; changed this sprint: the client button condition."
+    },
+    "AV-061": {
+      "note": "Projection.project is the single filter; creature capabilities reach players only through CapabilityRevealed, and a stored CreatureAdded is read by non-GMs without them (ProjectionTests, TurnsCreaturesHostTests; WI-0207). Already complied: audiences on every event (DF-AEVOR-2026-0004)."
     }
   }
 }
