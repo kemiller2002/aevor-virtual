@@ -73,15 +73,7 @@
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
-<<<<<<< HEAD
-| WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |
-| WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
-| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
-| WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | complete |  | medium |
 | WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | complete |  | medium |
-=======
-| WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | active |  | medium |
->>>>>>> origin/main
 | WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
 | WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
 | WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
@@ -95,6 +87,7 @@
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0210 | Local developer entry point and mock mode for the real UI | active |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
+| WI-0235 | Report Strata compile variability and NOT NULL classification upstream; staged-change rehearsal linked to the reports | complete |  | medium |
 | WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |
 | WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
 | WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
