@@ -70,11 +70,24 @@ test("a GM and two players change the scene and react to a roll through the real
     }
   }
 
-  // Revealing handouts (AV-142, AV-143) is not driven here: the host decides the
-  // scenario's HandoutPrepared event for the server only, so the GM's client
-  // never learns the portions it could reveal, and the client has no other way
-  // to name one. Captured as WI-0070 (Package A audience, Package C control);
-  // table-extras.spec.js covers the view on the practice table meanwhile.
+  // Handouts (AV-142, AV-143, WI-0070): the host tells the GM the portions it could
+  // reveal, and nobody else. The GM reveals the front to Ann only.
+  const handouts = gm.page.locator("#section-handouts");
+  await expect(handouts).toContainText("Placeholder front of the telegram.", { timeout: 15_000 });
+  await expect(handouts).toContainText("Placeholder back of the telegram.");
+  await handouts.getByRole("radio", { name: "Ann only" }).check();
+  await handouts.locator("li").first().getByRole("button", { name: "Reveal this portion" }).click();
+  await expect(handouts.locator("li").first()).toContainText("Revealed", { timeout: 15_000 });
+  const annHandouts = ann.page.locator("#section-handouts");
+  await expect(annHandouts).toContainText("Placeholder front of the telegram.", { timeout: 15_000 });
+  await expect(annHandouts).not.toContainText("Placeholder back of the telegram.");
+  await expect(annHandouts.locator(".aevor-audience")).toHaveAttribute("data-audience", "personal");
+  // Bo was not named: nothing of the handout, and none of the GM's notes, reached his device.
+  await expect(bo.page.locator("#section-handouts")).toHaveCount(0);
+  for (const secret of ["Placeholder front of the telegram.", "Placeholder back of the telegram.", "Placeholder game master notes."]) {
+    await expect(bo.page.locator("body")).not.toContainText(secret);
+  }
+  await expect(ann.page.locator("body")).not.toContainText("Placeholder game master notes.");
 
   // The scene (AV-144): the GM changes two parts in one action; both players see them.
   await gm.page.getByLabel("Location").fill("The east stair");
@@ -85,11 +98,17 @@ test("a GM and two players change the scene and react to a roll through the real
     await expect(who.page.locator("#section-scene")).toContainText("The third bell is close");
   }
 
-  // Offers (AV-116) are not driven here: the client asks for the package's
-  // "offer" rule, which the practice table's package has and the starter
-  // preset the host pins does not, so the host rightly refuses ("That is not a
-  // game master offer rule of this package"). Captured as WI-0071;
-  // table-extras.spec.js covers the offer view on the practice table.
+  // Offers (AV-116, WI-0071): the starter package's GM offer rule lets the GM offer Bo
+  // three cards to keep one; the offered cards are Bo's to see, not Ann's.
+  await gm.page.locator("#group-seats li", { hasText: "Bo" }).getByRole("button", { name: "Offer cards" }).click();
+  const offer = bo.page.locator("#section-offer");
+  await expect(offer).toContainText("Choose 1 of 3 cards to keep.", { timeout: 15_000 });
+  await expect(ann.page.locator("#section-offer")).toHaveCount(0);
+  await offer.locator(".aevor-card-button").first().click();
+  await offer.getByRole("button", { name: "Keep the chosen cards" }).click();
+  await expect(bo.page.locator("#section-offer")).toHaveCount(0, { timeout: 15_000 });
+  await expect(bo.page.locator("#section-hand .aevor-card-button")).toHaveCount(4, { timeout: 15_000 });
+  await expect(ann.page.locator("#section-hand .aevor-card-button")).toHaveCount(3);
 
   // A reaction window (AV-131..AV-133): on Bo's roll, Ann plays a card and
   // Bo passes; every intention survives; the GM closes and
@@ -102,10 +121,6 @@ test("a GM and two players change the scene and react to a roll through the real
   await ann.page.locator("#section-hand .aevor-card-button").first().click();
   await annWindow.getByRole("button", { name: "React with the card you are inspecting" }).click();
   await expect(annWindow).toContainText("Ann played", { timeout: 15_000 });
-  // Spending Resolve is not driven here: the client names the seat id as the
-  // spending entity and "Resolve" as the resource, while the host's character
-  // is its own entity holding "resolve", so the host refuses it. Captured as
-  // WI-0072; table-extras.spec.js covers the spend on the practice table.
   await bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" }).click();
   const gmWindow = gm.page.locator("#section-reactions");
   for (const text of ["Ann played", "Bo passed"]) {
@@ -116,6 +131,24 @@ test("a GM and two players change the scene and react to a roll through the real
   await expect(bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" })).toHaveCount(0);
   await gmWindow.getByRole("button", { name: "Mark it resolved" }).click();
   await expect(ann.page.locator("#section-history")).toContainText("The reaction window was resolved.", { timeout: 15_000 });
+
+  // Spending Resolve (AV-131, WI-0072), in a second window on Bo's next roll. It is
+  // the only intention besides a pass: this package declares no priority, so the
+  // host asks for a ruling when intentions compete, and the client cannot close
+  // a window with one yet. The spend names the character Ann controls and the
+  // package's resource id, and every seat sees the balance change.
+  await bo.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await expect(gm.page.locator("#section-rolls li")).toHaveCount(2, { timeout: 15_000 });
+  await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
+  await expect(ann.page.getByRole("button", { name: "Spend 1 Resolve" })).toBeVisible({ timeout: 15_000 });
+  await ann.page.getByRole("button", { name: "Spend 1 Resolve" }).click();
+  await expect(ann.page.locator("#section-resources")).toContainText("Down 1 from 3.", { timeout: 15_000 });
+  await expect(bo.page.locator("#section-resources")).toContainText("Down 1 from 3.", { timeout: 15_000 });
+  await expect(gm.page.locator("#section-history")).toContainText("Ann spent 1 Resolve.", { timeout: 15_000 });
+  await bo.page.getByRole("button", { name: "Pass" }).click();
+  await gm.page.getByRole("button", { name: "Close the window" }).click();
+  await gm.page.getByRole("button", { name: "Mark it resolved" }).click();
+  await expect(bo.page.locator("#section-history li").filter({ hasText: "The reaction window was resolved." })).toHaveCount(2, { timeout: 15_000 });
 
   for (const who of [gm, ann, bo]) {
     expect(who.problems.filter((p) => !p.includes("favicon"))).toEqual([]);

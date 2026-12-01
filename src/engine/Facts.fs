@@ -55,6 +55,13 @@ type HandoutFact =
       Prepared: HandoutPortion list
       Shown: (HandoutPortion * Audience) list }
 
+/// A character the table knows (`CharacterAdded` is a table-wide fact): who
+/// owns it decides which one a seat spends from.
+type CharacterFact =
+    { Id: EntityId
+      Name: string
+      Owner: SeatId option }
+
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
 type Facts =
@@ -69,11 +76,15 @@ type Facts =
       Rolls: RollRecord list
       /// (entity, resource) -> (now, before).
       Resources: Map<EntityId * string, int * int>
+      Characters: CharacterFact list
       History: HistoryLine list
       /// Sequences the viewer knows happened but may not read.
       Hidden: int
       Windows: WindowFact list
       Offers: OfferFact list
+      /// Copies moved into an offer's reserve so far, by offer: the host moves
+      /// the cards before it announces the offer, the rehearsal after.
+      Reserved: Map<OfferId, CardCopy list>
       Handouts: HandoutFact list
       /// The shared scene, one entry per field, latest text (AV-144).
       Scene: (SceneField * string) list }
@@ -91,10 +102,12 @@ module Facts =
           Encounter = None
           Rolls = []
           Resources = Map.empty
+          Characters = []
           History = []
           Hidden = 0
           Windows = []
           Offers = []
+          Reserved = Map.empty
           Handouts = []
           Scene = [] }
 
@@ -102,6 +115,18 @@ module Facts =
         match facts.Seats.TryFind seat with
         | Some info -> info.Name
         | None -> "A guest"
+
+    /// The character a seat controls, if the table has been told of one.
+    let characterOf (facts: Facts) (seat: SeatId option) =
+        seat |> Option.bind (fun me -> facts.Characters |> List.tryFind (fun c -> c.Owner = Some me))
+
+    /// Whose a resource row is: the character's name when it is known.
+    let ownerLabel (facts: Facts) (entity: EntityId) =
+        match facts.Characters |> List.tryFind (fun c -> c.Id = entity) with
+        | Some c -> c.Name
+        | None ->
+            let (EntityId id) = entity
+            seatName facts (SeatId id)
 
     let isGameMaster (facts: Facts) (seat: SeatId) =
         facts.Seats.TryFind seat |> Option.exists (fun s -> Role.isGameMaster s.Roles)
@@ -156,7 +181,7 @@ module Facts =
         | ResourceAdjusted(_, resource, before, after) ->
             let change = after - before
             let direction = if change >= 0 then "up" else "down"
-            Some $"{resource} is {after} (was {before}, {direction} {abs change})."
+            Some $"{Catalogue.resourceLabel resource} is {after} (was {before}, {direction} {abs change})."
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
         | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."
@@ -164,7 +189,7 @@ module Facts =
             let what =
                 match intent with
                 | PlayCardReaction _ -> "reacted with a card"
-                | SpendResource(_, resource, amount) -> $"spent {amount} {resource}"
+                | SpendResource(_, resource, amount) -> $"spent {amount} {Catalogue.resourceLabel resource}"
                 | Pass -> "passed"
 
             Some $"{seatName facts seat} {what}."
@@ -242,12 +267,19 @@ module Facts =
                     | Offered offer -> facts.Offers |> List.map (fun o -> if o.Id = offer then { o with Cards = o.Cards @ [ copy ] } else o)
                     | _ -> facts.Offers
 
-                { facts with Hand = hand; HandCounts = counts; InPlay = played; Offers = offers }
+                let reserved =
+                    match destination with
+                    | Offered offer -> facts.Reserved.Add(offer, (facts.Reserved.TryFind offer |> Option.defaultValue []) @ [ copy ])
+                    | _ -> facts.Reserved
+
+                { facts with Hand = hand; HandCounts = counts; InPlay = played; Offers = offers; Reserved = reserved }
             | EncounterStarted(id, name) -> { facts with Encounter = Some { Id = id; Name = name; Exchange = 1; Card = None } }
             | EncounterCardRevealed(copy, _) ->
                 { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }
             | ExchangeAdvanced(_, _) -> { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Exchange = e.Exchange + 1 }) }
             | EncounterEnded(_, _) -> { facts with Encounter = None }
+            | CharacterAdded(id, name, owner) ->
+                { facts with Characters = (facts.Characters |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Owner = owner } ] }
             | ResourceAdjusted(entity, resource, before, after) -> { facts with Resources = facts.Resources.Add((entity, resource), (after, before)) }
             | ReactionWindowOpened(id, subject) ->
                 { facts with Windows = facts.Windows @ [ { Id = id; Subject = subject; Status = WindowCollecting; Reactions = [] } ] }
@@ -257,8 +289,12 @@ module Facts =
             | ReactionWindowReopened(id, _) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowCollecting } else w) }
             | ReactionWindowResolved id -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowSettled } else w) }
             | OfferMade(id, seat, keep, _, _, _) ->
-                if seat = viewer then { facts with Offers = facts.Offers @ [ { Id = id; Seat = seat; Keep = keep; Cards = [] } ] } else facts
-            | OfferResolved(id, _) -> { facts with Offers = facts.Offers |> List.filter (fun o -> o.Id <> id) }
+                if seat = viewer then
+                    let cards = facts.Reserved.TryFind id |> Option.defaultValue []
+                    { facts with Offers = facts.Offers @ [ { Id = id; Seat = seat; Keep = keep; Cards = cards } ] }
+                else
+                    facts
+            | OfferResolved(id, _) -> { facts with Offers = facts.Offers |> List.filter (fun o -> o.Id <> id); Reserved = facts.Reserved.Remove id }
             | HandoutPrepared h ->
                 { facts with Handouts = facts.Handouts @ [ { Id = h.Id; Title = h.Title; Prepared = h.Portions; Shown = [] } ] }
             | HandoutRevealed(id, portion, audience) ->

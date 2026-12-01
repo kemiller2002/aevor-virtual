@@ -148,7 +148,7 @@ module Scripted =
                     { s with Copies = s.Copies + 3 }
                     command
                     seat
-                    ([ Table, SeatClaimed(seat, shown) ] @ deal @ [ Table, ResourceAdjusted(EntityId(let (SeatId x) = seat in x), "Resolve", 0, 3) ])
+                    ([ Table, SeatClaimed(seat, shown) ] @ deal @ (let (SeatId x) = seat in [ Table, CharacterAdded(EntityId x, shown, Some seat); Table, ResourceAdjusted(EntityId x, Catalogue.resolveResource, 0, 3) ]))
 
             s, accepted command added
 

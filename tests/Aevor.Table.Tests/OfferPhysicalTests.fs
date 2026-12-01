@@ -2,6 +2,7 @@ module Aevor.Table.Tests.OfferPhysicalTests
 
 open Xunit
 open Aevor.Contracts
+open Aevor.Rules
 open Aevor.Table
 open Aevor.Table.Tests.Harness
 
@@ -136,3 +137,20 @@ let ``confirmation must account for every card that left the pile`` () =
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ada (ConfirmPhysicalPile(pileId, order))))
     let drawn = step events gm (RecordPhysicalDraw(pileId, ada, order.Head))
     Assert.True((run drawn gm (ConfirmPhysicalPile(pileId, List.tail order))).IsOk)
+
+[<Fact>]
+let ``the starter preset carries a GM offer rule, and its offer is seen only by the recipient and the GM (AV-116)`` () =
+    let events = startedOn Presets.starterRevision [ ada; ben ]
+    let after = step events gm (OfferCards("s1", "offer", ada))
+    let o = offered after ada
+    Assert.Equal(3, o.Offered.Length)
+    Assert.Equal(1, o.Keep)
+    let delivered = added events after |> List.filter (fun e -> match e.Event with CardMoved(_, _, Offered _) | OfferMade _ -> true | _ -> false)
+    Assert.NotEmpty delivered
+    Assert.All(delivered, fun e -> Assert.Equal(SeatsAndGameMasters(set [ ada ]), e.Audience))
+    Assert.All(delivered, fun e -> Assert.False(Audience.admits { Seat = ben; Roles = set [ Player ] } e.Audience))
+    // A player still cannot make an offer, and an unknown rule is still refused.
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ada (OfferCards("s2", "offer", ada))))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (OfferCards("s2", "nope", ada))))
+    let chosen = step after ada (KeepOffered(o.Id, [ o.Offered[0] ]))
+    Assert.Equal(InHand ada, snd (state chosen).Cards[o.Offered[0]])

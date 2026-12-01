@@ -53,7 +53,7 @@ module ScenarioDecisions =
                         [ Guards.decided GameMasters (ScenarioLaunched(scenario.Ref, scenario.GmNotes)) ]
                         @ (if scenario.Encounters.IsEmpty then [] else [ Guards.decided GameMasters (ScenarioEncountersPrepared scenario.Encounters) ])
                         @ characters
-                        @ [ for h in scenario.Handouts -> Guards.decided ServerOnly (HandoutPrepared h) ]
+                        @ [ for h in scenario.Handouts -> Guards.decided GameMasters (HandoutPrepared h) ]
                     ))
 
     let private portion (state: TableState) (id: HandoutId) (portionId: string) =

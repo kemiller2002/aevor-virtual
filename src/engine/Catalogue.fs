@@ -8,6 +8,13 @@ open Aevor.Contracts
 /// package, these definitions stand in for it.
 [<RequireQualifiedAccess>]
 module Catalogue =
+    /// The id of Resolve in the pinned package (Aevor.Rules.Presets.starter),
+    /// until the server serves the package to the client.
+    let resolveResource = "resolve"
+
+    /// The words for a resource id; an id this client has no label for is shown as it is.
+    let resourceLabel (id: string) = if id = resolveResource then "Resolve" else id
+
     let private card id name kind effect timing cost flavor : CardDefinition =
         { Id = CardDefinitionId id
           Name = name

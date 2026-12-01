@@ -13,7 +13,7 @@ let private launched () = step (room ()) gm (LaunchScenario(scenario, both))
 let private telegram = HandoutId "telegram"
 
 [<Fact>]
-let ``launching creates the pregenerated characters for their seats and keeps the handout server-side (AV-137)`` () =
+let ``launching creates the pregenerated characters for their seats and gives the handout to the game masters only (AV-137, AV-142)`` () =
     let events = room ()
     let after = step events gm (LaunchScenario(scenario, both))
     let s = state after
@@ -25,8 +25,33 @@ let ``launching creates the pregenerated characters for their seats and keeps th
     let second = s.Characters.Values |> Seq.find (fun c -> c.Owner = Some ben)
     Assert.Equal(2, second.Resources["resolve"])
     let delivered = added events after
-    Assert.Equal(ServerOnly, (delivered |> List.find (fun e -> match e.Event with HandoutPrepared _ -> true | _ -> false)).Audience)
+    Assert.Equal(GameMasters, (delivered |> List.find (fun e -> match e.Event with HandoutPrepared _ -> true | _ -> false)).Audience)
     Assert.Equal(GameMasters, (delivered |> List.find (fun e -> match e.Event with ScenarioLaunched _ -> true | _ -> false)).Audience)
+
+[<Fact>]
+let ``the prepared handout and the GM notes reach the game master and no player, not even the one it names (AV-142)`` () =
+    let events = room ()
+    let delivered = added events (step events gm (LaunchScenario(scenario, both)))
+    let viewers =
+        [ "gm", { Seat = gm; Roles = set [ GameMaster ] }, true
+          "ada", { Seat = ada; Roles = set [ Player ] }, false
+          "ben", { Seat = ben; Roles = set [ Player ] }, false
+          "observer", { Seat = cy; Roles = set [ Observer ] }, false ]
+
+    for event in delivered do
+        match event.Event with
+        | HandoutPrepared _
+        | ScenarioLaunched _ ->
+            for (name, viewer, expected) in viewers do
+                Assert.True((Audience.admits viewer event.Audience = expected), $"{name} sees {event.Event}")
+        | _ -> ()
+
+    // Revealing one portion to Ada still gives her only that portion's event.
+    let launched = step events gm (LaunchScenario(scenario, both))
+    let revealed = added launched (step launched gm (RevealHandoutPortion(telegram, "front", Seats(set [ ada ]))))
+    let event = revealed |> List.exactlyOne
+    Assert.True(Audience.admits { Seat = ada; Roles = set [ Player ] } event.Audience)
+    Assert.False(Audience.admits { Seat = ben; Roles = set [ Player ] } event.Audience)
 
 [<Fact>]
 let ``launch is validated: GM only, known scenario, matching rules, every slot a distinct seat (AV-137)`` () =

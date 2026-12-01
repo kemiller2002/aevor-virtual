@@ -107,11 +107,11 @@ module Project =
         facts.Resources
         |> Map.toList
         |> List.map (fun ((EntityId entity, resource), (now, before)) ->
-            let owner = names facts (SeatId entity)
+            let owner = Facts.ownerLabel facts (EntityId entity)
             let change = now - before
 
             [ "key", Text $"{entity}/{resource}"
-              "label", Text $"{owner}: {resource}"
+              "label", Text $"{owner}: {Catalogue.resourceLabel resource}"
               "value", Text(string now)
               "change",
               Text(
