@@ -61,6 +61,7 @@ plan="$(field staging .planId)"; [ "${#plan}" = 64 ] && ok "S1 the plan id is pr
 rc=$(deploy st_stg staging "$t/v1.strata" --approve-plan 0000); expect_eq "$rc" 2 "S1 a wrong plan id does not approve"
 expect_eq "$(fp st_stg)" empty "S1 still unchanged after a wrong plan id"
 rc=$(deploy st_stg staging "$t/v1.strata" --approve-plan "$plan"); expect_eq "$rc" 0 "S1 the named plan id approves, applies and drift is clean"
+grep -q "approval: plan $plan" "$t/log.staging" && ok "S1 Strata's --approve was reached only with the explicit plan id" || bad "S1 approved apply not logged with its plan id"
 expect_eq "$(field staging .approvalSupplied)" true "S1 approval recorded as explicitly supplied"
 expect_eq "$(field staging .drift | cut -c1-4)" none "S1 drift after deploy: none"
 deploy st_prd production "$t/v1.strata" >/dev/null; prod_plan="$(field production .planId)"
@@ -117,7 +118,7 @@ grep -q INDETERMINATE "$t/out/d-ind/deployment.json" && ok "S5 indeterminate is 
 
 # ---- S6: the default path never approves or drops
 if grep -v '^[[:space:]]*#' tools/release/db-target.sh .github/workflows/release-database.yml | grep -q -- '--allow-drops'; then bad "S6 --allow-drops appears"; else ok "S6 --allow-drops appears nowhere in the release path"; fi
-grep -v '^[[:space:]]*#' .github/workflows/release-database.yml | grep -q -- '--approve\b' && bad "S6 the workflow passes --approve" || ok "S6 the workflow never passes --approve itself"
+grep -v '^[[:space:]]*#' .github/workflows/release-database.yml | grep -qP -- '--approve(?!-plan)\b' && bad "S6 the workflow passes --approve" || ok "S6 the workflow never passes --approve itself"
 if grep -q 'approval: none' "$t/log.production"; then ok "S6 the default apply logged 'approval: none'"; else bad "S6 default apply log"; fi
 
 echo; echo "$((n-fails))/$n passed"; [ "$fails" -eq 0 ]
