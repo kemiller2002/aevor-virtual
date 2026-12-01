@@ -53,3 +53,6 @@ jobs:
           persist: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') && 'true' || 'auto' }}
           accept-baseline: ${{ inputs.accept-baseline == true && 'true' || 'false' }}
           baseline-reason: ${{ inputs.baseline-reason }}
+          # Evidence names the revision a pull request would merge, not
+          # GitHub's synthetic test merge commit (AV-161, EQ-090).
+          revision: ${{ github.event.pull_request.head.sha || github.sha }}

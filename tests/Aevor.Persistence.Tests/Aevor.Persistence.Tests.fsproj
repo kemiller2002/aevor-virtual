@@ -25,6 +25,7 @@
     <Compile Include="FamilyTests.fs" />
     <Compile Include="SummaryPracticeTests.fs" />
     <Compile Include="CapacityTests.fs" />
+    <Compile Include="OperationsTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

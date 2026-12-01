@@ -295,10 +295,10 @@
         "implementation-package"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:05.276Z",
-      "updatedAt": "2026-11-30T22:51:09Z",
+      "updatedAt": "2026-12-01T01:25:55Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -586,6 +586,315 @@
         "runtime": "claude-code"
       },
       "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0060",
+      "title": "Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs)",
+      "description": "Recorded by Package C (PR #23). Recommendation: Package B adds GET /api/rooms/{room}/rules returning the pinned package's definitions only (no deck order, hands or live state), encoded by the shared Codec; Package C replaces the Catalogue.fs copy with it. If the response needs a new type in Aevor.Contracts it goes through a contract PR first. Affects AV-008, AV-009, AV-012.",
+      "tags": [
+        "eq-087",
+        "eq-088",
+        "integration-limit"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:04Z",
+      "updatedAt": "2026-12-01T00:53:04Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0061",
+      "title": "contract: CreateRoom carries the GM's display name",
+      "description": "Recorded by Package C (PR #23): the client shows 'Game master'. Recommendation: contract PR adding an optional display name to Wire.CreateRoom and to the GM seat's creation event (new case or upcast per AV-080, never an edit of an existing event); then B stores it and C shows it. Affects AV-001, AV-003, AV-054.",
+      "tags": [
+        "eq-087",
+        "eq-088",
+        "contract",
+        "integration-limit"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:05Z",
+      "updatedAt": "2026-12-01T00:53:05Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0062",
+      "title": "Deployment: page and /api on one origin (deploy/), no CORS",
+      "description": "Recorded by Package C (PR #23): the client calls /api relative to the page. Recommendation (EQ-090, deploy/): a repeatable deployment that serves src/kernel and the session host behind one origin with a reverse proxy, verified by the server Playwright spec against it; keep CORS off, since credentials travel in the Authorization header and a cross-origin surface adds risk without need. Affects AV-079, AV-154.",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "deploy",
+        "integration-limit"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:05Z",
+      "updatedAt": "2026-12-01T00:53:05Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0063",
+      "title": "AV-024: degrees of success as rules-package data, not free text",
+      "description": "Recommendation: Package A models degrees of success as a data table in the rules package (thresholds to named outcomes) with validation, so the client shows the package's text and the GM's ruling records which degree applied. Needs a contract PR for the package schema. Experiments stage (WI-0003).",
+      "tags": [
+        "eq-085",
+        "package-a",
+        "stage-e",
+        "integration-limit"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:05Z",
+      "updatedAt": "2026-12-01T00:53:05Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0064",
+      "title": "AV-148: deck-list snapshot",
+      "description": "Recommendation: Package A/B add a viewer-authorized deck-list projection (definitions and counts, never future order) to the snapshot; C renders it. A new projection field in Sync contracts goes through a contract PR. Experiments stage.",
+      "tags": [
+        "eq-085",
+        "eq-087",
+        "package-a",
+        "stage-e",
+        "integration-limit"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:06Z",
+      "updatedAt": "2026-12-01T00:53:06Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0065",
+      "title": "AV-042: character possessions are always empty",
+      "description": "Recommendation: Package A models possessions as card or item references on the character with add/remove commands and campaign carry-over; until then the UI should say possessions are not tracked rather than show an empty list. Campaign stage (WI-0005).",
+      "tags": [
+        "eq-086",
+        "package-a",
+        "stage-c",
+        "integration-limit"
+      ],
+      "priority": "low",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:06Z",
+      "updatedAt": "2026-12-01T00:53:06Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0066",
+      "title": "AV-159: Arca authoring records for publishable package definitions",
+      "description": "Recommendation: adopt Arca (0.7.1 in echelon-current) when package authoring is scheduled (WI-0003): declare it in conditor.json by contract PR, store only publishable definitions (never hands, deck order, credentials or research), and use its version and conflict contracts for two-author edits. Inventory entry stays deferred until then.",
+      "tags": [
+        "eq-085",
+        "package-a",
+        "stage-e",
+        "echelon",
+        "integration-limit"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:06Z",
+      "updatedAt": "2026-12-01T00:53:06Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0067",
+      "title": "contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos",
+      "description": "The inventory's revisit condition is met (Forma screens shipped). Contract PR to conditor.json plus CI wiring (EQ-090); results reach Dokimos only once Dokimos ingests non-TRX evidence (framework gap). AV-155, AV-161.",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "contract",
+        "echelon"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:07Z",
+      "updatedAt": "2026-12-01T00:53:07Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0068",
+      "title": "Install communication-engineering through Conditor from a session with read access",
+      "description": "Blocked in WI-0001 by the git proxy. AV-155. Needs a session that can fetch kemiller2002/communication-engineering, then a contract PR to conditor.json.",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "echelon"
+      ],
+      "priority": "low",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:07Z",
+      "updatedAt": "2026-12-01T00:53:07Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0069",
+      "title": "Run Strata's plan/apply gate in the PostgreSQL CI job",
+      "description": "The PostgreSQL store job applies db/ object files directly; Strata's compile/plan/apply ran once (EV-AEVOR-2026-0001). Recommendation: Package B adds strata compile and plan --check to postgres-store.yml. AV-158.",
+      "tags": [
+        "eq-087",
+        "package-b",
+        "echelon"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:53:08Z",
+      "updatedAt": "2026-12-01T00:53:08Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0074",
+      "title": "AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players)",
+      "description": "LatencyTests measures p95 in-process over loopback and the host now records delivery lag per read (/api/metrics). Remaining: a session on real devices over real networks in polling mode, recording network conditions, p95 and worst delay, and the host's delivery-lag bands for the same window. Needs a deployment (WI-0062) and seven devices or a device lab.",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "residual"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:25:42Z",
+      "updatedAt": "2026-12-01T01:25:42Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0075",
+      "title": "AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline",
+      "description": "Dokimos 0.11.1 ingests TRX only, so Playwright browser, accessibility and theme results are not Dokimos evidence (framework gap, kemiller2002/dokimos). Remaining: adopt a Dokimos release that ingests JUnit or Playwright results and wire the browser jobs in; the owner dispatches the Dokimos workflow on main with accept-baseline=true; regenerate dokimos.yml keeping the revision input (dokimos init omits it).",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "residual"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:25:42Z",
+      "updatedAt": "2026-12-01T01:25:42Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
       "sourceReference": null
     }
   ]
