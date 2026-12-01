@@ -162,6 +162,16 @@ type TableState =
       Recap: string
       Reminders: Map<SeatId, string list>
       CarryOvers: CarryOver list
+      /// Every item with its units by holder and its history (AV-042,
+      /// DF-AEVOR-2026-0017).
+      Items: Map<ItemId, ItemRecord>
+      /// The campaign this room belongs to once it started from a handoff; a
+      /// room that did not is the root of its own campaign.
+      Campaign: CampaignId option
+      /// Handoffs this room committed, with the room that claimed each.
+      Handoffs: Map<HandoffId, CommittedHandoff>
+      /// The handoff and source room this room was initialized from, once.
+      InitializedFrom: (HandoffId * RoomId) option
       Flags: Map<FlagId, Flag>
       /// Each seat's debrief (AV-067).
       Debriefs: Map<SeatId, string>
@@ -214,6 +224,10 @@ module TableState =
           Recap = ""
           Reminders = Map.empty
           CarryOvers = []
+          Items = Map.empty
+          Campaign = None
+          Handoffs = Map.empty
+          InitializedFrom = None
           Flags = Map.empty
           Debriefs = Map.empty
           Consents = Map.empty

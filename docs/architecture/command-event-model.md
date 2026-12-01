@@ -62,6 +62,19 @@ deck list before and after an advancement with the session and rules revision (A
 character's owner and game masters only. The contract PR adds the shapes; the table refuses
 `ChangePossession` until the feature PR decides it.
 
+Item instances and handoff (WI-0203, WI-0204; DF-AEVOR-2026-0017): a possession is an item with a
+stable `ItemId`, a definition, a condition and units by holder (`HeldBy` a character, `InScene`,
+`Retired`, `AwaitingRuling`). `ItemLedger` (Aevor.Contracts, shared by the table and the client)
+folds `PossessionGranted`, `PossessionDropped`, `PossessionRecovered`,
+`PossessionTransferred`, `HeldPossessionRuled` and `RoomInitializedFromHandoff` into
+`TableState.Items`; `ItemLedger.audit` is the conservation check (units across holders equal the
+units issued). `PossessionChanged` keeps its meaning and is folded as a grant of one unit under a
+stable `legacy:` id or the removal of the units held, so old streams replay (AV-080). Package
+restrictions are data (`RulesPackage.Items`). `HandoffCommitted`, `HandoffClaimed` and
+`RoomInitializedFromHandoff` carry a campaign's possessions from one room to the next, once. The
+contract PR adds the shapes and the fold; the table refuses the new commands until the two feature
+PRs (handoff, drop) decide them.
+
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
 `catchUp viewer cursor limit events` returns the viewer's projection of every event with a

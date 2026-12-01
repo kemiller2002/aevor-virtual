@@ -66,6 +66,7 @@ module Presets =
           Occupations = []
           Advancements = []
           Degrees = []
+          Items = []
           Attributions = []
           Capabilities = []
           DrawRules =

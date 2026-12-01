@@ -266,6 +266,22 @@ module PackageValidation =
           if not package.Degrees.IsEmpty && package.Degrees |> List.forall (fun d -> d.AtLeast.IsNone && d.AtMost.IsNone) && package.Degrees.Length > 1 then
               yield problem "degrees" InvalidRange "Only one degree may have no threshold." ]
 
+    /// Item rules (AV-042): each names a defined card once, and a restriction
+    /// is named once.
+    let private items (package: RulesPackage) =
+        let cards = package.Cards |> List.map _.Id |> Set.ofList
+
+        [ yield! duplicates "items" (package.Items |> List.map (fun i -> let (CardDefinitionId id) = i.Card in id))
+
+          for i in package.Items do
+              let (CardDefinitionId id) = i.Card
+
+              if not (cards.Contains i.Card) then
+                  yield problem $"items[{id}]" MissingReference $"Card '{id}' is not defined in this package."
+
+              yield! duplicates $"items[{id}].restrictions" (i.Restrictions |> List.map (sprintf "%A"))
+              yield! duplicates $"items[{id}].conditions" i.Conditions ]
+
     /// Every problem found; an empty list means the package may be activated.
     let validate (package: RulesPackage) : PackageProblem list =
         [ yield! duplicates "cards" (package.Cards |> List.map (fun c -> let (CardDefinitionId id) = c.Id in id))
@@ -284,6 +300,7 @@ module PackageValidation =
           yield! duplicates "capabilities" (package.Capabilities |> List.map _.Id)
           yield! duplicates "degrees" (package.Degrees |> List.map _.Id)
           yield! degrees package
+          yield! items package
           match package.Settings.Turns.TimerSeconds with
           | Some s when s < 1 -> yield problem "settings.turns.timerSeconds" InvalidRange "A turn timer must be at least 1 second."
           | _ -> ()

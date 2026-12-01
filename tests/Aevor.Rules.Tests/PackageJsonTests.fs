@@ -117,3 +117,14 @@ let ``degrees of success round-trip with open bounds; a package without them wri
 
     Assert.Equal(package, parsed (PackageJson.write package))
     Assert.DoesNotContain("degrees", PackageJson.write Presets.starter)
+
+[<Fact>]
+let ``item rules round-trip; a package without them writes nothing new (AV-042)`` () =
+    let package =
+        { Presets.starter with
+            Items =
+                [ { Card = CardDefinitionId "universal-1"; Restrictions = [ Undroppable; Untransferable ]; Conditions = [ "new"; "worn" ] }
+                  { Card = CardDefinitionId "universal-2"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
+
+    Assert.Equal(package, parsed (PackageJson.write package))
+    Assert.DoesNotContain("items", PackageJson.write Presets.starter)

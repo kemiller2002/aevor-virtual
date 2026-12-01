@@ -223,6 +223,14 @@ module PackageJsonRead =
                   Flavor = optStr c p "flavor"
                   Art = optStr c p "art"
                   TextOnly = (match c.TryGetProperty "textOnly" with | true, v -> v.ValueKind = JsonValueKind.True | _ -> false) })
+          Items =
+            optList root "$" "items" (fun p i ->
+                { Card = CardDefinitionId(str i p "card")
+                  Restrictions =
+                    strs i p "restrictions"
+                    |> List.map (fun r ->
+                        choice p "restrictions" r [ "undroppable", Undroppable; "untransferable", Untransferable; "recoverByGameMasterOnly", RecoverByGameMasterOnly ])
+                  Conditions = strs i p "conditions" })
           Occupations =
             optList root "$" "occupations" (fun p o ->
                 { Id = str o p "id"

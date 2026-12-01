@@ -557,5 +557,51 @@
     "title": "A campaign is a room and its forks; ownership is the GameMaster role, archive is the ended state, and resumption reopens it",
     "updated": "2026-12-01",
     "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0017",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0017--possessions-are-item-instances-handoff-restores-them-and-players-drop-them.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132355889Z-fa06e730": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:38:14Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Owner decisions 4 and 5: item instances, campaign handoff, player drop"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "research/decisions/DF-AEVOR-2026-0011--forked-rooms-share-parent-history-through-a-lineage-record.md",
+      "research/decisions/DF-AEVOR-2026-0013--campaigns-are-rooms-ownership-is-the-game-master-role.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "possessions",
+      "items",
+      "handoff",
+      "campaign",
+      "drop"
+    ],
+    "title": "Possessions are item instances; a committed campaign handoff restores them once, and a player drops what they control into the scene",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
   }
 ]

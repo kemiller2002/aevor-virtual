@@ -314,6 +314,27 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
+        if not package.Items.IsEmpty then
+            w.WriteStartArray "items"
+
+            for i in package.Items do
+                w.WriteStartObject()
+                text w "card" (let (CardDefinitionId id) = i.Card in id)
+
+                strings
+                    w
+                    "restrictions"
+                    (i.Restrictions
+                     |> List.map (function
+                         | Undroppable -> "undroppable"
+                         | Untransferable -> "untransferable"
+                         | RecoverByGameMasterOnly -> "recoverByGameMasterOnly"))
+
+                strings w "conditions" i.Conditions
+                w.WriteEndObject()
+
+            w.WriteEndArray()
+
         if not package.Degrees.IsEmpty then
             w.WriteStartArray "degrees"
 

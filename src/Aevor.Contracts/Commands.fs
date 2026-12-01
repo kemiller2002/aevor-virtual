@@ -167,6 +167,30 @@ type RoomCommand =
     /// A game master gives a character a possession or takes it away. A
     /// possession is a card definition of the pinned package (AV-042).
     | ChangePossession of EntityId * item: CardDefinitionId * held: bool
+    // Item instances and handoff (DF-AEVOR-2026-0017)
+    /// A game master brings `quantity` units of a card of the pinned package
+    /// to a character, in an optional condition.
+    | GrantPossession of EntityId * CardDefinitionId * quantity: int * condition: string option
+    /// A player drops `quantity` units of an item their character holds into
+    /// the current scene. The server authorizes it; a duplicate command id
+    /// returns the original outcome.
+    | DropPossession of ItemId * holder: EntityId * quantity: int
+    /// A game master (or, where the package allows, the character's
+    /// controller) takes units from the scene into a character's hands.
+    | RecoverPossession of ItemId * quantity: int * toEntity: EntityId
+    /// The holder's controller or a game master gives units to another
+    /// character.
+    | TransferPossession of ItemId * from: EntityId * toEntity: EntityId * quantity: int
+    /// A game master confirms what the chosen characters carry into the next
+    /// room of the campaign.
+    | CommitHandoff of EntityId list
+    /// Host only: a committed handoff is claimed by the room created for it.
+    | ClaimHandoff of HandoffId * target: RoomId
+    /// Host only: a new room starts from the committed handoff it names. The
+    /// host reads the handoff from its source room; a client cannot send it.
+    | InitializeFromHandoff of Handoff
+    /// A game master rules on a carried item the room's package cannot hold.
+    | RuleOnHeldPossession of ItemId * HeldRuling
     /// A game master hands a character to another seat (AV-109).
     | ChangeController of EntityId * SeatId
     // Playtest evidence (WI-0010)

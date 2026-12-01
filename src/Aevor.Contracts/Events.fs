@@ -95,6 +95,35 @@ type RoomEvent =
     /// A character gains or loses a possession (AV-042). Owner and game
     /// masters.
     | PossessionChanged of EntityId * item: CardDefinitionId * held: bool
+    // Item instances (DF-AEVOR-2026-0017). A held item is visible to its
+    // owner and the game masters; every unit is in exactly one place.
+    /// New units of an item brought to a character (a stack keeps its id).
+    /// Owner and game masters.
+    | PossessionGranted of ItemFact * holder: EntityId
+    /// Units a character dropped into the current scene (`scene` is the
+    /// location text then). The fact carries the definition and condition so
+    /// everyone who sees the scene can name what lies there. Table.
+    | PossessionDropped of ItemFact * from: EntityId * by: SeatId * scene: string option
+    /// Units picked up from the scene into a character's hands. Table.
+    | PossessionRecovered of ItemFact * toEntity: EntityId * by: SeatId
+    /// Units given from one character to another. The two owners and the
+    /// game masters.
+    | PossessionTransferred of ItemFact * from: EntityId * toEntity: EntityId * by: SeatId
+    /// A game master's recorded ruling on a carried item the room's package
+    /// cannot hold. Game masters.
+    | HeldPossessionRuled of ItemId * HeldRuling * RulingId
+    /// The items a character holds, disclosed to a seat that newly controls
+    /// it. Replaces nothing: it only lets that seat's view catch up.
+    | PossessionsDisclosed of EntityId * ItemFact list
+    /// A game master confirmed what the next room of the campaign starts
+    /// with. Game masters.
+    | HandoffCommitted of Handoff
+    /// A committed handoff was claimed by one target room, once; a second
+    /// target is refused. Game masters.
+    | HandoffClaimed of HandoffId * target: RoomId
+    /// This room started from a committed handoff of its campaign, once.
+    /// Game masters.
+    | RoomInitializedFromHandoff of HandoffInitialization
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
     /// A participant's flag, linked to the exchange and the rules revision in
     /// force when it was raised. Visible to the flagging seat and game masters

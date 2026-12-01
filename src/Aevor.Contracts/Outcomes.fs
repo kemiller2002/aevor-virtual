@@ -41,3 +41,11 @@ module RejectionCode =
     let roomPaused = "AEVOR.ROOM.PAUSED"
     let lastGameMaster = "AEVOR.SEAT.LAST_GAME_MASTER"
     let invalidInput = "AEVOR.INPUT.INVALID"
+    /// The units asked for are not where the command expects (not held, not
+    /// enough, already dropped or transferred).
+    let itemUnavailable = "AEVOR.ITEM.UNAVAILABLE"
+    /// The package restricts what the command asks for.
+    let itemRestricted = "AEVOR.ITEM.RESTRICTED"
+    /// The handoff is not available to this room (unknown, already consumed
+    /// by another room, or from another campaign).
+    let handoffUnavailable = "AEVOR.HANDOFF.UNAVAILABLE"

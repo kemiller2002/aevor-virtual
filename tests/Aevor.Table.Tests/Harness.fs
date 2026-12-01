@@ -215,7 +215,18 @@ let initiative =
           { Presets.starter.Settings with
               Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" } } }
 
-let private known = [ initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// Item rules as package data (DF-AEVOR-2026-0017): the lantern cannot be
+/// dropped, the rope cannot be given away and has named conditions, the other
+/// universal card can be recovered from the scene by a game master only.
+let itemful =
+    { Presets.starter with
+        Revision = revision "itemful"
+        Items =
+          [ { Card = CardDefinitionId "universal-1"; Restrictions = [ Undroppable ]; Conditions = [] }
+            { Card = CardDefinitionId "universal-2"; Restrictions = [ Untransferable ]; Conditions = [ "new"; "worn" ] }
+            { Card = CardDefinitionId "universal-3"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
+
+let private known = [ itemful; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
@@ -272,3 +283,19 @@ let consenting (seats: SeatId list) (events: EventEnvelope list) =
 let runEnvelope (events: EventEnvelope list) (env: CommandEnvelope) : Result<EventEnvelope list, Refusal> =
     Decider.decideWith catalog (contextAt at events) (Decider.fold events) env
     |> Result.map (append events env.Issuer env.CommandId)
+
+/// Appends events a command would have decided, as the host stores them. For
+/// tests that need a state a decider cannot reach yet.
+let appendEvents (events: EventEnvelope list) (issuer: SeatId) (decided: (Audience * RoomEvent) list) =
+    append events issuer (CommandId(Guid.NewGuid())) (decided |> List.map (fun (audience, event) -> { Audience = audience; Event = event }))
+
+/// The conservation check every item test ends with (DF-AEVOR-2026-0017):
+/// the units of each item across characters, the scene, retired and awaiting
+/// a ruling equal the units issued, and each item's issued units equal the
+/// units the test brought in.
+let accounted (events: EventEnvelope list) (issued: (ItemId * int) list) =
+    let items = (state events).Items
+    Xunit.Assert.Empty(ItemLedger.audit items)
+
+    for (id, quantity) in issued do
+        Xunit.Assert.Equal(quantity, items[id].Issued)

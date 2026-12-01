@@ -24,6 +24,7 @@ let private sample =
       Attributions = []
       Capabilities = []
       Degrees = []
+      Items = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } } ]
       Cards = [ card "steady"; card "push" ]
@@ -108,3 +109,13 @@ let ``degrees need unique ids, labels, sane ranges and no overlap (AV-024)`` () 
     Assert.Contains("degrees", problems [ degree "a" None (Some 7); degree "b" (Some 7) None ])
     Assert.Contains("degrees", problems [ degree "a" None None; degree "b" None None ])
     Assert.Empty(PackageValidation.validate Presets.starterR2)
+
+[<Fact>]
+let ``an item rule names a defined card once and each restriction once (AV-042)`` () =
+    let card = sample.Cards.Head.Id
+    let rule restrictions = { Card = card; Restrictions = restrictions; Conditions = [] }
+    let problems items = PackageValidation.validate { sample with Items = items } |> List.map _.Field
+    Assert.DoesNotContain("items", problems [ rule [ Undroppable ] ])
+    Assert.Contains("items", problems [ rule []; rule [] ])
+    Assert.Contains("items[nothing]", problems [ { rule [] with Card = CardDefinitionId "nothing" } ])
+    Assert.Contains($"items[{let (CardDefinitionId id) = card in id}].restrictions", problems [ rule [ Undroppable; Undroppable ] ])

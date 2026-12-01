@@ -73,3 +73,5 @@
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
+| WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | ready |  | medium |
+| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | captured |  | medium |
