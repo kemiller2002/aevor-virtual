@@ -8,10 +8,13 @@ open Aevor.Contracts
 [<RequireQualifiedAccess>]
 module CardMoveDecisions =
     let private card (state: TableState) (id: CardCopyId) =
-        state.Cards
-        |> Map.tryFind id
-        |> Option.map Ok
-        |> Option.defaultValue (Error(Guards.invalid "That card does not exist."))
+        if state.Retired.ContainsKey id then
+            Error(Guards.invalid "That card was retired from its deck.")
+        else
+            state.Cards
+            |> Map.tryFind id
+            |> Option.map Ok
+            |> Option.defaultValue (Error(Guards.invalid "That card does not exist."))
 
     let private with' (state: TableState) (issuer: SeatId) (id: CardCopyId) (work: Viewer -> CardCopy * Zone -> Result<Decided list, Refusal>) =
         Guards.requireSeat state issuer
