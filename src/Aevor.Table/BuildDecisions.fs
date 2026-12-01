@@ -9,25 +9,8 @@ module BuildDecisions =
     let private sheet (package: RulesPackage) (c: Character) =
         package.Resources |> List.map (fun r -> r.Id, TableState.balance package c r.Id)
 
-    /// The cards a seat's personal decks hold, every definition with its
-    /// copies, wherever they are now: composition only, never order or zone.
-    let deckList (state: TableState) (owner: SeatId option) : DeckEntry list =
-        match owner with
-        | None -> []
-        | Some seat ->
-            let personal =
-                state.Piles
-                |> Map.filter (fun _ pile -> pile.Kind = PersonalDeck seat)
-                |> Map.keys
-                |> Set.ofSeq
-
-            state.Homes
-            |> Map.toList
-            |> List.filter (fun (_, home) -> personal.Contains home)
-            |> List.choose (fun (copy, _) -> state.Cards |> Map.tryFind copy |> Option.map (fun (c, _) -> c.Definition))
-            |> List.countBy id
-            |> List.sortBy fst
-            |> List.map (fun (card, copies) -> { Card = card; Copies = copies })
+    /// The cards a seat's personal decks hold (see `DeckDecisions.deckList`).
+    let deckList = DeckDecisions.deckList
 
     /// Seats a character built from an occupation. The whole build is
     /// validated first, so nothing is created if any part is illegal.
@@ -81,8 +64,9 @@ module BuildDecisions =
                 ))
 
     /// Applies a package-defined advancement, keeping the sheet before and
-    /// after and the rules revision it happened under (AV-148).
-    let advance (catalog: DrawDecisions.Catalog) (state: TableState) (issuer: SeatId) (entity: EntityId) (advancement: string) =
+    /// after and the rules revision it happened under, together with the
+    /// player's deck change (AV-148, DF-AEVOR-2026-0016): all events or one refusal.
+    let advance (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) (entity: EntityId) (advancement: string) (choice: DeckChoice) =
         Guards.requireSeat state issuer
         |> Result.bind (fun v -> Guards.notPaused state |> Result.map (fun () -> v))
         |> Result.bind (fun v ->
@@ -109,7 +93,10 @@ module BuildDecisions =
                                         balances.Add(resource, p.After),
                                         events @ [ Guards.decided Table (ResourceAdjusted(entity, resource, p.Before, p.After)) ])))
                             (Ok(Map.empty, []))
-                        |> Result.map (fun (_, changes) ->
+                        |> Result.bind (fun (_, changes) ->
+                            DeckDecisions.plan context package state c a choice
+                            |> Result.map (fun (deckBefore, deckAfter, session, deckEvents) -> changes, deckBefore, deckAfter, session, deckEvents))
+                        |> Result.map (fun (changes, deckBefore, deckAfter, session, deckEvents) ->
                             let before = sheet package c
                             let after = before |> List.map (fun (r, v) -> r, (changes |> List.fold (fun cur d -> match d.Event with ResourceAdjusted(_, res, _, a) when res = r -> a | _ -> cur) v))
 
@@ -120,8 +107,7 @@ module BuildDecisions =
                                 | Some owner -> SeatsAndGameMasters(set [ owner ])
                                 | None -> GameMasters
 
-                            let deck = deckList state c.Owner
-
                             changes
                             @ [ Guards.decided Table (CharacterAdvanced(entity, a.Id, a.Grants, before, after, package.Revision))
-                                Guards.decided audience (DeckListSnapshotted(entity, a.Id, state.Sessions, deck, deck, package.Revision)) ]))))
+                                Guards.decided audience (DeckListSnapshotted(entity, a.Id, session, deckBefore, deckAfter, package.Revision)) ]
+                            @ deckEvents))))

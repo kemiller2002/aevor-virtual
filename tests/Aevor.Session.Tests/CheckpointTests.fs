@@ -87,3 +87,28 @@ let ``a restarted host resumes from the durable log alone (AV-049)`` () =
     match Pipeline.handle credentials (envelope gm ResumeSession) |> run with
     | Ok(Accepted _) -> ()
     | other -> failwith $"{other}"
+
+[<Fact>]
+let ``a checkpoint keeps a pending deck change and retired copies through the codec (AV-148, AV-121)`` () =
+    let pending =
+        { Entity = EntityId "c1"
+          Advancement = "trade"
+          Effective = 2
+          Additions = [ { Card = CardDefinitionId "lantern"; Copies = 1 } ]
+          Removals = [ { Card = CardDefinitionId "rope"; Copies = 1 } ] }
+
+    let state =
+        { TableState.empty with
+            PendingDeck = [ pending ]
+            Retired = Map.ofList [ CardCopyId "deck:ada#4", { Entity = EntityId "c1"; Advancement = "trade"; Session = 2 } ] }
+
+    let store = Checkpoints.inMemory ()
+    store.Save room (Sequence 5L) state |> run
+
+    match store.Latest room |> run with
+    | Some(sequence, back) ->
+        Assert.Equal(Sequence 5L, sequence)
+        Assert.Equal(state, back)
+    | None -> failwith "the checkpoint did not decode"
+
+    Assert.Equal(3, Checkpoints.StateVersion)

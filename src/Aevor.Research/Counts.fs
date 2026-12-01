@@ -69,6 +69,11 @@ module Counts =
                     |> List.filter playerPile
                     |> List.collect _.Order
                     |> List.fold (fun acc c -> acc.Add(c.Id, NeverDrawn)) m
+                // A deck change adds copies nobody has drawn and retires others
+                // for good, so a retired copy counts as neither held nor unused.
+                | DeckChangeApplied(_, _, _, _, created, retired, _, _) ->
+                    let withNew = created |> List.fold (fun (acc: Map<CardCopyId, CardStatus>) c -> acc.Add(c.Copy.Id, NeverDrawn)) m
+                    retired |> List.fold (fun (acc: Map<CardCopyId, CardStatus>) r -> if acc.ContainsKey r.Copy.Id then acc.Add(r.Copy.Id, Otherwise) else acc) withNew
                 | CardMoved(copy, _, toZone) when m.ContainsKey copy.Id ->
                     let status =
                         match toZone, m[copy.Id] with

@@ -26,7 +26,13 @@ module RoomRules =
     /// has already shown it (an encounter card once revealed), the draw rules
     /// on those decks, and the package's other rules. Creature capabilities
     /// are left out: each reaches the table with its creature (CreatureAdded).
-    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) : RulesPackage =
+    ///
+    /// Advancements: a player reads only those her own characters can take or
+    /// have taken (every prerequisite among `abilities`, the abilities her own
+    /// characters hold, or an id in `taken`), with each deck rule stripped of
+    /// cards that sit only in a game master's deck. Their cards are served so
+    /// her client can name them (AV-148).
+    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) (abilities: Set<string>) (taken: Set<string>) : RulesPackage =
         if gameMaster then
             package
         else
@@ -34,20 +40,52 @@ module RoomRules =
             let inDecks = decks |> List.collect (fun d -> d.Entries |> List.map _.Card) |> Set.ofList
             let ids = decks |> List.map _.Id |> Set.ofList
 
+            let gmOnly =
+                package.Decks |> List.filter (playerDeck >> not) |> List.collect (fun d -> d.Entries |> List.map _.Card) |> Set.ofList
+                |> fun held -> Set.difference held inDecks
+
+            let keep (e: DeckEntry) = not (gmOnly.Contains e.Card)
+
+            let strip (rule: DeckChangeRule) =
+                { rule with
+                    Additions = rule.Additions |> List.filter keep
+                    Removals = rule.Removals |> List.filter keep
+                    Swaps = rule.Swaps |> List.filter (fun w -> not (gmOnly.Contains w.Out || gmOnly.Contains w.In))
+                    RequiresCards = rule.RequiresCards |> List.filter keep }
+
+            let advancements =
+                package.Advancements
+                |> List.filter (fun a -> taken.Contains a.Id || a.Requires |> List.forall abilities.Contains)
+                |> List.map (fun a -> { a with Deck = a.Deck |> Option.map strip })
+
+            let named =
+                advancements
+                |> List.choose _.Deck
+                |> List.collect (fun r -> (r.Additions @ r.Removals @ r.RequiresCards |> List.map _.Card) @ (r.Swaps |> List.collect (fun w -> [ w.Out; w.In ])))
+                |> Set.ofList
+
             { package with
                 Decks = decks
-                Cards = package.Cards |> List.filter (fun c -> inDecks.Contains c.Id || seen.Contains c.Id)
+                Advancements = advancements
+                Cards = package.Cards |> List.filter (fun c -> inDecks.Contains c.Id || seen.Contains c.Id || named.Contains c.Id)
                 DrawRules = package.DrawRules |> List.filter (fun r -> ids.Contains r.Source)
                 Capabilities = [] }
 
     /// The card definitions a seat's projected events name.
     let seenBy (events: ProjectedEvent list) =
         events
-        |> List.choose (fun e ->
+        |> List.map (fun e ->
             match e.Event with
             | Some(CardMoved(copy, _, _))
-            | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
-            | _ -> None)
+            | Some(EncounterCardRevealed(copy, _)) -> [ copy.Definition ]
+            // The owner's and the game masters' deck events name cards that may
+            // be in no deck the package lists (AV-148).
+            | Some(DeckChangeScheduled(_, _, _, additions, removals, _)) -> (additions @ removals) |> List.map _.Card
+            | Some(DeckChangeApplied(_, _, _, _, created, retired, _, _)) ->
+                (created |> List.map _.Copy.Definition) @ (retired |> List.map _.Copy.Definition)
+            | Some(DeckListSnapshotted(_, _, _, before, after, _)) -> (before @ after) |> List.map _.Card
+            | _ -> [])
+        |> List.concat
         |> Set.ofList
 
     let read (host: SessionHost) (ctx: HttpContext) : Task =
@@ -62,6 +100,9 @@ module RoomRules =
                 | Some _, None -> do! Http.problem ctx 404 RejectionCode.invalidInput "This table's rules package is not available on this host."
                 | Some viewer, Some package ->
                     let gm = Role.isGameMaster viewer.Roles
+                    let own = state.Characters.Values |> Seq.filter (fun c -> c.Owner = Some access.Seat) |> List.ofSeq
+                    let abilities = own |> List.collect _.Abilities |> Set.ofList
+                    let taken = own |> List.collect _.Advancements |> Set.ofList
 
                     let! seen =
                         if gm then
@@ -74,7 +115,7 @@ module RoomRules =
                             }
 
                     host.Monitor.Count "read rules"
-                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen; Complete = gm }: Wire.RoomRules)
+                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen abilities taken; Complete = gm }: Wire.RoomRules)
         }
 
     let map (host: SessionHost) (app: WebApplication) =
