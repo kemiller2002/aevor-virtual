@@ -480,7 +480,27 @@
       "updatedAt": "2026-12-01T00:34:04Z",
       "telemetryExecutionIds": [
         "EXE-20261201T003405095Z-7ea17ab5"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "02b91cc2c510ef9d173210ce",
+        "recordedAt": "2026-12-01T00:35:14Z",
+        "executionId": "EXE-20261201T003405095Z-7ea17ab5",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-contract-lineage-purge",
+        "commit": "10c210af0b24b1810540ed79c9e10fcf5c90f408",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-contract-lineage-purge",
+        "remoteCommit": "10c210af0b24b1810540ed79c9e10fcf5c90f408",
+        "summary": "Contract committed and pushed",
+        "nextAction": "Open contract PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
