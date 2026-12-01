@@ -28,3 +28,25 @@ module Fixtures =
 
     /// Shared encounter reveal: draw one to the public slot.
     let encounterReveal = rule "reveal" StartOfEncounter "encounter" (Fixed 1)
+
+    /// Optional reward: offer three from the shared deck, keep one, place the
+    /// other two on the bottom in displayed order (AV-116).
+    let offerReward =
+        { (rule "reward" GameMasterAward "shared" (Fixed 3)) with
+            Mandatory = false
+            Offer = Some { Keep = 1; Remainder = BottomOfSource } }
+
+    /// A package holding every example configuration of requirements.md, for
+    /// tests and as an authoring sample (not adopted Aevor mechanics).
+    let examplePackage: RulesPackage =
+        { Presets.starter with
+            Revision = { Package = PackageId "requirements-examples"; Revision = 1 }
+            Name = "Requirements example configurations (fixture)"
+            Decks =
+              Presets.starter.Decks
+              @ [ { Id = "shared"
+                    Label = "Shared deck"
+                    Kind = SharedDeck
+                    Custody = DigitalCustody
+                    Entries = Presets.starter.Cards |> List.truncate 4 |> List.map (fun c -> { Card = c.Id; Copies = 1 }) } ]
+            DrawRules = [ firstSeatDeal; exchangeRefill; encounterReveal; offerReward ] }

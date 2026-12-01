@@ -35,14 +35,46 @@ module DrawDecisions =
     let private deckOf (package: RulesPackage) (rule: DrawRule) =
         package.Decks |> List.tryFind (fun d -> d.Id = rule.Source)
 
-    /// Creates a seat's personal piles on first need, then plans the deal.
-    let private ensurePiles (context: DecisionContext) (package: RulesPackage) (state: TableState) (deck: DeckDefinition) (seat: SeatId option) =
+    /// Wraps new piles as events; a physical pile's order is marked unknown
+    /// from the start (AV-135).
+    let prepared (setups: PileSetup list) : Decided list =
+        Guards.decided ServerOnly (DecksPrepared setups)
+        :: [ for setup in setups do
+                 match setup.Pile.Custody with
+                 | Physical _ -> yield Guards.decided GameMasters (PhysicalOrderUnknown setup.Pile.Id)
+                 | Digital -> () ]
+
+    /// Creates a seat's personal piles on first need.
+    let private ensurePiles (context: DecisionContext) (package: RulesPackage) (state: TableState) (operator: SeatId) (deck: DeckDefinition) (seat: SeatId option) =
         let pile = Decks.pileFor deck seat
 
         if state.Piles.ContainsKey pile then
             []
         else
-            [ Guards.decided ServerOnly (DecksPrepared(Decks.build context.Random package.Settings deck seat)) ]
+            prepared (Decks.build context.Random package.Settings operator deck seat)
+
+    /// Piles to create before dealing from `deck` for `seat`, if missing.
+    let prepare (context: DecisionContext) (package: RulesPackage) (state: TableState) (operator: SeatId) (deck: DeckDefinition) (seat: SeatId option) =
+        ensurePiles context package state operator deck seat
+
+    let private isPhysical (deck: DeckDefinition) = deck.Custody = PhysicalCustody
+
+    /// Awards of the rule to the seat in the current scope (AV-110).
+    let private usedIn (state: TableState) (rule: DrawRule) (seat: SeatId) (policy: UsePolicy) =
+        let exchange = state.ActiveEncounter |> Option.bind (fun id -> state.Encounters[id].Exchange)
+
+        state.DrawLog
+        |> List.filter (fun e -> e.Rule = rule.Id && e.Seat = seat && (e.Granted > 0 || policy.CountZeroDraws))
+        |> List.filter (fun e ->
+            match policy.Scope with
+            | PerSession -> true
+            | PerEncounter -> e.Encounter = state.ActiveEncounter
+            | PerExchange -> e.Encounter = state.ActiveEncounter && e.Exchange = exchange)
+        |> List.length
+
+    /// Whether the seat may still be awarded under the rule's allowance.
+    let allowed (state: TableState) (rule: DrawRule) (seat: SeatId) =
+        rule.Uses |> Option.forall (fun policy -> usedIn state rule seat policy < policy.Limit)
 
     /// The events of one deal from one pile to its recipients, planned against
     /// the state as it is now.
@@ -154,7 +186,10 @@ module DrawDecisions =
         (issuer: SeatId)
         (occasion: DrawOccasion)
         (occurrence: string)
+        (only: SeatId list option)
         : Decided list =
+        let wanted seat = only |> Option.forall (List.contains seat)
+
         package.DrawRules
         |> List.filter (fun r -> r.Occasion = occasion)
         |> List.fold
@@ -162,6 +197,7 @@ module DrawDecisions =
                 let produced =
                     match deckOf package rule with
                     | None -> []
+                    | Some deck when isPhysical deck -> []
                     | Some deck ->
                         match deck.Kind with
                         | EncounterDeck when working.ActiveEncounter.IsSome ->
@@ -170,17 +206,17 @@ module DrawDecisions =
                             if working.Awards.Contains id then
                                 []
                             else
-                                let prep = ensurePiles context package working deck None
+                                let prep = ensurePiles context package working issuer deck None
                                 let working' = Evolve.speculate issuer working prep
                                 prep @ reveal context package working' rule id issuer (Decks.pileFor deck None)
                         | EncounterDeck -> []
                         | DiscardPile -> []
                         | _ when Decks.isPersonal deck ->
                             eligibleSeats working
-                            |> List.filter (fun s -> not (working.Awards.Contains $"{occurrence}/{rule.Id}/{s}"))
+                            |> List.filter (fun s -> wanted s && allowed working rule s && not (working.Awards.Contains $"{occurrence}/{rule.Id}/{s}"))
                             |> List.fold
                                 (fun (w: TableState, out: Decided list) seat ->
-                                    let prep = ensurePiles context package w deck (Some seat)
+                                    let prep = ensurePiles context package w issuer deck (Some seat)
                                     let w' = Evolve.speculate issuer w prep
                                     let made = deal context package w' rule (fun s -> $"{occurrence}/{rule.Id}/{s}") (Decks.pileFor deck (Some seat)) [ seat ]
                                     Evolve.speculate issuer w' made, out @ prep @ made)
@@ -189,12 +225,12 @@ module DrawDecisions =
                         | _ ->
                             let seats =
                                 eligibleSeats working
-                                |> List.filter (fun s -> not (working.Awards.Contains $"{occurrence}/{rule.Id}/{s}"))
+                                |> List.filter (fun s -> wanted s && allowed working rule s && not (working.Awards.Contains $"{occurrence}/{rule.Id}/{s}"))
 
                             if seats.IsEmpty then
                                 []
                             else
-                                let prep = ensurePiles context package working deck None
+                                let prep = ensurePiles context package working issuer deck None
                                 let w' = Evolve.speculate issuer working prep
                                 prep @ deal context package w' rule (fun s -> $"{occurrence}/{rule.Id}/{s}") (Decks.pileFor deck None) seats
 
@@ -216,7 +252,7 @@ module DrawDecisions =
             elif not (package.DrawRules |> List.exists (fun r -> r.Occasion = occasion)) then
                 Error(Guards.invalid "This package has no draw rule for that occasion.")
             else
-                match award context package state issuer occasion occurrence with
+                match award context package state issuer occasion occurrence None with
                 | [] -> Error notAwarded
                 | decided -> Ok decided)
 
@@ -246,9 +282,11 @@ module DrawDecisions =
                     Error(Guards.invalid "That seat cannot receive cards.")
                 else
                     match deckOf package rule with
+                    | Some deck when isPhysical deck ->
+                        Error(Guards.invalid "That deck is dealt by hand at the table; its operator records the draw.")
                     | Some deck when deck.Kind <> EncounterDeck ->
                         let seat = if Decks.isPersonal deck then Some recipient else None
-                        let prep = ensurePiles context package state deck seat
+                        let prep = ensurePiles context package state issuer deck seat
                         let working = Evolve.speculate issuer state prep
                         let rule = { rule with Quantity = Fixed count }
                         Ok(prep @ deal context package working rule (fun _ -> awardId) (Decks.pileFor deck seat) [ recipient ])
@@ -293,14 +331,16 @@ module DrawDecisions =
                 match deck.Kind, state.Piles |> Map.tryFind (Decks.pileFor deck (Some issuer)) with
                 | PersonalDeck _, _ when sourceId <> deck.Id && sourceId <> (let (PileId p) = Decks.pileFor deck (Some issuer) in p) ->
                     Error(Guards.refuse RejectionCode.wrongOwner "That is another player's deck.")
-                | _, Some { Custody = Physical _ } ->
+                | _ when isPhysical deck ->
                     Error(Guards.invalid "That pile is dealt by hand at the table; its operator records the draw.")
+                | _ when not (allowed state rule issuer) ->
+                    Error(Guards.refuse "AEVOR.DRAW.ALLOWANCE_USED" "You have used this rule's allowance for now.")
                 | _ ->
                     match rule.Quantity, count with
                     | Fixed n, c when c <> n -> Error(Guards.invalid $"This rule draws exactly {n}.")
                     | _ ->
                         let seat = if Decks.isPersonal deck then Some issuer else None
-                        let prep = ensurePiles context package state deck seat
+                        let prep = ensurePiles context package state issuer deck seat
                         let working = Evolve.speculate issuer state prep
                         let (CommandId c) = command
                         let id = $"{c}/{rule.Id}/{(let (SeatId s) = issuer in s)}"

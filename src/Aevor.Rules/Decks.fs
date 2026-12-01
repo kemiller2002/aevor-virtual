@@ -21,7 +21,7 @@ module Decks =
 
     /// The draw pile and its discard pile, shuffled once at preparation. Each
     /// copy is distinct from its definition, with an id derived from the pile.
-    let build (random: RandomSource) (settings: PackageSettings) (deck: DeckDefinition) (seat: SeatId option) : PileSetup list =
+    let build (random: RandomSource) (settings: PackageSettings) (operator: SeatId) (deck: DeckDefinition) (seat: SeatId option) : PileSetup list =
         let pile = pileFor deck seat
 
         let copies =
@@ -39,9 +39,17 @@ module Decks =
         [ { Pile =
               { Id = pile
                 Kind = kind
-                Custody = Digital
+                Custody =
+                  (match deck.Custody with
+                   | DigitalCustody -> Digital
+                   | PhysicalCustody -> Physical operator)
                 FaceAudience = ServerOnly }
-            Order = RandomSource.shuffle random copies }
+            // A physical pile is shuffled at the table; its order is unknown
+            // to the server and is marked so (AV-135).
+            Order =
+              (match deck.Custody with
+               | DigitalCustody -> RandomSource.shuffle random copies
+               | PhysicalCustody -> copies) }
           { Pile =
               { Id = discardOf pile
                 Kind = DiscardPile

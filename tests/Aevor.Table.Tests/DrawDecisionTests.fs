@@ -43,15 +43,69 @@ let ``an opening deal gives each player three private cards, one zone per copy (
     Assert.Equal(copies.Length, copies |> List.distinct |> List.length)
 
 [<Fact>]
-let ``a repeated trigger does not deal twice and a late joiner is dealt only themselves (AV-115)`` () =
+let ``a repeated trigger does not deal twice (AV-115)`` () =
     let events = started [ ada; ben ]
     let dealt = deal events "opening-1"
     Assert.Equal("AEVOR.DRAW.ALREADY_AWARDED", refusalCode (run dealt gm (TriggerDraws(OpeningDeal, "opening-1"))))
     Assert.Equal(3, handSize dealt ada)
+
+[<Fact>]
+let ``a late joiner is dealt the opening hand on joining by the package's policy (AV-109)`` () =
+    let dealt = deal (started [ ada; ben ]) "opening-1"
     let late = step dealt cy (ClaimSeat "Cy")
+    Assert.Equal(3, handSize late cy)
+    Assert.Equal(3, handSize late ada)
+    Assert.Equal("AEVOR.DRAW.ALREADY_AWARDED", refusalCode (run late gm (TriggerDraws(OpeningDeal, "opening-1"))))
+
+[<Fact>]
+let ``with no late-join deal the joiner waits for the GM, who deals only that seat (AV-109)`` () =
+    let dealt = deal (startedOn manualJoin.Revision [ ada; ben ]) "opening-1"
+    let late = step dealt cy (ClaimSeat "Cy")
+    Assert.Equal(0, handSize late cy)
     let again = deal late "opening-1"
     Assert.Equal(3, handSize again cy)
     Assert.Equal(3, handSize again ada)
+
+[<Fact>]
+let ``a seat joining before any deal waits for the opening deal`` () =
+    let events = started [ ada ]
+    Assert.Equal(0, handSize (step events ben (ClaimSeat "Ben")) ben)
+
+[<Fact>]
+let ``reclaiming a seat retains its hand by default (AV-109)`` () =
+    let dealt = deal (started [ ada ]) "o"
+    let hand = handOf dealt ada |> List.sort
+    let recovered = step dealt gm (RecoverSeat ada)
+    Assert.Equal<CardCopyId list>(hand, handOf recovered ada |> List.sort)
+
+[<Fact>]
+let ``a redeal policy returns the old hand to the discard pile and deals afresh (AV-109)`` () =
+    let dealt = deal (startedOn redeal.Revision [ ada ]) "o"
+    let hand = handOf dealt ada |> List.sort
+    let recovered = step dealt gm (RecoverSeat ada)
+    let fresh = handOf recovered ada
+    Assert.Equal(3, fresh.Length)
+    Assert.Empty(fresh |> List.filter (fun c -> List.contains c hand))
+    Assert.Equal(3, TableState.order (PileId "personal:ada/discard") (state recovered) |> List.length)
+
+[<Fact>]
+let ``a per-exchange allowance limits player draws until the exchange advances (AV-110)`` () =
+    let events = step (startedOn limited.Revision [ ada ]) gm (StartEncounter "Ambush")
+    let encounter = (state events).ActiveEncounter.Value
+    let exchange = step events gm (AdvanceExchange encounter)
+    let once = step exchange ada (DrawCards(None, personal, 1))
+    Assert.Equal(4, handSize once ada)
+    Assert.Equal("AEVOR.DRAW.ALLOWANCE_USED", refusalCode (run once ada (DrawCards(None, personal, 1))))
+    let next = step once gm (AdvanceExchange encounter)
+    Assert.True((run next ada (DrawCards(None, personal, 1))).IsOk)
+
+[<Fact>]
+let ``allowances are per seat and survive a fold (AV-110, AV-121)`` () =
+    let events = step (startedOn limited.Revision [ ada; ben ]) ada (DrawCards(None, personal, 1))
+    Assert.True((run events ben (DrawCards(None, personal, 1))).IsOk)
+    let rebuilt = Decider.fold events
+    Assert.Equal(1, rebuilt.DrawLog |> List.filter (fun e -> e.Seat = ada && e.Rule = "player-draw") |> List.length)
+    Assert.Equal("AEVOR.DRAW.ALLOWANCE_USED", refusalCode (run events ada (DrawCards(None, personal, 1))))
 
 [<Fact>]
 let ``triggering draws is the GM's, needs a running session and a rule for the occasion`` () =
