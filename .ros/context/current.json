@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:48:15Z",
+  "updatedAt": "2026-12-01T01:25:55Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -673,10 +673,31 @@
     {
       "id": "WI-0012",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:41:40Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/Monitoring.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "docs/architecture/capability-inventory.json"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/OperationsTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/release/READINESS.md"
+        }
+      ],
+      "updatedAt": "2026-12-01T01:25:55Z",
       "telemetryExecutionIds": [
         "EXE-20261201T004141488Z-82584eec"
       ],
@@ -699,7 +720,8 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T01:25:55Z"
     }
   ]
 }
