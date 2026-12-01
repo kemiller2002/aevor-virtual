@@ -91,6 +91,7 @@
 | WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
 | WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
 | WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
+| WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | active |  | medium |
 | WI-0220 | Decision 3 (E4): recorded human review before exporting free text | active |  | medium |
 | WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | ready |  | medium |
 | WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |

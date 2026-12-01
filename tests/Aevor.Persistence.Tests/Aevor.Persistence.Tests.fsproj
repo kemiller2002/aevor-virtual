@@ -30,6 +30,7 @@
     <Compile Include="OperationsTests.fs" />
     <Compile Include="FaultLogTests.fs" />
     <Compile Include="FaultLogSchemaTests.fs" />
+    <Compile Include="CorrelationTests.fs" />
     <Compile Include="MetricsAccessTests.fs" />
     <Compile Include="SettingsTests.fs" />
     <Compile Include="ReactionHostTests.fs" />

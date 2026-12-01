@@ -36,6 +36,7 @@ work="$(mktemp -d)"
 db="aevor_e2e_$run"; db2="${db}_restored"; app="aevor_e2e_app_$run"
 app_pw="$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"   # throwaway, local only
 salt="e2e-salt-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+correlation_key="e2e-correlation-$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"   # throwaway, local only
 metrics_token="e2e-metrics-$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"   # throwaway, local only
 server_pid=""
 admin_db="$PGDATABASE"
@@ -67,7 +68,7 @@ conn() { echo "Host=$PGHOST;Port=$PGPORT;Username=$app;Password=$app_pw;Database
 start_host() { # <out> <database>
   port="$(free_port)"; base="http://127.0.0.1:$port"
   AEVOR_DEPLOY_OUT="$1" ASPNETCORE_URLS="$base" AEVOR__DATABASE="$(conn "$2")" \
-    AEVOR__RESEARCH__EXPORT=on AEVOR__RESEARCH__EXPORTSALT="$salt" AEVOR__OPERATIONS__METRICSTOKEN="$metrics_token" \
+    AEVOR__RESEARCH__EXPORT=on AEVOR__RESEARCH__EXPORTSALT="$salt" AEVOR__OPERATIONS__METRICSTOKEN="$metrics_token" AEVOR__OPERATIONS__CORRELATIONKEY="$correlation_key" \
     "$DEPLOY_DIR/start.sh" >"$work/host.log" 2>&1 &
   server_pid=$!
   AEVOR_HEALTH_WAIT=60 "$DEPLOY_DIR/healthcheck.sh" "$base" 2>/dev/null || { cat "$work/host.log" >&2; fail "host healthy at $2"; }
@@ -83,7 +84,7 @@ echo "== 2. refusal without configuration" >&2
 refuse() { # <label> <must-name> <must-not-print> env...
   local label="$1" named="$2" secret="$3"; shift 3
   local status=0
-  env -u AEVOR__DATABASE -u AEVOR__RESEARCH__EXPORTSALT -u AEVOR__OPERATIONS__METRICSTOKEN -u AEVOR__STORE "$@" ASPNETCORE_URLS="http://127.0.0.1:$(free_port)" \
+  env -u AEVOR__DATABASE -u AEVOR__RESEARCH__EXPORTSALT -u AEVOR__OPERATIONS__METRICSTOKEN -u AEVOR__OPERATIONS__CORRELATIONKEY -u AEVOR__STORE "$@" ASPNETCORE_URLS="http://127.0.0.1:$(free_port)" \
     timeout 60 dotnet "$v1/server/Aevor.Server.dll" >"$work/refuse.out" 2>"$work/refuse.err" || status=$?
   [ "$status" -eq 78 ] || fail "$label: exit $status, expected 78"
   grep -q "$named" "$work/refuse.err" || fail "$label: does not name $named"
@@ -97,6 +98,8 @@ refuse "a salt set but short, without the export switch: still refused" "AEVOR__
   AEVOR__DATABASE="Host=h;Password=pw-must-not-print" AEVOR__RESEARCH__EXPORTSALT=tooshortsalt
 refuse "a metrics token shorter than 32 characters: names the key, prints no value" "AEVOR__OPERATIONS__METRICSTOKEN" "tiny-token-value" \
   AEVOR__DATABASE="Host=h;Password=pw-must-not-print" AEVOR__OPERATIONS__METRICSTOKEN=tiny-token-value
+refuse "a correlation key shorter than 32 characters: names the key, prints no value" "AEVOR__OPERATIONS__CORRELATIONKEY" "tiny-key-value" \
+  AEVOR__DATABASE="Host=h;Password=pw-must-not-print" AEVOR__OPERATIONS__CORRELATIONKEY=tiny-key-value
 refuse "a malformed limit is named" "AEVOR__LIMITS__PAGESIZE" "" AEVOR__DATABASE="Host=h;Password=x" AEVOR__LIMITS__PAGESIZE=abc
 grep -q "pw-must-not-print" "$work/refuse.err" && fail "database password printed"
 pass "no refusal printed a connection string or salt"
