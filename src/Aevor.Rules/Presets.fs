@@ -29,6 +29,26 @@ module Presets =
     let private encounter =
         [ for n in 1..4 -> card $"encounter-{n}" $"Provisional encounter {n}" "encounter" $"Placeholder encounter effect {n}." ]
 
+    /// The game master's offer (AV-116): three cards from the recipient's
+    /// personal deck, keep one, the rest to the bottom. It was added to the
+    /// starter after revision 1 was in use; it now lives in revision 3
+    /// (DF-AEVOR-2026-0014, decision 12), and revision 1 is as first published.
+    let private offerRule: DrawRule =
+        { Id = "offer"
+          Occasion = GameMasterAward
+          Source = "personal"
+          Quantity = Fixed 3
+          Mandatory = false
+          Shortage = PartialFulfilment
+          HandLimit = DrawToCapacity
+          DealOrder = CompleteEachHand
+          Uses = None
+          Offer = Some { Keep = 1; Remainder = BottomOfSource }
+          Bonuses = []
+          Cost = None
+          Replacement = None
+          Visibility = SeatsAndGameMasters Set.empty }
+
     let starter: RulesPackage =
         { Revision = starterRevision
           Name = "Aevor starter (provisional)"
@@ -128,23 +148,7 @@ module Presets =
                 Bonuses = []
                 Cost = None
                 Replacement = None
-                Visibility = Table }
-              // The game master's offer (AV-116): three cards from the
-              // recipient's personal deck, keep one, the rest to the bottom.
-              { Id = "offer"
-                Occasion = GameMasterAward
-                Source = "personal"
-                Quantity = Fixed 3
-                Mandatory = false
-                Shortage = PartialFulfilment
-                HandLimit = DrawToCapacity
-                DealOrder = CompleteEachHand
-                Uses = None
-                Offer = Some { Keep = 1; Remainder = BottomOfSource }
-                Bonuses = []
-                Cost = None
-                Replacement = None
-                Visibility = SeatsAndGameMasters Set.empty } ]
+                Visibility = Table } ]
           Settings =
             { Seats =
                 { LateJoin = DealOpeningOnJoin
@@ -158,6 +162,15 @@ module Presets =
                   Priority = None }
               Turns = TurnPolicy.conversational } }
 
+    /// Revision 3 is revision 1 plus the game master's offer rule: the
+    /// package revision 1 became when the rule was added to it in place
+    /// (commit 6efd17e). Revision 1 is as first published (decision 12).
+    let starterR3: RulesPackage =
+        { starter with
+            Revision = { starterRevision with Revision = 3 }
+            BasedOn = Some starterRevision
+            DrawRules = starter.DrawRules @ [ offerRule ] }
+
     /// Revision 2 adds provisional degrees of success (AV-024) as two named
     /// tables that two new presets reference; the three presets it inherits
     /// are plain rolls and stay so (DF-AEVOR-2026-0015). Revision 1 is
@@ -167,6 +180,7 @@ module Presets =
     /// deployed, so its data was reshaped in place (DF-AEVOR-2026-0015).
     let starterR2: RulesPackage =
         { starter with
+            DrawRules = starter.DrawRules @ [ offerRule ]
             Revision = { starterRevision with Revision = 2 }
             BasedOn = Some starterRevision
             DicePresets =
@@ -224,15 +238,8 @@ module Presets =
                         AtLeast = Some 4
                         AtMost = None } ] } ] }
 
-    /// The revision a new room gets when its creator does not choose one
-    /// (DF-AEVOR-2026-0014). The one authoritative starter-package setting:
-    /// the server resolves it at creation and records the result in
-    /// `RoomCreated`, so changing it never touches an existing room. A new
-    /// default is a new revision, never an edit of a shipped one.
-    let defaultStarter: PackageRevision = starterR2.Revision
-
     /// Every package this build ships, by revision.
-    let builtIn: RulesPackage list = [ starter; starterR2 ]
+    let builtIn: RulesPackage list = [ starter; starterR2; starterR3 ]
 
     let find (revision: PackageRevision) : RulesPackage option =
         builtIn |> List.tryFind (fun p -> p.Revision = revision)
