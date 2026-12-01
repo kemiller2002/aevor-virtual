@@ -53,6 +53,7 @@ module Application =
         |> ignore
 
         Endpoints.map host app
+        FamilyEndpoints.map host app
         app
 
     /// `Aevor:Database` (environment AEVOR__DATABASE) is the PostgreSQL
@@ -67,21 +68,31 @@ module Application =
             | null -> ""
             | value -> value
 
-        match setting "Aevor:Store", setting "Aevor:Database" with
-        | "memory", _ ->
-            Composition.production (InMemoryEventStore.create now) (Checkpoints.inMemory ()) (InMemoryAccessStore.create ()) aegis
-        | _, connection when connection <> "" ->
-            let source = NpgsqlDataSource.Create connection
+        let host =
+            match setting "Aevor:Store", setting "Aevor:Database" with
+            | "memory", _ ->
+                Composition.production (InMemoryEventStore.create now) (Checkpoints.inMemory ()) (InMemoryAccessStore.create ()) aegis
+            | _, connection when connection <> "" ->
+                let source = NpgsqlDataSource.Create connection
 
-            let host =
-                Composition.production
-                    (PostgresEventStore.create source now)
-                    (PostgresCheckpoints.create source now)
-                    (PostgresAccessStore.create source now)
-                    aegis
+                let purger =
+                    match setting "Aevor:PurgeDatabase" with
+                    | "" -> None
+                    | purge -> Some(NpgsqlDataSource.Create purge)
 
-            { host with Recovery = Some(Recovery.port source (Presets.find >> Option.isSome)) }
-        | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
+                let host =
+                    Composition.production
+                        (Lineage.store source (PostgresEventStore.create source now))
+                        (PostgresCheckpoints.create source now)
+                        (PostgresAccessStore.create source now)
+                        aegis
+
+                { host with
+                    Recovery = Some(Recovery.port source (Presets.find >> Option.isSome))
+                    Family = Some(Family.port source purger) }
+            | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
+
+        { host with Limits = Composition.limitsFrom setting }
 
 module Program =
     [<EntryPoint>]
