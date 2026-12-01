@@ -2975,7 +2975,27 @@
       "updatedAt": "2026-12-01T18:24:21Z",
       "telemetryExecutionIds": [
         "EXE-20261201T182422157Z-b50d3357"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "90f1b61aa139cd10a78cc792",
+        "recordedAt": "2026-12-01T18:43:59Z",
+        "executionId": "EXE-20261201T182422157Z-b50d3357",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-contract",
+        "commit": "44c73812d26721a8057c4b3157b00557f558b5e6",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-contract",
+        "remoteCommit": "44c73812d26721a8057c4b3157b00557f558b5e6",
+        "summary": "Contract for decisions 3-9 pushed",
+        "nextAction": "Feature PRs after #79 and #83 merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
