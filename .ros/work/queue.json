@@ -1638,6 +1638,69 @@
       },
       "source": "manual",
       "sourceReference": null
+    },
+    {
+      "id": "WI-0205",
+      "title": "Decision 6: accept final debriefs only after the session ends",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:21:02Z",
+      "updatedAt": "2026-12-01T13:21:09Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0206",
+      "title": "Research-ethics questions E1-E7: decisions, tests and protective fixes",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:21:02Z",
+      "updatedAt": "2026-12-01T13:21:13Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0207",
+      "title": "Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:19:38Z",
+      "updatedAt": "2026-12-01T13:19:40Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
     }
   ]
 }
