@@ -43,6 +43,12 @@ module Settings =
     [<Literal>]
     let private CorrelationKeyKey = "Aevor:Operations:CorrelationKey"
 
+    [<Literal>]
+    let private ReviewerKey = "Aevor:Research:Reviewer"
+
+    [<Literal>]
+    let private ReviewerTokenKey = "Aevor:Research:ReviewerToken"
+
     let private env (key: string) = key.Replace(":", "__").ToUpperInvariant()
 
     let private named (key: string) = $"{key} ({env key})"
@@ -63,6 +69,21 @@ module Settings =
         let salt =
             if researchExportOn setting && (Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")).IsNone then
                 [ $"{named SaltKey} is missing or shorter than 16 characters, and research export is on" ]
+            else
+                []
+
+        // A host with no reviewer is valid: exports are then structured data
+        // only. A half-set reviewer is refused rather than silently ignored, so a
+        // deployment that meant to designate one does not lose it.
+        let reviewer =
+            let name, token = setting ReviewerKey, setting ReviewerTokenKey
+
+            if String.IsNullOrWhiteSpace name && String.IsNullOrWhiteSpace token then
+                []
+            elif String.IsNullOrWhiteSpace name then
+                [ $"{named ReviewerKey} is missing, but a reviewer token is set: the name is what the participant statement gives" ]
+            elif (Composition.metricsTokenFrom token).IsNone then
+                [ $"{named ReviewerTokenKey} is missing or shorter than {Composition.MinimumMetricsTokenLength} characters" ]
             else
                 []
 
@@ -116,4 +137,4 @@ module Settings =
             | _ ->
                 [ $"{named CorrelationKeyKey} is shorter than {OperationalCorrelation.MinimumKeyLength} characters; leave it unset to record no room correlation" ]
 
-        database @ mock @ salt @ numbers @ site @ metrics @ packages @ correlation
+        database @ mock @ salt @ reviewer @ numbers @ site @ metrics @ packages @ correlation

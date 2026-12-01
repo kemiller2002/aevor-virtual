@@ -66,6 +66,11 @@ conn() { echo "Host=$PGHOST;Port=$PGPORT;Username=$app;Password=$app_pw;Database
 
 # Starts the host from a build, against a database; returns when it answers.
 start_host() { # <out> <database>
+  # With AEVOR_E2E_REVIEWER set the host also designates a (throwaway) reviewer; without it the
+  # host must start and be healthy all the same: a deployment that does no research sets none.
+  if [ -n "${AEVOR_E2E_REVIEWER:-}" ]; then
+    export AEVOR__RESEARCH__REVIEWER="E2E Reviewer" AEVOR__RESEARCH__REVIEWERTOKEN="e2e-reviewer-$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  fi
   port="$(free_port)"; base="http://127.0.0.1:$port"
   AEVOR_DEPLOY_OUT="$1" ASPNETCORE_URLS="$base" AEVOR__DATABASE="$(conn "$2")" \
     AEVOR__RESEARCH__EXPORT=on AEVOR__RESEARCH__EXPORTSALT="$salt" AEVOR__OPERATIONS__METRICSTOKEN="$metrics_token" AEVOR__OPERATIONS__CORRELATIONKEY="$correlation_key" \
