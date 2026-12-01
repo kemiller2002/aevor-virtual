@@ -21,24 +21,9 @@ type MockRoom =
       Room: RoomId
       Seats: MockSeat list }
 
-/// A seeded source for the mock's scenarios only (SplitMix64, as the contracts'
-/// test source is). It is written here, not borrowed from the contracts, so that
-/// no live-play code path can name a fixed-seed source (AV-077; the architecture
-/// test holds `RandomSource.deterministic` to its sanctioned files). It is
-/// reachable only through MockTable, which only `Aevor:Mock` composes.
-module private Seeded =
-    let source (seed: uint64) : RandomSource =
-        let state = ref seed
-
-        let next () =
-            state.Value <- state.Value + 0x9E3779B97F4A7C15UL
-            let mutable z = state.Value
-            z <- (z ^^^ (z >>> 30)) * 0xBF58476D1CE4E5B9UL
-            z <- (z ^^^ (z >>> 27)) * 0x94D049BB133111EBUL
-            z ^^^ (z >>> 31)
-
-        { NextBelow = fun bound -> int (next () % uint64 bound) }
-
+/// The one place outside tests and the draw-rule preview that composes a fixed-seed
+/// source (AV-077, DF-AEVOR-2026-0021): the architecture test names this file as its
+/// only exception, and the host reaches it only when `Aevor:Mock` is on.
 /// The mock table (WI-0210, DF-AEVOR-2026-0021): the real session host over
 /// in-memory stores, with deterministic randomness, ids and time while a
 /// scenario is built, and stores that can be discarded and rebuilt. Memory
@@ -56,7 +41,7 @@ type MockTable(aegis: Aegis.AegisConfig) =
     let mutable building = false
     let mutable ticks = 0
     let mutable minted = 0
-    let mutable random = Seeded.source 0UL
+    let mutable random = RandomSource.deterministic 0UL
 
     let clock () =
         if building then
@@ -166,7 +151,7 @@ type MockTable(aegis: Aegis.AegisConfig) =
             building <- true
             ticks <- 0
             minted <- 0
-            random <- Seeded.source (seed scenario.Key)
+            random <- RandomSource.deterministic (seed scenario.Key)
             let room = roomOf scenario
 
             try
