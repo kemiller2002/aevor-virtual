@@ -111,7 +111,7 @@ let ``allowances are per seat and survive a fold (AV-110, AV-121)`` () =
 let ``triggering draws is the GM's, needs a running session and a rule for the occasion`` () =
     let events = started [ ada ]
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ada (TriggerDraws(OpeningDeal, "o"))))
-    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (TriggerDraws(GameMasterAward, "o"))))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (TriggerDraws(EndOfExchange, "o"))))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (TriggerDraws(OpeningDeal, " "))))
     Assert.Equal(RejectionCode.roomPaused, refusalCode (run (step events gm PauseSession) gm (TriggerDraws(OpeningDeal, "o"))))
     let fresh = step [] gm (CreateRoom("n", Presets.starterRevision))

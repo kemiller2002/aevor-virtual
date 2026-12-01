@@ -50,7 +50,25 @@ module Wire =
           Seat: SeatId
           Credential: string }
 
-    type Resumable = { Credentials: string list }
+    /// The tables the presented credentials can resume, optionally narrowed by
+    /// a name search; ended (archived) tables are listed with their state.
+    type Resumable =
+        { Credentials: string list
+          Query: string option }
+
+    /// A GM hands the room to another seat (AV-081). The former owner stays
+    /// at the table as an ordinary seat, or as a co-GM when asked.
+    type Transfer = { To: SeatId; KeepAsCoGm: bool }
+
+    type Transferred = { From: SeatId; To: SeatId; Outcomes: CommandOutcome list }
+
+    /// A seat's authorized export of a room (AV-081): its own projection of
+    /// the whole history, never wider than what the seat could already read.
+    type CampaignExport =
+        { Version: int
+          Exported: System.DateTimeOffset
+          Status: RoomStatus
+          Events: ProjectedEvent list }
 
     type RecoveryFileRequest = { Passphrase: string }
     type RecoveryFile = { File: string }
@@ -68,7 +86,12 @@ module Wire =
 
     /// A fork of this room at a sequence, with the experimental change it
     /// tries (AV-149).
-    type Fork = { At: Sequence; Change: string }
+    type Fork =
+        { At: Sequence
+          Change: string
+          /// A later revision of the same package to try in the fork. The
+          /// existing migration checks run first; a refusal creates nothing.
+          Rules: PackageRevision option }
 
     type RoomForked =
         { Room: RoomId

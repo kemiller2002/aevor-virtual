@@ -9,8 +9,12 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../node_modules/@echelon-foundry/design-system/dist/all.css">
 <link rel="stylesheet" href="./brand/aevor.css">
+<link rel="stylesheet" href="./brand/lanternlit.css">
+<link rel="stylesheet" href="./brand/slate-hall.css">
 <link rel="stylesheet" href="./brand/aevor-theme.css">
+<link rel="stylesheet" href="../../node_modules/@echelon-foundry/print-components/src/styles/print.css">
 <link rel="stylesheet" href="./aevor.css">
+<script type="module" src="../../node_modules/@echelon-foundry/print-components/src/components/register.js"></script>
 </head>
 <body>
 <!-- Structure and presentation only. Every value below is projected by the F#
@@ -28,7 +32,7 @@
   </symbol>
 </svg>
 
-<div class="aevor-app" data-forma-brand="aevor" data-aevor-theme="system" data-bind-data-aevor-theme="themeAttr" data-aevor-motion="system" data-bind-data-aevor-motion="motionAttr">
+<div class="aevor-app" data-forma-brand="aevor" data-bind-data-forma-brand="brandAttr" data-aevor-density="comfortable" data-bind-data-aevor-density="densityAttr" data-aevor-theme="system" data-bind-data-aevor-theme="themeAttr" data-aevor-motion="system" data-bind-data-aevor-motion="motionAttr">
 
   <!-- Announcements: polite, whole, and muted when the participant says so (AV-056). -->
   <p class="aevor-visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true" data-text="announcement"></p>
@@ -61,11 +65,12 @@
   <template data-if="screenLanding">
     <main class="aevor-column" id="screen-landing" aria-labelledby="landing-title">
       <div class="aevor-wordmark">
-        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <template data-if="noPackLogo"><span class="aevor-slot"><svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg></span></template><template data-if="hasPackLogo"><img class="aevor-emblem aevor-emblem--pack" alt="" src="data:," data-bind-src="packLogo"></template>
         <h1 class="aevor-wordmark__name" id="landing-title">Aevor Virtual</h1>
         <p class="aevor-wordmark__sub">A table for two or more</p>
       </div>
-      <div class="aevor-rule" aria-hidden="true"></div>
+      <template data-if="noPackFrame"><div class="aevor-rule" aria-hidden="true"></div></template><template data-if="hasPackFrame"><img class="aevor-frame" alt="" src="data:," data-bind-src="packFrame"></template>
+      <template data-if="hasPackArt"><img class="aevor-art" alt="" src="data:," data-bind-src="packArt"></template>
       <p class="aevor-lead">Cards, dice and a game master, on one shared table. No account, no installation.</p>
       <section class="aevor-section" aria-labelledby="route-create">
         <h2 id="route-create">Run a table</h2>
@@ -89,7 +94,7 @@
   <template data-if="screenCreate">
     <main class="aevor-column" id="screen-create" aria-labelledby="create-title">
       <header class="aevor-header">
-        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <template data-if="noPackLogo"><span class="aevor-slot"><svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg></span></template><template data-if="hasPackLogo"><img class="aevor-emblem aevor-emblem--pack" alt="" src="data:," data-bind-src="packLogo"></template>
         <div class="aevor-header__title"><h1 id="create-title">Create a room</h1><p>You will be the game master.</p></div>
         <a class="aevor-button" href="#/">Back</a>
       </header>
@@ -115,10 +120,10 @@
   <template data-if="screenJoin">
     <main class="aevor-column" id="screen-join" aria-labelledby="join-title">
       <div class="aevor-wordmark">
-        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <template data-if="noPackLogo"><span class="aevor-slot"><svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg></span></template><template data-if="hasPackLogo"><img class="aevor-emblem aevor-emblem--pack" alt="" src="data:," data-bind-src="packLogo"></template>
         <p class="aevor-wordmark__name">Aevor Virtual</p>
       </div>
-      <div class="aevor-rule" aria-hidden="true"></div>
+      <template data-if="noPackFrame"><div class="aevor-rule" aria-hidden="true"></div></template><template data-if="hasPackFrame"><img class="aevor-frame" alt="" src="data:," data-bind-src="packFrame"></template>
       <h1 id="join-title">Join <span data-text="joinRoomName"></span></h1>
       <form class="aevor-section" id="join-seat-form" data-event="claimSeat" novalidate>
         <div class="aevor-field">
@@ -144,11 +149,12 @@
   <template data-if="screenTable">
     <main class="aevor-column" id="screen-table" aria-labelledby="table-title">
       <header class="aevor-header">
-        <svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg>
+        <template data-if="noPackLogo"><span class="aevor-slot"><svg class="aevor-emblem" aria-hidden="true" focusable="false"><use href="#aevor-emblem"/></svg></span></template><template data-if="hasPackLogo"><img class="aevor-emblem aevor-emblem--pack" alt="" src="data:," data-bind-src="packLogo"></template>
         <div class="aevor-header__title">
           <h1 id="table-title" data-text="roomName"></h1>
           <p><span data-text="seatName"></span>, <span data-text="roleLabel"></span>. <span data-text="roomState"></span>.</p>
         </div>
+        <a class="aevor-button" id="print-link" href="#/" data-bind-href="printLink" title="Rules reference, cards and handouts you may see">Print view</a>
       </header>
 
       <template data-if="disconnected"><p class="aevor-connection" id="connection" role="status" data-text="connectionText"></p></template>
@@ -232,18 +238,40 @@
         <section class="aevor-section" id="section-hand" aria-labelledby="h-hand">
           <header><h2 id="h-hand">Your hand</h2></header>
           <template data-if="emptyHand"><p class="aevor-empty">Your hand is empty. Draw a card to begin.</p></template>
-          <ul class="aevor-hand" aria-label="Cards in your hand">
-            <template data-each="hand" data-key="key">
-              <li>
-                <button type="button" class="aevor-card-button" data-event="inspectCard" data-bind-aria-pressed="selected">
-                  <span class="aevor-card__name" data-text="name"></span>
-                  <span class="aevor-card__type" data-text="type"></span>
-                  <span class="aevor-card__cost" data-text="cost"></span>
-                  <span class="aevor-card__selected" data-text="selectedLabel"></span>
-                </button>
-              </li>
-            </template>
-          </ul>
+          <!-- Two views of the same hand: the same cards, order, timing, costs, eligibility and controls (AV-105). The choice is this participant's own. -->
+          <template data-if="handIllustrated">
+            <ul class="aevor-hand" id="hand-illustrated" aria-label="Cards in your hand">
+              <template data-each="hand" data-key="key">
+                <li>
+                  <button type="button" class="aevor-card-button" data-event="inspectCard" data-bind-aria-pressed="selected">
+                    <span class="aevor-card__name" data-text="name"></span>
+                    <span class="aevor-card__type" data-text="type"></span>
+                    <span class="aevor-card__cost" data-text="cost"></span>
+                    <span class="aevor-card__timing" data-text="timing"></span>
+                    <span class="aevor-card__eligibility" data-text="eligibility"></span>
+                    <span class="aevor-card__selected" data-text="selectedLabel"></span>
+                  </button>
+                </li>
+              </template>
+            </ul>
+          </template>
+          <template data-if="handText">
+            <ol class="aevor-textcards" id="hand-text" aria-label="Cards in your hand, text view">
+              <template data-each="hand" data-key="key">
+                <li>
+                  <button type="button" class="aevor-textcard" data-event="inspectCard" data-bind-aria-pressed="selected">
+                    <span class="aevor-card__name" data-text="name"></span>
+                    <span class="aevor-card__type" data-text="type"></span>
+                    <span class="aevor-card__cost" data-text="cost"></span>
+                    <span class="aevor-card__timing" data-text="timing"></span>
+                    <span class="aevor-card__effect" data-text="effect"></span>
+                    <span class="aevor-card__eligibility" data-text="eligibility"></span>
+                    <span class="aevor-card__selected" data-text="selectedLabel"></span>
+                  </button>
+                </li>
+              </template>
+            </ol>
+          </template>
           <template data-if="inspecting">
             <article class="aevor-card aevor-card--personal" id="inspection" aria-labelledby="insp-name">
               <span class="aevor-card__type" data-text="inspType"></span>
@@ -449,6 +477,73 @@
     </main>
   </template>
 
+  <!-- ============================ Print view (AV-059, AV-106, AV-156) ============================
+       Folio lays out the document: its elements express print intent and the browser paginates.
+       Everything in it comes from the engine's print model, which holds only what this viewer
+       may see (src/engine/Printing.fs). It always prints in the light scheme of the active pack. -->
+  <template data-if="screenPrint">
+    <main class="aevor-column aevor-printview" id="screen-print" data-aevor-theme="light" data-bind-data-forma-brand="brandAttr" aria-labelledby="print-title">
+      <div class="aevor-noprint aevor-field">
+        <a class="aevor-button" id="print-back" href="#/" data-bind-href="tableLink">Back to the table</a>
+        <p class="aevor-hint">Use your browser's Print command (Ctrl or Cmd and P). Choose actual size, not "fit to page".</p>
+      </div>
+      <ef-print-document data-document-kind="aevor-rules-and-cards">
+        <ef-print-title-page>
+          <h1 id="print-title" data-text="printTitle"></h1>
+          <p>Rules reference and cards</p>
+          <p data-text="printFor"></p>
+          <p class="aevor-hint" data-text="printScope"></p>
+          <p class="aevor-hint" data-text="printPackage"></p>
+        </ef-print-title-page>
+        <ef-print-section id="print-rules" break-before="page">
+          <h2>Rules reference</h2>
+          <ef-print-table>
+            <table>
+              <caption>Terms used at this table</caption>
+              <thead><tr><th scope="col">Term</th><th scope="col">What it means</th></tr></thead>
+              <tbody>
+                <template data-each="printRules" data-key="key"><tr><th scope="row" data-text="term"></th><td data-text="text"></td></tr></template>
+              </tbody>
+            </table>
+          </ef-print-table>
+        </ef-print-section>
+        <ef-print-section id="print-cards" break-before="page">
+          <h2>Cards</h2>
+          <template data-if="noPrintCards"><p>You hold no cards to print yet.</p></template>
+          <ef-print-columns>
+            <template data-each="printCards" data-key="key">
+              <ef-print-keep>
+                <article class="aevor-card aevor-printcard" data-bind-data-category="categoryCode">
+                  <p class="aevor-card__type"><span aria-hidden="true" data-text="categoryMark"></span> <span data-text="category"></span></p>
+                  <p class="aevor-card__name" data-text="name"></p>
+                  <p class="aevor-card__timing" data-text="timing"></p>
+                  <p class="aevor-card__cost" data-text="cost"></p>
+                  <p class="aevor-card__effect" data-text="effect"></p>
+                  <p class="aevor-card__flavor" data-text="flavor"></p>
+                  <p class="aevor-hint" data-text="source"></p>
+                </article>
+              </ef-print-keep>
+            </template>
+          </ef-print-columns>
+        </ef-print-section>
+        <template data-if="hasPrintHandouts">
+          <ef-print-section id="print-handouts" break-before="page">
+            <h2>Handouts</h2>
+            <template data-each="printHandouts" data-key="key">
+              <ef-print-keep>
+                <article class="aevor-card aevor-printcard">
+                  <p class="aevor-card__type" data-text="title"></p>
+                  <p class="aevor-card__effect" data-text="text"></p>
+                  <p class="aevor-hint" data-text="state"></p>
+                </article>
+              </ef-print-keep>
+            </template>
+          </ef-print-section>
+        </template>
+      </ef-print-document>
+    </main>
+  </template>
+
   <!-- ============================ Preferences, on every screen (AV-097, AV-100, AV-056) ============================ -->
   <div class="aevor-column" style="margin-block-start:var(--aevor-space-5)">
     <details class="aevor-prefs" id="prefs">
@@ -459,6 +554,20 @@
         <label class="aevor-choice"><input type="radio" name="theme" value="light" data-event="themeChoice" data-bind-checked="themeLight"><span>Light</span></label>
         <label class="aevor-choice"><input type="radio" name="theme" value="dark" data-event="themeChoice" data-bind-checked="themeDark"><span>Dark</span></label>
         <label class="aevor-choice"><input type="radio" name="theme" value="high" data-event="themeChoice" data-bind-checked="themeHigh"><span>High contrast</span></label>
+      </fieldset>
+      <fieldset class="aevor-choices" id="pack-choices"><legend>Theme pack</legend>
+        <template data-each="packChoices" data-key="key">
+          <label class="aevor-choice"><input type="radio" name="pack" data-event="packChoice" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+        </template>
+        <template data-if="hasPackNote"><p class="aevor-hint" id="pack-note" role="status" data-text="packNote"></p></template>
+      </fieldset>
+      <fieldset class="aevor-choices"><legend>Density</legend>
+        <label class="aevor-choice"><input type="radio" name="density" value="comfortable" data-event="densityChoice" data-bind-checked="densityComfortable"><span>Comfortable</span></label>
+        <label class="aevor-choice"><input type="radio" name="density" value="compact" data-event="densityChoice" data-bind-checked="densityCompact"><span>Compact</span></label>
+      </fieldset>
+      <fieldset class="aevor-choices"><legend>Your hand</legend>
+        <label class="aevor-choice"><input type="radio" name="hand-view" value="illustrated" data-event="handViewChoice" data-bind-checked="handIllustrated"><span>Illustrated cards</span></label>
+        <label class="aevor-choice"><input type="radio" name="hand-view" value="text" data-event="handViewChoice" data-bind-checked="handText"><span>Text first</span></label>
       </fieldset>
       <label class="aevor-choice"><input type="checkbox" data-event="motionChoice" data-bind-checked="motionReduce"><span>Remove all decorative movement</span></label>
       <label class="aevor-choice"><input type="checkbox" data-event="muteChoice" data-bind-checked="mutedAnnounce"><span>Mute screen-reader announcements (the history stays available)</span></label>

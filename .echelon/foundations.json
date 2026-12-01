@@ -12,7 +12,8 @@
       "version": "1.0.1"
     },
     "folio": {
-      "required": false
+      "required": true,
+      "version": "0.4.1"
     },
     "limen": {
       "required": true,

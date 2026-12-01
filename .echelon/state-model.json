@@ -7,6 +7,7 @@
       "authority": "src/Aevor.Table/Lifecycles.fs: RoomLifecycle.transition",
       "requirements": [
         "AV-006",
+        "AV-081",
         "AV-120",
         "AV-123",
         "AV-136"
@@ -27,7 +28,8 @@
           "Pause",
           "Break",
           "Resume",
-          "End"
+          "End",
+          "Reopen"
         ]
       },
       "creation": {
@@ -73,6 +75,11 @@
               "from": "Paused",
               "command": "End",
               "to": "Ended"
+            },
+            {
+              "from": "Ended",
+              "command": "Reopen",
+              "to": "Paused"
             }
           ]
         }

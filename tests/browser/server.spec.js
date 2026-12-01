@@ -7,29 +7,7 @@
 // port. A deployment puts both behind one origin; here each context routes
 // `/api` to the host, so the page calls the same relative URLs it always does.
 import { expect, test } from "@playwright/test";
-import { serverHome, watch } from "./support.js";
-
-const host = "http://127.0.0.1:5088";
-
-const viaHost = async (context) => {
-  await context.route("**/api/**", async (route) => {
-    const url = new URL(route.request().url());
-    await route.fulfill({ response: await route.fetch({ url: `${host}${url.pathname}${url.search}` }) });
-  });
-};
-
-const person = async (browser) => {
-  const context = await browser.newContext({ colorScheme: "light" });
-  await viaHost(context);
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  const page = await context.newPage();
-  return { context, page, problems: watch(page) };
-};
-
-const ready = async (page, hash) => {
-  await page.goto(`${serverHome}${hash}`);
-  await expect(page.locator("html")).toHaveAttribute("data-kernel", "running", { timeout: 30_000 });
-};
+import { serverPerson as person, serverReady as ready } from "./support.js";
 
 test("a GM and two players play, pause and resume, each from their own browser", async ({ browser }) => {
   test.setTimeout(120_000);

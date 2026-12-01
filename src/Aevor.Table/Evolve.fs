@@ -73,6 +73,7 @@ module Evolve =
         | SessionPaused _
         | BreakRequested -> { state with State = Paused }
         | SessionEnded -> { state with State = Ended }
+        | SessionReopened -> { state with State = Paused }
         | AdmissionClosed -> { state with AdmissionOpen = false }
         | AdmissionReopened -> { state with AdmissionOpen = true }
         | SeatClaimed(seat, name) ->
@@ -205,10 +206,23 @@ module Evolve =
                     Status = ReactionLifecycle.Open
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
-        | EventCorrected _
-        | FrictionFlagged _
-        | FlagExplained _
-        | DebriefSubmitted _ -> state
+        | EventCorrected _ -> state
+        | FrictionFlagged(id, kind, seat, place, rules) ->
+            { state with
+                Flags =
+                    state.Flags.Add(
+                        id,
+                        { Id = id
+                          Seat = seat
+                          Kind = kind
+                          Place = place
+                          Rules = rules
+                          Explanation = None }
+                    ) }
+        | FlagExplained(id, _, text) ->
+            { state with
+                Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
+        | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
         | OfferMade(id, seat, keep, offered, remainder, source) ->
             { state with
                 Offers =

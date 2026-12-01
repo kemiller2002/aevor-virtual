@@ -122,7 +122,23 @@ module Presets =
                 Bonuses = []
                 Cost = None
                 Replacement = None
-                Visibility = Table } ]
+                Visibility = Table }
+              // The game master's offer (AV-116): three cards from the
+              // recipient's personal deck, keep one, the rest to the bottom.
+              { Id = "offer"
+                Occasion = GameMasterAward
+                Source = "personal"
+                Quantity = Fixed 3
+                Mandatory = false
+                Shortage = PartialFulfilment
+                HandLimit = DrawToCapacity
+                DealOrder = CompleteEachHand
+                Uses = None
+                Offer = Some { Keep = 1; Remainder = BottomOfSource }
+                Bonuses = []
+                Cost = None
+                Replacement = None
+                Visibility = SeatsAndGameMasters Set.empty } ]
           Settings =
             { Seats =
                 { LateJoin = DealOpeningOnJoin

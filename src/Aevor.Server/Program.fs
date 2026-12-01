@@ -54,6 +54,7 @@ module Application =
 
         Endpoints.map host app
         FamilyEndpoints.map host app
+        CampaignEndpoints.map host app
         app
 
     /// `Aevor:Database` (environment AEVOR__DATABASE) is the PostgreSQL
@@ -81,10 +82,12 @@ module Application =
                     | purge -> Some(NpgsqlDataSource.Create purge)
 
                 let host =
+                    // Practice rooms (AV-138) are kept in memory beside the durable
+                    // stores and never reach PostgreSQL.
                     Composition.production
-                        (Lineage.store source (PostgresEventStore.create source now))
-                        (PostgresCheckpoints.create source now)
-                        (PostgresAccessStore.create source now)
+                        (PracticeRouting.events (InMemoryEventStore.create now) (Lineage.store source (PostgresEventStore.create source now)))
+                        (PracticeRouting.checkpoints (Checkpoints.inMemory ()) (PostgresCheckpoints.create source now))
+                        (PracticeRouting.access (InMemoryAccessStore.create ()) (PostgresAccessStore.create source now))
                         aegis
 
                 { host with

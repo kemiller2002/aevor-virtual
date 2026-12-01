@@ -65,7 +65,8 @@ module Update =
                 redirect model (Room room)
             else
                 { model with Remote = { model.Remote with Invite = invite |> Option.orElse model.Remote.Invite } }, []
-        | Ok(Room room) ->
+        | Ok(Room room)
+        | Ok(Print room) ->
             if model.Practice then
                 let model = ensureRoom model room
                 if model.Seat.IsSome then model, [] else redirect model (Join(room, None))
@@ -339,8 +340,11 @@ module Update =
             | Some card -> windowCommand model key "React with a card" (fun w -> SubmitReaction(w, PlayCardReaction card))
             | None -> model, []
         | "reactSpend" ->
-            let me = model.Seat |> Option.map (fun (SeatId s) -> EntityId s) |> Option.defaultValue (EntityId "")
-            windowCommand model key "Spend Resolve" (fun w -> SubmitReaction(w, SpendResource(me, "Resolve", 1)))
+            // The spending entity is the character this seat controls, from the
+            // table-wide CharacterAdded facts; never another seat's (AV-035).
+            match Facts.characterOf model.Facts model.Seat with
+            | Some character -> windowCommand model key "Spend Resolve" (fun w -> SubmitReaction(w, SpendResource(character.Id, Catalogue.resolveResource, 1)))
+            | None -> model, []
         | "reactPass" -> windowCommand model key "Pass" (fun w -> SubmitReaction(w, Pass))
         // Offers (AV-116).
         | "offerCards" ->
@@ -387,7 +391,7 @@ module Update =
             | Some reason, _ -> { model with Standing = Declined reason }, []
             | None, [] -> model, []
             | None, _ ->
-                let sent = Play.submitAll "Update the scene" (changes |> List.map UpdateScene) model
+                let sent = changes |> List.fold (fun m change -> send m "Update the scene" (UpdateScene change)) model
                 { sent with Draft = { sent.Draft with SceneLocation = ""; ScenePeople = ""; ScenePressure = "" } }, []
         | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
         | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []
@@ -404,6 +408,10 @@ module Update =
                 | _ -> FollowSystem
 
             persist { model with Prefs = { model.Prefs with Theme = theme } }
+        // A theme pack, the density and the hand view are also this participant's own (AV-103..105).
+        | "packChoice" -> persist { model with Prefs = { model.Prefs with Pack = value } }
+        | "densityChoice" -> persist { model with Prefs = { model.Prefs with Density = (if value = "compact" then Compact else Comfortable) } }
+        | "handViewChoice" -> persist { model with Prefs = { model.Prefs with HandView = (if value = "text" then TextFirst else Illustrated) } }
         | "motionChoice" -> persist { model with Prefs = { model.Prefs with ReduceMotion = defaultArg isChecked false } }
         | "muteChoice" ->
             let muted = defaultArg isChecked false
@@ -475,7 +483,8 @@ module Update =
 
             // No seat kept for this room on this device: the join page, never a blank one.
             match m.Seat, m.Place with
-            | None, Ok(Room room) -> redirect m (Join(room, None))
+            | None, Ok(Room room)
+            | None, Ok(Print room) -> redirect m (Join(room, None))
             | _ -> m, []
         elif id.StartsWith "offline-get" then
             Remote.offlineRead value model, []

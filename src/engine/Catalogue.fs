@@ -8,6 +8,13 @@ open Aevor.Contracts
 /// package, these definitions stand in for it.
 [<RequireQualifiedAccess>]
 module Catalogue =
+    /// The id of Resolve in the pinned package (Aevor.Rules.Presets.starter),
+    /// until the server serves the package to the client.
+    let resolveResource = "resolve"
+
+    /// The words for a resource id; an id this client has no label for is shown as it is.
+    let resourceLabel (id: string) = if id = resolveResource then "Resolve" else id
+
     let private card id name kind effect timing cost flavor : CardDefinition =
         { Id = CardDefinitionId id
           Name = name
@@ -42,7 +49,11 @@ module Catalogue =
         [ for n in 1..6 -> card $"universal-{n}" $"Provisional card {n}" "universal" $"Placeholder effect {n}: replace with Aevor card text." None None None ]
         @ [ for n in 1..4 -> card $"encounter-{n}" $"Provisional encounter {n}" "encounter" $"Placeholder encounter effect {n}." None None None ]
 
-    let private index = definitions @ starter |> List.map (fun d -> d.Id, d) |> Map.ofList
+    /// Every card the package defines: what a game master may print (AV-059).
+    /// A player prints only the cards they may see.
+    let all: CardDefinition list = definitions @ starter
+
+    let private index = all |> List.map (fun d -> d.Id, d) |> Map.ofList
 
     let tryFind (id: CardDefinitionId) = index.TryFind id
 
@@ -111,3 +122,19 @@ module Catalogue =
         | Public -> "public"
         | Personal -> "personal"
         | GmOnly -> "gm"
+
+    // -- Card categories (AV-106) ----------------------------------------------
+    // A category has its name, a shape mark and a border treatment, so the
+    // categories stay apart on a grayscale printout.
+
+    let categoryCode (cardType: string) =
+        match cardType.ToLowerInvariant() with
+        | "personal" -> "personal"
+        | "encounter" -> "encounter"
+        | _ -> "universal"
+
+    let categoryMark =
+        function
+        | "personal" -> "◆"
+        | "encounter" -> "★"
+        | _ -> "○"

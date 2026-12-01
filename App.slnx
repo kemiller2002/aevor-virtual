@@ -4,6 +4,7 @@
     <Project Path="src/Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj" />
     <Project Path="src/Aevor.Rules/Aevor.Rules.fsproj" />
     <Project Path="src/Aevor.Table/Aevor.Table.fsproj" />
+    <Project Path="src/Aevor.Research/Aevor.Research.fsproj" />
     <Project Path="src/Aevor.Session/Aevor.Session.fsproj" />
     <Project Path="src/Aevor.Persistence/Aevor.Persistence.fsproj" />
     <Project Path="src/Aevor.Server/Aevor.Server.fsproj" />
@@ -12,6 +13,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Aevor.Rules.Tests/Aevor.Rules.Tests.fsproj" />
     <Project Path="tests/Aevor.Table.Tests/Aevor.Table.Tests.fsproj" />
+    <Project Path="tests/Aevor.Research.Tests/Aevor.Research.Tests.fsproj" />
     <Project Path="tests/Aevor.Session.Tests/Aevor.Session.Tests.fsproj" />
     <Project Path="tests/Aevor.Persistence.Tests/Aevor.Persistence.Tests.fsproj" />
     <Project Path="tests/Aevor.Foundation.Tests/Aevor.Foundation.Tests.fsproj" />

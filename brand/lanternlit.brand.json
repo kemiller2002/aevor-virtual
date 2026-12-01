@@ -1,0 +1,146 @@
+{
+  "schemaVersion": "1.0",
+  "id": "lanternlit",
+  "identity": {
+    "name": "Lanternlit",
+    "shortName": "Lanternlit"
+  },
+  "presentation": {
+    "fontFamily": {
+      "display": [
+        "Playfair Display",
+        "Didot",
+        "Bodoni MT",
+        "Iowan Old Style",
+        "Baskerville",
+        "Times New Roman",
+        "serif"
+      ],
+      "sans": [
+        "Source Sans 3",
+        "Segoe UI",
+        "Helvetica Neue",
+        "Arial",
+        "ui-sans-serif",
+        "sans-serif"
+      ],
+      "mono": [
+        "SFMono-Regular",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ]
+    },
+    "radius": {
+      "small": "0.125rem",
+      "medium": "0.25rem",
+      "pill": "999px"
+    }
+  },
+  "pack": {
+    "version": "1.0.0",
+    "assets": {
+      "logo": {
+        "url": "brand/lanternlit/logo.svg",
+        "description": "Lanternlit lantern emblem"
+      },
+      "frame": {
+        "url": "brand/lanternlit/frame.svg",
+        "description": "Decorative rule"
+      },
+      "art": {
+        "url": "brand/lanternlit/art.svg",
+        "description": "Decorative gallery arches"
+      }
+    }
+  },
+  "themes": {
+    "light": {
+      "color": {
+        "text": {
+          "primary": "#1f2a2e",
+          "heading": "#1f2a2e",
+          "secondary": "#3f5256",
+          "on-secondary-surface": "#1f2a2e",
+          "inverse": "#eef3f2",
+          "muted": "#3f5256"
+        },
+        "surface": {
+          "primary": "#eef3f2",
+          "secondary": "#e0e9e7",
+          "inverse": "#1f2a2e",
+          "inverse-secondary": "#2f3d42",
+          "elevated": "#f8fbfa"
+        },
+        "accent": {
+          "primary": "#1d5b63",
+          "secondary": "#44505a",
+          "hover": "#164a51"
+        },
+        "status": {
+          "success": "#2b6a2f",
+          "warning": "#7a4b00",
+          "danger": "#9a2b1f",
+          "info": "#1d4f86"
+        },
+        "border": {
+          "subtle": "#b9c8c5",
+          "functional": "#55696b"
+        },
+        "focus": {
+          "ring": "#0b5cad",
+          "gap": "#eef3f2"
+        },
+        "control": {
+          "track": "#55696b",
+          "thumb": "#f8fbfa",
+          "active": "#1d5b63"
+        }
+      }
+    },
+    "dark": {
+      "color": {
+        "text": {
+          "primary": "#e6efed",
+          "heading": "#e6efed",
+          "secondary": "#b8cac7",
+          "on-secondary-surface": "#e6efed",
+          "inverse": "#14201f",
+          "muted": "#b8cac7"
+        },
+        "surface": {
+          "primary": "#14201f",
+          "secondary": "#1c2b2a",
+          "inverse": "#e6efed",
+          "inverse-secondary": "#cfdcd9",
+          "elevated": "#223534"
+        },
+        "accent": {
+          "primary": "#7fcfc4",
+          "secondary": "#9db5bd",
+          "hover": "#a3e0d7"
+        },
+        "status": {
+          "success": "#8cc58a",
+          "warning": "#e0b04e",
+          "danger": "#f0a094",
+          "info": "#8ec1f1"
+        },
+        "border": {
+          "subtle": "#3a4f4d",
+          "functional": "#8fa6a3"
+        },
+        "focus": {
+          "ring": "#7fb8f2",
+          "gap": "#14201f"
+        },
+        "control": {
+          "track": "#8fa6a3",
+          "thumb": "#14201f",
+          "active": "#7fcfc4"
+        }
+      }
+    }
+  },
+  "terms": {}
+}

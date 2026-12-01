@@ -32,6 +32,10 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Retry transient downloads in every curl call (HTTP 618)
+        # Installers run their own curl without --retry-all-errors; ~/.curlrc
+        # makes them retry GitHub's intermittent release-asset 618 (jwt:expired).
+        run: printf 'retry = 5\nretry-delay = 3\nretry-all-errors\n' >> "$HOME/.curlrc"
       - name: Install Conditor
         run: |
           set -euo pipefail
