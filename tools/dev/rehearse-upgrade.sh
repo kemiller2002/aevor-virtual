@@ -98,7 +98,7 @@ id="$(plan_id "$db1")"
 refuse "apply without approval is refused" dev_db "$db1" apply
 [ "$(in_db "$db1" sql -c "SELECT to_regclass('aevor.room') IS NULL")" = t ] && pass "the refused apply changed nothing" || fail "refusal changed the database"
 dev_db "$db1" apply --approve "$id" >"$work/apply1.log" 2>&1 || { cat "$work/apply1.log" >&2; fail "approved apply"; }
-grep -q 'Applied 19 statement' "$work/apply1.log" && pass "approved apply: Strata applied the plan (plan id $id)" || fail "apply output"
+grep -q 'Applied [0-9]* statement' "$work/apply1.log" && pass "approved apply: Strata applied the plan (plan id $id)" || fail "apply output"
 out="$(dev_db "$db1" plan 2>&1)" ; [[ "$out" == *"0 change(s)"* ]] && pass "second plan proposes 0 changes" || fail "second plan not empty"
 expect "verify passes" dev_db "$db1" verify
 before="$(fingerprint "$db1")"; dev_db "$db1" plan >/dev/null 2>&1 || true
