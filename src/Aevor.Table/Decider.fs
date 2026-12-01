@@ -125,11 +125,10 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
-        // Contract only (WI-0112): decided by the implementation that follows.
-        | SetTurnOrder _
-        | EndTurn _
-        | AddCreature _
-        | FormGroup _ -> Error(Guards.invalid "This table does not support that command yet.")
+        | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
+        | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
+        | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
+        | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->
@@ -171,7 +170,8 @@ module Decider =
         if observerMayNot state envelope then
             Error(Guards.refuse RejectionCode.notAuthorized "An observer watches the table and cannot act on it.")
         else
-            decideCommand catalog scenarios context state envelope
+            EntityDecisions.inTurn state envelope.Issuer envelope.Command
+            |> Result.bind (fun () -> decideCommand catalog scenarios context state envelope)
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith

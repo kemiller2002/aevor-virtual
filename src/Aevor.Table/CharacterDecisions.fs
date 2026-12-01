@@ -39,13 +39,16 @@ module CharacterDecisions =
             | None -> Error(Guards.invalid "That character does not exist.")
             | Some c when c.Owner <> Some issuer && not (Role.isGameMaster v.Roles) ->
                 Error(Guards.refuse RejectionCode.notAuthorized "That is not your character.")
-            | Some c ->
+            | Some _ ->
+                // A pooled resource changes the group's shared balance (AV-038).
+                let holder = Entities.poolFor state entity resource
+
                 Guards.package catalog state
                 |> Result.bind (fun package ->
                     ResourceRules.find package resource
-                    |> Result.bind (fun definition -> ResourceRules.preview definition (TableState.balance package c resource) delta)
+                    |> Result.bind (fun definition -> ResourceRules.preview definition (Entities.balance package state entity resource) delta)
                     |> Result.mapError Guards.invalid
-                    |> Result.map (fun p -> [ Guards.decided Table (ResourceAdjusted(entity, resource, p.Before, p.After)) ])))
+                    |> Result.map (fun p -> [ Guards.decided Table (ResourceAdjusted(holder, resource, p.Before, p.After)) ])))
 
     /// A manual ruling recorded as data (AV-011). Its mechanical changes are
     /// the resource, card and window commands issued with it.

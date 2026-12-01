@@ -150,7 +150,9 @@ module Evolve =
                           Resources = Map.empty
                           Conditions = Map.empty
                           Abilities = []
-                          Occupation = None }
+                          Occupation = None
+                          Capabilities = []
+                          Group = None }
                     ) }
         | ResourceAdjusted(entity, resource, _, after) ->
             { state with
@@ -180,7 +182,8 @@ module Evolve =
             let state = updateEncounter state id (fun e -> { e with Outcome = Some outcome })
 
             { state with
-                ActiveEncounter = if state.ActiveEncounter = Some id then None else state.ActiveEncounter }
+                ActiveEncounter = if state.ActiveEncounter = Some id then None else state.ActiveEncounter
+                Turns = state.Turns |> Option.filter (fun t -> t.Encounter <> id) }
         | RulingRecorded(id, text) -> { state with Rulings = state.Rulings.Add(id, text) }
         | ReactionWindowOpened(id, subject) ->
             { state with
@@ -207,11 +210,11 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | EventCorrected _
+        | TurnEnded _ -> state
         | TurnOrderSet _
         | TurnStarted _
-        | TurnEnded _
         | CreatureAdded _
-        | GroupFormed _ -> state
+        | GroupFormed _ -> Entities.apply state envelope.Event
         | FrictionFlagged(id, kind, seat, place, rules) ->
             { state with
                 Flags =
