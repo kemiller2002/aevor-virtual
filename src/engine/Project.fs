@@ -185,7 +185,7 @@ module Project =
                | Paused -> "Paused"
                | Ended -> "Ended")
           flag "isPaused" (facts.RoomState = Paused)
-          flag "isActive" (facts.RoomState = Active || facts.RoomState = Open)
+          flag "isActive" (facts.RoomState = Active)
           flag "admissionOpen" facts.AdmissionOpen
           flag "admissionClosed" (not facts.AdmissionOpen)
           flag "confirmingEnd" model.Draft.ConfirmingEnd
@@ -242,7 +242,11 @@ module Project =
           text "standingText" standingText
           flag "disconnected" disconnected
           text "connectionText" (if disconnected then "Disconnected. Your table will catch up when the connection returns." else "")
-          flag "holding" model.Rehearsal.Hold ]
+          flag "holding" model.Rehearsal.Hold
+          flag "practice" model.Practice
+          flag "remote" (not model.Practice)
+          flag "canStartSession" (not model.Practice && model.Facts.RoomState = Open && model.Seat.IsSome)
+          flag "canDealOpening" (not model.Practice && model.Facts.RoomState = Active) ]
 
     let private screens (model: Model) =
         let place = model.Place |> Result.toOption

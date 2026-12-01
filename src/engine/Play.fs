@@ -24,15 +24,17 @@ module Play =
     /// Why a shared action cannot be sent now, in words a person can act on
     /// (AV-095); None when it can.
     let blocked (model: Model) : string option =
-        if model.Server.IsNone || model.Seat.IsNone then Some "You are not seated at this table."
+        if model.Seat.IsNone then Some "You are not seated at this table."
         elif not model.Sync.Connected then Some "You are disconnected. Actions return when the table reconnects."
         elif anyUnknown model.Sync then Some "Waiting to learn what happened to your last action."
         elif anyPending model.Sync then Some "Waiting for the table to confirm your last action."
+        elif not (ClientSync.canSubmitSharedAction model.Sync) then Some "Catching up with the table. Actions return in a moment."
         else
             match model.Facts.RoomState with
+            | Open -> Some "The session has not started yet. The game master starts it."
             | Paused -> Some "The session is paused. Play resumes when the game master resumes it."
             | Ended -> Some "The session has ended."
-            | _ -> None
+            | Active -> None
 
     let private standingOf (model: Model) =
         match model.LastCommand with
@@ -89,12 +91,17 @@ module Play =
 
     let private cursorOf (model: Model) = model.Sync.Cursor
 
+    /// Reads the scripted table's page after the cursor. A second, empty page
+    /// is how the client learns it is caught up (ClientSync.applyCatchUp).
     let deliver (model: Model) =
         match model.Server with
         | None -> model
         | Some server ->
-            let response = Scripted.catchUp server (viewer model server) (cursorOf model)
-            refresh { model with Sync = ClientSync.applyCatchUp response model.Sync }
+            let page (m: Model) =
+                let response = Scripted.catchUp server (viewer m server) (cursorOf m)
+                { m with Sync = ClientSync.applyCatchUp response m.Sync }
+
+            refresh (page (page model))
 
     /// The seat this command's own events name, once they are delivered: how
     /// a joining guest learns where it sits.
@@ -112,8 +119,7 @@ module Play =
                     // Re-read the room from the start as the seated viewer: a
                     // seat sees its own hand, which a guest was never sent.
                     let restart = { model with Seat = Some seat; Sync = ClientSync.start model.Sync.Cursor.Room }
-                    let again =
-                        { restart with Sync = { restart.Sync with Connected = true } }
+                    let again = { restart with Sync = ClientSync.reconnected restart.Sync }
 
                     deliver again |> fun m -> { m with Sync = { m.Sync with Submissions = model.Sync.Submissions } } |> refresh
                 | None -> model
@@ -181,7 +187,7 @@ module Play =
                     match m.Sync.Submissions.TryFind id with
                     | Some(Confirmed _) -> m
                     | _ -> { m with Sync = ClientSync.answered id outcome m.Sync })
-                { model with Sync = { model.Sync with Connected = true }; Rehearsal = { model.Rehearsal with Hold = false } }
+                { model with Sync = ClientSync.reconnected model.Sync; Rehearsal = { model.Rehearsal with Hold = false } }
 
         let cleared = { asked with Rehearsal = { asked.Rehearsal with Withheld = [] } }
         model.Rehearsal.Withheld |> List.fold (fun m (id, _) -> learnSeat m id) (deliver cleared)

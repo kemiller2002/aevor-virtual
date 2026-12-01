@@ -5,6 +5,7 @@
 // BrowserKernel. It never inspects a message: every application decision is
 // made by the F# engine on the far side of the transport (src/engine).
 import { BrowserKernel } from "../../node_modules/@echelon-foundry/limen/dist/kernel/browser-kernel.js";
+import { scheduleCapability } from "../../node_modules/@echelon-foundry/limen/dist/capabilities/schedule/index.js";
 
 // Relative to this module, so it resolves the same in a checkout and over HTTP.
 const FRAMEWORK = "../../build/wasm/wwwroot/_framework";
@@ -79,9 +80,22 @@ const showFailure = (error) => {
 // and its browser tests can tell "running" from a failed start.
 export async function startApp() {
   try {
-    const kernel = new BrowserKernel(new WasmEngineTransport(), document, diagnostics, { requireHandshake: true, capabilities: [] });
+    const kernel = new BrowserKernel(new WasmEngineTransport(), document, diagnostics, { requireHandshake: true, capabilities: [scheduleCapability()] });
+    // start() resolves once every effect of the first reply has completed. A
+    // polling timer re-arms for as long as the page lives, so that cascade
+    // never ends; the kernel is running as soon as it leaves "starting".
+    const publish = () => {
+      document.documentElement.dataset.kernel = kernel.status;
+    };
+    const watch = setInterval(() => {
+      if (kernel.status !== "unstarted" && kernel.status !== "starting") {
+        publish();
+        clearInterval(watch);
+      }
+    }, 50);
     await kernel.start();
-    document.documentElement.dataset.kernel = kernel.status;
+    clearInterval(watch);
+    publish();
     if (kernel.status !== "running") showFailure(new Error(`kernel status ${kernel.status}`));
   } catch (error) {
     showFailure(error);
