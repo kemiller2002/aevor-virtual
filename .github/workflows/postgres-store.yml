@@ -104,11 +104,38 @@ jobs:
         run: dotnet build src/Aevor.Server/Aevor.Server.fsproj -c Release
       - name: Install npm dependencies
         run: tools/ci/retry.sh npm ci
-      - name: Chromium and its OS libraries (bounded, as build-and-test does)
-        timeout-minutes: 10
-        run: |
-          npx playwright install chromium
-          timeout 300 npx playwright install-deps chromium
+      - name: Resolve the installed Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore the Chromium build for that version
+        id: chromium-cache
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - name: Download Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      # The OS libraries go through the one shared installer (cached .deb files,
+      # bounded retries): tools/ci/install-browser-deps.sh.
+      - name: Identify the runner image
+        id: image
+        run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      - name: Restore chromium's OS dependency packages
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/aevor-apt-archives
+          key: apt-debs-chromium-${{ steps.image.outputs.image }}-${{ steps.playwright.outputs.version }}
+          restore-keys: |
+            apt-debs-chromium-${{ steps.image.outputs.image }}-
+      - name: Install chromium's OS dependencies (cached, bounded retries)
+        timeout-minutes: 16
+        run: tools/ci/install-browser-deps.sh chromium
       - name: Mock-versus-PostgreSQL parity
         run: npx playwright test --project=parity
       - name: Upload browser traces on failure
