@@ -69,6 +69,18 @@ deck list before and after an advancement with the session and rules revision (A
 character's owner and game masters only. The contract PR adds the shapes; the table refuses
 `ChangePossession` until the feature PR decides it.
 
+Item instances and handoff (WI-0203, WI-0204; DF-AEVOR-2026-0017): a possession is an item with a
+stable `ItemId`, a definition, a condition and units by holder (`HeldBy` a character, `InScene`,
+`Retired`, `AwaitingRuling`). `ItemLedger` (Aevor.Contracts, shared by the table and the client)
+folds `PossessionGranted`, `PossessionDropped`, `PossessionRecovered`,
+`PossessionTransferred`, `HeldPossessionRuled` and `RoomInitializedFromHandoff` into
+`TableState.Items`; `ItemLedger.audit` is the conservation check (units across holders equal the
+units issued). `PossessionChanged` keeps its meaning and is folded as a grant of one unit under a
+stable `legacy:` id or the removal of the units held, so old streams replay (AV-080). Package
+restrictions are data (`RulesPackage.Items`). `HandoffCommitted`, `HandoffClaimed` and
+`RoomInitializedFromHandoff` carry a campaign's possessions from one room to the next, once. The
+contract PR adds the shapes and the fold; the table refuses the new commands until the two feature
+PRs (handoff, drop) decide them.
 Deck changes by advancement (WI-0202, DF-AEVOR-2026-0016): `Advancement.Deck` is an optional
 `DeckChangeRule` in the package (permitted additions, removals and swaps, required cards and
 earlier advancements, minimum and maximum deck size, and a timing: `NextSession` by default or
@@ -85,8 +97,16 @@ Creature and group events (WI-0207, DF-AEVOR-2026-0020): a creature joins as
 (Table) for one capability the table has observed. `CreatureAdded` keeps its meaning for events
 already stored and is no longer produced; a viewer who is not a game master reads it without
 its capability list. `DisbandGroup` and `RemoveFromGroup` produce `GroupDisbanded` and
-`GroupMemberRemoved` (Table). The contract PR adds the shapes; the table refuses the three
+`GroupMemberRemoved` (Table). Round 11 (owner decisions 10, 11): `RevealCapabilityTo` shows selected seats one capability (`CapabilityRevealed` to those seats and game masters), `LeaveGroup` lets a player take their own character out of a group when `PackageSettings.Groups.PlayersMayLeave` is set (the default for a package that omits it is false). The contract PR adds the shapes; the table refuses the three
 commands until the feature PR decides them.
+
+Advancement choices (WI-0232, DF-AEVOR-2026-0016 v1.1.0): `Advancement.Unlocks` (occupation, resource
+threshold, ability, earlier advancement, possession, condition) and `Advancement.Approval` are package
+data, omitted from the JSON when default. A player's `AdvanceCharacterWithDeck` either applies or, when
+the package requires approval, is recorded as `AdvancementRequested`; `ApproveAdvancement` and
+`RejectAdvancement` answer it (`AdvancementDecided`), and `OverrideAdvancement` is the game master's
+recorded bypass (`AdvancementOverridden`). All three events reach the owner and game masters only. The
+contract PR adds the shapes; the table refuses the three new commands until the feature PR decides them.
 
 ## Catch-up (src/Aevor.Session/Projection.fs)
 

@@ -16,9 +16,29 @@ type Character =
       Capabilities: CapabilityDefinition list
       /// The group whose pool and conditions it shares (AV-038).
       Group: EntityId option
+      /// The advancements the character has taken, in order (AV-148); a deck
+      /// change may require an earlier one.
+      Advancements: string list
       /// What the character holds: card definitions of the pinned package,
       /// in the order gained (AV-042).
       Possessions: CardDefinitionId list }
+
+/// A deck change an advancement chose that takes effect when session
+/// `Effective` starts (AV-148, DF-AEVOR-2026-0016): copies to add and to
+/// remove by card definition. Nothing has moved yet.
+type PendingDeckChange =
+    { Entity: EntityId
+      Advancement: string
+      Effective: int
+      Additions: DeckEntry list
+      Removals: DeckEntry list }
+
+/// Why a copy left its deck for good: it stays in `Cards` (zone
+/// `RemovedFromPlay`) so the history keeps it, and never returns to play.
+type DeckRetirement =
+    { Entity: EntityId
+      Advancement: string
+      Session: int }
 
 /// Entities that share the `Pooled` resources and the group's conditions
 /// (AV-038). The group is itself an entity in `Characters`, which holds the
@@ -162,6 +182,16 @@ type TableState =
       Recap: string
       Reminders: Map<SeatId, string list>
       CarryOvers: CarryOver list
+      /// Every item with its units by holder and its history (AV-042,
+      /// DF-AEVOR-2026-0017).
+      Items: Map<ItemId, ItemRecord>
+      /// The campaign this room belongs to once it started from a handoff; a
+      /// room that did not is the root of its own campaign.
+      Campaign: CampaignId option
+      /// Handoffs this room committed, with the room that claimed each.
+      Handoffs: Map<HandoffId, CommittedHandoff>
+      /// The handoff and source room this room was initialized from, once.
+      InitializedFrom: (HandoffId * RoomId) option
       Flags: Map<FlagId, Flag>
       /// Each seat's debrief (AV-067).
       Debriefs: Map<SeatId, string>
@@ -173,6 +203,10 @@ type TableState =
       /// The ordinal of the current session: 1 once the room starts, one
       /// more with each reopening (AV-148).
       Sessions: int
+      /// Deck changes waiting for their session, oldest first (AV-148).
+      PendingDeck: PendingDeckChange list
+      /// Copies retired from a deck by an advancement (AV-148).
+      Retired: Map<CardCopyId, DeckRetirement>
       /// The running turn when an encounter uses initiative order (AV-037).
       Turns: TurnState option
       Sequence: Sequence }
@@ -214,12 +248,18 @@ module TableState =
           Recap = ""
           Reminders = Map.empty
           CarryOvers = []
+          Items = Map.empty
+          Campaign = None
+          Handoffs = Map.empty
+          InitializedFrom = None
           Flags = Map.empty
           Debriefs = Map.empty
           Consents = Map.empty
           BlindPacket = None
           Groups = Map.empty
           Sessions = 0
+          PendingDeck = []
+          Retired = Map.empty
           Turns = None
           Sequence = Sequence.zero }
 
