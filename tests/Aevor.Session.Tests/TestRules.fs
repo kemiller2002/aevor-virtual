@@ -40,8 +40,25 @@ let package: RulesPackage =
                     Shortage = PartialFulfilment
                     Visibility = SeatsAndGameMasters Set.empty } ] }
 
+/// A later revision of the same package that narrows Resolve to 0..4, so a
+/// character holding 5 migrates by clamping (AV-149).
+let laterRevision = { revision with Revision = 2 }
+
+let laterPackage: RulesPackage =
+    { package with
+        Revision = laterRevision
+        Resources = package.Resources |> List.map (fun r -> { r with Maximum = 4 }) }
+
+/// A later revision that drops every card, so no card can migrate to it.
+let cardlessRevision = { revision with Revision = 3 }
+
+let cardlessPackage: RulesPackage = { package with Revision = cardlessRevision; Cards = [] }
+
 let catalog (wanted: PackageRevision) =
-    if wanted = revision then Some package else Presets.find wanted
+    if wanted = revision then Some package
+    elif wanted = laterRevision then Some laterPackage
+    elif wanted = cardlessRevision then Some cardlessPackage
+    else Presets.find wanted
 
 let decide: DecisionContext -> TableState -> CommandEnvelope -> Result<Decided list, Refusal> =
     Decider.decideWith catalog
