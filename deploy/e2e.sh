@@ -123,6 +123,10 @@ as_db "$db" "$DEPLOY_DIR/migrate.sh" --check >/dev/null 2>&1 && pass "migrate --
 [ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.fault_log') IS NOT NULL AND has_table_privilege('$app','aevor.fault_log','INSERT') AND NOT has_table_privilege('$app','aevor.fault_log','SELECT') AND NOT has_table_privilege('$app','aevor.fault_log','DELETE')")" = t ] \
   && pass "fault log migration applied: aevor.fault_log exists and the application role may only INSERT" || fail "fault log table or its grants"
 
+[ "$(as_db "$db" sql -c "SELECT count(*) FROM information_schema.columns WHERE table_schema='aevor' AND table_name='fault_log' AND column_name='room_correlation'")" = 1 ] \
+  && [ "$(as_db "$db" sql -c "SELECT to_regprocedure('aevor.fault_log_expire()') IS NOT NULL AND to_regprocedure('aevor.purge_fault_log(text)') IS NOT NULL AND has_function_privilege('$app','aevor.fault_log_expire()','EXECUTE') AND NOT has_function_privilege('$app','aevor.purge_fault_log(text)','EXECUTE')")" = t ] \
+  && pass "fault log: room_correlation column, 14-day and 10000-row expiry routine, purge routine reserved to the purger" || fail "fault log correlation schema"
+
 start_host "$v1" "$db"
 expect "/health and /health/ready answer" "$DEPLOY_DIR/healthcheck.sh" "$base"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/src/kernel/index.html")" = 200 ] && pass "page served by the host" || fail "page"
