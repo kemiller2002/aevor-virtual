@@ -2593,7 +2593,27 @@
       "updatedAt": "2026-12-01T13:47:09Z",
       "telemetryExecutionIds": [
         "EXE-20261201T134710871Z-91d430d6"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "d10b59deb6c3410c716d396f",
+        "recordedAt": "2026-12-01T15:04:34Z",
+        "executionId": "EXE-20261201T134710871Z-91d430d6",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-dev-entry",
+        "commit": "9a52e9febd9afefb177ad909c3e7bcc877a4c0be",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-dev-entry",
+        "remoteCommit": "9a52e9febd9afefb177ad909c3e7bcc877a4c0be",
+        "summary": "./dev, mock table, specs and docs committed and pushed; unit tests, full browser suite and parity run still to confirm",
+        "nextAction": "Run ./dev test in clean tree, parity spec, then complete WI-0210",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
