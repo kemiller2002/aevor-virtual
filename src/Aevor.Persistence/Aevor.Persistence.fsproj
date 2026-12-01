@@ -15,6 +15,7 @@
     <Compile Include="PostgresCheckpoints.fs" />
     <Compile Include="Backup.fs" />
     <Compile Include="RecoveryFile.fs" />
+    <Compile Include="Lineage.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
