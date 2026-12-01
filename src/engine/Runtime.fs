@@ -66,8 +66,8 @@ let handle (config: AegisConfig) (session: Session) (messageJson: string) =
         match inbound with
         | Initialize(version, effects, _, offer) ->
             if version <> 1 then raise (MalformedInput("$.protocolVersion", $"Unsupported protocol version {version}"))
-            elif not (List.contains "Navigation" effects && List.contains "Storage" effects && List.contains "Clipboard" effects) then
-                raise (CapabilityFailed("Navigation", "The kernel does not offer the Navigation, Storage and Clipboard effects Aevor needs"))
+            elif not (List.contains "Navigation" effects && List.contains "Storage" effects && List.contains "Clipboard" effects && List.contains "Http" effects) then
+                raise (CapabilityFailed("Navigation", "The kernel does not offer the Navigation, Storage, Clipboard and Http effects Aevor needs"))
 
             match answer offer with
             | Rejected _ as rejected -> session, [], Some rejected

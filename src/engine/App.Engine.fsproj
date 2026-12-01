@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Operational.fs" />
@@ -27,8 +28,10 @@
     <Compile Include="ClientSync.fs" />
     <Compile Include="Facts.fs" />
     <Compile Include="Scripted.fs" />
+    <Compile Include="ServerWire.fs" />
     <Compile Include="Model.fs" />
     <Compile Include="Play.fs" />
+    <Compile Include="Remote.fs" />
     <Compile Include="Update.fs" />
     <Compile Include="Extras.fs" />
     <Compile Include="Project.fs" />

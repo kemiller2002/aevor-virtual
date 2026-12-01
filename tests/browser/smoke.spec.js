@@ -20,7 +20,8 @@ test("the landing offers a clear route to create or join (AV-087)", async ({ pag
 test("a branded loading state shows before the engine starts (AV-087)", async ({ page }) => {
   // Hold the WebAssembly runtime back: the page must still say what it is doing.
   await page.route("**/_framework/dotnet.js", () => new Promise(() => {}));
-  await page.goto(home);
+  // Not "load": that waits for the held runtime, which is the point.
+  await page.goto(home, { waitUntil: "domcontentloaded" });
   const loading = page.locator("#loading");
   await expect(loading).toBeVisible();
   await expect(loading).toContainText("Aevor Virtual");

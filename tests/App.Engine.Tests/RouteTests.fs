@@ -18,7 +18,7 @@ let private routing =
     | Error errors -> failwith $"the route table is invalid: %A{errors}"
 
 /// Every view the application has. Extend it with View.
-let private views = [ Landing; Create; Join(RoomId "table-7"); Room(RoomId "table-7") ]
+let private views = [ Landing; Create; Join(RoomId "table-7", None); Room(RoomId "table-7") ]
 
 let private generatedPaths count =
     let random = Random 20261008
@@ -39,8 +39,14 @@ let ``parse (format view) is the view, for every view`` () =
 
 [<Fact>]
 let ``a join link names the room and nothing else (AV-154)`` () =
-    Assert.Equal<Result<string, BuildError>>(Ok "/join/table-7", Routes.format routing (Join(RoomId "table-7")))
-    Assert.Equal<Result<Place, RouteError>>(Ok(Join(RoomId "table-7")), Routes.parse routing "/join/table-7")
+    Assert.Equal<Result<string, BuildError>>(Ok "/join/table-7", Routes.format routing (Join(RoomId "table-7", None)))
+    Assert.Equal<Result<Place, RouteError>>(Ok(Join(RoomId "table-7", None)), Routes.parse routing "/join/table-7")
+
+[<Fact>]
+let ``a join link may carry its invitation, and it round-trips`` () =
+    let place = Join(RoomId "table-7", Some "inv-abc")
+    Assert.Equal<Result<string, BuildError>>(Ok "/join/table-7?invite=inv-abc", Routes.format routing place)
+    Assert.Equal<Result<Place, RouteError>>(Ok place, Routes.parse routing "/join/table-7?invite=inv-abc")
 
 [<Fact>]
 let ``format (parse url) is the canonical url, and an unknown url is a typed not-found`` () =

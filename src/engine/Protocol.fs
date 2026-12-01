@@ -45,6 +45,15 @@ type NavigationOutcome =
     | Dispatched
     | NavigationFailed of reason: string
 
+/// What came back for an Http request (Limen's EffectOutcome). The body is
+/// read as text; the engine, not the kernel, decides what a status means.
+type HttpOutcome =
+    | HttpSucceeded of status: int * body: string
+    | HttpFailed of reason: string
+    | HttpCancelled
+    /// The request may or may not have reached the server.
+    | HttpUnknown of reason: string
+
 type StorageOutcome =
     | StorageValue of value: string option
     | StorageFailed of reason: string
@@ -58,6 +67,9 @@ type Inbound =
     | NavigationResult of correlationId: string * NavigationOutcome
     | ClipboardResult of correlationId: string * succeeded: bool
     | StorageResult of correlationId: string * StorageOutcome
+    | HttpResult of correlationId: string * HttpOutcome
+    /// A scheduled wake-up fired (`limen.schedule`).
+    | Woke of correlationId: string
 
 /// What the engine asks of the browser.
 type Request =
@@ -66,6 +78,22 @@ type Request =
     | Copy of correlationId: string * text: string
     | StorageGet of correlationId: string * key: string
     | StorageSet of correlationId: string * key: string * value: string
+    | Http of correlationId: string * method: string * url: string * headers: (string * string) list * body: string option
+    /// Ask to be woken in `delayMs` (`limen.schedule`).
+    | Wake of correlationId: string * delayMs: int
+
+/// An optional capability pack the engine selects when the kernel offers it,
+/// at exactly this version and fingerprint.
+type CapabilityOffer =
+    { Id: string
+      Version: int
+      Fingerprint: string }
+
+/// `limen.schedule` v1 (from @echelon-foundry/limen 0.9.1's generated contract).
+let schedule =
+    { Id = "limen.schedule"
+      Version = 1
+      Fingerprint = "sha256:627657798f0fa735ac6f955eb4f413e7c397f0aef6942b340a87683a30db54d0" }
 
 let private location (path: string) (node: JsonNode) =
     required "path" path asString node, (optional "hash" path asString node |> Option.defaultValue "")
@@ -98,6 +126,23 @@ let private effectResult (node: JsonNode) =
         | "Success" -> StorageResult(correlation, StorageValue(optional "value" at asString outcome))
         | "Failure" -> StorageResult(correlation, StorageFailed(required "reason" at asString outcome))
         | _ -> raise (MalformedInput($"{at}.kind", "a known Storage outcome"))
+    | "HttpResult" ->
+        let outcome = required "outcome" path asObject node
+        let at = $"{path}.outcome"
+
+        match required "kind" at asString outcome with
+        | "Success" -> HttpResult(correlation, HttpSucceeded(required "status" at asInt outcome, optional "body" at asString outcome |> Option.defaultValue ""))
+        | "Failure" -> HttpResult(correlation, HttpFailed(required "reason" at asString outcome))
+        | "Cancelled" -> HttpResult(correlation, HttpCancelled)
+        | "OutcomeUnknown" -> HttpResult(correlation, HttpUnknown(required "reason" at asString outcome))
+        | _ -> raise (MalformedInput($"{at}.kind", "a known Http outcome"))
+    | "CapabilityResult" ->
+        let outcome = required "outcome" path asObject node
+
+        match required "capability" path asString node, required "kind" $"{path}.outcome" asString outcome with
+        | "limen.schedule", "Completed" -> Woke correlation
+        | "limen.schedule", _ -> Woke correlation
+        | other, _ -> raise (CapabilityFailed(other, $"Unexpected {other} ({correlation}): the application selected no such pack"))
     | other -> raise (CapabilityFailed(other, $"Unexpected {other} ({correlation}): the application requests no such effect"))
 
 /// Reads one message from the kernel.
@@ -140,7 +185,7 @@ let decode (messageJson: string) =
 
 [<NoComparison; NoEquality>]
 type Handshake =
-    | Accepted of minor: int * contract: JsonNode
+    | Accepted of minor: int * contract: JsonNode * capabilities: CapabilityOffer list
     | Rejected of reason: (Utf8JsonWriter -> unit)
 
 /// A pre-1.1 kernel sends no offer; the engine refuses to run as a legacy engine.
@@ -178,7 +223,16 @@ let answer (offer: JsonNode option) =
                 writer.WritePropertyName "offered"
                 writeNode writer contract)
         else
-            Accepted(min minor ProtocolMinor, contract)
+            let offered =
+                match tryField "capabilities" offer with
+                | Some list ->
+                    asArray "$.handshake.capabilities" list
+                    |> List.mapi (fun index item ->
+                        let at = $"$.handshake.capabilities[{index}]"
+                        { Id = required "id" at asString item; Version = required "version" at asInt item; Fingerprint = required "fingerprint" at asString item })
+                | None -> []
+
+            Accepted(min minor ProtocolMinor, contract, [ schedule ] |> List.filter (fun w -> List.contains w offered))
 
 // ---------------------------------------------------------------------------
 // The engine's reply: view, effects, and (to Initialize only) the handshake.
@@ -244,6 +298,32 @@ let private writeRequest (writer: Utf8JsonWriter) (request: Request) =
         writer.WriteString("operation", "set")
         writer.WriteString("key", key)
         writer.WriteString("value", value)
+    | Http(id, method, url, headers, body) ->
+        writer.WriteString("kind", "Http")
+        writer.WriteString("correlationId", id)
+        writer.WriteString("method", method)
+        writer.WriteString("url", url)
+
+        if not headers.IsEmpty then
+            writer.WritePropertyName "headers"
+            writer.WriteStartObject()
+            headers |> List.iter (fun (name, value) -> writer.WriteString(name, value))
+            writer.WriteEndObject()
+
+        body |> Option.iter (fun text -> writer.WriteString("body", text))
+        writer.WriteNumber("timeoutMs", 10000)
+        writer.WriteString("response", "text")
+        writer.WriteString("credentials", "omit")
+    | Wake(id, delayMs) ->
+        writer.WriteString("kind", "Capability")
+        writer.WriteString("correlationId", id)
+        writer.WriteString("capability", schedule.Id)
+        writer.WriteNumber("version", schedule.Version)
+        writer.WritePropertyName "request"
+        writer.WriteStartObject()
+        writer.WriteString("operation", "timeout")
+        writer.WriteNumber("delayMs", delayMs)
+        writer.WriteEndObject()
 
     writer.WriteEndObject()
 
@@ -263,7 +343,7 @@ let encode (view: ViewState) (requests: Request list) (handshake: Handshake opti
 
         match handshake with
         | None -> ()
-        | Some(Accepted(minor, contract)) ->
+        | Some(Accepted(minor, contract, capabilities)) ->
             writer.WritePropertyName "handshake"
             writer.WriteStartObject()
             writer.WriteString("kind", "Accepted")
@@ -276,6 +356,14 @@ let encode (view: ViewState) (requests: Request list) (handshake: Handshake opti
             writeNode writer contract
             writer.WritePropertyName "capabilities"
             writer.WriteStartArray()
+
+            for c in capabilities do
+                writer.WriteStartObject()
+                writer.WriteString("id", c.Id)
+                writer.WriteNumber("version", c.Version)
+                writer.WriteString("fingerprint", c.Fingerprint)
+                writer.WriteEndObject()
+
             writer.WriteEndArray()
             writer.WriteEndObject()
         | Some(Rejected reason) ->
