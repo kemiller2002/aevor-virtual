@@ -116,6 +116,8 @@ type TableState =
       /// them (AV-135).
       UnknownOrder: Set<PileId>
       Scenario: ScenarioRef option
+      /// The launched scenario's prepared encounter names (game masters).
+      ScenarioEncounters: string list
       /// Full handouts, server-side only; players see revealed portions.
       Handouts: Map<HandoutId, Handout>
       HandoutReveals: Map<HandoutId * string, Audience>
@@ -156,6 +158,7 @@ module TableState =
           DrawLog = []
           UnknownOrder = Set.empty
           Scenario = None
+          ScenarioEncounters = []
           Handouts = Map.empty
           HandoutReveals = Map.empty
           Scene = Map.empty

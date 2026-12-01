@@ -140,7 +140,10 @@ type ReclaimPolicy =
 
 type SeatPolicies =
     { LateJoin: LateJoinPolicy
-      Reclaim: ReclaimPolicy }
+      Reclaim: ReclaimPolicy
+      /// What a seat is dealt when a character changes controller: keep the
+      /// hand with the character or redeal (AV-109).
+      ControllerChange: ReclaimPolicy }
 
 type PackageSettings =
     { Seats: SeatPolicies

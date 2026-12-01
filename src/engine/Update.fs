@@ -43,33 +43,38 @@ module Update =
                 { model with
                     Server = Some server
                     Seat = None
-                    Sync = { sync with Connected = true }
+                    Sync = ClientSync.reconnected sync
                     Facts = Facts.empty
                     Standing = Quiet
                     LastCommand = None
                     Announced = 0L
                     Problem = "" }
 
+    let private redirect (model: Model) (place: Place) : Step =
+        match Routes.refine model.Routing model.Router place with
+        | Ok(router, effect) -> move { model with Router = router; Place = Ok place } effect
+        | Error _ -> model, []
+
     let rec private settle (model: Model) : Step =
         match model.Place with
-        | Ok(Join room) ->
-            let model = ensureRoom model room
-
-            if model.Seat.IsSome then
-                match Routes.refine model.Routing model.Router (Room room) with
-                | Ok(router, effect) -> move { model with Router = router; Place = Ok(Room room) } effect
-                | Error _ -> model, []
+        | Ok(Join(room, invite)) ->
+            if model.Practice then
+                let model = ensureRoom model room
+                if model.Seat.IsSome then redirect model (Room room) else model, []
+            elif model.Seat.IsSome && model.Sync.Cursor.Room = room then
+                redirect model (Room room)
             else
-                model, []
+                { model with Remote = { model.Remote with Invite = invite |> Option.orElse model.Remote.Invite } }, []
         | Ok(Room room) ->
-            let model = ensureRoom model room
-
-            if model.Seat.IsSome then
+            if model.Practice then
+                let model = ensureRoom model room
+                if model.Seat.IsSome then model, [] else redirect model (Join(room, None))
+            elif model.Seat.IsSome && model.Sync.Cursor.Room = room then
+                model, []
+            elif model.Remote.Resuming then
                 model, []
             else
-                match Routes.refine model.Routing model.Router (Join room) with
-                | Ok(router, effect) -> move { model with Router = router; Place = Ok(Join room) } effect
-                | Error _ -> model, []
+                Remote.resume room model, []
         | _ -> model, []
 
     /// A deep link or Back/Forward: adopted, never pushed.
@@ -97,7 +102,8 @@ module Update =
         let name, gm = trim model.Draft.SessionName, trim model.Draft.GmName
 
         if name = "" then { model with Problem = "Name the session before creating the room." }, []
-        elif gm = "" then { model with Problem = "Choose the display name the table will see for you." }, []
+        elif gm = "" && model.Practice then { model with Problem = "Choose the display name the table will see for you." }, []
+        elif not model.Practice then { model with Problem = "" } |> Remote.createRoom name, []
         else
             let model, id = Model.mint "table" model
             let room = RoomId id
@@ -109,7 +115,7 @@ module Update =
                     { model with
                         Server = Some server
                         Seat = Some Scripted.gameMasterSeat
-                        Sync = { sync with Connected = true }
+                        Sync = ClientSync.reconnected sync
                         Announced = 0L
                         Problem = ""
                         LinkNote = ""
@@ -126,6 +132,10 @@ module Update =
 
         if name = "" then
             { model with Problem = "Choose a display name to take a seat." }, []
+        elif not model.Practice then
+            match model.Place, model.Remote.Invite with
+            | Ok(Join(room, _)), Some invite -> Remote.joinRoom room invite name { model with Problem = "" }, []
+            | _ -> { model with Problem = "Open the invitation link the game master sent you." }, []
         else
             let after = Play.submit "Taking a seat" (ClaimSeat name) { model with Problem = "" }
 
@@ -141,8 +151,8 @@ module Update =
     let private copyLink (model: Model) : Step =
         match model.Place, model.Router.Current with
         | Ok(Room room), _
-        | Ok(Join room), _ ->
-            match Routes.format model.Routing (Join room) with
+        | Ok(Join(room, _)), _ ->
+            match Routes.format model.Routing (Join(room, (if model.Practice then None else model.Remote.Invite))) with
             | Ok location ->
                 let link = Routes.share (pageLocation model.Page) location
                 let model, id = Model.mint "copy" model
@@ -150,10 +160,19 @@ module Update =
             | Error _ -> { model with LinkNote = "The join link could not be built." }, []
         | _ -> model, []
 
+    /// A command to the table: the real server, or the scripted one at a practice table.
+    let private send (model: Model) (label: string) (command: RoomCommand) =
+        if model.Practice then Play.submit label command model else Remote.send label command model
+
     let private guarded (model: Model) (label: string) (command: RoomCommand) : Step =
         match Play.blocked model with
         | Some reason -> { model with Standing = Declined reason }, []
-        | None -> Play.submit label command model, []
+        | None -> send model label command, []
+
+    /// Starting a session is the one action allowed before the session is active.
+    let private sendUnguarded (model: Model) (label: string) (command: RoomCommand) : Step =
+        if model.Seat.IsNone || not model.Sync.Connected then { model with Standing = Declined "You are not connected to the table." }, []
+        else send model label command, []
 
     let private audienceOf (model: Model) =
         match model.Draft.AudienceChoice, model.Seat with
@@ -166,6 +185,8 @@ module Update =
         preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None }
 
     let private deckOf (model: Model) =
+        // The package's personal deck is named by its id; the table finds this seat's pile (AV-107).
+        if not model.Practice then PileId "personal" else
         match model.Seat with
         | Some(SeatId seat) -> PileId $"deck-{seat}"
         | None -> PileId "deck-none"
@@ -248,7 +269,7 @@ module Update =
         | "claimSeat" -> claimSeat model
         | "openJoin" ->
             if trim ruling.JoinCode = "" then { model with Problem = "Enter the room code from your invitation." }, []
-            else go (Join(RoomId(trim ruling.JoinCode))) model
+            else go (Join(RoomId(trim ruling.JoinCode), None)) model
         | "copyLink" -> copyLink model
         | "selectPreset" -> editDraft (fun d -> { d with Preset = value }) model
         | "selectAudience" -> editDraft (fun d -> { d with AudienceChoice = value }) model
@@ -259,7 +280,9 @@ module Update =
             match model.Seat |> Option.bind (fun me -> model.Facts.Rolls |> List.tryFind (fun r -> r.Issuer = Some me && not r.Superseded)) with
             | Some last -> fact "Reroll" (Reroll(last.Result.Roll, { Expression = last.Result.Expression; Audience = last.Audience; ManualFaces = None }))
             | None -> model, []
-        | "drawCard" -> fact "Draw a card" (DrawCards(None, deckOf model, 1))
+        | "drawCard" -> fact "Draw a card" (DrawCards((if model.Practice then None else Some "player-draw"), deckOf model, 1))
+        | "startSession" -> sendUnguarded model "Start the session" StartSession
+        | "dealOpening" -> fact "Deal the opening hands" (TriggerDraws(OpeningDeal, $"opening-{model.Facts.History.Length}"))
         | "inspectCard" ->
             let chosen = key |> Option.map CardCopyId
 
@@ -302,7 +325,7 @@ module Update =
             | Some seat -> fact "Remove a seat" (RemoveSeat(SeatId seat))
             | None -> model, []
         | "pauseSession" -> fact "Pause the session" PauseSession
-        | "resumeSession" -> fact "Resume the session" ResumeSession
+        | "resumeSession" -> sendUnguarded model "Resume the session" ResumeSession
         | "togglePreview" -> { model with Draft = { model.Draft with Preview = not model.Draft.Preview } }, []
         // Reaction windows (AV-131..133).
         | "openReaction" ->
@@ -369,7 +392,7 @@ module Update =
         | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
         | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []
         | "confirmEndSession" ->
-            let sent, requests = fact "End the session" EndSession
+            let sent, requests = sendUnguarded model "End the session" EndSession
             { sent with Draft = { sent.Draft with ConfirmingEnd = false } }, requests
         // This participant's own presentation (AV-097, AV-100, AV-056).
         | "themeChoice" ->
@@ -431,29 +454,62 @@ module Update =
         let model, id = Model.mint "prefs-get" model
         model, [ StorageGet(id, Model.prefsKey) ]
 
+    /// A seated device that is still on the join or create page goes to its table.
+    let private arrive (model: Model, requests: Request list) : Step =
+        match model.Place, model.Seat with
+        | Ok(Join _), Some _
+        | Ok Create, Some _ ->
+            let m, more = go (Room model.Sync.Cursor.Room) model
+            m, requests @ more
+        | _ -> model, requests
+
+    /// The requests the model queued join those the step itself asked for.
+    let private drain (model: Model, requests: Request list) : Step =
+        { model with Outbox = [] }, requests @ model.Outbox
+
+    let private afterStorage (model: Model) (id: string) (value: string option) : Step =
+        if id.StartsWith "prefs-get" then
+            { model with Prefs = value |> Option.map Model.decodePrefs |> Option.defaultValue model.Prefs }, []
+        elif id.StartsWith "seat-get" then
+            let m = Remote.seatRead value model
+
+            // No seat kept for this room on this device: the join page, never a blank one.
+            match m.Seat, m.Place with
+            | None, Ok(Room room) -> redirect m (Join(room, None))
+            | _ -> m, []
+        elif id.StartsWith "offline-get" then
+            Remote.offlineRead value model, []
+        else
+            model, []
+
     let step (model: Model option) (inbound: Inbound) : Step =
-        match inbound with
-        | Initialize(_, _, page, _) ->
-            match Routes.define () with
-            | Ok routing ->
-                let first = Model.initial routing page
-                let started, requests = started first
-                let adopted, more = adopt started page.Hash
-                adopted, requests @ more
-            | Error problems -> invalidOp $"The route table is invalid: %A{problems}"
-        | other ->
-            match model with
-            | None -> invalidOp "A message arrived before Initialize."
-            | Some model ->
-                match other with
-                | Event(name, key, value, isChecked) -> ui model name key (defaultArg value "") isChecked
-                | LocationChanged hash -> adopt model hash
-                | NavigationResult(_, NavigationFailed _) -> { model with Problem = "The browser could not move to that address." }, []
-                | NavigationResult _ -> model, []
-                | ClipboardResult(_, copied) ->
-                    { model with
-                        LinkNote = if copied then "Join link copied." else "Your browser would not copy the link. Select it below and copy it by hand." },
-                    []
-                | StorageResult(id, StorageValue(Some text)) when id.StartsWith "prefs-get" -> { model with Prefs = Model.decodePrefs text }, []
-                | StorageResult _ -> model, []
-                | Initialize _ -> model, []
+        let result =
+            match inbound with
+            | Initialize(_, _, page, _) ->
+                match Routes.define () with
+                | Ok routing ->
+                    let first = Model.initial routing page
+                    let started, requests = started first
+                    let adopted, more = adopt started page.Hash
+                    adopted, requests @ more
+                | Error problems -> invalidOp $"The route table is invalid: %A{problems}"
+            | other ->
+                match model with
+                | None -> invalidOp "A message arrived before Initialize."
+                | Some model ->
+                    match other with
+                    | Event(name, key, value, isChecked) -> ui model name key (defaultArg value "") isChecked
+                    | LocationChanged hash -> adopt model hash
+                    | NavigationResult(_, NavigationFailed _) -> { model with Problem = "The browser could not move to that address." }, []
+                    | NavigationResult _ -> model, []
+                    | ClipboardResult(_, copied) ->
+                        { model with
+                            LinkNote = if copied then "Join link copied." else "Your browser would not copy the link. Select it below and copy it by hand." },
+                        []
+                    | StorageResult(id, StorageValue value) -> afterStorage model id value
+                    | StorageResult(id, StorageFailed _) -> afterStorage model id None
+                    | HttpResult(id, outcome) -> arrive (Remote.onResponse id outcome model, [])
+                    | Woke _ -> Remote.woke model, []
+                    | Initialize _ -> model, []
+
+        drain result

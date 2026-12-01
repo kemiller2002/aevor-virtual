@@ -267,7 +267,7 @@ test.describe("motion (AV-055, AV-100)", () => {
   test("the system's reduced-motion setting stops every animation", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.route("**/_framework/dotnet.js", () => new Promise(() => {}));
-    await page.goto("/src/kernel/index.html");
+    await page.goto("/src/kernel/index.html?practice", { waitUntil: "domcontentloaded" });
     const bar = await page.locator(".aevor-loading__bar").evaluate((el) => getComputedStyle(el, "::after").animationName);
     expect(bar).toBe("none");
   });
