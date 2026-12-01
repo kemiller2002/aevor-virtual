@@ -11,7 +11,7 @@
 | Requirement | Where | Proof |
 |---|---|---|
 | AV-068 consent and its scope before optional research data; play continues on decline | `RecordConsent`; `ResearchDecisions.fs`; `Consent.fs` | `ExperimentTests.fs`, `ResearchDecisionTests.fs` |
-| AV-069 versioned JSON, CSV summaries, pseudonyms, data dictionary | `Export.fs`; `GET /api/rooms/{room}/research-export` | `ExperimentTests.fs`, `SummaryPracticeTests.fs` |
+| AV-069 versioned JSON, CSV summaries, pseudonyms, data dictionary | `Export.fs`; `GET /api/rooms/{room}/research-export` (refused with 503 until the host sets `Aevor:Research:ExportSalt`, a secret of at least 16 characters; there is no default) | `ExperimentTests.fs`, `SummaryPracticeTests.fs` |
 | AV-070 counts, never drawn against held but unused | `Counts.fs` | `ExperimentTests.fs` |
 | AV-071 latency, action gaps and observed decisions kept apart | `Timing.fs`, `ObserveDecision` | `ExperimentTests.fs` |
 | AV-072 comparison with sample sizes and denominators | `Compare.fs` | `ExperimentTests.fs` |

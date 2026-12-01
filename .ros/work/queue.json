@@ -1491,6 +1491,27 @@
       "source": "manual",
       "sourceReference": null,
       "abandonedReason": "Duplicate of WI-0160 (created by mistake)"
+    },
+    {
+      "id": "WI-0164",
+      "title": "Research export refuses until a secret salt is configured (no guessable default)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T08:11:17Z",
+      "updatedAt": "2026-12-01T08:11:18Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
     }
   ]
 }

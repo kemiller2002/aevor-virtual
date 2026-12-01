@@ -364,14 +364,22 @@ module Endpoints =
                 match Pipeline.viewerOf state access.Seat with
                 | None -> do! Http.forbidden ctx
                 | Some viewer ->
-                    let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
-                    let salt = Environment.GetEnvironmentVariable "AEVOR_EXPORT_SALT" |> Option.ofObj |> Option.defaultValue "aevor"
+                    match host.ResearchSalt with
+                    | None ->
+                        do!
+                            Http.problem
+                                ctx
+                                503
+                                "AEVOR.RESEARCH.EXPORT_UNCONFIGURED"
+                                "Research export is not configured on this host: set Aevor:Research:ExportSalt to a secret of at least 16 characters."
+                    | Some salt ->
+                        let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                    match Export.build salt viewer events with
-                    | Ok built -> do! Http.respond ctx 200 built
-                    | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
-                        do! Http.problem ctx 403 refusal.Code refusal.Explanation
-                    | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
+                        match Export.build salt viewer events with
+                        | Ok built -> do! Http.respond ctx 200 built
+                        | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
+                            do! Http.problem ctx 403 refusal.Code refusal.Explanation
+                        | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
         }
 
     /// Operational counters (AV-078); they name no room, seat or content.

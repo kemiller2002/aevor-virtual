@@ -97,7 +97,9 @@ module Application =
                     Family = Some(Family.port source purger) }
             | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
 
-        { host with Limits = Composition.limitsFrom setting }
+        { host with
+            Limits = Composition.limitsFrom setting
+            ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt") }
 
 module Program =
     [<EntryPoint>]

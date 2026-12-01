@@ -111,8 +111,19 @@ let ``only a game master exports research data, and only of seats that agreed (A
     Assert.Equal(200, exported.Status)
     let built = decode<ResearchExport> exported
     Assert.Equal(1, built.SchemaVersion)
-    Assert.Contains(Export.pseudonym "aevor" gm.Room ada.Seat, built.Json)
-    Assert.DoesNotContain(Export.pseudonym "aevor" gm.Room bo.Seat, built.Json)
+    Assert.Contains(Export.pseudonym Server.TestResearchSalt gm.Room ada.Seat, built.Json)
+    Assert.DoesNotContain(Export.pseudonym Server.TestResearchSalt gm.Room bo.Seat, built.Json)
     Assert.DoesNotContain("Ada", built.Json)
     Assert.Equal(403, (get ada "/research-export").Status)
     Assert.Equal(403, (get bo "/research-export").Status)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``research export is refused until the host sets a secret salt (AV-069)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s, researchSalt = "")
+    let gm, players, _ = table server [ "Ada" ]
+    let share = { Scopes = [ ShareFlags; ShareInExport ]; Experience = Some Familiar }
+    players[0].Command(RecordConsent share) |> accepted |> ignore
+    let exported = get gm "/research-export"
+    Assert.Equal(503, exported.Status)
+    Assert.Contains("AEVOR.RESEARCH.EXPORT_UNCONFIGURED", exported.Body)
