@@ -54,8 +54,21 @@ let cardlessRevision = { revision with Revision = 3 }
 
 let cardlessPackage: RulesPackage = { package with Revision = cardlessRevision; Cards = [] }
 
+/// Initiative order with a timer and a prompt, and creature capabilities
+/// (AV-037, AV-038).
+let initiativeRevision = { revision with Revision = 4 }
+
+let initiativePackage: RulesPackage =
+    { package with
+        Revision = initiativeRevision
+        Capabilities = [ { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] } ]
+        Settings =
+            { package.Settings with
+                Turns = { Order = Initiative; TimerSeconds = Some 60; NarrativePrompt = Some "What do you do?" } } }
+
 let catalog (wanted: PackageRevision) =
     if wanted = revision then Some package
+    elif wanted = initiativeRevision then Some initiativePackage
     elif wanted = laterRevision then Some laterPackage
     elif wanted = cardlessRevision then Some cardlessPackage
     else Presets.find wanted

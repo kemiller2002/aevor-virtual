@@ -28,6 +28,7 @@
     <Compile Include="CapacityTests.fs" />
     <Compile Include="OperationsTests.fs" />
     <Compile Include="ReactionHostTests.fs" />
+    <Compile Include="TurnsCreaturesHostTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
