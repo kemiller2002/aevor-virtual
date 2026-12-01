@@ -38,11 +38,14 @@ module Creation =
         | Some revision ->
             let (PackageId id) = revision.Package
             Error(400, RejectionCode.invalidInput, $"The rules {id} revision {revision.Revision} are not available on this server. Choose one of: {supported}.")
-        | None when host.Available Aevor.Rules.Presets.defaultStarter -> Ok Aevor.Rules.Presets.defaultStarter
         | None ->
-            let default' = Aevor.Rules.Presets.defaultStarter
-            let (PackageId id) = default'.Package
-            Error(503, "rules-unavailable", $"The default rules ({id} revision {default'.Revision}) could not be loaded, so no room was created. Choose a supported revision explicitly ({supported}) or ask the host operator to restore them.")
+            match PackageConfiguration.defaultStarter () with
+            | Ok revision when host.Available revision -> Ok revision
+            | Ok revision ->
+                let (PackageId id) = revision.Package
+                Error(503, "rules-unavailable", $"The default rules ({id} revision {revision.Revision}) could not be loaded, so no room was created. Choose a supported revision explicitly ({supported}) or ask the host operator to restore them.")
+            | Error problem ->
+                Error(503, "rules-unavailable", $"The configured default rules could not be validated, so no room was created: {problem} Choose a supported revision explicitly ({supported}) or ask the host operator to correct the package manifest.")
 
     let private createWith (newRoom: SessionHost -> RoomId) (host: SessionHost) (ctx: HttpContext) : Task =
         task {

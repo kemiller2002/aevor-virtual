@@ -70,6 +70,10 @@ module ServerWire =
           Title: string
           Sections: PrivacySection list }
 
+    /// What the client reads of GET /api/version: only whether the host is the
+    /// mock table (WI-0210). The other versions are the host's business.
+    type HostVersion = { Mock: string option }
+
     let api = "/api"
 
     let seatKey (RoomId room) = $"aevor.seat.{room}"

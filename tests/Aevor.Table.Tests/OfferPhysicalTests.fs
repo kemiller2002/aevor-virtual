@@ -140,7 +140,8 @@ let ``confirmation must account for every card that left the pile`` () =
 
 [<Fact>]
 let ``the starter preset carries a GM offer rule, and its offer is seen only by the recipient and the GM (AV-116)`` () =
-    let events = startedOn Presets.starterRevision [ ada; ben ]
+    // The offer rule is in revisions 2 and 3; revision 1 is as first published, without it (decision 12).
+    let events = startedOn Presets.starterR3.Revision [ ada; ben ]
     let after = step events gm (OfferCards("s1", "offer", ada))
     let o = offered after ada
     Assert.Equal(3, o.Offered.Length)
