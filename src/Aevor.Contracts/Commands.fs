@@ -134,6 +134,11 @@ type RoomCommand =
     /// the degree (AV-023, AV-024, DF-AEVOR-2026-0015). The issuer must be able
     /// to read both rolls.
     | ResolveOpposed of first: RollId * second: RollId
+    /// Settles a roll against a fixed difficulty the game master selects,
+    /// using the degree table its preset declares on the target margin; the
+    /// outcome goes to the audience both the roll and `reveal` allow
+    /// (decision 15, DF-AEVOR-2026-0015). Game masters only.
+    | ResolveAgainstTarget of roll: RollId * target: int * reveal: Audience
     // Cards (Ordo model `card-copy`)
     | Shuffle of PileId
     | DrawCards of rule: string option * source: PileId * count: int

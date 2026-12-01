@@ -408,7 +408,7 @@ module PackageJsonWrite =
                 w.WriteStartObject()
                 text w "id" t.Id
                 text w "label" t.Label
-                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin")
+                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin" | TargetMargin -> "targetMargin")
                 w.WriteStartArray "degrees"
 
                 for d in t.Degrees do
