@@ -3539,7 +3539,27 @@
       "updatedAt": "2026-12-01T22:45:07Z",
       "telemetryExecutionIds": [
         "EXE-20261201T190930514Z-9c09f573"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "504f47caf5ef4fb78b77d290",
+        "recordedAt": "2026-12-01T23:20:30Z",
+        "executionId": "EXE-20261201T190930514Z-9c09f573",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-advancement-demo",
+        "commit": "01eff899ab8a3f3279261830deff5dbb9cca6cba",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-advancement-demo",
+        "remoteCommit": "01eff899ab8a3f3279261830deff5dbb9cca6cba",
+        "summary": "Demo package, override control, browser spec green",
+        "nextAction": "Complete WI-0242",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
