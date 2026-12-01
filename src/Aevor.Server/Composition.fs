@@ -52,6 +52,21 @@ module Composition =
           RecoveryFileBytes = 16L * 1024L * 1024L
           PageSize = 200 }
 
+    /// Limits are data (AV-082): `Aevor:Limits:<Name>` overrides a default,
+    /// so a deployment tunes them from measured capacity without a release.
+    let limitsFrom (setting: string -> string) : Limits =
+        let number (name: string) (fallback: int64) =
+            match Int64.TryParse(setting $"Aevor:Limits:{name}") with
+            | true, value when value > 0L -> value
+            | _ -> fallback
+
+        { DisplayName = int (number "DisplayName" (int64 limits.DisplayName))
+          RoomName = int (number "RoomName" (int64 limits.RoomName))
+          SeatsPerRoom = int (number "SeatsPerRoom" (int64 limits.SeatsPerRoom))
+          RequestBytes = number "RequestBytes" limits.RequestBytes
+          RecoveryFileBytes = number "RecoveryFileBytes" limits.RecoveryFileBytes
+          PageSize = int (number "PageSize" (int64 limits.PageSize)) }
+
     let newId () = Guid.NewGuid().ToString "N"
 
     /// Production decisions: the table domain, server time, ids and

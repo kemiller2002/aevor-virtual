@@ -60,6 +60,11 @@ let private admin (cs: string) (sql: string) =
     use cmd = new NpgsqlCommand(sql, connection)
     cmd.ExecuteNonQuery() |> ignore
 
+/// The application's login: reads, inserts and the few updates it needs,
+/// never DELETE (DF-AEVOR-2026-0012).
+[<Literal>]
+let AppLogin = "aevor_test_app"
+
 /// A login in aevor_purger, for the purge path's tests.
 [<Literal>]
 let PurgeLogin = "aevor_test_purger"
@@ -83,6 +88,9 @@ let private template =
              cs
              $"""DO $$BEGIN
                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aevor_purger') THEN CREATE ROLE aevor_purger NOLOGIN; END IF;
+                   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{AppLogin}') THEN
+                     CREATE ROLE {AppLogin} LOGIN PASSWORD '{AppLogin}';
+                   END IF;
                    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{PurgeLogin}') THEN
                      CREATE ROLE {PurgeLogin} LOGIN PASSWORD '{PurgeLogin}' IN ROLE aevor_purger;
                    END IF;
@@ -92,7 +100,15 @@ let private template =
              use cmd = new NpgsqlCommand(File.ReadAllText file, connection)
              cmd.ExecuteNonQuery() |> ignore
 
-         use usage = new NpgsqlCommand("GRANT USAGE ON SCHEMA aevor TO aevor_purger", connection)
+         // The application role of DF-AEVOR-2026-0012: no DELETE anywhere.
+         use usage =
+             new NpgsqlCommand(
+                 $"GRANT USAGE ON SCHEMA aevor TO aevor_purger, {AppLogin};
+                   GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA aevor TO {AppLogin};
+                   GRANT UPDATE ON aevor.room, aevor.seat_credential, aevor.room_invite, aevor.seat_recovery TO {AppLogin}",
+                 connection
+             )
+
          usage.ExecuteNonQuery() |> ignore
 
          AppDomain.CurrentDomain.ProcessExit.Add(fun _ ->
@@ -119,6 +135,8 @@ type Database() =
 
     member _.Source = source
     member _.Purger = purger
+    member _.AppConnectionString =
+        NpgsqlConnectionStringBuilder(withDatabase cs name, Username = AppLogin, Password = AppLogin).ConnectionString
     member _.ConnectionString = withDatabase cs name
 
     interface IDisposable with

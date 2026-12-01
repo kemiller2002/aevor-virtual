@@ -88,9 +88,7 @@ let ``deletion shows its scope, needs that exact confirmation, refuses shared hi
         let forked = decode<Wire.RoomForked> (forkAt gm (gm.Command(roll Table) |> accepted).Last)
         let withFork = decode<Wire.DeletionScope> (gm.Send(HttpMethod.Get, gm.RoomPath "/deletion-scope"))
         Assert.Equal(1L, withFork.Counts["forks"])
-        let refused = confirm gm withFork.Counts
-        if refused.Status <> 409 then failwith (refused.Body + String.concat "\n" (server.Logs |> List.filter (fun l -> l.Contains "Error")))
-        Assert.Equal(409, refused.Status)
+        Assert.Equal(409, (confirm gm withFork.Counts).Status)
         use forkGm = new Device(server)
         forkGm.Room <- forked.Room
         forkGm.Credential <- forked.Credential
@@ -115,13 +113,20 @@ let ``the application role can neither delete events nor run the purge (DF-AEVOR
         use server = new Server(s)
         let _, _, created = table server [ "Ada" ]
         let (RoomId room) = created.Room
-        use connection = (Option.get s.Database).Source.OpenConnection()
+        let database = Option.get s.Database
 
-        let fails (sql: string) =
+        let fails (connectionString: string) (sql: string) =
+            use connection = new NpgsqlConnection(connectionString)
+            connection.Open()
             use cmd = new NpgsqlCommand(sql, connection)
             Assert.Throws<PostgresException>(fun () -> cmd.ExecuteNonQuery() |> ignore)
 
-        Assert.Contains("append-only", (fails $"DELETE FROM aevor.room_event WHERE room_id = '{room}'").MessageText)
-        Assert.Contains("append-only", (fails $"BEGIN; SELECT set_config('aevor.purge_room', '{room}', true); UPDATE aevor.room_event SET issuer_seat = 'x' WHERE room_id = '{room}'").MessageText)
-        Assert.Equal("42501", (fails $"SELECT aevor.purge_room('{room}', 'gm')").SqlState)
+        // The application role has no DELETE, and is not a purger.
+        let app = database.AppConnectionString
+        Assert.Equal("42501", (fails app $"DELETE FROM aevor.room_event WHERE room_id = '{room}'").SqlState)
+        Assert.Equal("42501", (fails app $"SELECT aevor.purge_room('{room}', 'gm')").SqlState)
+        // Even the schema owner meets the trigger; the setting does not open UPDATE.
+        let owner = database.ConnectionString
+        Assert.Contains("append-only", (fails owner $"DELETE FROM aevor.room_event WHERE room_id = '{room}'").MessageText)
+        Assert.Contains("append-only", (fails owner $"SELECT set_config('aevor.purge_room', '{room}', false); UPDATE aevor.room_event SET issuer_seat = 'x' WHERE room_id = '{room}'").MessageText)
         Assert.NotEmpty(s.Events.ReadAfter created.Room Sequence.zero |> run))
