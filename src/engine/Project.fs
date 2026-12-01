@@ -329,8 +329,45 @@ module Project =
               "previewHistory"
               (facts.History |> List.truncate 8 |> List.map (fun l -> [ "key", Text(string l.Sequence); "text", Text l.Text ])) ]
 
+    /// Points per projected row: Limen items cannot nest, so a section is a row
+    /// with numbered point slots, continued in a further row when it is longer.
+    [<Literal>]
+    let private PointSlots = 8
+
+    /// The host's participant statement (AV-064), shown as sent: in full on
+    /// the landing and join pages, in a disclosure at the table.
+    let private privacy (model: Model) =
+        let place = model.Place |> Result.toOption
+        let seated = model.Seat.IsSome
+        let before = place |> Option.exists (function | Landing | Join _ -> not seated | _ -> false)
+        let atTable = place |> Option.exists (function | Room _ -> seated | _ -> false)
+
+        let rows =
+            model.Privacy
+            |> Option.map _.Sections
+            |> Option.defaultValue []
+            |> List.collect (fun section ->
+                section.Points
+                |> List.chunkBySize PointSlots
+                |> List.mapi (fun part points ->
+                    [ "key", Text $"{section.Id}-{part}"
+                      "title", Text(if part = 0 then section.Title else $"{section.Title}, continued") ]
+                    @ [ for slot in 1..PointSlots do
+                            let point = points |> List.tryItem (slot - 1)
+                            yield $"point{slot}", Text(point |> Option.defaultValue "")
+                            yield $"skip{slot}", Flag point.IsNone ]))
+
+        let shown = model.Privacy.IsSome && not model.Practice
+
+        [ text "privacyTitle" (model.Privacy |> Option.map _.Title |> Option.defaultValue "")
+          items "privacy" rows
+          flag "privacyBeforeJoining" (shown && before)
+          flag "privacyAtTable" (shown && atTable)
+          flag "privacyFailed" (model.PrivacyFailed && not model.Practice && (before || atTable)) ]
+
     let view (model: Model) : ViewState =
-        chrome model
+        privacy model
+        @ chrome model
         @ screens model
         @ roomHeader model
         @ encounter model

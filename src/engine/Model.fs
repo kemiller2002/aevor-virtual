@@ -84,6 +84,7 @@ type Purpose =
     | PRead
     | PAsk of CommandId
     | PSnapshot
+    | PPrivacy
 
 /// The real session server (AV-154). Absent at a practice table, where the
 /// scripted table answers instead (AV-138).
@@ -123,6 +124,10 @@ type Model =
       /// A practice table: scripted in this browser, no server (AV-138).
       Practice: bool
       Remote: RemoteState
+      /// The host's participant statement (AV-064): None until it arrives;
+      /// `PrivacyFailed` when it could not be read.
+      Privacy: ServerWire.PrivacyStatement option
+      PrivacyFailed: bool
       /// Requests the engine will ask of the browser with its next reply.
       Outbox: Request list }
 
@@ -172,6 +177,8 @@ module Model =
           Problem = ""
           Practice = page.Query.Contains "practice"
           Remote = { Credential = None; Invite = None; InFlight = Map.empty; Envelopes = Map.empty; Polling = false; Resuming = false }
+          Privacy = None
+          PrivacyFailed = false
           Outbox = [] }
 
     /// The next correlation id the engine mints (the one place one is made).

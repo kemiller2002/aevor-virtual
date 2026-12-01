@@ -34,7 +34,7 @@
       "note": "p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074."
     },
     "AV-064": {
-      "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client renders it (C); the backup retention period is set at deployment (WI-0062)."
+      "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client shows it in full on the landing and join pages and in a disclosure at the table (WI-0141, browser/server-privacy.spec.js); the backup retention period is set at deployment (WI-0062)."
     },
     "AV-074": {
       "status": "tested",

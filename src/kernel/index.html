@@ -504,6 +504,54 @@
     </main>
   </template>
 
+  <!-- ============================ The host's participant statement (AV-064) ============================
+       Shown as the host sends it (GET /api/privacy): in full before joining, in a disclosure at the table. -->
+  <template data-if="privacyBeforeJoining">
+    <aside class="aevor-column" id="privacy" aria-labelledby="privacy-title">
+      <div class="aevor-section">
+      <h2 id="privacy-title" data-text="privacyTitle"></h2>
+      <template data-each="privacy" data-key="key">
+        <div class="aevor-privacy__part">
+          <h3 data-text="title"></h3>
+          <ul class="aevor-points">
+            <li data-text="point1" data-bind-hidden="skip1"></li>
+            <li data-text="point2" data-bind-hidden="skip2"></li>
+            <li data-text="point3" data-bind-hidden="skip3"></li>
+            <li data-text="point4" data-bind-hidden="skip4"></li>
+            <li data-text="point5" data-bind-hidden="skip5"></li>
+            <li data-text="point6" data-bind-hidden="skip6"></li>
+            <li data-text="point7" data-bind-hidden="skip7"></li>
+            <li data-text="point8" data-bind-hidden="skip8"></li>
+          </ul>
+        </div>
+      </template>
+      </div>
+    </aside>
+  </template>
+  <template data-if="privacyAtTable">
+    <aside class="aevor-column" id="privacy" aria-label="Privacy">
+      <details class="aevor-prefs" id="privacy-details">
+      <summary data-text="privacyTitle"></summary>
+      <template data-each="privacy" data-key="key">
+        <div class="aevor-privacy__part">
+          <h3 data-text="title"></h3>
+          <ul class="aevor-points">
+            <li data-text="point1" data-bind-hidden="skip1"></li>
+            <li data-text="point2" data-bind-hidden="skip2"></li>
+            <li data-text="point3" data-bind-hidden="skip3"></li>
+            <li data-text="point4" data-bind-hidden="skip4"></li>
+            <li data-text="point5" data-bind-hidden="skip5"></li>
+            <li data-text="point6" data-bind-hidden="skip6"></li>
+            <li data-text="point7" data-bind-hidden="skip7"></li>
+            <li data-text="point8" data-bind-hidden="skip8"></li>
+          </ul>
+        </div>
+      </template>
+      </details>
+    </aside>
+  </template>
+  <template data-if="privacyFailed"><p class="aevor-column aevor-hint" id="privacy-failed" role="status">The table's privacy statement could not be loaded. Reload the page to read it.</p></template>
+
   <!-- ============================ Print view (AV-059, AV-106, AV-156) ============================
        Folio lays out the document: its elements express print intent and the browser paginates.
        Everything in it comes from the engine's print model, which holds only what this viewer
