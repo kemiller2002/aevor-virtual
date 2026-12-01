@@ -19,11 +19,19 @@ module Projection =
     let project (viewer: Viewer) (envelope: EventEnvelope) : ProjectedEvent =
         let visible = Audience.admits viewer envelope.Audience
 
+        // A private break request is seen by everyone, but who asked is known
+        // only to the requester (AV-136, DF-AEVOR-2026-0004 point 5): not to
+        // other players, and not to game masters.
+        let issuerKnown =
+            match envelope.Event with
+            | BreakRequested -> viewer.Seat = envelope.Issuer
+            | _ -> true
+
         { Sequence = envelope.Sequence
           CausedBy = envelope.CausedBy
           Event = if visible then Some(withheld viewer envelope.Event) else None
           Audience = if visible then Some envelope.Audience else None
-          Issuer = if visible then Some envelope.Issuer else None }
+          Issuer = if visible && issuerKnown then Some envelope.Issuer else None }
 
     /// Catch-up from a cursor (AV-045, AV-048, AV-127).
     let catchUp (viewer: Viewer) (cursor: Cursor) (limit: int) (events: EventEnvelope list) : CatchUpResponse =

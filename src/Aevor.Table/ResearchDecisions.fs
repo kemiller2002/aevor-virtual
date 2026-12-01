@@ -3,10 +3,11 @@ namespace Aevor.Table
 open Aevor.Contracts
 
 /// Playtest evidence the table itself records: flags of confusion or friction
-/// (AV-066) and the optional debrief (AV-067). Flags and debriefs are never
-/// gated by pause or end: a confusing pause is exactly what a participant may
-/// want to flag, and a debrief follows the session. Each reaches the author's
-/// seat and game masters only.
+/// (AV-066) and the optional debrief (AV-067). Flags are never gated by pause
+/// or end: a confusing pause is exactly what a participant may want to flag.
+/// The final debrief follows the session and is accepted only once the room
+/// has ended (DF-AEVOR-2026-0018). Each reaches the author's seat and game
+/// masters only.
 [<RequireQualifiedAccess>]
 module ResearchDecisions =
     /// The longest explanation or debrief accepted, in characters.
@@ -70,13 +71,25 @@ module ResearchDecisions =
             | Some _ -> text explanation)
         |> Result.map (fun t -> [ Guards.decided (audience issuer) (FlagExplained(id, issuer, t)) ])
 
-    /// A participant may debrief once, if they agreed to share it.
+    /// What a seat is told when it sends a final debrief too early. The client
+    /// shows the same words before it sends (DF-AEVOR-2026-0018).
+    let sessionNotEndedText = "The debrief opens when the session has ended."
+
+    /// What a seat is told when it sends a second debrief with a new command id.
+    let debriefAlreadySubmittedText = "Your debrief is already recorded; there is one for each seat."
+
+    /// A participant may send a final debrief once, after the session has
+    /// ended, if they agreed to share it (AV-067, AV-068, DF-AEVOR-2026-0018).
+    /// The room state is the committed one the pipeline folded, so the order
+    /// of commits decides a race with `EndSession`. Ending records no consent.
     let debrief (state: TableState) (issuer: SeatId) (debriefText: string) =
         Guards.requireSeat state issuer
-        |> Result.bind (fun _ -> requireConsent state issuer ShareDebrief)
-        |> Result.bind (fun () ->
-            if state.Debriefs.ContainsKey issuer then Error(Refusal.illegal "Debriefing" "this seat has already debriefed")
-            else text debriefText)
+        |> Result.bind (fun _ ->
+            if state.Debriefs.ContainsKey issuer then Error(Guards.refuse RejectionCode.debriefAlreadySubmitted debriefAlreadySubmittedText)
+            elif state.State <> Ended then Error(Guards.refuse RejectionCode.sessionNotEnded sessionNotEndedText)
+            else Ok())
+        |> Result.bind (fun () -> requireConsent state issuer ShareDebrief)
+        |> Result.bind (fun () -> text debriefText)
         |> Result.map (fun t -> [ Guards.decided (audience issuer) (DebriefSubmitted(issuer, t)) ])
 
     /// A game master flags a passage, records the interpretation used as a

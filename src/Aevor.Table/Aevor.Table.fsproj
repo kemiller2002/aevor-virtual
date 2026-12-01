@@ -12,6 +12,7 @@
     <Compile Include="TableState.fs" />
     <Compile Include="Entities.fs" />
     <Compile Include="Context.fs" />
+    <Compile Include="ItemEvolve.fs" />
     <Compile Include="Evolve.fs" />
     <Compile Include="SeatDecisions.fs" />
     <Compile Include="DiceDecisions.fs" />
@@ -22,6 +23,7 @@
     <Compile Include="ScenarioDecisions.fs" />
     <Compile Include="SeatPolicyDecisions.fs" />
     <Compile Include="CardMoveDecisions.fs" />
+    <Compile Include="DeckDecisions.fs" />
     <Compile Include="BuildDecisions.fs" />
     <Compile Include="ChoiceDecisions.fs" />
     <Compile Include="RulesTransition.fs" />

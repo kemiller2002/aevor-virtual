@@ -50,13 +50,18 @@ module Decider =
         | CreateRoom _ -> Error(Refusal.illegal "Creating a room" "it already exists")
         | StartSession ->
             room state envelope.Issuer RoomLifecycle.Start SessionStarted
-            |> Result.map (fun started -> started @ prepareShared catalog context state envelope.Issuer)
+            |> Result.map (fun started ->
+                started
+                @ prepareShared catalog context state envelope.Issuer
+                @ DeckDecisions.applyDue catalog context state envelope.Issuer (max 1 state.Sessions))
         | PauseSession ->
             room state envelope.Issuer RoomLifecycle.Pause (SessionPaused context.Now)
             |> Result.map (fun paused -> paused @ PhysicalDecisions.markUnknown state)
         | ResumeSession -> room state envelope.Issuer RoomLifecycle.Resume SessionResumed
         | EndSession -> room state envelope.Issuer RoomLifecycle.End SessionEnded
-        | ReopenSession -> room state envelope.Issuer RoomLifecycle.Reopen SessionReopened
+        | ReopenSession ->
+            room state envelope.Issuer RoomLifecycle.Reopen SessionReopened
+            |> Result.map (fun reopened -> reopened @ DeckDecisions.applyDue catalog context state envelope.Issuer (state.Sessions + 1))
         | RequestBreak ->
             // Requester identity stays out of shared views (AV-136): the
             // event names no seat and its envelope issuer is projected away.
@@ -129,8 +134,9 @@ module Decider =
         | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
-        | AdvanceCharacterWithDeck _ -> Error(Refusal.illegal "A deck change" "it is not available in this build yet")
-        | AdvanceCharacter(entity, advancement) -> BuildDecisions.advance catalog state envelope.Issuer entity advancement
+        | AdvanceCharacterWithDeck(entity, advancement, choice) -> BuildDecisions.advance catalog context state envelope.Issuer entity advancement choice
+        | AdvanceCharacter(entity, advancement) ->
+            BuildDecisions.advance catalog context state envelope.Issuer entity advancement { Add = []; Remove = []; Swap = [] }
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
@@ -140,6 +146,16 @@ module Decider =
         | RecordAuthorAssistance note -> ResearchDecisions.assistance state envelope.Issuer note
         | ObserveDecision(subject, seconds) -> ResearchDecisions.observe state envelope.Issuer subject seconds
         | ChangePossession(entity, item, held) -> CharacterDecisions.changePossession catalog state envelope.Issuer entity item held
+        // Item instances: the drop feature PR decides these (DF-AEVOR-2026-0017).
+        | GrantPossession _
+        | DropPossession _
+        | RecoverPossession _
+        | TransferPossession _ -> Error(Refusal.illegal "That possession command" "the host does not decide it yet")
+        // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
+        | CommitHandoff _
+        | ClaimHandoff _
+        | InitializeFromHandoff _
+        | RuleOnHeldPossession _ -> Error(Refusal.illegal "That handoff command" "the host does not decide it yet")
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities

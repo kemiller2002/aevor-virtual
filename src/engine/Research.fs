@@ -23,6 +23,14 @@ module Research =
               "decisionSubject"; "decisionSeconds"; "observeDecision"; "observeUnseen"
               "debrief"; "submitDebrief" ]
 
+    /// The words the host refuses with (`AEVOR.RESEARCH.SESSION_NOT_ENDED`,
+    /// `AEVOR.RESEARCH.DEBRIEF_ALREADY_SUBMITTED`), so a page that checks first
+    /// and a host that refuses say the same thing (DF-AEVOR-2026-0018). A test
+    /// keeps them equal to `ResearchDecisions`.
+    let sessionNotEndedText = "The debrief opens when the session has ended."
+
+    let debriefAlreadySubmittedText = "Your debrief is already recorded; there is one for each seat."
+
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
     /// Research controls exist only at a real table, for a seated viewer.
@@ -146,8 +154,8 @@ module Research =
                 send model "assistance" "record author assistance" (RecordAuthorAssistance(trimmed r.Assistance))
         | "debrief", _ -> draft model (fun d -> { d with Debrief = value })
         | "submitDebrief", _ ->
-            if model.Facts.RoomState <> Ended then told model "The debrief opens when the session has ended."
-            elif model.Facts.Research.Debrief.IsSome then told model "You have already sent your debrief; there is one for each seat."
+            if model.Facts.RoomState <> Ended then told model sessionNotEndedText
+            elif model.Facts.Research.Debrief.IsSome then told model debriefAlreadySubmittedText
             elif trimmed r.Debrief = "" then nothingTyped model "your debrief"
             else send model "debrief" "send my debrief" (SubmitDebrief(trimmed r.Debrief))
         | "decisionSubject", _ -> draft model (fun d -> { d with DecisionSubject = value })

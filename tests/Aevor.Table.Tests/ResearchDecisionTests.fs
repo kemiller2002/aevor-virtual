@@ -58,12 +58,13 @@ let ``a participant may debrief once, after the session too; only they and the G
     let debriefed = step ended ada (SubmitDebrief "Reactions were hard to find.")
     Assert.Equal("Reactions were hard to find.", (state debriefed).Debriefs[ada])
     Assert.Equal(SeatsAndGameMasters(set [ ada ]), (List.last debriefed).Audience)
-    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run debriefed ada (SubmitDebrief "more")))
+    Assert.Equal(RejectionCode.debriefAlreadySubmitted, refusalCode (run debriefed ada (SubmitDebrief "more")))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run ended ben (SubmitDebrief "")))
 
 [<Fact>]
 let ``other seats cannot see a flag or a debrief (AV-060)`` () =
-    let events = step (step (consenting [ ada; ben ] (started [ ada; ben ])) ada (FlagFriction Confusion)) ben (SubmitDebrief "ok")
+    let flagged = step (consenting [ ada; ben ] (started [ ada; ben ])) ada (FlagFriction Confusion)
+    let events = step (step flagged gm EndSession) ben (SubmitDebrief "ok")
     let visible seat = events |> List.filter (fun e -> Audience.admits { Seat = seat; Roles = (state events).Seats[seat].Roles } e.Audience)
 
     let research (list: EventEnvelope list) =
@@ -94,13 +95,50 @@ let ``consent is recorded with its scope, the latest counts, and only the seat a
 [<Fact>]
 let ``without consent research recording is declined and gameplay continues (AV-068)`` () =
     let events = started [ ada; ben ]
+    let over = step events gm EndSession
     Assert.Equal(RejectionCode.illegalTransition, refusalCode (run events ada (FlagFriction Confusion)))
-    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run events ada (SubmitDebrief "x")))
+    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run over ada (SubmitDebrief "x")))
     Assert.True((run events ada RequestBreak).IsOk)
     Assert.True((run events gm (RecordRuling "The door gives way.")).IsOk)
     let flagsOnly = step events ada (RecordConsent(consentOf [ ShareFlags ]))
     Assert.True((run flagsOnly ada (FlagFriction Confusion)).IsOk)
-    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run flagsOnly ada (SubmitDebrief "x")))
+    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run (step flagsOnly gm EndSession) ada (SubmitDebrief "x")))
+
+[<Fact>]
+let ``a final debrief is refused until the session has ended, with a typed code and nothing stored (DF-AEVOR-2026-0018)`` () =
+    let consented = consenting [ ada; ben ] (started [ ada; ben ])
+    let active = consented
+    let paused = step consented gm PauseSession
+    let draftsKept events =
+        Assert.Equal(RejectionCode.sessionNotEnded, refusalCode (run events ada (SubmitDebrief "Too early")))
+        Assert.Equal(ResearchDecisions.sessionNotEndedText, (match run events ada (SubmitDebrief "Too early") with Error r -> r.Explanation | Ok _ -> ""))
+        Assert.Empty((state events).Debriefs)
+
+    draftsKept active
+    draftsKept paused
+    // In-play research is still accepted while active or paused.
+    Assert.True((run active ada (FlagFriction Confusion)).IsOk)
+    Assert.True((run paused ada (FlagFriction Friction)).IsOk)
+    // The open room (not started) refuses too, and a reopened (paused) room refuses again.
+    let ended = step active gm EndSession
+    Assert.True((run ended ada (SubmitDebrief "Now it is time")).IsOk)
+    draftsKept (step ended gm ReopenSession)
+
+[<Fact>]
+let ``a second debrief with a new command id is refused as already recorded, and the first stands`` () =
+    let ended = step (consenting [ ada ] (started [ ada ])) gm EndSession
+    let debriefed = step ended ada (SubmitDebrief "First.")
+    Assert.Equal(RejectionCode.debriefAlreadySubmitted, refusalCode (run debriefed ada (SubmitDebrief "Second.")))
+    Assert.Equal("First.", (state debriefed).Debriefs[ada])
+    // Even if the room was reopened afterwards, the truth is the same.
+    Assert.Equal(RejectionCode.debriefAlreadySubmitted, refusalCode (run (step debriefed gm ReopenSession) ada (SubmitDebrief "Third.")))
+
+[<Fact>]
+let ``ending a session never implies research consent (DF-AEVOR-2026-0018, AV-068)`` () =
+    let ended = step (started [ ada ]) gm EndSession
+    Assert.Empty((state ended).Consents)
+    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run ended ada (SubmitDebrief "Not agreed")))
+    Assert.Empty((state ended).Debriefs)
 
 [<Fact>]
 let ``one-action flags for a rule lookup, an automated operation and a paper step link to the action and package (AV-151)`` () =

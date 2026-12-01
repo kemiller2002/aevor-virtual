@@ -1619,6 +1619,48 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0203",
+      "title": "Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:20:12Z",
+      "updatedAt": "2026-12-01T13:23:54Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0204",
+      "title": "Player drop of possessions into the current scene (owner decision 5)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:20:12Z",
+      "updatedAt": "2026-12-01T13:20:12Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0201",
       "title": "Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015)",
       "description": null,
@@ -1687,10 +1729,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:18:35Z",
-      "updatedAt": "2026-12-01T13:18:37Z",
+      "updatedAt": "2026-12-01T14:30:12Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1708,10 +1750,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:21:02Z",
-      "updatedAt": "2026-12-01T13:21:09Z",
+      "updatedAt": "2026-12-01T14:20:27Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
