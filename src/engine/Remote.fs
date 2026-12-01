@@ -40,9 +40,9 @@ module Remote =
 
     /// The next room of the campaign, started from a handoff this room confirmed
     /// (AV-042). Asking again after a lost answer returns the same room.
-    let startFromHandoff (handoff: HandoffId) (name: string) (rules: PackageRevision) (model: Model) =
+    let startFromHandoff (handoff: HandoffId) (name: string) (model: Model) =
         let (HandoffId h) = handoff
-        let body: CreateRoomBody = { Name = name; Rules = rules; DisplayName = None }
+        let body: CreateRoomBody = { Name = name; DisplayName = None }
         ask PHandoffRoom "POST" $"{roomPath model}/handoffs/{Uri.EscapeDataString h}/room" (Some(Codec.encode body)) model
 
     let joinRoom (room: RoomId) (invite: string) (name: string) (model: Model) =

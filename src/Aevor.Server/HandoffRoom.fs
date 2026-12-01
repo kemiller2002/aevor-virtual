@@ -64,9 +64,11 @@ module HandoffEndpoints =
                         do! Http.invalid ctx $"A room name is 1 to {host.Limits.RoomName} characters."
                     | Some request when not (request.DisplayName |> Option.forall (Creation.validName host.Limits.DisplayName)) ->
                         do! Http.invalid ctx $"A display name is 1 to {host.Limits.DisplayName} characters."
-                    | Some request when not (host.Available request.Rules) ->
-                        do! Http.problem ctx 422 RejectionCode.invalidInput "This host cannot play that rules revision."
                     | Some request ->
+                      // The next room is pinned like any new room: the revision asked for, else the host's default (DF-AEVOR-2026-0014).
+                      match Creation.resolveRules host request.Rules with
+                      | Error(status, code, message) -> do! Http.problem ctx status code message
+                      | Ok rules ->
                         let! source = run (Endpoints.load host access.Room)
 
                         match source.Handoffs |> Map.tryFind handoff with
@@ -92,7 +94,7 @@ module HandoffEndpoints =
                                     match! claim with
                                     | Error e -> return Error e
                                     | Ok() ->
-                                        let creation = CreateRoom(request.Name, request.Rules, request.DisplayName |> Option.map (fun n -> n.Trim()))
+                                        let creation = CreateRoom(request.Name, rules, request.DisplayName |> Option.map (fun n -> n.Trim()))
 
                                         match! step host target seat 1 (commandId "create" handoff target) Sequence.zero creation with
                                         | Error e -> return Error e

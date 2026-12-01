@@ -55,13 +55,12 @@ module Handing =
                     let sent, requests = Act.guarded model "Confirm the handoff" (CommitHandoff pick)
                     { sent with Draft = { sent.Draft with HandoffPick = [] } }, requests
             | "startNextSession", Some k ->
-                match model.Facts.Handoffs |> Map.tryFind (HandoffId k), model.Rules with
-                | None, _ -> { model with Standing = Declined "That handoff is not confirmed at this table." }, []
-                | Some _, None -> { model with Standing = Declined "The rules for this table have not arrived yet." }, []
-                | Some _, Some rules ->
+                match model.Facts.Handoffs |> Map.tryFind (HandoffId k) with
+                | None -> { model with Standing = Declined "That handoff is not confirmed at this table." }, []
+                | Some _ ->
                     let name = model.Draft.NextSession.Trim()
                     let name = if name = "" then "Next session" else name
-                    Remote.startFromHandoff (HandoffId k) name rules.Package.Revision model, []
+                    Remote.startFromHandoff (HandoffId k) name model, []
             | _ -> model, []
 
     let view (model: Model) : ViewState =

@@ -85,7 +85,7 @@ let ``a confirmed handoff is listed and starts the next session by naming it; as
     Assert.Equal("POST", meth)
     Assert.EndsWith("/rooms/r1/handoffs/h1/room", url)
     Assert.Contains("Night two", Option.get body)
-    Assert.Contains("pinned-pack", Option.get body)
+    Assert.DoesNotContain("Rules", Option.get body)
     // After the room claimed it, the same control says so and can open it again.
     let claimed = table (set [ GameMaster ]) [ GameMasters, HandoffCommitted handoff; GameMasters, HandoffClaimed(handoff.Id, RoomId "r2") ]
     Assert.Equal<string list>([ "Mara (3 x Coin). Started a session." ], rows claimed "handoffCommitted" |> List.map (fun r -> r["text"]))

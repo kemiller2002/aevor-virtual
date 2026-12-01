@@ -20,7 +20,7 @@ let private state (s: Stores) room = Checkpoints.load Checkpoints.none s.Events 
 
 let private startFrom (gm: Device) (handoff: HandoffId) (name: string) =
     let (HandoffId h) = handoff
-    gm.Send(HttpMethod.Post, gm.RoomPath $"/handoffs/{h}/room", Codec.encode ({ Name = name; Rules = rules; DisplayName = None }: Wire.CreateRoom))
+    gm.Send(HttpMethod.Post, gm.RoomPath $"/handoffs/{h}/room", Codec.encode ({ Name = name; Rules = Some rules; DisplayName = None }: Wire.CreateRoom))
 
 /// A table where Ada's character holds a lantern and the GM confirmed a handoff of it.
 let private confirmed (server: Server) (s: Stores) =
