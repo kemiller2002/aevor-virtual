@@ -976,5 +976,52 @@
     "title": "Schema updates go through Strata, one reviewed path applies them, and data backfills are a separate, retry-safe step",
     "updated": "2026-12-01",
     "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0030",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0030--operational-correlation-fault-log-retention-and-metrics-token-rotation.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T185102206Z-19226dd0": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:51:08.174Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Round 11 item 18 decision record"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/operations/deploy.md",
+      "docs/architecture/fault-boundaries.md",
+      "research/decisions/DF-AEVOR-2026-0012--room-deletion-by-a-privileged-purge-path.md",
+      "research/decisions/DF-AEVOR-2026-0022--schema-updates-go-through-strata-and-one-path-applies-them.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "operations",
+      "privacy",
+      "fault-log",
+      "metrics",
+      "retention"
+    ],
+    "title": "Fault logs correlate rooms by an opaque keyed id, expire at 14 days or 10000 rows, and the metrics token rotates by restart",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
   }
 ]
