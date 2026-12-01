@@ -153,7 +153,8 @@ module Evolve =
                           Abilities = []
                           Occupation = None
                           Capabilities = []
-                          Group = None }
+                          Group = None
+                          Possessions = [] }
                     ) }
         | ResourceAdjusted(entity, resource, _, after) ->
             { state with
@@ -211,7 +212,6 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | DeckListSnapshotted _
-        | PossessionChanged _
         | EventCorrected _
         | FlagLinked _
         | UncertaintyFlagged _
@@ -329,6 +329,14 @@ module Evolve =
         | ControllerChanged(entity, _, seat) ->
             { state with
                 Characters = state.Characters |> Map.change entity (Option.map (fun c -> { c with Owner = Some seat })) }
+        | PossessionChanged(id, item, held) ->
+            let change (c: Character) =
+                { c with
+                    Possessions =
+                        if held then c.Possessions @ (if List.contains item c.Possessions then [] else [ item ])
+                        else c.Possessions |> List.filter ((<>) item) }
+
+            { state with Characters = state.Characters |> Map.change id (Option.map change) }
         | CharacterBuilt(id, occupation, abilities) ->
             { state with
                 Characters =

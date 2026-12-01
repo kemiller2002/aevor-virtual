@@ -77,7 +77,7 @@
     },
     "AV-042": {
       "status": "partial",
-      "note": "Possessions are always empty (WI-0065)."
+      "note": "A game master gives or takes a possession with ChangePossession: a card definition of the pinned package, refused for non-game-masters, unknown cards, unknown characters, repeats and a paused room; PossessionChanged reaches the character's owner and the game masters only; the carry-over preview and saved CarryOver list what the character holds (PossessionTests, ProjectionTests, CreatureTests; WI-0065). Open owner questions: whether possessions are package-defined items rather than cards, whether players may drop their own, and how carried possessions are restored in the next room (no restore path exists yet; the client has no carry-over or possession control, only the history line)."
     },
     "AV-148": {
       "status": "partial",

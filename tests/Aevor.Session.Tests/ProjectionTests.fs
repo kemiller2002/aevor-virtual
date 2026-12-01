@@ -36,3 +36,22 @@ let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` (
     let none = Projection.catchUp ada' rest.Next 100 all
     Assert.Empty(none.Events)
     Assert.Equal(rest.Next, none.Next)
+
+[<Fact>]
+let ``a possession reaches the owner and the GM and no other player (AV-042, AV-061)`` () =
+    let stored =
+        { Room = room
+          Sequence = Sequence 9L
+          EventId = EventId(System.Guid.NewGuid())
+          CausedBy = CommandId(System.Guid.NewGuid())
+          Issuer = gm
+          RecordedAt = System.DateTimeOffset.UnixEpoch
+          Audience = SeatsAndGameMasters(set [ ada ])
+          Event = PossessionChanged(EntityId "c1", CardDefinitionId "lantern", true) }
+
+    Assert.True((Projection.project (viewer ada [ Player ]) stored).Event.IsSome)
+    Assert.True((Projection.project (viewer gm [ GameMaster ]) stored).Event.IsSome)
+    let other = Projection.project (viewer (SeatId "cy") [ Player ]) stored
+    Assert.True(other.Event.IsNone)
+    Assert.Equal(None, other.Audience)
+    Assert.DoesNotContain("lantern", Codec.encode other)

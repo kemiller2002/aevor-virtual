@@ -67,3 +67,15 @@ let ``AV-038 a creature with no name is declined in words, and nothing is sent``
     let after = click gm "addCreature"
     Assert.Equal(Declined "Name the creature before adding it.", after.Standing)
     Assert.Empty after.Facts.Creatures
+
+[<Fact>]
+let ``AV-042 the history names a possession gained or lost, and a seat it was withheld from sees nothing`` () =
+    let card: CardDefinition = { Id = CardDefinitionId "lantern"; Name = "Brass lantern"; CardType = "item"; Effect = ""; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
+    let facts (events: ProjectedEvent list) = Facts.ofEventsWith (fun id -> if id = card.Id then Some card else None) (SeatId "ada") events
+    let setup = [ line 1L (CharacterAdded(EntityId "c1", "Mara", Some(SeatId "ada"))) ]
+    let given = facts (setup @ [ line 2L (PossessionChanged(EntityId "c1", card.Id, true)) ])
+    Assert.Contains($"has {card.Name}", (given.History |> List.head).Text)
+    let taken = facts (setup @ [ line 2L (PossessionChanged(EntityId "c1", card.Id, true)); line 3L (PossessionChanged(EntityId "c1", card.Id, false)) ])
+    Assert.Contains($"no longer has {card.Name}", (taken.History |> List.head).Text)
+    let withheld = facts [ { line 2L (PossessionChanged(EntityId "c1", card.Id, true)) with Event = None; Audience = None; Issuer = None } ]
+    Assert.Empty(withheld.History |> List.filter (fun l -> l.Text.Contains "has"))

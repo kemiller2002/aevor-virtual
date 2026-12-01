@@ -21,6 +21,7 @@
     <Compile Include="ScenarioTests.fs" />
     <Compile Include="ExperimentTests.fs" />
     <Compile Include="BuildBonusTests.fs" />
+    <Compile Include="PossessionTests.fs" />
     <Compile Include="ResearchDecisionTests.fs" />
     <Compile Include="ControllerTests.fs" />
     <Compile Include="TurnsAndCreaturesTests.fs" />
