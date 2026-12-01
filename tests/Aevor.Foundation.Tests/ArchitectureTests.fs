@@ -86,3 +86,26 @@ let ``the rules engine and table domain use no I/O`` () =
                 |> List.map (fun b -> $"{Path.GetFileName file} uses {b}")))
 
     Assert.Empty(problems)
+
+/// AV-077: tests compose deterministic randomness, live play never does. The
+/// session host composes the cryptographic source; the only production use
+/// of a fixed seed is the draw-rule preview over synthetic cards (AV-118),
+/// which never touches a live deck.
+[<Fact>]
+let ``live play draws its randomness from the host's cryptographic source`` () =
+    Assert.Contains("Random = HostRandom.cryptographic", File.ReadAllText(Repository.path "src/Aevor.Server/Composition.fs"))
+
+    let sanctioned = set [ "src/Aevor.Contracts/Randomness.fs"; "src/Aevor.Rules/DrawRules.fs" ]
+
+    let users =
+        Directory.GetFiles(Repository.path "src", "*.fs", SearchOption.AllDirectories)
+        |> Array.filter (fun f ->
+            File.ReadAllLines f
+            |> Array.filter (fun line -> not (line.TrimStart().StartsWith "//"))
+            |> Array.exists (fun line -> line.Contains "RandomSource.deterministic" || line.Contains "let deterministic"))
+        |> Array.map (fun f -> Path.GetRelativePath(Repository.root.Value, f).Replace('\\', '/'))
+        |> Array.filter (fun f -> not (sanctioned.Contains f))
+
+    Assert.Empty(users)
+    let preview = File.ReadAllText(Repository.path "src/Aevor.Rules/DrawRules.fs")
+    Assert.Contains("let random = RandomSource.deterministic 0UL\n        let cards prefix n = [ for i in 1..n -> CardCopyId $\"{prefix}{i}\" ]", preview.Replace("\r\n", "\n"))

@@ -97,3 +97,116 @@ let ``the systems the requirements name are all accounted for`` () =
           "visual-engineering"; "communication-engineering" ]
 
     Assert.Empty(named |> List.filter (fun n -> not (all.Contains n)))
+
+/// AV-165: each adopted system's normal entry point still uses its supported
+/// interface. A `uses` entry names a file and the text that shows the use.
+[<Fact>]
+let ``every adopted system's entry point uses its supported interface`` () =
+    let problems =
+        inventory.Value.GetProperty("adopted").EnumerateArray()
+        |> Seq.collect (fun e ->
+            let system = e.GetProperty("system").GetString()
+            let uses = e.GetProperty("uses").EnumerateArray() |> List.ofSeq
+
+            if uses.IsEmpty then
+                [ $"{system} names no entry point use" ]
+            else
+                uses
+                |> List.choose (fun u ->
+                    let path = u.GetProperty("path").GetString()
+                    let text = u.GetProperty("contains").GetString()
+
+                    if not (File.Exists(Repository.path path)) then Some $"{system}: {path} does not exist"
+                    elif not ((Repository.read path).Contains text) then Some $"{system}: {path} no longer contains '{text}'"
+                    else None))
+        |> List.ofSeq
+
+    Assert.Empty(problems)
+
+/// How an optional provider resolves (AV-164, Echelon integration standard
+/// §1, §8): absence is normal, a declared but unusable provider is
+/// misconfigured, and neither may stop core behaviour.
+type Resolution =
+    | Available of system: string
+    | Unavailable
+    | Misconfigured of diagnostic: string
+
+/// Resolves a consumed capability against the providers the Registry lists
+/// for it and the systems the pinned release set contains.
+let resolve (contractVersion: int) (providers: (string * int) list) (releaseSet: Set<string>) =
+    match providers |> List.filter (fun (system, _) -> releaseSet.Contains system) with
+    | [] -> Unavailable
+    | present ->
+        match present |> List.tryFind (fun (_, v) -> v = contractVersion) with
+        | Some(system, _) -> Available system
+        | None ->
+            let found = present |> List.map (fun (s, v) -> $"{s} v{v}") |> String.concat ", "
+            Misconfigured $"needs contract v{contractVersion}; the release set offers {found}"
+
+let private releaseSet =
+    lazy
+        (JsonDocument.Parse(Repository.read ".conditor/authority/resolved-release-set.json").RootElement.GetProperty("components").EnumerateArray()
+         |> Seq.map (fun c -> c.GetProperty("systemId").GetString())
+         |> Set.ofSeq)
+
+let private consumes =
+    lazy
+        (inventory.Value.GetProperty("optionalConsumes").EnumerateArray()
+         |> Seq.map (fun c ->
+             let providers =
+                 c.GetProperty("registryProviders").EnumerateArray()
+                 |> Seq.map (fun p -> p.GetProperty("system").GetString(), p.GetProperty("contractVersion").GetInt32())
+                 |> List.ofSeq
+
+             c.GetProperty("capability").GetString(), c.GetProperty("contractVersion").GetInt32(), providers, c.GetProperty("expected").GetString())
+         |> List.ofSeq)
+
+[<Fact>]
+let ``each optional provider resolves as the inventory records against the pinned release set`` () =
+    Assert.NotEmpty(consumes.Value)
+
+    for capability, version, providers, expected in consumes.Value do
+        let actual =
+            match resolve version providers releaseSet.Value with
+            | Available _ -> "available"
+            | Unavailable -> "unavailable"
+            | Misconfigured _ -> "misconfigured"
+
+        Assert.True((expected = actual), $"{capability}: inventory says {expected}, resolution is {actual}")
+
+[<Fact>]
+let ``an optional provider resolves available, unavailable or misconfigured, never an error`` () =
+    let providers = [ "vigila", 1 ]
+    Assert.Equal(Available "vigila", resolve 1 providers (Set.ofList [ "praxis"; "vigila" ]))
+    Assert.Equal(Unavailable, resolve 1 providers (Set.ofList [ "praxis" ]))
+    Assert.Equal(Unavailable, resolve 1 [] (Set.ofList [ "praxis"; "vigila" ]))
+
+    match resolve 2 providers (Set.ofList [ "vigila" ]) with
+    | Misconfigured diagnostic -> Assert.Contains("vigila v1", diagnostic)
+    | other -> failwith $"an incompatible contract resolved as {other}"
+
+/// AV-164: required build-time dependencies are reproducibly pinned. NuGet
+/// versions are exact, npm dependencies are exact versions or release-asset
+/// URLs, and the npm lockfile is committed.
+[<Fact>]
+let ``build-time dependencies are pinned to exact versions`` () =
+    let floating = Regex(@"[\*\^~><\[\(]|\bx\b|latest")
+
+    let nuget =
+        Regex.Matches(Repository.read "Directory.Packages.props", "PackageVersion Include=\"([^\"]+)\" Version=\"([^\"]+)\"")
+        |> Seq.filter (fun m -> floating.IsMatch m.Groups[2].Value)
+        |> Seq.map (fun m -> $"NuGet {m.Groups[1].Value} {m.Groups[2].Value}")
+
+    let package = JsonDocument.Parse(Repository.read "package.json").RootElement
+
+    let npm =
+        [ "dependencies"; "devDependencies" ]
+        |> Seq.collect (fun section ->
+            match package.TryGetProperty section with
+            | true, deps -> deps.EnumerateObject() |> Seq.map (fun d -> d.Name, d.Value.GetString())
+            | _ -> Seq.empty)
+        |> Seq.filter (fun (_, v) -> not (v.StartsWith "https://") && floating.IsMatch v)
+        |> Seq.map (fun (n, v) -> $"npm {n} {v}")
+
+    Assert.Empty(Seq.append nuget npm |> List.ofSeq)
+    Assert.True(File.Exists(Repository.path "package-lock.json"), "package-lock.json is not committed")

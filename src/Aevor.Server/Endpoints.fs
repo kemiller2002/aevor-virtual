@@ -29,6 +29,8 @@ module Endpoints =
     /// revokes the older generations (AV-004, AV-005).
     let private reactTo (host: SessionHost) (committed: EventEnvelope list) =
         async {
+            host.Monitor.Committed committed
+
             for e in committed do
                 match e.Event with
                 | SeatRemoved seat -> do! host.Access.RevokeSeat e.Room seat
@@ -66,6 +68,7 @@ module Endpoints =
                     | Rejected _ -> do! Http.respond ctx 422 handled.Outcome
                     | Accepted _ ->
                         host.Monitor.Count "room created"
+                        host.Monitor.Committed handled.Committed
                         let! credential = run (Access.issue host.Access room seat 1)
                         let! inviteId, invite = run (Access.createInvite host.Access room)
 
@@ -135,6 +138,7 @@ module Endpoints =
                                 match handled.Outcome with
                                 | Accepted _ when not handled.Committed.IsEmpty ->
                                     host.Monitor.Count "seat joined"
+                                    host.Monitor.Committed handled.Committed
                                     let! credential = run (Access.issue host.Access room seat 1)
 
                                     do!
@@ -210,7 +214,16 @@ module Endpoints =
     let events (host: SessionHost) (ctx: HttpContext) : Task =
         let after = Sequence(Http.queryInt64 ctx "after" 0L)
         let limit = int (min (Http.queryInt64 ctx "limit" (int64 host.Limits.PageSize)) 1000L)
-        reading host ctx (fun access -> Reads.catchUp host.Pipeline.Checkpoints host.Pipeline.Store access after limit)
+        reading host ctx (fun access ->
+            async {
+                let! page = Reads.catchUp host.Pipeline.Checkpoints host.Pipeline.Store access after limit
+
+                match page with
+                | Ok p -> host.Monitor.Delivered(access.Room, p.Events |> List.map _.Sequence, DateTimeOffset.UtcNow)
+                | Error _ -> ()
+
+                return page
+            })
 
     let snapshot (host: SessionHost) (ctx: HttpContext) : Task =
         reading host ctx (Reads.snapshot host.Pipeline.Checkpoints host.Pipeline.Store)

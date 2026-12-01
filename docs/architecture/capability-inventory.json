@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Aevor Virtual's Echelon capability inventory (AV-152). One entry per Echelon system: adopted systems name the surface or workflow they serve, the canonical source and release pin, the contract, the consuming entry point and the verification evidence; deferred or inapplicable systems name the reason and the condition for revisiting. Release pins resolve against the registry authority below and are held equal to conditor.json, package.json and Directory.Packages.props by tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs. Review against the Echelon Registry whenever a new capability enters scope. Status vocabulary: verified (exercised by a check that runs in CI), pinned (installed and verified by Conditor, not yet used by a feature entry point), planned (adoption decided, entry point not built), deferred, inapplicable, blocked (attempted, could not be installed here).",
+  "description": "Aevor Virtual's Echelon capability inventory (AV-152). One entry per Echelon system: adopted systems name the surface or workflow they serve, the canonical source and release pin, the contract, the consuming entry point and the verification evidence; deferred or inapplicable systems name the reason and the condition for revisiting. Release pins resolve against the registry authority below and are held equal to conditor.json, package.json and Directory.Packages.props by tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs. Review against the Echelon Registry whenever a new capability enters scope. Status vocabulary: verified (exercised by a check that runs in CI), pinned (installed and verified by Conditor, not yet used by a feature entry point), planned (adoption decided, entry point not built), deferred, inapplicable, blocked (attempted, could not be installed here). Each adopted system lists `uses`: files of its normal entry point and the text that proves the supported interface is used there (AV-165); CapabilityInventoryTests fails when one no longer holds. `optionalConsumes` lists optional providers resolved against the Registry's capability contracts (AV-164).",
   "registryAuthority": {
     "releaseSet": "echelon-current 1.43.0",
     "resolvedSet": ".conditor/authority/resolved-release-set.json",
@@ -10,19 +10,25 @@
   "adopted": [
     {
       "system": "conditor",
-      "status": "pinned",
+      "status": "verified",
       "version": "0.10.31",
       "conditorManaged": false,
       "canonicalSource": "kemiller2002/conditor release v0.10.31 (native binary; not a release-set component)",
       "surface": "Bootstrap and clean-checkout verification of pinned capabilities",
       "contract": "conditor.json schemaVersion 1; .conditor/lock.json",
       "consumingEntryPoint": "conditor init / conditor verify --manifest conditor.json",
-      "verification": "conditor verify passes locally (WI-0001 journal); not yet run in CI (gap recorded in docs/architecture/capability-inventory.md)",
+      "verification": "CI 'Conditor verify' (.github/workflows/conditor-verify.yml): installs Conditor 0.10.31, applies the reviewed workstation plan and runs conditor verify on every pull request and push to main",
       "requirements": [
         "AV-153",
         "AV-164"
       ],
-      "owningPackage": "EQ-090"
+      "owningPackage": "EQ-090",
+      "uses": [
+        {
+          "path": ".github/workflows/conditor-verify.yml",
+          "contains": "conditor verify --target . --manifest ./conditor.json"
+        }
+      ]
     },
     {
       "system": "praxis",
@@ -37,7 +43,17 @@
       "requirements": [
         "AV-153"
       ],
-      "owningPackage": "EQ-090"
+      "owningPackage": "EQ-090",
+      "uses": [
+        {
+          "path": ".github/workflows/praxis-validation.yml",
+          "contains": "./praxis validate"
+        },
+        {
+          "path": ".github/workflows/build-and-test.yml",
+          "contains": "./praxis requirements manifest check"
+        }
+      ]
     },
     {
       "system": "ordo",
@@ -52,24 +68,44 @@
       "requirements": [
         "AV-153"
       ],
-      "owningPackage": "EQ-086"
+      "owningPackage": "EQ-086",
+      "uses": [
+        {
+          "path": "tests/Aevor.Table.Tests/StateModelTests.fs",
+          "contains": ".echelon/state-model.json"
+        },
+        {
+          "path": "src/Aevor.Table/Lifecycles.fs",
+          "contains": "The Ordo state model"
+        }
+      ]
     },
     {
       "system": "limen",
-      "status": "planned",
+      "status": "verified",
       "version": "0.9.1",
       "conditorManaged": true,
       "canonicalSource": "kemiller2002/limen v0.9.1 @ 743cdb9b (npm @echelon-foundry/limen)",
       "surface": "Browser effects: storage, network, navigation, lifecycle",
       "contract": "Limen protocol (src/kernel <-> src/engine)",
       "consumingEntryPoint": "src/kernel/bootstrap.ts; limen.config.json",
-      "verification": "Type-check and browser smoke in CI 'Build and test'; storage/network/lifecycle effects planned (EQ-087, EQ-088)",
+      "verification": "The page boots Limen's BrowserKernel (src/kernel/host.js) over the .NET WebAssembly engine; Navigation, Storage, Clipboard and Http effects are required at start (src/engine/Runtime.fs); Playwright specs in CI 'Build and test' drive it in Chromium",
       "requirements": [
         "AV-074",
         "AV-124",
         "AV-154"
       ],
-      "owningPackage": "EQ-088"
+      "owningPackage": "EQ-088",
+      "uses": [
+        {
+          "path": "src/kernel/host.js",
+          "contains": "@echelon-foundry/limen/dist/kernel/browser-kernel.js"
+        },
+        {
+          "path": "src/kernel/bootstrap.ts",
+          "contains": "@echelon-foundry/limen/protocol"
+        }
+      ]
     },
     {
       "system": "limen-fsharp",
@@ -84,24 +120,44 @@
       "requirements": [
         "AV-154"
       ],
-      "owningPackage": "EQ-088"
+      "owningPackage": "EQ-088",
+      "uses": [
+        {
+          "path": "src/engine/App.Engine.fsproj",
+          "contains": "EchelonFoundry.Limen.Routing"
+        },
+        {
+          "path": "src/engine/Routes.fs",
+          "contains": "open Limen.Routing"
+        }
+      ]
     },
     {
       "system": "forma",
-      "status": "pinned",
+      "status": "verified",
       "version": "1.0.1",
       "conditorManaged": true,
       "canonicalSource": "kemiller2002/forma v1.0.1 @ 0ddbfc96 (GitHub release asset)",
       "surface": "Interactive components",
       "contract": "@echelon-foundry/design-system 1.x (forma- namespace)",
       "consumingEntryPoint": "package.json; src/kernel/index.html",
-      "verification": "Installed by npm in CI; no feature screen yet",
+      "verification": "The page loads Forma's design-system CSS and the Aevor brand is compiled by Forma's own BrandCompiler (brand/compile.sh --check); Playwright accessibility and theme specs in CI 'Build and test'",
       "requirements": [
         "AV-074",
         "AV-102",
         "AV-155"
       ],
-      "owningPackage": "EQ-088"
+      "owningPackage": "EQ-088",
+      "uses": [
+        {
+          "path": "src/kernel/index.html",
+          "contains": "@echelon-foundry/design-system/dist/all.css"
+        },
+        {
+          "path": "brand/compile.sh",
+          "contains": "@echelon-foundry/design-system/tools/BrandCompiler"
+        }
+      ]
     },
     {
       "system": "echelon-theme",
@@ -112,11 +168,17 @@
       "surface": "Versioned Echelon Design System shared contracts; base for the Aevor theme",
       "contract": "@echelon-foundry/echelon-theme 1.x; data-forma-brand",
       "consumingEntryPoint": "package.json",
-      "verification": "Installed by npm in CI; the Aevor theme (AV-083..AV-106) is EQ-088's",
+      "verification": "Installed by npm in CI. Gap: no feature entry point consumes the package; the Aevor theme is compiled from brand/aevor.brand.json by Forma's BrandCompiler (AV-155, EQ-088). Fallback: Forma's design-system tokens",
       "requirements": [
         "AV-155"
       ],
-      "owningPackage": "EQ-088"
+      "owningPackage": "EQ-088",
+      "uses": [
+        {
+          "path": "package.json",
+          "contains": "@echelon-foundry/echelon-theme"
+        }
+      ]
     },
     {
       "system": "aegis",
@@ -131,7 +193,17 @@
       "requirements": [
         "AV-157"
       ],
-      "owningPackage": "EQ-087"
+      "owningPackage": "EQ-087",
+      "uses": [
+        {
+          "path": "src/Aevor.Session/Faults.fs",
+          "contains": "open Aegis"
+        },
+        {
+          "path": "src/Aevor.Server/Program.fs",
+          "contains": "Faults.configure"
+        }
+      ]
     },
     {
       "system": "strata",
@@ -142,12 +214,22 @@
       "surface": "Managed PostgreSQL schema, migration review and deployment checks",
       "contract": "strata.json project (db/); compiled artifact; plan/apply gate",
       "consumingEntryPoint": "db/strata.json",
-      "verification": "strata compile, plan and apply against PostgreSQL 16 in this session (research/evidence EV-AEVOR-2026-0001); SchemaTests in CI; a CI job with a PostgreSQL service is EQ-087's",
+      "verification": "Strata object files under db/ are applied in dependency order by the PostgreSQL CI job 'PostgreSQL store' and held to db/strata.json by SchemaTests; strata compile/plan/apply ran against PostgreSQL 16 once (EV-AEVOR-2026-0001). Gap: the Strata CLI's plan/apply gate is not run in CI (AV-158, EQ-087)",
       "requirements": [
         "AV-158",
         "AV-079"
       ],
-      "owningPackage": "EQ-087"
+      "owningPackage": "EQ-087",
+      "uses": [
+        {
+          "path": "db/strata.json",
+          "contains": "\"include\""
+        },
+        {
+          "path": "tests/Aevor.Persistence.Tests/Postgres.fs",
+          "contains": "strata.json"
+        }
+      ]
     },
     {
       "system": "dokimos",
@@ -158,11 +240,17 @@
       "surface": "Revision-linked quality evidence and regression history",
       "contract": "dokimos.installation 1.1.0; policy .dokimos/policy.json",
       "consumingEntryPoint": "dokimos init; .github/workflows/dokimos.yml",
-      "verification": "CI 'Dokimos' quality job",
+      "verification": "CI 'Dokimos' quality job on every pull request and push to main, evidence bound to the pull request head revision; .NET build and test evidence only. Gap: Dokimos 0.11.1 ingests TRX, so the Playwright browser, accessibility and theme specs are not Dokimos evidence and stay visibly unverified there (AV-161)",
       "requirements": [
         "AV-161"
       ],
-      "owningPackage": "EQ-090"
+      "owningPackage": "EQ-090",
+      "uses": [
+        {
+          "path": ".github/workflows/dokimos.yml",
+          "contains": "kemiller2002/dokimos/actions/quality-gate"
+        }
+      ]
     },
     {
       "system": "visual-engineering",
@@ -177,7 +265,13 @@
       "requirements": [
         "AV-155"
       ],
-      "owningPackage": "EQ-088"
+      "owningPackage": "EQ-088",
+      "uses": [
+        {
+          "path": "AGENTS.md",
+          "contains": "BEGIN echelon:visual-engineering"
+        }
+      ]
     }
   ],
   "notAdopted": [
@@ -196,8 +290,8 @@
       "system": "percepta",
       "status": "deferred",
       "registryOffer": "percepta 0.1.0 and percepta-semantic 0.4.0 in echelon-current 1.43.0",
-      "reason": "There is no Aevor screen yet for Percepta experience checks to observe; installing the lifecycle now would verify nothing.",
-      "revisitWhen": "The first Forma screen lands (EQ-088, WI-0008): declare percepta in conditor.json and wire its checks into Dokimos.",
+      "reason": "Its revisit condition is met (Forma screens shipped in WI-0008, WI-0016) but adopting it adds a component to conditor.json, a shared contract: captured as a contract change with Dokimos wiring (EQ-090). Until then the Playwright accessibility specs stand in, and Percepta evidence is visibly unverified in the readiness checklist.",
+      "revisitWhen": "The contract PR declaring percepta in conditor.json merges; then wire its checks into CI and Dokimos.",
       "requirements": [
         "AV-155",
         "AV-161"
@@ -300,6 +394,26 @@
       "revisitWhen": "Aevor integrates with Summa.",
       "requirements": [],
       "owningPackage": "EQ-090"
+    }
+  ],
+  "optionalConsumes": [
+    {
+      "capability": "followup.create",
+      "contractVersion": 1,
+      "requirements": [
+        "AV-162",
+        "AV-164"
+      ],
+      "purpose": "Authorized defect referral and follow-up from a playtest (experiments stage)",
+      "registryProviders": [
+        {
+          "system": "vigila",
+          "contractVersion": 1,
+          "source": "kemiller2002/echelon-registry@328bfbf registry/systems-v2.json"
+        }
+      ],
+      "expected": "unavailable",
+      "fallback": "None needed: the session host composes no follow-up port, so play (draw, roll, pause, resume) never depends on it (OperationsTests)."
     }
   ]
 }
