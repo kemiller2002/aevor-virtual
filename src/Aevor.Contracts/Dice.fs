@@ -56,6 +56,15 @@ type DiceResult =
       /// visible (AV-022, AV-093).
       Replaces: RollId option }
 
+/// The settlement of a roll against a fixed difficulty (decision 15):
+/// `Margin` is the roll's total minus the game master's target, and `Degree`
+/// is copied from the preset's declared `TargetMargin` table.
+type TargetResult =
+    { Roll: RollId
+      Target: int
+      Margin: int
+      Degree: RolledDegree option }
+
 type RollRequest =
     { Expression: DiceExpression
       Audience: Audience

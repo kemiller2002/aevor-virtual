@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="Harness.fs" />
     <Compile Include="PracticeTests.fs" />
+    <Compile Include="EthicsTests.fs" />
     <Compile Include="SummaryTests.fs" />
     <Compile Include="ExperimentTests.fs" />
   </ItemGroup>

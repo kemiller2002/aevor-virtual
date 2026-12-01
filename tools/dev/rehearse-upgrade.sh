@@ -205,11 +205,14 @@ rm "$work/evo-db/schema/aevor/tables/broken.sql"; cp "$REPO_DIR/db/strata.json" 
 sed -i 's/last_sequence bigint NOT NULL DEFAULT 0,/last_sequence bigint NOT NULL DEFAULT 0,\n    rehearsal_note text,/' "$room_sql"
 AEVOR_DB_DIR="$work/evo-db" dev_db "$db3" apply >"$work/stage1.log" 2>&1 || { cat "$work/stage1.log" >&2; fail "stage 1"; }
 [ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor.room WHERE rehearsal_note IS NULL")" = 1 ] && pass "stage 1 (Strata): nullable column added; existing row kept, value NULL" || fail "stage 1"
+# The repository's own data steps (db/migrations, applied with the schema above) are already in the
+# ledger; the rehearsal's step must be exactly one more.
+steps_before="$(in_db "$db3" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration WHERE file LIKE 'migrations/%'")"
 mkdir -p "$work/evo-db/migrations"
 echo "UPDATE aevor.room SET rehearsal_note = 'backfilled' WHERE rehearsal_note IS NULL;" > "$work/evo-db/migrations/0001_rehearsal_backfill.sql"
 AEVOR_DB_DIR="$work/evo-db" dev_db "$db3" apply >/dev/null 2>&1 || fail "stage 2"
 AEVOR_DB_DIR="$work/evo-db" dev_db "$db3" apply >/dev/null 2>&1 || fail "stage 2 repeat"
-[ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor.room WHERE rehearsal_note IS NULL")" = 0 ] && [ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration WHERE file LIKE 'migrations/%'")" = 1 ] && pass "stage 2 (reviewed data step): backfilled once; a repeat ran nothing (ledger holds one step)" || fail "stage 2"
+[ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor.room WHERE rehearsal_note IS NULL")" = 0 ] && [ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration WHERE file LIKE 'migrations/%'")" = "$((steps_before + 1))" ] && pass "stage 2 (reviewed data step): backfilled once; a repeat ran nothing (the ledger gained exactly one step)" || fail "stage 2"
 # Strata 0.1.1 cannot write a nullability change (it classes it "unclassified" and REFUSES), so the
 # tightening is declared as the CHECK constraint it can add: validated against the rows, atomically.
 cp "$room_sql" "$work/room.sql.nullable"

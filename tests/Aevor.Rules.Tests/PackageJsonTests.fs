@@ -63,7 +63,8 @@ let ``every optional field round-trips`` () =
                 PublicHandCounts = false
                 PublicDiscardFaces = false
                 ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] }
-                Turns = TurnPolicy.conversational } }
+                Turns = TurnPolicy.conversational
+                Groups = GroupPolicy.established } } 
 
     Assert.Equal(package, parsed (PackageJson.write package))
 
@@ -96,7 +97,8 @@ let ``turn policy and capabilities round-trip; the default writes nothing new (A
             Capabilities = [ { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }; { Id = "nose"; Label = "Nose"; Summary = "Tracks"; SuppressedBy = [] } ]
             Settings =
                 { Presets.starter.Settings with
-                    Turns = { Order = Initiative; TimerSeconds = Some 45; NarrativePrompt = Some "What do you do?" } } }
+                    Turns = { Order = Initiative; TimerSeconds = Some 45; NarrativePrompt = Some "What do you do?" }
+                    Groups = GroupPolicy.established } } 
 
     let json = PackageJson.write package
     Assert.Equal(package, parsed json)
@@ -105,6 +107,17 @@ let ``turn policy and capabilities round-trip; the default writes nothing new (A
     Assert.Equal(untimed, parsed (PackageJson.write untimed))
     Assert.DoesNotContain("turns", PackageJson.write Presets.starter)
     Assert.DoesNotContain("capabilities", PackageJson.write Presets.starter)
+
+[<Fact>]
+let ``a group policy round-trips; a package that omits it keeps players from leaving (DF-AEVOR-2026-0020)`` () =
+    let permitting = { Presets.starter with Settings = { Presets.starter.Settings with Groups = { PlayersMayLeave = true } } }
+    let json = PackageJson.write permitting
+    Assert.Equal(permitting, parsed json)
+    Assert.Contains("\"playersMayLeave\":true", json.Replace(" ", ""))
+    // The starter writes nothing new, and reads back as the established default.
+    Assert.DoesNotContain("playersMayLeave", PackageJson.write Presets.starter)
+    Assert.False((parsed (PackageJson.write Presets.starter)).Settings.Groups.PlayersMayLeave)
+    Assert.Equal(GroupPolicy.established, (parsed (PackageJson.write Presets.starter)).Settings.Groups)
 
 let private table basis =
     { Id = "t"
@@ -130,7 +143,7 @@ let ``item rules round-trip; a package without them writes nothing new (AV-042)`
 let ``degree tables and the presets that reference them round-trip; a package without them writes nothing new (AV-024)`` () =
     let preset = { (Presets.starter.DicePresets.Head) with DegreeTable = Some "t" }
 
-    for basis in [ RollTotal; OpposedMargin ] do
+    for basis in [ RollTotal; OpposedMargin; TargetMargin ] do
         let package = { Presets.starter with DicePresets = [ preset ]; DegreeTables = [ table basis ] }
         Assert.Equal(package, parsed (PackageJson.write package))
 
@@ -174,7 +187,7 @@ let ``a malformed degree table is refused by the reader with the field named (AV
 
 [<Fact>]
 let ``an advancement's deck rule round-trips; a package without one writes nothing new, byte for byte (AV-148)`` () =
-    let bare = { Id = "sharpen"; Label = "Sharpen"; Requires = []; Grants = []; ResourceChanges = []; Deck = None }
+    let bare = { Id = "sharpen"; Label = "Sharpen"; Requires = []; Grants = []; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval }
     let withoutRule = { Presets.starter with Advancements = [ bare ] }
     let json = PackageJson.write withoutRule
     Assert.DoesNotContain("\"deck\"", json)
@@ -198,3 +211,19 @@ let ``an advancement's deck rule round-trips; a package without one writes nothi
         let written = PackageJson.write package
         Assert.Equal(package, parsed written)
         Assert.Equal(written, PackageJson.write (parsed written))
+
+[<Fact>]
+let ``advancement unlocks and approval round-trip; absent they write nothing, byte for byte (AV-148, decision 16)`` () =
+    let bare = { Id = "earned"; Label = "Earned"; Requires = []; Grants = []; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval }
+    let plain = PackageJson.write { Presets.starter with Advancements = [ bare ] }
+    Assert.DoesNotContain("\"unlocks\"", plain)
+    Assert.DoesNotContain("\"approval\"", plain)
+
+    let unlocks =
+        [ OccupationUnlock "scout"; ResourceUnlock("resolve", 3); AbilityUnlock "tracking"; AdvancementTakenUnlock "keen-eye"
+          PossessionUnlock(CardDefinitionId "lantern"); ConditionUnlock "marked" ]
+
+    let package = { Presets.starter with Advancements = [ { bare with Unlocks = unlocks; Approval = GameMasterApproval } ] }
+    let written = PackageJson.write package
+    Assert.Equal(package, parsed written)
+    Assert.Equal(written, PackageJson.write (parsed written))
