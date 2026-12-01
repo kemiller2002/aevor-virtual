@@ -620,9 +620,12 @@
             "runtime": "claude-code"
           },
           "at": "2026-12-01T14:04:44.861Z",
+          "last": "2026-12-01T15:04:11.349Z",
           "operations": [
-            "created"
-          ]
+            "created",
+            "modified"
+          ],
+          "reason": "State that the mock carries its own seeded source (AV-077 guard)"
         }
       }
     },
