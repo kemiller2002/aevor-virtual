@@ -2336,7 +2336,27 @@
       "updatedAt": "2026-12-01T09:54:00Z",
       "telemetryExecutionIds": [
         "EXE-20261201T095401034Z-2027120d"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "81d40a50f1b6bacc2094441e",
+        "recordedAt": "2026-12-01T10:07:19Z",
+        "executionId": "EXE-20261201T095401034Z-2027120d",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r5-deploy",
+        "commit": "b115ffefb7bd8523a4c8436ccfdbed5a7a475cb4",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r5-deploy",
+        "remoteCommit": "b115ffefb7bd8523a4c8436ccfdbed5a7a475cb4",
+        "summary": "deploy/ scripts, host settings refusal, readiness probe, same-origin site, e2e, CI job, docs pushed",
+        "nextAction": "watch Deployment CI job, then record AV-079 in readiness",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
