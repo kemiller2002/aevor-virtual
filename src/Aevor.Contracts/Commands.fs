@@ -19,7 +19,9 @@ type FrictionKind =
 /// Adding a case is a contract change (docs/OWNERSHIP.md).
 type RoomCommand =
     // Room lifecycle (Ordo model `room`)
-    | CreateRoom of name: string * rules: PackageRevision
+    /// `gameMaster` is the display name the creating GM chose for their seat;
+    /// `None` keeps the default label "Game master" (AV-001, WI-0061).
+    | CreateRoom of name: string * rules: PackageRevision * gameMaster: string option
     | StartSession
     | PauseSession
     | ResumeSession

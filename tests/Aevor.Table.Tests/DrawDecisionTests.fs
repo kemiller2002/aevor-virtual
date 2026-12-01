@@ -114,7 +114,7 @@ let ``triggering draws is the GM's, needs a running session and a rule for the o
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (TriggerDraws(EndOfExchange, "o"))))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (TriggerDraws(OpeningDeal, " "))))
     Assert.Equal(RejectionCode.roomPaused, refusalCode (run (step events gm PauseSession) gm (TriggerDraws(OpeningDeal, "o"))))
-    let fresh = step [] gm (CreateRoom("n", Presets.starterRevision))
+    let fresh = step [] gm (CreateRoom("n", Presets.starterRevision, None))
     Assert.Equal(RejectionCode.illegalTransition, refusalCode (run fresh gm (TriggerDraws(OpeningDeal, "o"))))
 
 /// docs/requirements.md: refill eligible personal hands to three; hand sizes

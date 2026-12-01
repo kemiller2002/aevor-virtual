@@ -53,7 +53,7 @@ let private rules = { Package = PackageId "aevor-core"; Revision = 1 }
 [<Fact>]
 let ``a game master creates, starts, pauses and resumes a room (AV-001, AV-006)`` () =
     let events =
-        run [] gm (CreateRoom("Night one", rules))
+        run [] gm (CreateRoom("Night one", rules, None))
         |> Result.bind (fun e -> run e player (ClaimSeat "Ada"))
         |> Result.bind (fun e -> run e gm StartSession)
         |> Result.bind (fun e -> run e gm PauseSession)
@@ -67,7 +67,7 @@ let ``a game master creates, starts, pauses and resumes a room (AV-001, AV-006)`
 
 [<Fact>]
 let ``a player cannot pause the room`` () =
-    let events = run [] gm (CreateRoom("Night one", rules)) |> Result.bind (fun e -> run e player (ClaimSeat "Ada")) |> ok
+    let events = run [] gm (CreateRoom("Night one", rules, None)) |> Result.bind (fun e -> run e player (ClaimSeat "Ada")) |> ok
 
     match run events player PauseSession with
     | Error refusal -> Assert.Equal(RejectionCode.notAuthorized, refusal.Code)
@@ -76,7 +76,7 @@ let ``a player cannot pause the room`` () =
 [<Fact>]
 let ``a paused room refuses a roll (AV-123)`` () =
     let events =
-        run [] gm (CreateRoom("Night one", rules))
+        run [] gm (CreateRoom("Night one", rules, None))
         |> Result.bind (fun e -> run e gm StartSession)
         |> Result.bind (fun e -> run e gm PauseSession)
         |> ok
@@ -93,7 +93,7 @@ let ``a paused room refuses a roll (AV-123)`` () =
 
 [<Fact>]
 let ``a GM-only roll carries the GM audience (AV-021)`` () =
-    let events = run [] gm (CreateRoom("Night one", rules)) |> Result.bind (fun e -> run e gm StartSession) |> ok
+    let events = run [] gm (CreateRoom("Night one", rules, None)) |> Result.bind (fun e -> run e gm StartSession) |> ok
 
     let roll =
         RollDice
@@ -107,7 +107,7 @@ let ``a GM-only roll carries the GM audience (AV-021)`` () =
 [<Fact>]
 let ``a break request names no seat (AV-136)`` () =
     let events =
-        run [] gm (CreateRoom("Night one", rules))
+        run [] gm (CreateRoom("Night one", rules, None))
         |> Result.bind (fun e -> run e player (ClaimSeat "Ada"))
         |> Result.bind (fun e -> run e gm StartSession)
         |> Result.bind (fun e -> run e player RequestBreak)
@@ -115,3 +115,11 @@ let ``a break request names no seat (AV-136)`` () =
 
     Assert.True(((List.last events).Event = BreakRequested))
     Assert.True(((Decider.fold events).State = Paused))
+
+[<Fact>]
+let ``a recorded GM name renames the creator's seat and keeps its role (AV-001, WI-0061)`` () =
+    let created = run [] gm (CreateRoom("Night one", rules, None)) |> ok
+    Assert.Equal("Game master", (Decider.fold created).Seats[gm].DisplayName)
+    let named = Decider.evolve (Decider.fold created) { (List.last created) with Sequence = Sequence 2L; Event = GameMasterNamed(gm, "Mara") }
+    Assert.Equal("Mara", named.Seats[gm].DisplayName)
+    Assert.True(Role.isGameMaster named.Seats[gm].Roles)
