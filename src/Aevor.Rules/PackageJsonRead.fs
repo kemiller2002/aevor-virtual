@@ -219,6 +219,11 @@ module PackageJsonRead =
         let seats = prop settings "$.settings" "seats"
         let policy = prop settings "$.settings" "reactionPolicy"
 
+        // Package-wide degrees were replaced by tables that presets reference
+        // (DF-AEVOR-2026-0015); reading them silently would drop them.
+        if (root.TryGetProperty "degrees" |> fst) then
+            bad "$.degrees" "is replaced by 'degreeTables', which dice presets reference with 'degreeTable'"
+
         { Revision = readRevision (prop root "$" "package") "$.package"
           Name = str root "$" "name"
           BasedOn =
@@ -239,7 +244,8 @@ module PackageJsonRead =
                   Expression =
                     { Groups = list d p "groups" (fun gp g -> { Count = int' g gp "count"; Sides = int' g gp "sides" })
                       Modifier = int' d p "modifier"
-                      Operation = optStr d p "operation" } })
+                      Operation = optStr d p "operation" }
+                  DegreeTable = optStr d p "degreeTable" })
           Cards =
             list root "$" "cards" (fun p c ->
                 { Id = CardDefinitionId(str c p "id")
@@ -277,18 +283,25 @@ module PackageJsonRead =
                 { Subject = str a p "subject"
                   Source = str a p "source"
                   Permission = choice p "permission" (str a p "permission") [ "permitted", Permitted; "restricted", Restricted; "unknown", PermissionUnknown ] })
-          Degrees =
-            optList root "$" "degrees" (fun p (d: JsonElement) ->
-                let bound (name: string) =
-                    match d.TryGetProperty name with
-                    | true, v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())
-                    | _ -> None
+          DegreeTables =
+            optList root "$" "degreeTables" (fun p (t: JsonElement) ->
+                { Id = str t p "id"
+                  Label = str t p "label"
+                  Basis = choice p "basis" (str t p "basis") [ "rollTotal", RollTotal; "opposedMargin", OpposedMargin ]
+                  Degrees =
+                    list t p "degrees" (fun dp (d: JsonElement) ->
+                        let bound (name: string) =
+                            match d.TryGetProperty name with
+                            | true, v when v.ValueKind = JsonValueKind.Number -> Some(int' d dp name)
+                            | true, v when v.ValueKind = JsonValueKind.Null -> None
+                            | true, _ -> bad $"{dp}.{name}" "must be a whole number or null"
+                            | _ -> None
 
-                { Id = str d p "id"
-                  Label = str d p "label"
-                  Summary = str d p "summary"
-                  AtLeast = bound "atLeast"
-                  AtMost = bound "atMost" })
+                        { Id = str d dp "id"
+                          Label = str d dp "label"
+                          Summary = str d dp "summary"
+                          AtLeast = bound "atLeast"
+                          AtMost = bound "atMost" }) })
           Capabilities =
             optList root "$" "capabilities" (fun p c ->
                 { Id = str c p "id"

@@ -99,7 +99,7 @@ let ``an observer-only seat watches: it may leave, ask for a break and keep priv
     let events = consenting [ ben ] (started [ ada; ben ])
     let watching = step (step events gm (GrantRole(ben, Observer))) gm (RevokeRole(ben, Player))
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (AddCharacter("Hero", Some ben))))
-    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (RollDice { Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None })))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (RollDice { Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None; Preset = None })))
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (GrantRole(ben, CoGameMaster))))
     Assert.True((run watching ben (SetReminder "ask about the lantern")).IsOk)
     Assert.True((run watching ben RequestBreak).IsOk)

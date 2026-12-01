@@ -30,13 +30,13 @@ let ``a GM-only roll stays GM-only and a player cannot hide a roll from themselv
 [<Fact>]
 let ``out-of-bounds pools are rejected with the reason (AV-018)`` () =
     let events = started [ ada ]
-    let big = RollDice { Expression = { Groups = [ { Count = 500; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None }
+    let big = RollDice { Expression = { Groups = [ { Count = 500; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None; Preset = None }
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events ada big))
 
 [<Fact>]
 let ``a manual physical roll is identified as player-entered (AV-020)`` () =
     let events = started [ ada ]
-    let manual = RollDice { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = Some [ 3; 4 ] }
+    let manual = RollDice { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = Some [ 3; 4 ]; Preset = None }
     let (_, result) = rolls (added events (step events ada manual)) |> List.exactlyOne
     Assert.Equal(PlayerEntered ada, result.Source)
     Assert.Equal(7, result.Total)
@@ -46,7 +46,7 @@ let ``a reroll links the original and both stay on record (AV-022)`` () =
     let events = started [ ada; ben ]
     let first = step events ada (roll Table)
     let original = rolls first |> List.exactlyOne |> snd
-    let request = { Expression = original.Expression; Audience = Table; ManualFaces = None }
+    let request = { Expression = original.Expression; Audience = Table; ManualFaces = None; Preset = None }
     let second = step first ada (Reroll(original.Roll, request))
     let reroll = rolls (added first second) |> List.exactlyOne |> snd
     Assert.Equal(Some original.Roll, reroll.Replaces)
@@ -79,4 +79,4 @@ let ``a paused room refuses rerolls and reveals`` () =
     let original = rolls first |> List.exactlyOne |> snd
     let paused = step first gm PauseSession
     Assert.Equal(RejectionCode.roomPaused, refusalCode (run paused gm (RevealRoll(original.Roll, Table))))
-    Assert.Equal(RejectionCode.roomPaused, refusalCode (run paused gm (Reroll(original.Roll, { Expression = original.Expression; Audience = Table; ManualFaces = None }))))
+    Assert.Equal(RejectionCode.roomPaused, refusalCode (run paused gm (Reroll(original.Roll, { Expression = original.Expression; Audience = Table; ManualFaces = None; Preset = None }))))
