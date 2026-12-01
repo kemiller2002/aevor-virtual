@@ -54,3 +54,7 @@ module RejectionCode =
     /// A seat that already has a recorded debrief sends another with a new
     /// command id: its first submission stands (DF-AEVOR-2026-0018).
     let debriefAlreadySubmitted = "AEVOR.RESEARCH.DEBRIEF_ALREADY_SUBMITTED"
+    /// A review names a version of a text that is no longer the current one:
+    /// the author revised it, so the reviewer must read the new version
+    /// (DF-AEVOR-2026-0019 item 3).
+    let textVersionStale = "AEVOR.RESEARCH.TEXT_VERSION_STALE"
