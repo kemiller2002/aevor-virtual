@@ -29,8 +29,20 @@ python3 tools/requirements/generate-catalog.py --check
 conditor verify --manifest conditor.json   # pinned capabilities (CI: Conditor verify)
 ```
 
-The schema in `db/` is a Strata project: `strata plan --project db --connection ...` against
-PostgreSQL 16.
+### Local database (optional: building and the mocked UI need none of it)
+
+The schema in `db/` is a Strata 0.1.1 project (DF-AEVOR-2026-0022). With PostgreSQL 16 running and a
+login that can create databases (`PGUSER`, and `PGPASSWORD` or `PGPASSFILE`; nothing is read from the repository):
+
+```bash
+./dev db create          # creates aevor_dev (local only)
+./dev db plan            # read-only: Strata's plan and its plan id
+./dev db apply [--approve <plan id>]   # backup if it holds data, apply, second plan must be empty, data steps
+./dev db verify          # 0 changes proposed and every room's sequence matches its events
+```
+
+The same commands work on a fresh database and on one holding saved rooms; running `apply` twice changes
+nothing. Procedures, failure recovery and the upgrade rehearsal: [docs/operations/database.md](docs/operations/database.md).
 
 ## Layout
 
