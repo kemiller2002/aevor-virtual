@@ -42,6 +42,7 @@ let ``the statement's visibility and deletion claims hold at the table (AV-064)`
     // Private notes: only the author. Flags and debriefs: the author and GMs.
     ada.Command(AddNotebookEntry("ada private note", NoteEntry, [])) |> accepted |> ignore
     ada.Command(RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None }) |> accepted |> ignore
+    gm.Command EndSession |> accepted |> ignore
     ada.Command(SubmitDebrief "ada debrief text") |> accepted |> ignore
     let bodies (device: Device) = (device.Events Sequence.zero).Body
     Assert.Contains("ada private note", bodies ada)
@@ -64,3 +65,28 @@ let ``the statement's visibility and deletion claims hold at the table (AV-064)`
         command.Parameters.AddWithValue("r", (let (RoomId r) = ada.Room in r)) |> ignore
         Assert.True((command.ExecuteScalar() :?> int64) >= 3L)
     | None -> ()
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``the statement says what withdrawal and deletion do, and the host does exactly that (AV-064, AV-068)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, players, _ = table server [ "Ada"; "Bo" ]
+    let ada, bo = players[0], players[1]
+    let research = String.concat " " (Aevor.Server.Privacy.statement.Sections |> List.find (fun x -> x.Id = "research")).Points
+    Assert.Contains("does not erase it from the table's record", research)
+    Assert.Contains("only deleting the room removes it", research)
+    ada.Command(RecordConsent { Scopes = [ ShareDebrief; ShareInExport ]; Experience = None }) |> accepted |> ignore
+    gm.Command EndSession |> accepted |> ignore
+    ada.Command(SubmitDebrief "withdrawal debrief text") |> accepted |> ignore
+    let get (device: Device) path = (device.Send(HttpMethod.Get, device.RoomPath path)).Body
+    Assert.Contains("withdrawal debrief text", get gm "/summary")
+    Assert.Contains("withdrawal debrief text", get gm "/research-export")
+    ada.Command(RecordConsent { Scopes = []; Experience = None }) |> accepted |> ignore
+    // Reports and exports no longer carry it...
+    Assert.DoesNotContain("withdrawal debrief text", get gm "/summary")
+    Assert.DoesNotContain("withdrawal debrief text", get gm "/research-export")
+    Assert.DoesNotContain("withdrawal debrief text", get gm "/timing")
+    // ...the table's record still does, for its author and the game masters only.
+    Assert.Contains("withdrawal debrief text", (gm.Events Sequence.zero).Body)
+    Assert.Contains("withdrawal debrief text", (ada.Events Sequence.zero).Body)
+    Assert.DoesNotContain("withdrawal debrief text", (bo.Events Sequence.zero).Body)

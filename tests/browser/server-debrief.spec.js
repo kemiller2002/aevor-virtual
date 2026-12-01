@@ -41,6 +41,17 @@ test("a debrief is one per seat, after the session ends, and gated on consent", 
   // While the session is running there is no debrief control, for anyone.
   for (const who of [ann, bo, gm]) await expect(who.page.locator("#debrief-form")).toHaveCount(0);
 
+  // The host refuses a premature final debrief too, with its typed code (DF-AEVOR-2026-0018).
+  const early = await credentialOf(ann.page);
+  const premature = await request.post(`${hostUrl}/api/rooms/${early.room}/commands`, {
+    headers: { Authorization: `Bearer ${early.credential}` },
+    data: { CommandId: crypto.randomUUID(), BasedOn: 0, Command: { kind: "SubmitDebrief", fields: { text: "Too early." } } }
+  });
+  expect(premature.status()).toBe(422);
+  const prematureBody = await premature.text();
+  expect(prematureBody).toContain("AEVOR.RESEARCH.SESSION_NOT_ENDED");
+  expect(prematureBody).toContain("The debrief opens when the session has ended.");
+
   await gm.page.getByRole("button", { name: "End the session" }).click();
   await gm.page.getByRole("button", { name: "Yes, end it" }).click();
   await expect(ann.page.locator("#section-history")).toContainText("ended the session", { timeout: 15_000 });
@@ -82,7 +93,9 @@ test("a debrief is one per seat, after the session ends, and gated on consent", 
     data: { CommandId: crypto.randomUUID(), BasedOn: 0, Command: { kind: "SubmitDebrief", fields: { text: "Again." } } }
   });
   expect(second.status()).toBe(422);
-  expect(await second.text()).toContain("already debriefed");
+  const refusal = await second.text();
+  expect(refusal).toContain("AEVOR.RESEARCH.DEBRIEF_ALREADY_SUBMITTED");
+  expect(refusal).toContain("already recorded");
 
   // Bo agrees first and sends his own.
   const his = bo.page.locator("#section-research");

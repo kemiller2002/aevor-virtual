@@ -80,6 +80,15 @@ module Scenarios =
         { Ref = { Id = "starter-scenario"; Revision = 1 }
           Name = "Starter scenario (provisional)"
           Rules = Presets.starterRevision
+          // Declared compatible with the revisions that carry its starter
+          // content forward; each must still pass `Requires` (decision 13).
+          Compatible = [ Presets.starterR2.Revision ]
+          Requires =
+            { Resources = [ "resolve" ]
+              Decks = [ "personal"; "encounter" ]
+              DrawRules = [ "opening-deal"; "encounter-reveal" ]
+              Cards = [ CardDefinitionId "universal-1"; CardDefinitionId "encounter-1" ]
+              Capabilities = [] }
           Characters =
             [ { Slot = "first"; Name = "First pregenerated character"; Resources = [ "resolve", 3 ] }
               { Slot = "second"; Name = "Second pregenerated character"; Resources = [ "resolve", 2 ] } ]
