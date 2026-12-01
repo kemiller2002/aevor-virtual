@@ -87,7 +87,9 @@ type Facts =
       Reserved: Map<OfferId, CardCopy list>
       Handouts: HandoutFact list
       /// The shared scene, one entry per field, latest text (AV-144).
-      Scene: (SceneField * string) list }
+      Scene: (SceneField * string) list
+      /// The scenario the game master launched at this table, if any (AV-137).
+      Launched: ScenarioRef option }
 
 [<RequireQualifiedAccess>]
 module Facts =
@@ -109,7 +111,8 @@ module Facts =
           Offers = []
           Reserved = Map.empty
           Handouts = []
-          Scene = [] }
+          Scene = []
+          Launched = None }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -202,6 +205,7 @@ module Facts =
         | HandoutRevealed(handout, portion, _) ->
             let title = facts.Handouts |> List.tryFind (fun h -> h.Id = handout) |> Option.map _.Title |> Option.defaultValue "a handout"
             Some $"{who} revealed part of {title}."
+        | ScenarioLaunched(scenario, _) -> Some $"{who} launched the scenario {Catalogue.scenarioName scenario}."
         | SceneChanged(field, text) -> Some $"Scene: {sceneLabel field} is now {text}"
         | _ -> None
 
@@ -309,6 +313,7 @@ module Facts =
                             elif h.Shown |> List.exists (fun (p, _) -> p.Id = portion.Id) then
                                 { h with Shown = h.Shown |> List.map (fun (p, a) -> if p.Id = portion.Id then p, Audience.widen a audience else p, a) }
                             else { h with Shown = h.Shown @ [ portion, audience ] }) }
+            | ScenarioLaunched(scenario, _) -> { facts with Launched = Some scenario }
             | SceneChanged(field, text) ->
                 { facts with Scene = (facts.Scene |> List.filter (fun (f, _) -> f <> field)) @ [ field, text ] }
             | _ -> facts

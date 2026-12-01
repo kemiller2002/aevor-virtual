@@ -192,6 +192,23 @@
         </template>
       </section>
 
+      <!-- 1a. Launching the scenario: the game master's, once, before play (AV-137). -->
+      <template data-if="canLaunch">
+        <section class="aevor-section" id="section-scenario" aria-labelledby="h-scenario">
+          <header><h2 id="h-scenario">Scenario</h2></header>
+          <p data-text="scenarioName"></p>
+          <p class="aevor-hint" id="launch-hint" data-text="launchHint"></p>
+          <ul class="aevor-list" aria-label="Character seats">
+            <template data-each="launchChoices" data-key="key">
+              <li><button type="button" class="aevor-textcard" data-event="assignSlot" data-bind-aria-pressed="picked">
+                <span data-text="label"></span><span class="aevor-card__selected" data-text="pickedLabel"></span></button></li>
+            </template>
+          </ul>
+          <button type="button" class="aevor-button aevor-button--primary" id="launch-scenario" data-event="launchScenario" aria-describedby="launch-hint">Launch the scenario</button>
+        </section>
+      </template>
+      <template data-if="wasLaunched"><p class="aevor-hint" id="scenario-launched">Launched: <span data-text="launchedName"></span>.</p></template>
+
       <!-- 1b. The scene, shared, changed by the GM in one action (AV-144). -->
       <section class="aevor-section" id="section-scene" aria-labelledby="h-scene">
         <header><h2 id="h-scene">Scene</h2></header>

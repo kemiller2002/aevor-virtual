@@ -63,7 +63,9 @@ type Draft =
       HandoutAudience: string
       SceneLocation: string
       ScenePeople: string
-      ScenePressure: string }
+      ScenePressure: string
+      /// Slot -> seat id, chosen for a scenario launch and not yet sent (AV-137).
+      LaunchPick: Map<string, string> }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -141,7 +143,8 @@ module Model =
           HandoutAudience = "table"
           SceneLocation = ""
           ScenePeople = ""
-          ScenePressure = "" }
+          ScenePressure = ""
+          LaunchPick = Map.empty }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page

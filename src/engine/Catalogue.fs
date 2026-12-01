@@ -15,6 +15,21 @@ module Catalogue =
     /// The words for a resource id; an id this client has no label for is shown as it is.
     let resourceLabel (id: string) = if id = resolveResource then "Resolve" else id
 
+    /// A scenario the game master can launch, and the character slots seats take
+    /// (a copy of the pinned package's scenario until the server serves it).
+    type ScenarioInfo =
+        { Ref: ScenarioRef
+          Name: string
+          Slots: (string * string) list }
+
+    let scenarios: ScenarioInfo list =
+        [ { Ref = { Id = "starter-scenario"; Revision = 1 }
+            Name = "Starter scenario (provisional)"
+            Slots = [ "first", "First pregenerated character"; "second", "Second pregenerated character" ] } ]
+
+    let scenarioName (reference: ScenarioRef) =
+        scenarios |> List.tryFind (fun s -> s.Ref = reference) |> Option.map _.Name |> Option.defaultValue reference.Id
+
     let private card id name kind effect timing cost flavor : CardDefinition =
         { Id = CardDefinitionId id
           Name = name
