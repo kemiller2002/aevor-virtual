@@ -526,15 +526,15 @@
       "sourceReference": null
     },
     {
-      "id": "WI-0092",
-      "title": "contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081",
+      "id": "WI-0091",
+      "title": "EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010)",
       "description": null,
       "tags": [],
       "priority": "medium",
       "status": "complete",
       "attachments": [],
-      "createdAt": "2026-12-01T01:27:38.778Z",
-      "updatedAt": "2026-12-01T01:29:49Z",
+      "createdAt": "2026-12-01T01:20:07.307Z",
+      "updatedAt": "2026-12-01T01:23:58Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -547,15 +547,118 @@
       "sourceReference": null
     },
     {
-      "id": "WI-0091",
-      "title": "EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010)",
+      "id": "WI-0070",
+      "title": "Handouts unreachable against the real host: the GM never receives HandoutPrepared",
+      "description": "Found by tests/browser/server-table.spec.js (EQ-090). ScenarioDecisions decides HandoutPrepared for ServerOnly, so the GM's client never learns the portions it could reveal and the handouts section never appears; the practice table hides this by preloading Catalogue.handout. The client also has no scenario-launch control. Recommendation: Package A decides HandoutPrepared for GameMasters (players still receive only revealed portions, AV-142); Package C adds a scenario-launch control for the GM; then extend server-table.spec.js with the handout leg. AV-137, AV-142, AV-143.",
+      "tags": [
+        "eq-086",
+        "eq-088",
+        "package-a",
+        "package-c",
+        "integration-defect"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:06:59Z",
+      "updatedAt": "2026-12-01T01:06:59Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0071",
+      "title": "Offers fail against the real host: the starter preset has no GM offer rule",
+      "description": "Found by server-table.spec.js: the client sends OfferCards with rule 'offer' (a rule of the practice table's package); the starter preset the host pins has no draw rule with an offer policy, so the host refuses ('That is not a game master offer rule of this package'). Recommendation: Package A adds a GM offer rule to the starter preset (package data, new revision), and Package C reads offer rules from the pinned package (with WI-0060) instead of a hard-coded id; then extend the spec. AV-116.",
+      "tags": [
+        "eq-085",
+        "eq-088",
+        "package-a",
+        "package-c",
+        "integration-defect"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:07:00Z",
+      "updatedAt": "2026-12-01T01:07:00Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0072",
+      "title": "Resolve spend in a reaction fails against the real host: wrong entity and resource id",
+      "description": "Found by server-table.spec.js: the client sends SpendResource(seat id as EntityId, 'Resolve', 1); on the host the spending character is its own entity (created by scenario launch or AddCharacter) holding 'resolve'. Recommendation: Package C spends from the seat's controlled character entity (from CharacterAdded facts) and the package's resource id; extend the spec. AV-131, AV-132.",
+      "tags": [
+        "eq-088",
+        "package-c",
+        "integration-defect"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:07:00Z",
+      "updatedAt": "2026-12-01T01:07:00Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0073",
+      "title": "EQ-090: Firefox and WebKit in CI and an end-to-end spec of reactions and the scene against the real host",
+      "description": "Stacked on PR #23. Adds the other-browsers CI matrix job, configurable Playwright ports, tests/browser/server-table.spec.js, and fixes the scene update that never reached the host in server mode.",
+      "tags": [
+        "eq-090",
+        "package-e"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:07:01Z",
+      "updatedAt": "2026-12-01T01:20:11Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0092",
+      "title": "contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081",
       "description": null,
       "tags": [],
       "priority": "medium",
       "status": "complete",
       "attachments": [],
-      "createdAt": "2026-12-01T01:20:07.307Z",
-      "updatedAt": "2026-12-01T01:23:58Z",
+      "createdAt": "2026-12-01T01:27:38.778Z",
+      "updatedAt": "2026-12-01T01:29:49Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
