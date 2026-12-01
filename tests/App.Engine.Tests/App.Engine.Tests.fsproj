@@ -18,6 +18,7 @@
     <Compile Include="CreatureTests.fs" />
     <Compile Include="ResearchTests.fs" />
     <Compile Include="SummaryTests.fs" />
+    <Compile Include="PossessionTests.fs" />
     <Compile Include="PackageTests.fs" />
   </ItemGroup>
   <ItemGroup>

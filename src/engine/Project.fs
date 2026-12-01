@@ -387,6 +387,7 @@ module Project =
         @ preview model
         @ Turns.view model
         @ Creatures.view model
+        @ Possessions.view model
         @ Research.view model
         @ Summary.view model
         @ Extras.view model

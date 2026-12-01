@@ -42,6 +42,7 @@
     <Compile Include="Act.fs" />
     <Compile Include="Turns.fs" />
     <Compile Include="Creatures.fs" />
+    <Compile Include="Possessions.fs" />
     <Compile Include="Research.fs" />
     <Compile Include="Summary.fs" />
     <Compile Include="Rehearse.fs" />
