@@ -91,7 +91,8 @@ type Server
         ?researchSalt: string,
         ?faults: FaultWriter,
         ?metricsToken: string option,
-        ?available: PackageRevision -> bool
+        ?available: PackageRevision -> bool,
+        ?correlationKey: CorrelationKey option
     ) =
     let logs = new CapturedLogs()
     let builder = WebApplication.CreateBuilder()
@@ -109,14 +110,17 @@ type Server
         | Some write -> Faults.configure [ FaultLog.sink write ]
         | None -> aegis
 
+    let correlationKey = defaultArg correlationKey None
+
     let host =
         { Composition.host store stores.Checkpoints stores.Access TestRules.decide (Composition.context now) hostAegis with
             FaultLog = faults
+            CorrelationKey = correlationKey
             MetricsToken = defaultArg metricsToken (Some TestMetricsToken)
             Recovery =
                 stores.Database
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
-            Family = stores.Database |> Option.map (fun d -> Family.port d.Source (Some d.Purger))
+            Family = stores.Database |> Option.map (fun d -> Family.port d.Source (Some d.Purger) (Correlation.ofRoom correlationKey))
             Available = (fun r -> (TestRules.catalog >> Option.isSome) r && (defaultArg available (fun _ -> true)) r)
             Packages = TestRules.catalog
             ResearchSalt = Composition.researchSaltFrom (defaultArg researchSalt Server.TestResearchSalt) }

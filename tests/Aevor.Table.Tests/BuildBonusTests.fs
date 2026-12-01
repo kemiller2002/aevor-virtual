@@ -73,7 +73,7 @@ let ``an advancement is refused for missing prerequisites, repeats, bounds and s
     let once = step built ada (AdvanceCharacter(c, "keen-eye"))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run once ada (AdvanceCharacter(c, "keen-eye"))))
     // Resolve is at its ceiling of 5 now; another +1 would break the range.
-    let ceiling = { builds with Advancements = [ { builds.Advancements.Head with Id = "again"; Requires = [ "tracking" ]; Grants = [ "extra" ]; ResourceChanges = [ "resolve", 2 ]; Deck = None } ] }
+    let ceiling = { builds with Advancements = [ { builds.Advancements.Head with Id = "again"; Requires = [ "tracking" ]; Grants = [ "extra" ]; ResourceChanges = [ "resolve", 2 ]; Deck = None; Unlocks = []; Approval = NoApproval } ] }
     Assert.True((PackageValidation.validate ceiling).IsEmpty)
 
 [<Fact>]
@@ -186,7 +186,7 @@ let ``the deck list counts a card wherever it is, and a reopened session is the 
     let built = build (room ()) ada
     let c = (characterOf built ada).Id
     let drawn = step built ada (DrawCards(Some "player-draw", PileId "personal:ada", 1))
-    let list events = BuildDecisions.deckList (state events) (Some ada)
+    let list events = DeckDecisions.deckList (state events) (Some ada)
     Assert.Equal<DeckEntry list>(list built, list drawn)
     let ended = step (step drawn gm EndSession) gm ReopenSession
     Assert.Equal(2, (state ended).Sessions)

@@ -681,6 +681,20 @@
             "created"
           ],
           "reason": "WI-0202 owner decision 3"
+        },
+        "EXE-20261201T182239335Z-d27422a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:31:35Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "WI-0232 owner decision 16"
         }
       }
     },
@@ -700,6 +714,52 @@
       "replay"
     ],
     "title": "An advancement may change a character's deck; the change commits with the advancement and takes effect next session unless the package says otherwise",
+    "updated": "2026-12-01",
+    "version": "1.1.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0017",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0017--possessions-are-item-instances-handoff-restores-them-and-players-drop-them.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132355889Z-fa06e730": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:38:14Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Owner decisions 4 and 5: item instances, campaign handoff, player drop"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "research/decisions/DF-AEVOR-2026-0011--forked-rooms-share-parent-history-through-a-lineage-record.md",
+      "research/decisions/DF-AEVOR-2026-0013--campaigns-are-rooms-ownership-is-the-game-master-role.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "possessions",
+      "items",
+      "handoff",
+      "campaign",
+      "drop"
+    ],
+    "title": "Possessions are item instances; a committed campaign handoff restores them once, and a player drops what they control into the scene",
     "updated": "2026-12-01",
     "version": "1.0.0"
   },
@@ -769,6 +829,20 @@
             "created"
           ],
           "reason": "WI-0206 research ethics"
+        },
+        "EXE-20261201T182422157Z-b50d3357": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:28:07Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "WI-0220..WI-0225 owner decisions 3-9 recorded"
         }
       }
     },
@@ -794,7 +868,7 @@
     ],
     "title": "Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   {
     "created": "2026-12-01",
@@ -817,6 +891,20 @@
           "operations": [
             "created"
           ]
+        },
+        "EXE-20261201T182213857Z-8ee054ff": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T19:07:57.443Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Version 1.1.0 records owner decisions 10 and 11 (WI-0226, WI-0227)"
         }
       }
     },
@@ -838,7 +926,7 @@
     ],
     "title": "Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -928,6 +1016,53 @@
       "migration"
     ],
     "title": "Schema updates go through Strata, one reviewed path applies them, and data backfills are a separate, retry-safe step",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0030",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0030--operational-correlation-fault-log-retention-and-metrics-token-rotation.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T185102206Z-19226dd0": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:51:08.174Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Round 11 item 18 decision record"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/operations/deploy.md",
+      "docs/architecture/fault-boundaries.md",
+      "research/decisions/DF-AEVOR-2026-0012--room-deletion-by-a-privileged-purge-path.md",
+      "research/decisions/DF-AEVOR-2026-0022--schema-updates-go-through-strata-and-one-path-applies-them.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "operations",
+      "privacy",
+      "fault-log",
+      "metrics",
+      "retention"
+    ],
+    "title": "Fault logs correlate rooms by an opaque keyed id, expire at 14 days or 10000 rows, and the metrics token rotates by restart",
     "updated": "2026-12-01",
     "version": "1.0.0"
   }

@@ -148,6 +148,8 @@ type Facts =
       Conditions: Map<EntityId, Set<string>>
       /// What each character holds, from PossessionChanged: the game master's and the owner's to know (AV-042).
       Possessions: Map<EntityId, CardDefinitionId list>
+      /// Every item this seat has been told about, with its units by holder (AV-042).
+      Items: Map<ItemId, ItemRecord>
       Research: ResearchFacts }
 
 [<RequireQualifiedAccess>]
@@ -181,6 +183,7 @@ module Facts =
           Groups = []
           Conditions = Map.empty
           Possessions = Map.empty
+          Items = Map.empty
           Research = noResearch }
 
     let seatName (facts: Facts) (seat: SeatId) =
@@ -272,10 +275,14 @@ module Facts =
             let name = cards item |> Option.map _.Name |> Option.defaultValue "an item"
             let verb = if held then "now has" else "no longer has"
             Some $"{ownerLabel facts entity} {verb} {name}."
+        | e when ItemFacts.handles e -> ItemFacts.describe cards (ownerLabel facts) event
         | DeckListSnapshotted(entity, advancement, session, _, after, revision) ->
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package
             Some $"The deck list of {ownerLabel facts entity} was kept for {advancement}: {after.Length} cards, {copies} copies (session {session}, rules {package} revision {revision.Revision})."
+        | DeckChangeScheduled(entity, advancement, session, _, _, _) -> Some $"A deck change for {ownerLabel facts entity} ({advancement}) takes effect in session {session}."
+        | DeckChangeApplied(entity, advancement, session, _, created, retired, outstanding, _) ->
+            Some $"The deck of {ownerLabel facts entity} changed in session {session} ({advancement}): {created.Length} added, {retired.Length} retired, {outstanding.Length} still pending."
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
         | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."
@@ -386,6 +393,10 @@ module Facts =
                     | _ -> facts.Reserved
 
                 { facts with Hand = hand; HandCounts = counts; InPlay = played; Offers = offers; Reserved = reserved }
+            | DeckChangeApplied(_, _, _, _, _, retired, _, _) ->
+                // A retired copy leaves the hand and play it was in (AV-148).
+                let gone = retired |> List.map _.Copy.Id |> Set.ofList
+                { facts with Hand = facts.Hand |> List.filter (fun c -> not (gone.Contains c.Id)); InPlay = facts.InPlay |> List.filter (fun c -> not (gone.Contains c.Id)) }
             | EncounterStarted(id, name) -> { facts with Encounter = Some { Id = id; Name = name; Exchange = 1; Card = None } }
             | EncounterCardRevealed(copy, _) ->
                 { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }
@@ -462,6 +473,8 @@ module Facts =
                 { facts with Research = { facts.Research with Observed = facts.Research.Observed @ [ subject, seconds ] } }
             | UncertaintyFlagged _ -> { facts with Research = { facts.Research with Uncertainties = facts.Research.Uncertainties + 1 } }
             | _ -> facts
+
+        let facts = { facts with Items = ItemFacts.fold line event facts.Items }
 
         match describe cards facts line.Issuer event with
         | Some text -> { facts with History = { Sequence = sequence; Text = text; Audience = line.Audience } :: facts.History }

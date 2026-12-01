@@ -68,6 +68,7 @@ module Presets =
                 Entries = encounter |> List.map (fun c -> { Card = c.Id; Copies = 1 }) } ]
           Occupations = []
           Advancements = []
+          Items = []
           DegreeTables = []
           Attributions = []
           Capabilities = []
@@ -155,7 +156,8 @@ module Presets =
               ReactionPolicy =
                 { WhoMayReact = "any-seat"
                   Priority = None }
-              Turns = TurnPolicy.conversational } }
+              Turns = TurnPolicy.conversational
+              Groups = GroupPolicy.established } } 
 
     /// Revision 2 adds provisional degrees of success (AV-024) as two named
     /// tables that two new presets reference; the three presets it inherits
