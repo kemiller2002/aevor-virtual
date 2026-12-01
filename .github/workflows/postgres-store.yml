@@ -51,8 +51,11 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          output=$(dotnet test tests/Aevor.Persistence.Tests -c Release --no-build --logger "console;verbosity=normal" 2>&1)
-          status=$?
+          # GitHub runs `shell: bash` with -e, so a bare assignment from a failing
+          # command would end the step before the output is printed; capture the
+          # status explicitly so a failing run always shows which test failed.
+          status=0
+          output=$(dotnet test tests/Aevor.Persistence.Tests -c Release --no-build --logger "console;verbosity=normal" 2>&1) || status=$?
           echo "$output"
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           if echo "$output" | grep -qE 'Skipped:[[:space:]]*[1-9]'; then
