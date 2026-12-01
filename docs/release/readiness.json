@@ -24,7 +24,7 @@
       "note": "Card reactions against an unresolved action record the submission and, at resolution, the card's move (DealAndReactionTests)."
     },
     "AV-037": {
-      "note": "Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The turn view is C's."
+      "note": "Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The client shows whose turn it is, the order, an advisory countdown and the prompt, ends turns and states out-of-turn refusals (WI-0142, browser/turns.spec.js on the practice table); a real table stays conversational (browser/server-turns.spec.js). Setting an order at a real table waits for the served package (WI-0060)."
     },
     "AV-038": {
       "note": "CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The view is C's."

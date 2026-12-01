@@ -173,6 +173,40 @@
             <p class="aevor-card__timing" data-text="encCardTiming"></p>
           </article>
         </template>
+        <!-- Initiative order, when the package has one and the GM set it (AV-037). Conversational order shows none of this. -->
+        <template data-if="hasTurns">
+          <div class="aevor-field" id="turns">
+            <p id="turn-now"><strong data-text="turnNow"></strong></p>
+            <p class="aevor-hint" id="turn-countdown" data-text="countdown" data-bind-hidden="noCountdown"></p>
+            <p id="turn-prompt" data-text="turnPrompt" data-bind-hidden="noPrompt"></p>
+            <ol class="aevor-points" aria-label="Turn order">
+              <template data-each="turnOrder" data-key="key"><li><span data-text="name"></span> <strong data-text="marker"></strong></li></template>
+            </ol>
+          </div>
+        </template>
+        <template data-if="canEndTurnWithPrompt">
+          <form class="aevor-field" id="end-turn-form" data-event="endTurn" novalidate>
+            <label for="turn-narration" data-text="narrationLabel"></label>
+            <input class="aevor-input" id="turn-narration" type="text" autocomplete="off" aria-describedby="turn-narration-hint" data-event="turnNarration" data-bind-value="narrationValue">
+            <p class="aevor-hint" id="turn-narration-hint" data-text="narrationHint"></p>
+            <button type="submit" class="aevor-button aevor-button--primary" data-bind-aria-disabled="endTurnBlocked">End the turn</button>
+          </form>
+        </template>
+        <template data-if="canEndTurnPlain">
+          <div class="aevor-actions"><button type="button" class="aevor-button aevor-button--primary" id="end-turn" data-event="endTurn" data-bind-aria-disabled="endTurnBlocked">End the turn</button></div>
+        </template>
+        <template data-if="canSetOrder">
+          <div class="aevor-field" id="turn-setup">
+            <h3 id="h-turn-setup">Turn order</h3>
+            <p class="aevor-hint" id="turn-setup-hint" data-text="turnPickHint"></p>
+            <ul class="aevor-list" aria-labelledby="h-turn-setup" aria-describedby="turn-setup-hint">
+              <template data-each="turnChoices" data-key="key">
+                <li><button type="button" class="aevor-textcard" data-event="pickTurn" data-bind-aria-pressed="picked"><span data-text="label"></span><span class="aevor-card__selected" data-text="position"></span></button></li>
+              </template>
+            </ul>
+            <button type="button" class="aevor-button" data-event="setTurnOrder" data-bind-aria-disabled="rollBlocked">Set the turn order</button>
+          </div>
+        </template>
         <template data-if="isGm">
           <div class="aevor-actions" role="group" aria-label="Encounter and exchange controls">
             <template data-if="canStartEncounter"><button type="button" class="aevor-button aevor-button--primary" data-event="startEncounter" data-bind-aria-disabled="rollBlocked">Start the encounter</button></template>
@@ -661,6 +695,8 @@
         <button type="button" class="aevor-button" data-event="rehearseGmRevealsPortion">The GM shows me a handout portion</button>
         <button type="button" class="aevor-button" data-event="rehearseGmUpdatesScene">The GM updates the scene</button>
         <button type="button" class="aevor-button" data-event="rehearseGmRolls">The GM rolls in secret</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmSetsTurns">The GM sets a turn order: Ada, then me</button>
+        <button type="button" class="aevor-button" data-event="rehearseAdaEndsTurn">Ada ends her turn</button>
         <button type="button" class="aevor-button" data-event="rehearseHold">Hold the table's answers</button>
         <button type="button" class="aevor-button" data-event="rehearseRelease">Deliver held answers</button>
         <button type="button" class="aevor-button" data-event="rehearseDrop">Drop the connection</button>

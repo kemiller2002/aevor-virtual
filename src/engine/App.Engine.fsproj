@@ -37,6 +37,9 @@
     <Compile Include="Model.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="Remote.fs" />
+    <Compile Include="Act.fs" />
+    <Compile Include="Turns.fs" />
+    <Compile Include="Rehearse.fs" />
     <Compile Include="Update.fs" />
     <Compile Include="Extras.fs" />
     <Compile Include="Printing.fs" />

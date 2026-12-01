@@ -16,7 +16,10 @@ type Scripted =
       Rolls: int
       Copies: int
       Seats: int
-      RefuseNext: bool }
+      RefuseNext: bool
+      /// The browser's clock when the latest command was sent: the scripted
+      /// table's stand-in for server time, for turn deadlines only.
+      Clock: DateTimeOffset }
 
 [<RequireQualifiedAccess>]
 module Scripted =
@@ -25,6 +28,14 @@ module Scripted =
     let private pile (SeatId seat) = PileId $"deck-{seat}"
     let private epoch = DateTimeOffset(2026, 10, 1, 18, 0, 0, TimeSpan.Zero)
     let private revision = { Package = PackageId "aevor-reference"; Revision = 1 }
+
+    /// The rehearsal package's turn mechanics (AV-037): initiative, a timer and
+    /// a prompt, so a game master can rehearse them. Real tables follow the
+    /// pinned package, whose default is conversational order.
+    let turns: TurnPolicy =
+        { Order = Initiative
+          TimerSeconds = Some 90
+          NarrativePrompt = Some "What does your character do, in a sentence?" }
 
     let private sequenceOf (log: EventEnvelope list) =
         log |> List.tryLast |> Option.map (fun e -> Sequence.value e.Sequence) |> Option.defaultValue 0L
@@ -107,7 +118,7 @@ module Scripted =
 
     /// A table that has started: the game master's seat, the session open.
     let create (room: RoomId) (name: string) (gmName: string) =
-        let s0 = { Room = room; Log = []; Rolls = 0; Copies = 0; Seats = 0; RefuseNext = false }
+        let s0 = { Room = room; Log = []; Rolls = 0; Copies = 0; Seats = 0; RefuseNext = false; Clock = epoch }
         let setup = CommandId(Guid(0, 0s, 0s, Array.zeroCreate 8))
 
         let s, _ =
@@ -231,15 +242,86 @@ module Scripted =
             | HandoutPrepared h when h.Id = handout -> h.Portions |> List.tryFind (fun p -> p.Id = portion)
             | _ -> None)
 
+    /// The running turn: encounter, order, current entity, deadline and prompt.
+    let private turnState (s: Scripted) =
+        events s
+        |> List.fold
+            (fun state e ->
+                match e, state with
+                | TurnOrderSet(enc, order), _ -> Some(enc, order, None, None, None)
+                | TurnStarted(enc, entity, deadline, prompt), Some(x, order, _, _, _) when x = enc -> Some(enc, order, Some entity, deadline, prompt)
+                | EncounterEnded(enc, _), Some(x, _, _, _, _) when x = enc -> None
+                | _ -> state)
+            None
+
+    let private ownerOf (s: Scripted) (entity: EntityId) =
+        events s |> List.tryPick (function | CharacterAdded(x, _, owner) when x = entity -> Some owner | _ -> None) |> Option.flatten
+
+    let private nameOf (s: Scripted) (entity: EntityId) =
+        events s |> List.tryPick (function | CharacterAdded(x, name, _) when x = entity -> Some name | _ -> None) |> Option.defaultValue "another participant"
+
+    /// The controller of an entity: its owner, else the game masters.
+    let private controls (s: Scripted) (issuer: SeatId) (entity: EntityId) =
+        match ownerOf s entity with
+        | Some owner -> owner = issuer
+        | None -> Role.isGameMaster (rolesOf s issuer)
+
+    let private started (s: Scripted) (encounter: EncounterId) (entity: EntityId) =
+        Table, TurnStarted(encounter, entity, turns.TimerSeconds |> Option.map (fun t -> s.Clock.AddSeconds(float t)), turns.NarrativePrompt)
+
+    /// In-turn actions wait for the acting entity's controller (AV-037);
+    /// game masters and reactions are not held.
+    let private inTurn (s: Scripted) (issuer: SeatId) (run: unit -> Scripted * CommandOutcome) =
+        match turnState s with
+        | Some(_, _, Some current, _, _) when not (Role.isGameMaster (rolesOf s issuer)) && not (controls s issuer current) ->
+            s, refusal s "AEVOR.TURN.NOT_YOUR_TURN" $"It is {nameOf s current}'s turn. You can still react when a window is open."
+        | _ -> run ()
+
+    let private dispatchTurns (s: Scripted) (id: CommandId) (issuer: SeatId) (command: RoomCommand) =
+        match command with
+        | SetTurnOrder(encounter, order) ->
+            gmOnly s issuer (fun () ->
+                let known = order |> List.forall (fun e -> (ownerOf s e).IsSome)
+
+                if order.IsEmpty || not known || (List.distinct order).Length <> order.Length then
+                    s, refusal s RejectionCode.invalidInput "Every entry of the initiative order must be a character at this table, once."
+                else
+                    emit s id issuer [ Table, TurnOrderSet(encounter, order); started s encounter order.Head ])
+        | EndTurn(encounter, narration) ->
+            play s id issuer (fun () ->
+                match turnState s with
+                | Some(enc, order, Some current, deadline, prompt) when enc = encounter ->
+                    let gm = Role.isGameMaster (rolesOf s issuer)
+                    let controller = controls s issuer current
+                    let late = deadline |> Option.exists (fun d -> s.Clock > d)
+                    let narration = narration |> Option.map (fun n -> n.Trim()) |> Option.filter ((<>) "")
+
+                    if not controller && not gm then
+                        s, refusal s "AEVOR.TURN.NOT_YOUR_TURN" $"It is {nameOf s current}'s turn."
+                    elif controller && prompt.IsSome && narration.IsNone && not (gm && late) then
+                        s, refusal s RejectionCode.invalidInput $"Answer the prompt before ending the turn: {prompt.Value}"
+                    else
+                        let next =
+                            match order |> List.tryFindIndex ((=) current) with
+                            | Some i when i + 1 < order.Length -> order[i + 1]
+                            | _ -> order.Head
+
+                        emit s id issuer [ Table, TurnEnded(encounter, current, narration, gm && not controller && late); started s encounter next ]
+                | _ -> s, refusal s RejectionCode.invalidInput "No turn is running in that encounter.")
+        | _ -> s, refusal s RejectionCode.invalidInput "The rehearsal table does not run that command."
+
     let private dispatch (s: Scripted) (envelope: CommandEnvelope) =
         let id, issuer = envelope.CommandId, envelope.Issuer
 
         match envelope.Command with
         | ClaimSeat name -> claim s id name
-        | RollDice request -> play s id issuer (fun () -> roll s id issuer request None)
-        | Reroll(original, request) -> play s id issuer (fun () -> roll s id issuer request (Some original))
+        | RollDice request -> play s id issuer (fun () -> inTurn s issuer (fun () -> roll s id issuer request None))
+        | Reroll(original, request) -> play s id issuer (fun () -> inTurn s issuer (fun () -> roll s id issuer request (Some original)))
+        | SetTurnOrder _
+        | EndTurn _ -> dispatchTurns s id issuer envelope.Command
         | DrawCards(_, source, count) ->
             play s id issuer (fun () ->
+              inTurn s issuer (fun () ->
                 let n = drawn s issuer
                 let available = Catalogue.deckOrder.Length - n
 
@@ -257,12 +339,13 @@ module Scripted =
                             SeatsAndGameMasters(Set.singleton issuer),
                             CardMoved({ Id = CardCopyId $"copy-{seat}-{n + i + 1}"; Definition = CardDefinitionId Catalogue.deckOrder[n + i] }, InPile source, InHand issuer))
 
-                    emit s id issuer moves)
+                    emit s id issuer moves))
         | PlayCard card ->
             play s id issuer (fun () ->
+              inTurn s issuer (fun () ->
                 match handOf s issuer |> List.tryFind (fun c -> c.Id = card) with
                 | None -> s, refusal s RejectionCode.wrongSourceZone "That card is not in your hand."
-                | Some copy -> emit s id issuer [ Table, CardMoved(copy, InHand issuer, InPlay) ])
+                | Some copy -> emit s id issuer [ Table, CardMoved(copy, InHand issuer, InPlay) ]))
         | DiscardCard card ->
             play s id issuer (fun () ->
                 match handOf s issuer |> List.tryFind (fun c -> c.Id = card) with

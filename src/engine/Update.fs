@@ -161,14 +161,8 @@ module Update =
             | Error _ -> { model with LinkNote = "The join link could not be built." }, []
         | _ -> model, []
 
-    /// A command to the table: the real server, or the scripted one at a practice table.
-    let private send (model: Model) (label: string) (command: RoomCommand) =
-        if model.Practice then Play.submit label command model else Remote.send label command model
-
-    let private guarded (model: Model) (label: string) (command: RoomCommand) : Step =
-        match Play.blocked model with
-        | Some reason -> { model with Standing = Declined reason }, []
-        | None -> send model label command, []
+    let private send = Act.send
+    let private guarded = Act.guarded
 
     /// Starting a session is the one action allowed before the session is active.
     let private sendUnguarded (model: Model) (label: string) (command: RoomCommand) : Step =
@@ -197,56 +191,6 @@ module Update =
         match model.Seat with
         | Some(SeatId seat) -> PileId $"deck-{seat}"
         | None -> PileId "deck-none"
-
-    let private others (model: Model) (action: (Scripted -> SeatId -> CommandEnvelope) option) : Step =
-        match model.Server with
-        | None -> model, []
-        | Some server ->
-            let ada, guestId =
-                match model.Rehearsal.Guest with
-                | Some seat -> server, seat
-                | None -> Scripted.guest server "Ada" (CommandId(System.Guid(900, 1s, 1s, Array.zeroCreate 8)))
-
-            let served =
-                match action with
-                | Some make -> Scripted.submit ada (make ada guestId) |> fst
-                | None -> ada
-
-            let next = { model with Server = Some served; Rehearsal = { model.Rehearsal with Guest = Some guestId } }
-            (if next.Sync.Connected then Play.deliver next else next), []
-
-    let private lastWindow (server: Scripted) =
-        server.Log
-        |> List.rev
-        |> List.tryPick (fun e -> match e.Event with | ReactionWindowOpened(w, _) -> Some w | _ -> None)
-
-    /// Another seat acts, by the same command a person would send.
-    let private actAs (model: Model) (seat: SeatId) (build: Scripted -> RoomCommand option) : Step =
-        match model.Server with
-        | None -> model, []
-        | Some server ->
-            match build server with
-            | None -> model, []
-            | Some command ->
-                let envelope =
-                    { CommandId = CommandId(System.Guid(2000 + server.Log.Length, 3s, 3s, Array.zeroCreate 8))
-                      Room = server.Room
-                      Issuer = seat
-                      CredentialGeneration = 0
-                      BasedOn = Sequence.zero
-                      Command = command }
-
-                let served, _ = Scripted.submit server envelope
-                let next = { model with Server = Some served }
-                (if next.Sync.Connected then Play.deliver next else next), []
-
-    let private guestCommand (command: RoomCommand) (server: Scripted) (seat: SeatId) =
-        { CommandId = CommandId(System.Guid(1000 + server.Log.Length, 2s, 2s, Array.zeroCreate 8))
-          Room = server.Room
-          Issuer = seat
-          CredentialGeneration = 0
-          BasedOn = Sequence.zero
-          Command = command }
 
     let private encounterId (model: Model) = model.Facts.Encounter |> Option.map _.Id
 
@@ -455,45 +399,8 @@ module Update =
             let muted = defaultArg isChecked false
             persist { model with Prefs = { model.Prefs with Muted = muted }; Announcement = "" }
         // The rehearsal table's controls.
-        | "rehearseHold" -> { model with Rehearsal = { model.Rehearsal with Hold = true } }, []
-        | "rehearseRelease" -> Play.release model, []
-        | "rehearseDrop" -> Play.drop model, []
-        | "rehearseReconnect" -> Play.reconnect model, []
-        | "rehearseRefuseNext" -> { model with Server = model.Server |> Option.map (fun s -> { s with RefuseNext = true }) }, []
-        | "rehearseJoin" -> others model None
-        | "rehearseGmRolls" ->
-            match model.Server with
-            | None -> model, []
-            | Some server ->
-                let secret = RollDice { Expression = Catalogue.presets.Head.Expression; Audience = GameMasters; ManualFaces = None }
-                let served, _ = Scripted.submit server (guestCommand secret server Scripted.gameMasterSeat)
-                let next = { model with Server = Some served }
-                (if next.Sync.Connected then Play.deliver next else next), []
-        | "rehearseGmOpensWindow" ->
-            // The latest roll anyone made, as the GM sees it.
-            actAs model Scripted.gameMasterSeat (fun server ->
-                server.Log
-                |> List.rev
-                |> List.tryPick (fun e -> match e.Event with | DiceRolled r -> Some r.Roll | _ -> None)
-                |> Option.map OpenReactionWindow)
-        | "rehearseGmClosesWindow" -> actAs model Scripted.gameMasterSeat (fun server -> lastWindow server |> Option.map (fun w -> CloseReactionWindow(w, None)))
-        | "rehearseGmOffersCards" ->
-            actAs model Scripted.gameMasterSeat (fun _ -> model.Seat |> Option.map (fun seat -> OfferCards($"gm{model.Sequence}", "offer", seat)))
-        | "rehearseGmRevealsPortion" ->
-            actAs model Scripted.gameMasterSeat (fun _ ->
-                model.Seat |> Option.map (fun seat -> RevealHandoutPortion(Catalogue.handout.Id, "greeting", SeatsAndGameMasters(Set.singleton seat))))
-        | "rehearseGmUpdatesScene" -> actAs model Scripted.gameMasterSeat (fun _ -> Some(UpdateScene(SceneField.Pressure, "The floor groans underfoot.")))
-        | "rehearseAdaReacts" ->
-            let ada = model.Rehearsal.Guest |> Option.defaultValue (SeatId "seat-1")
-            actAs model ada (fun server -> lastWindow server |> Option.map (fun w -> SubmitReaction(w, Pass)))
-        | "rehearseOtherRolls" ->
-            others model (Some(fun s seat -> guestCommand (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None }) s seat))
-        | "rehearseOtherDraws" ->
-            others
-                model
-                (Some(fun s seat ->
-                    let (SeatId id) = seat
-                    guestCommand (DrawCards(None, PileId $"deck-{id}", 1)) s seat))
+        | rehearsal when rehearsal.StartsWith "rehearse" -> Rehearse.update model rehearsal
+        | turn when Turns.handles.Contains turn -> Turns.update model turn key value
         | _ -> invalidOp $"Unknown event name: {name}"
 
     let private started (model: Model) =
@@ -511,6 +418,7 @@ module Update =
 
     /// The requests the model queued join those the step itself asked for.
     let private drain (model: Model, requests: Request list) : Step =
+        let model = Turns.keepTicking model
         { model with Outbox = [] }, requests @ model.Outbox
 
     let private afterStorage (model: Model) (id: string) (value: string option) : Step =
@@ -535,7 +443,7 @@ module Update =
             | Initialize(_, _, page, _) ->
                 match Routes.define () with
                 | Ok routing ->
-                    let first = Model.initial routing page
+                    let first = { Model.initial routing page with Now = System.DateTimeOffset.UtcNow }
                     let started, requests = started first
                     // A real table's host says what it keeps before anyone joins (AV-064).
                     let started = if started.Practice then started else Remote.fetchPrivacy started
@@ -546,6 +454,9 @@ module Update =
                 match model with
                 | None -> invalidOp "A message arrived before Initialize."
                 | Some model ->
+                    // The clock is read once per message, for advisory countdowns only (AV-037).
+                    let model = { model with Now = System.DateTimeOffset.UtcNow }
+
                     match other with
                     | Event(name, key, value, isChecked) -> ui model name key (defaultArg value "") isChecked
                     | LocationChanged hash -> adopt model hash
@@ -558,6 +469,7 @@ module Update =
                     | StorageResult(id, StorageValue value) -> afterStorage model id value
                     | StorageResult(id, StorageFailed _) -> afterStorage model id None
                     | HttpResult(id, outcome) -> arrive (Remote.onResponse id outcome model, [])
+                    | Woke id when id.StartsWith "tick" -> Turns.ticked model, []
                     | Woke _ -> Remote.woke model, []
                     | Focused _ -> model, []
                     | Initialize _ -> model, []

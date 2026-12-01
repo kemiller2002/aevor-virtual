@@ -64,6 +64,17 @@ type CharacterFact =
       Name: string
       Owner: SeatId option }
 
+/// An encounter's initiative order and the turn running in it (AV-037).
+/// Absent under conversational order: nobody waits for a turn.
+type TurnFact =
+    { Encounter: EncounterId
+      Order: EntityId list
+      Current: EntityId option
+      /// Advisory: when the package times turns.
+      Deadline: System.DateTimeOffset option
+      /// The narrative prompt the turn answers, when the package has one.
+      Prompt: string option }
+
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
 type Facts =
@@ -93,7 +104,9 @@ type Facts =
       /// The scenario the game master launched at this table, if any (AV-137).
       Launched: ScenarioRef option
       /// Rulings the game master recorded, in order (AV-132).
-      Rulings: (RulingId * string) list }
+      Rulings: (RulingId * string) list
+      /// The initiative order, when a game master set one (AV-037).
+      Turn: TurnFact option }
 
 [<RequireQualifiedAccess>]
 module Facts =
@@ -117,7 +130,8 @@ module Facts =
           Handouts = []
           Scene = []
           Launched = None
-          Rulings = [] }
+          Rulings = []
+          Turn = None }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -212,6 +226,13 @@ module Facts =
             Some $"{who} revealed part of {title}."
         | ScenarioLaunched(scenario, _) -> Some $"{who} launched the scenario {Catalogue.scenarioName scenario}."
         | SceneChanged(field, text) -> Some $"Scene: {sceneLabel field} is now {text}"
+        | TurnOrderSet(_, order) ->
+            let names = order |> List.map (ownerLabel facts) |> String.concat ", "
+            Some $"{who} set the turn order: {names}."
+        | TurnStarted(_, entity, _, _) -> Some $"It is {ownerLabel facts entity}'s turn."
+        | TurnEnded(_, entity, _, true) -> Some $"{ownerLabel facts entity}'s turn ran out of time; {who} ended it."
+        | TurnEnded(_, entity, Some narration, _) -> Some $"{ownerLabel facts entity} ended the turn: {narration}"
+        | TurnEnded(_, entity, None, _) -> Some $"{ownerLabel facts entity}'s turn ended."
         | _ -> None
 
     let private apply (facts: Facts) (viewer: SeatId) (line: ProjectedEvent) (event: RoomEvent) =
@@ -291,7 +312,17 @@ module Facts =
             | EncounterCardRevealed(copy, _) ->
                 { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }
             | ExchangeAdvanced(_, _) -> { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Exchange = e.Exchange + 1 }) }
-            | EncounterEnded(_, _) -> { facts with Encounter = None }
+            | EncounterEnded(_, _) -> { facts with Encounter = None; Turn = None }
+            | TurnOrderSet(encounter, order) ->
+                { facts with Turn = Some { Encounter = encounter; Order = order; Current = None; Deadline = None; Prompt = None } }
+            | TurnStarted(encounter, entity, deadline, prompt) ->
+                { facts with
+                    Turn =
+                        facts.Turn
+                        |> Option.filter (fun t -> t.Encounter = encounter)
+                        |> Option.map (fun t -> { t with Current = Some entity; Deadline = deadline; Prompt = prompt }) }
+            | TurnEnded(encounter, _, _, _) ->
+                { facts with Turn = facts.Turn |> Option.map (fun t -> if t.Encounter = encounter then { t with Current = None; Deadline = None; Prompt = None } else t) }
             | CharacterAdded(id, name, owner) ->
                 { facts with Characters = (facts.Characters |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Owner = owner } ] }
             | ResourceAdjusted(entity, resource, before, after) -> { facts with Resources = facts.Resources.Add((entity, resource), (after, before)) }
