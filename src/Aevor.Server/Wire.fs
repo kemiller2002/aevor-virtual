@@ -51,6 +51,18 @@ module Wire =
           Invite: string
           Outcome: CommandOutcome }
 
+    /// The room started from a campaign handoff (DF-AEVOR-2026-0017). A retry
+    /// returns the same room with a new credential and invitation.
+    type RoomFromHandoff =
+        { Room: RoomId
+          Seat: SeatId
+          Credential: string
+          InviteId: InviteId
+          Invite: string
+          Handoff: HandoffId
+          Campaign: CampaignId
+          Retried: bool }
+
     type Join =
         { CommandId: CommandId
           Invite: string
@@ -167,7 +179,9 @@ module Wire =
         { Wire: int
           EventSchema: int
           Snapshot: int
-          RecoveryFile: int }
+          RecoveryFile: int
+          /// "mock" when the host is the mock table (WI-0210); absent otherwise.
+          Mock: string option }
 
     /// The room's pinned rules package as this seat may read it (AV-008,
     /// WI-0060). `Complete` is true for a game master, who reads all of it;

@@ -119,6 +119,21 @@ module Endpoints =
                                             : Wire.Joined)
         }
 
+    /// A practice room, a fork or any room with a lineage record is not the
+    /// continuing campaign: it neither commits a handoff nor hands one on
+    /// (AV-149, AV-150; DF-AEVOR-2026-0017).
+    let notCampaign (host: SessionHost) (room: RoomId) : Async<bool> =
+        async {
+            if Practice.isPractice room then
+                return true
+            else
+                match host.Family with
+                | None -> return false
+                | Some family ->
+                    let! lineage = family.Lineage room
+                    return lineage.IsSome
+        }
+
     let submit (host: SessionHost) (ctx: HttpContext) : Task =
         task {
             let received = Stopwatch.GetTimestamp()
@@ -131,7 +146,27 @@ module Endpoints =
                 | Some request ->
                     let command = envelope access request.CommandId request.BasedOn request.Command
 
-                    let! executed = run (Pipeline.execute host.Pipeline command)
+                    let! branch =
+                        match request.Command with
+                        | CommitHandoff _ -> run (notCampaign host access.Room)
+                        | _ -> Task.FromResult false
+
+                    let! executed =
+                        if branch then
+                            Task.FromResult(
+                                Ok(
+                                    ({ Outcome =
+                                        Rejected
+                                            { Code = RejectionCode.handoffUnavailable
+                                              Explanation = "A fork, an experimental room or a practice room does not hand its characters on to the campaign."
+                                              Current = Sequence.zero }
+                                       Committed = []
+                                       State = None }
+                                    : Pipeline.Handled)
+                                )
+                            )
+                        else
+                            run (Pipeline.execute host.Pipeline command)
                     host.Monitor.CommandTimed (Stopwatch.GetElapsedTime received).TotalMilliseconds
 
                     match executed with
@@ -339,6 +374,7 @@ module Endpoints =
     /// audience admits, and a practice room has none.
     let summary (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            ctx.Response.Headers["Cache-Control"] <- "no-store"
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
@@ -361,6 +397,7 @@ module Endpoints =
     /// recent per-command latency. Latency is host-wide and names no room.
     let timing (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            ctx.Response.Headers["Cache-Control"] <- "no-store"
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
@@ -384,6 +421,7 @@ module Endpoints =
     /// leaves it, and a practice room has none.
     let researchExport (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            ctx.Response.Headers["Cache-Control"] <- "no-store"
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->

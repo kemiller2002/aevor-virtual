@@ -200,6 +200,12 @@ type TableState =
       Handoffs: Map<HandoffId, CommittedHandoff>
       /// The handoff and source room this room was initialized from, once.
       InitializedFrom: (HandoffId * RoomId) option
+      /// What each committed handoff's policy did to injuries, resources and consequences.
+      HandoffEffects: Map<HandoffId, HandoffEffects>
+      /// The injuries this room carried in, by their kept identity: the character and the condition.
+      CarriedInjuries: Map<string, EntityId * string>
+      /// The handoff whose effects this room applied, once.
+      EffectsApplied: HandoffId option
       Flags: Map<FlagId, Flag>
       /// Each seat's debrief (AV-067).
       Debriefs: Map<SeatId, string>
@@ -262,6 +268,9 @@ module TableState =
           Campaign = None
           Handoffs = Map.empty
           InitializedFrom = None
+          HandoffEffects = Map.empty
+          CarriedInjuries = Map.empty
+          EffectsApplied = None
           Flags = Map.empty
           Debriefs = Map.empty
           Consents = Map.empty

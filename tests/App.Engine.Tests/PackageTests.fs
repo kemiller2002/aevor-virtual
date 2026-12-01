@@ -37,6 +37,7 @@ let private package: RulesPackage =
       Attributions = []
       Capabilities = []
       Items = []
+      Handoff = None
       DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
@@ -44,7 +45,8 @@ let private package: RulesPackage =
           PublicHandCounts = true
           PublicDiscardFaces = true
           ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
-          Turns = { Order = Initiative; TimerSeconds = None; NarrativePrompt = None } } }
+          Turns = { Order = Initiative; TimerSeconds = None; NarrativePrompt = None }
+          Groups = GroupPolicy.established } } 
 
 let private line n event : ProjectedEvent =
     { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Event = Some event; Audience = Some Table; Issuer = Some(SeatId "seat-9") }

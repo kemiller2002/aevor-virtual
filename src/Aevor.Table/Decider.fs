@@ -84,6 +84,7 @@ module Decider =
         | RevokeRole(seat, role) -> SeatDecisions.revoke state envelope.Issuer seat role
         | RollDice request -> DiceDecisions.roll catalog context state envelope.Issuer request
         // Comparing two rolls arrives with its feature PR (DF-AEVOR-2026-0015).
+        | ResolveAgainstTarget _ -> Error(Guards.invalid "Settling a roll against a target is not available in this build.")
         | ResolveOpposed _ -> Error(Guards.invalid "Comparing two rolls is not available in this build.")
         | Reroll(original, request) -> DiceDecisions.reroll catalog context state envelope.Issuer original request
         | RevealRoll(roll, audience) -> DiceDecisions.reveal state envelope.Issuer roll audience
@@ -144,6 +145,9 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
+        // Text review: the review feature PR decides these (DF-AEVOR-2026-0019 item 3).
+        | ReviseText _
+        | ReviewText _ -> Error(Refusal.illegal "That text review command" "the host does not decide it yet")
         | RecordConsent consent -> ResearchDecisions.consent state envelope.Issuer consent
         | FlagUncertainty(passage, interpretation) -> ResearchDecisions.uncertainty context state envelope.Issuer passage interpretation
         | DeclareBlindPlaytest packet -> ResearchDecisions.declareBlind state envelope.Issuer packet
@@ -156,17 +160,20 @@ module Decider =
         | RecoverPossession(item, quantity, target) -> ItemDecisions.recover catalog state envelope.Issuer item quantity target
         | TransferPossession(item, from, target, quantity) -> ItemDecisions.transfer catalog state envelope.Issuer item from target quantity
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
-        | CommitHandoff _
-        | ClaimHandoff _
-        | InitializeFromHandoff _
-        | RuleOnHeldPossession _ -> Error(Refusal.illegal "That handoff command" "the host does not decide it yet")
+        | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
+        | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
+        | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
+        | ApplyHandoffEffects _ -> Error(Refusal.illegal "Applying a handoff's effects" "the host does not decide it yet")
+        | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
-        | RevealCapability _
-        | DisbandGroup _
-        | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")
+        | RevealCapability(entity, capability) -> EntityDecisions.revealCapability state envelope.Issuer entity capability
+        | DisbandGroup group -> EntityDecisions.disbandGroup state envelope.Issuer group
+        | RemoveFromGroup(group, removed) -> EntityDecisions.removeFromGroup state envelope.Issuer group removed
+        | RevealCapabilityTo _
+        | LeaveGroup _ -> Error(Refusal.illegal "Showing selected seats a capability and leaving a group" "they are not available in this build yet")
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->

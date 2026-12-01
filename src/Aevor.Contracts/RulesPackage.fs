@@ -174,6 +174,17 @@ type SeatPolicies =
       /// hand with the character or redeal (AV-109).
       ControllerChange: ReclaimPolicy }
 
+/// Who may take a member out of a group. A game master always may. A package
+/// that omits the policy keeps the established behaviour: players cannot leave
+/// (DF-AEVOR-2026-0020, owner decision 11).
+type GroupPolicy =
+    { PlayersMayLeave: bool }
+
+[<RequireQualifiedAccess>]
+module GroupPolicy =
+    /// The default for a package that omits the policy.
+    let established = { PlayersMayLeave = false }
+
 type PackageSettings =
     { Seats: SeatPolicies
       HandLimit: int option
@@ -181,7 +192,9 @@ type PackageSettings =
       PublicDiscardFaces: bool
       ReactionPolicy: ReactionPolicy
       /// Turn order, timer and prompt (AV-037).
-      Turns: TurnPolicy }
+      Turns: TurnPolicy
+      /// Whether players may leave a group (AV-038, DF-AEVOR-2026-0020 item 11).
+      Groups: GroupPolicy }
 
 /// A capability a creature or character can have (AV-038, AV-039). It is
 /// inactive while any condition in `SuppressedBy` is active on the entity or
@@ -226,6 +239,9 @@ type DegreeBasis =
     /// The total of the roll minus the total of the roll it is compared
     /// with: unknown until an opposed check names both rolls.
     | OpposedMargin
+    /// The roll's total minus a fixed target the game master selects: known
+    /// once a target is chosen (decision 15).
+    | TargetMargin
 
 /// A named table of degrees that dice presets reference (AV-024). A table
 /// must have at least one degree; its degrees must not overlap or be
@@ -324,6 +340,10 @@ type RulesPackage =
       /// Restrictions and condition names for cards held as items; a card
       /// without a rule is unrestricted (AV-042, DF-AEVOR-2026-0017).
       Items: ItemRule list
+      /// What a campaign handoff does with injuries, each resource and
+      /// outstanding consequences (AV-042, DF-AEVOR-2026-0017 v1.1.0). `None`
+      /// carries only characters and possessions.
+      Handoff: HandoffPolicy option
       Decks: DeckDefinition list
       DrawRules: DrawRule list
       Occupations: Occupation list

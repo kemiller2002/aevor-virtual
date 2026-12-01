@@ -32,7 +32,9 @@
     <Compile Include="Catalogue.fs" />
     <Compile Include="ClientSync.fs" />
     <Compile Include="AdvanceFacts.fs" />
+    <Compile Include="CreatureFacts.fs" />
     <Compile Include="ItemFacts.fs" />
+    <Compile Include="HandoffFacts.fs" />
     <Compile Include="Facts.fs" />
     <Compile Include="ScriptedState.fs" />
     <Compile Include="Scripted.fs" />
@@ -48,6 +50,7 @@
     <Compile Include="Possessions.fs" />
     <Compile Include="Dropping.fs" />
     <Compile Include="Research.fs" />
+    <Compile Include="Handing.fs" />
     <Compile Include="Summary.fs" />
     <Compile Include="Rehearse.fs" />
     <Compile Include="Update.fs" />

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# The one local developer entry point for Aevor Virtual (WI-0210).
+#
+#   ./dev doctor              check the tools this repository needs
+#   ./dev build               restore and build, aligned with CI; needs no database
+#   ./dev run                 start the real application and print its URL
+#   ./dev ui mock [scenario]  start the real UI over the mock table
+#   ./dev db plan|apply|verify   the schema, an explicit step (tools/dev/db.sh)
+#   ./dev test [unit|browser|parity|all]
+#
+# `./dev help` explains each command. docs/development/local.md has the detail.
+set -euo pipefail
+DEV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export DEV_ROOT
+# shellcheck source=tools/dev/lib.sh
+source "$DEV_ROOT/tools/dev/lib.sh"
+
+usage() {
+  sed -n '2,10p' "$DEV_ROOT/dev" | sed 's/^# \{0,1\}//'
+}
+
+command="${1:-help}"
+[ "$#" -eq 0 ] || shift
+
+case "$command" in
+  doctor | build | run | test)
+    # shellcheck source=/dev/null
+    source "$DEV_ROOT/tools/dev/$command.sh"
+    "dev_$command" "$@"
+    ;;
+  ui)
+    sub="${1:-}"
+    [ "$#" -eq 0 ] || shift
+    [ "$sub" = "mock" ] || die "unknown ui command '${sub}'. Try: ./dev ui mock [scenario]"
+    # shellcheck source=/dev/null
+    source "$DEV_ROOT/tools/dev/ui.sh"
+    dev_ui_mock "$@"
+    ;;
+  db)
+    # The database half belongs to tools/dev/db.sh (WI-0211); this only hands over.
+    if [ ! -f "$DEV_ROOT/tools/dev/db.sh" ]; then
+      echo "dev: ./dev db is not yet available (tools/dev/db.sh has not been merged)." >&2
+      exit 1
+    fi
+    exec bash "$DEV_ROOT/tools/dev/db.sh" "$@"
+    ;;
+  help | -h | --help) usage ;;
+  *)
+    echo "dev: unknown command '$command'." >&2
+    usage >&2
+    exit 2
+    ;;
+esac

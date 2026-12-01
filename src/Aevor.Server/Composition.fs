@@ -47,9 +47,15 @@ type SessionHost =
       /// `Aevor:Research:ExportSalt`. None until a deployment sets one: the
       /// export is refused rather than hashed with a value anyone could guess.
       ResearchSalt: string option
+      /// Set only by the mock table (`Aevor:Mock`, WI-0210): the host says so
+      /// at GET /api/version, and the page shows a mock-environment banner.
+      Mock: string option
       /// The operator's bearer token for /api/metrics, from
       /// `Aevor:Operations:MetricsToken`. None leaves the endpoint off (404).
       MetricsToken: string option
+      /// The host-only key of the operational correlation id, from
+      /// `Aevor:Operations:CorrelationKey`. None: no room correlation is recorded.
+      CorrelationKey: CorrelationKey option
       /// Where faults are recorded when the host runs on PostgreSQL. None for
       /// local practice, where nothing is stored.
       FaultLog: FaultWriter option
@@ -119,7 +125,9 @@ module Composition =
           Access = access
           Limits = limits
           ResearchSalt = None
+          Mock = None
           MetricsToken = None
+          CorrelationKey = None
           FaultLog = None
           NewId = newId }
 
@@ -144,14 +152,20 @@ module Composition =
     let production store checkpoints access aegis =
         host store checkpoints access Decider.decide (context (fun () -> DateTimeOffset.UtcNow)) aegis
 
+/// The operational correlation id of a room under the host's key, or None.
+[<RequireQualifiedAccess>]
+module Correlation =
+    let ofRoom (key: CorrelationKey option) (RoomId room) : string option =
+        key |> Option.map (fun k -> OperationalCorrelation.ofRoom k room)
+
 /// The room-family port over PostgreSQL.
 [<RequireQualifiedAccess>]
 module Family =
-    let port (source: Npgsql.NpgsqlDataSource) (purger: Npgsql.NpgsqlDataSource option) : RoomFamilyPort =
+    let port (source: Npgsql.NpgsqlDataSource) (purger: Npgsql.NpgsqlDataSource option) (correlate: RoomId -> string option) : RoomFamilyPort =
         { Lineage = Aevor.Persistence.Lineage.ofRoom source
           Fork = Aevor.Persistence.Lineage.create source
-          Scope = Aevor.Persistence.Purge.scope source
-          Purge = purger |> Option.map Aevor.Persistence.Purge.run }
+          Scope = Aevor.Persistence.Purge.scope source correlate
+          Purge = purger |> Option.map (fun p -> Aevor.Persistence.Purge.run p correlate) }
 
 /// The recovery-file port over PostgreSQL (AV-130).
 [<RequireQualifiedAccess>]

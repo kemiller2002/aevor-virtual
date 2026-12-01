@@ -594,6 +594,20 @@
             "modified"
           ],
           "reason": "Record the defects the decision uncovered"
+        },
+        "EXE-20261201T185320078Z-f1e7b520": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:53:20Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Record owner decisions 12 to 15"
         }
       }
     },
@@ -613,7 +627,7 @@
     ],
     "title": "New rooms default to starter rules revision 2; the server resolves the default, the client omits the revision, and every existing room keeps its pinned rules",
     "updated": "2026-12-01",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -637,6 +651,20 @@
             "created"
           ],
           "reason": "Owner decision 2026-12-01"
+        },
+        "EXE-20261201T185320078Z-f1e7b520": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:53:21Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Record owner decisions 12 to 15"
         }
       }
     },
@@ -657,7 +685,7 @@
     ],
     "title": "Degrees of success are opt-in per dice preset through named degree tables of the pinned rules package; a stored roll never re-interprets",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -739,6 +767,20 @@
             "created"
           ],
           "reason": "Owner decisions 4 and 5: item instances, campaign handoff, player drop"
+        },
+        "EXE-20261201T185619243Z-b90e97d7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:57:43.498Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Record owner decision 17: handoff carries injuries, resources and consequences by package policy; item controls"
         }
       }
     },
@@ -761,7 +803,7 @@
     ],
     "title": "Possessions are item instances; a committed campaign handoff restores them once, and a player drops what they control into the scene",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -825,10 +867,26 @@
             "runtime": "claude-code"
           },
           "at": "2026-12-01T13:24:17Z",
+          "last": "2026-12-01T14:01:09Z",
           "operations": [
-            "created"
+            "created",
+            "modified"
           ],
           "reason": "WI-0206 research ethics"
+        },
+        "EXE-20261201T182422157Z-b50d3357": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:28:07Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "WI-0220..WI-0225 owner decisions 3-9 recorded"
         }
       }
     },
@@ -854,7 +912,7 @@
     ],
     "title": "Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   {
     "created": "2026-12-01",
@@ -877,6 +935,20 @@
           "operations": [
             "created"
           ]
+        },
+        "EXE-20261201T182213857Z-8ee054ff": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T19:07:57.443Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Version 1.1.0 records owner decisions 10 and 11 (WI-0226, WI-0227)"
         }
       }
     },
@@ -898,7 +970,7 @@
     ],
     "title": "Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -988,6 +1060,53 @@
       "migration"
     ],
     "title": "Schema updates go through Strata, one reviewed path applies them, and data backfills are a separate, retry-safe step",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0030",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0030--operational-correlation-fault-log-retention-and-metrics-token-rotation.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T185102206Z-19226dd0": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:51:08.174Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Round 11 item 18 decision record"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/operations/deploy.md",
+      "docs/architecture/fault-boundaries.md",
+      "research/decisions/DF-AEVOR-2026-0012--room-deletion-by-a-privileged-purge-path.md",
+      "research/decisions/DF-AEVOR-2026-0022--schema-updates-go-through-strata-and-one-path-applies-them.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "operations",
+      "privacy",
+      "fault-log",
+      "metrics",
+      "retention"
+    ],
+    "title": "Fault logs correlate rooms by an opaque keyed id, expire at 14 days or 10000 rows, and the metrics token rotates by restart",
     "updated": "2026-12-01",
     "version": "1.0.0"
   }

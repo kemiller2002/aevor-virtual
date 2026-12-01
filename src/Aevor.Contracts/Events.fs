@@ -41,6 +41,10 @@ type RoomEvent =
     /// reached, copied from the first roll's own table (AV-023, AV-024,
     /// DF-AEVOR-2026-0015). Delivered to the audience both rolls share.
     | OpposedResolved of OpposedResult
+    /// A roll settled against a fixed difficulty, with the degree it reached
+    /// (decision 15). Delivered to the audience the roll and the game
+    /// master's reveal choice share.
+    | TargetResolved of TargetResult
     | PileShuffled of PileId
     /// The piles of the pinned package with their copies in order, created
     /// when the session starts. `ServerOnly` (AV-025, AV-026).
@@ -154,6 +158,14 @@ type RoomEvent =
     /// The items a character holds, disclosed to a seat that newly controls
     /// it. Replaces nothing: it only lets that seat's view catch up.
     | PossessionsDisclosed of EntityId * ItemFact list
+    /// What the package's handoff policy did to the confirmed characters'
+    /// injuries, resources and outstanding consequences, recorded with the
+    /// handoff it belongs to. Game masters.
+    | HandoffEffectsRecorded of HandoffEffects
+    /// The next room applied those effects once: injuries as lasting
+    /// conditions under their carried identity, resource values, consequences
+    /// under their scope. Game masters.
+    | HandoffEffectsApplied of HandoffEffects
     /// A game master confirmed what the next room of the campaign starts
     /// with. Game masters.
     | HandoffCommitted of Handoff
@@ -172,6 +184,14 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// An author revised a passage of their own free text; the revision is a
+    /// new version and replaces the text everywhere the room reads it
+    /// (DF-AEVOR-2026-0019 item 3). Seat and game masters.
+    | TextRevised of TextRef * seat: SeatId * text: string
+    /// The designated reviewer's decision about one version of an author's
+    /// text, bound to that version, the reviewer, the time and the export
+    /// scope (DF-AEVOR-2026-0019 item 3). The author and game masters.
+    | TextReviewed of TextReview
     /// A seat's research consent as of now; the latest one per seat counts
     /// (AV-068). Visible to the seat and game masters.
     | ConsentRecorded of SeatId * ResearchConsent

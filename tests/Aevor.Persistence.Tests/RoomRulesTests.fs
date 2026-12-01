@@ -20,6 +20,7 @@ let private seen (device: Device) =
         match e.Event with
         | Some(CardMoved(copy, _, _))
         | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
+        | Some(PossessionChanged(_, item, true)) -> Some item
         | _ -> None)
     |> Set.ofList
 
@@ -101,7 +102,23 @@ let ``AV-008 the rules are read only with a seat credential of that room`` (back
     otherAda.Room <- gm.Room
     Assert.Equal(401, (rulesOf otherAda).Status)
 
-let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``AV-008 a player reads a creature capability definition only once the table was shown it (DF-AEVOR-2026-0020)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    gm.Command(AddCreature("Wolf", [ "bite" ])) |> accepted |> ignore
+    let wolf =
+        (decode<CatchUpResponse> (gm.Events Sequence.zero)).Events
+        |> List.pick (fun e -> match e.Event with Some(CreatureIntroduced(id, _)) -> Some id | _ -> None)
+
+    let ids (device: Device) = (decode<Wire.RoomRules> (rulesOf device)).Package.Capabilities |> List.map _.Id
+    Assert.Empty(ids ada)
+    Assert.Equal<string list>([ "bite" ], ids gm)
+    gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
+    Assert.Equal<string list>([ "bite" ], ids ada)
 
 [<Fact>]
 let ``AV-148 a player reads the advancement options of her own character, with deck rules free of a game master's cards`` () =
@@ -128,10 +145,10 @@ let ``AV-148 a player reads the advancement options of her own character, with d
         { Occupation = occupation; Abilities = []; Advancements = []; Balance = (fun r -> if r = "xp" then xp else 0); Conditions = Set.empty; Possessions = [] }
 
     let availableTo f = fun a -> BuildRules.eligible f a
-    let served = RoomRules.forSeat package false Set.empty (availableTo (facts (Some "scout") 0)) Set.empty
+    let served = RoomRules.forSeat package false Set.empty Set.empty (availableTo (facts (Some "scout") 0)) Set.empty
     Assert.Equal<string list>([ "mine" ], served.Advancements |> List.map _.Id)
     // An earned option opens across occupations: a pirate with experience sees it beside her own.
-    let earned = RoomRules.forSeat package false Set.empty (availableTo (facts (Some "pirate") 2)) Set.empty
+    let earned = RoomRules.forSeat package false Set.empty Set.empty (availableTo (facts (Some "pirate") 2)) Set.empty
     Assert.Equal<string list>([ "earned"; "other" ], earned.Advancements |> List.map _.Id)
     let rule' = served.Advancements.Head.Deck.Value
     Assert.Equal<DeckEntry list>([ entry "own-1" 1 ], rule'.Additions)
@@ -139,9 +156,9 @@ let ``AV-148 a player reads the advancement options of her own character, with d
     Assert.DoesNotContain(served.Cards, fun c -> c.Id = secret)
     Assert.Contains(served.Cards, fun c -> c.Id = personalCard)
     // A seat with no character sees none; an advancement already taken stays readable; a game master reads all.
-    Assert.Empty (RoomRules.forSeat package false Set.empty (fun _ -> false) Set.empty).Advancements
-    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty (fun _ -> false) (set [ "other" ])).Advancements |> List.map _.Id)
-    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty (fun _ -> false) Set.empty).Advancements)
+    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty (fun _ -> false) Set.empty).Advancements
+    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty (fun _ -> false) (set [ "other" ])).Advancements |> List.map _.Id)
+    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty (fun _ -> false) Set.empty).Advancements)
 
 [<Fact>]
 let ``AV-148 the deck cards a seat has seen are only those of events projected to it`` () =

@@ -380,6 +380,33 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
+        match package.Handoff with
+        | Some policy ->
+            let action =
+                function
+                | Carry -> "carry"
+                | Reset -> "reset"
+                | Expire -> "expire"
+                | Transform into -> "transform:" + into
+
+            w.WriteStartObject "handoff"
+            text w "injuries" (action policy.Injuries)
+
+            if not policy.Resources.IsEmpty then
+                w.WriteStartArray "resources"
+
+                for r in policy.Resources do
+                    w.WriteStartObject()
+                    text w "resource" r.Resource
+                    text w "action" (action r.Action)
+                    w.WriteEndObject()
+
+                w.WriteEndArray()
+
+            text w "consequences" (action policy.Consequences)
+            w.WriteEndObject()
+        | None -> ()
+
         if not package.Items.IsEmpty then
             w.WriteStartArray "items"
 
@@ -408,7 +435,7 @@ module PackageJsonWrite =
                 w.WriteStartObject()
                 text w "id" t.Id
                 text w "label" t.Label
-                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin")
+                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin" | TargetMargin -> "targetMargin")
                 w.WriteStartArray "degrees"
 
                 for d in t.Degrees do
@@ -477,6 +504,11 @@ module PackageJsonWrite =
             text w "order" (match turns.Order with Conversational -> "conversational" | Initiative -> "initiative")
             turns.TimerSeconds |> Option.iter (fun s -> w.WriteNumber("timerSeconds", s))
             turns.NarrativePrompt |> Option.iter (text w "narrativePrompt")
+            w.WriteEndObject()
+
+        if package.Settings.Groups <> GroupPolicy.established then
+            w.WriteStartObject "groups"
+            w.WriteBoolean("playersMayLeave", package.Settings.Groups.PlayersMayLeave)
             w.WriteEndObject()
 
         w.WriteEndObject()

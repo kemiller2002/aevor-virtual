@@ -135,7 +135,8 @@ module Evolve =
                     CredentialGeneration = generation })
         | RoleGranted(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Add role })
         | RoleRevoked(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Remove role })
-        | OpposedResolved _ -> state
+        | OpposedResolved _
+        | TargetResolved _ -> state
         | DiceRolled result ->
             { state with
                 Rolls = state.Rolls.Add(result.Roll, result)
@@ -285,6 +286,12 @@ module Evolve =
             { state with
                 Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
         | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(FlagExplanationText id, _, text) ->
+            { state with
+                Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
+        | TextRevised(DebriefText seat, _, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(ObservationText _, _, _)
+        | TextReviewed _ -> state
         | ConsentRecorded(seat, consent) -> { state with Consents = state.Consents.Add(seat, consent) }
         | BlindPlaytestDeclared packet -> { state with BlindPacket = Some packet }
         | OfferMade(id, seat, keep, offered, remainder, source) ->
@@ -383,6 +390,8 @@ module Evolve =
         | PossessionTransferred _
         | HeldPossessionRuled _
         | PossessionsDisclosed _
+        | HandoffEffectsRecorded _
+        | HandoffEffectsApplied _
         | HandoffCommitted _
         | HandoffClaimed _
         | RoomInitializedFromHandoff _ -> ItemEvolve.apply state envelope
