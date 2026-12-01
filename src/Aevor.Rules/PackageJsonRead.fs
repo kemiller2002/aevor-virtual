@@ -235,7 +235,11 @@ module PackageJsonRead =
           Settings =
             { Seats =
                 { LateJoin = choice "$.settings.seats" "lateJoin" (str seats "$.settings.seats" "lateJoin") [ "dealOpeningOnJoin", DealOpeningOnJoin; "noOpeningDeal", NoOpeningDeal ]
-                  Reclaim = choice "$.settings.seats" "reclaim" (str seats "$.settings.seats" "reclaim") [ "retainHand", RetainHand; "redealOpening", RedealOpening ] }
+                  Reclaim = choice "$.settings.seats" "reclaim" (str seats "$.settings.seats" "reclaim") [ "retainHand", RetainHand; "redealOpening", RedealOpening ]
+                  ControllerChange =
+                    (match optStr seats "$.settings.seats" "controllerChange" with
+                     | Some v -> choice "$.settings.seats" "controllerChange" v [ "retainHand", RetainHand; "redealOpening", RedealOpening ]
+                     | None -> RetainHand) }
               HandLimit =
                 (match settings.TryGetProperty "handLimit" with
                  | true, v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())

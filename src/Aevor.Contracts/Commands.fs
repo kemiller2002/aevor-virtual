@@ -98,6 +98,8 @@ type RoomCommand =
     | SaveCarryOver of EntityId list
     | BuildCharacter of name: string * occupation: string * owner: SeatId option
     | AdvanceCharacter of EntityId * advancement: string
+    /// A game master hands a character to another seat (AV-109).
+    | ChangeController of EntityId * SeatId
 
 /// What a client sends. `CommandId` is generated on the device before the
 /// first attempt and reused on every retry, so the host can return the

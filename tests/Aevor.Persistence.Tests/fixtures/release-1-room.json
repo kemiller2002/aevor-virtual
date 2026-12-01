@@ -1,0 +1,519 @@
+{
+  "room": [
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "name": "Night one",
+      "rules_package": "aevor-session-test",
+      "rules_revision": 1,
+      "created_at": "2026-12-01T00:03:09.437412\u002B00:00",
+      "last_sequence": 16
+    }
+  ],
+  "room_event": [
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 1,
+      "event_id": "85237d2f-5d76-4407-b1b5-ab5ec7bd0efc",
+      "command_id": "5843d8f2-ddbb-4cb2-88cf-9204b204993a",
+      "issuer_seat": "seat-a57a0cb426b646c3941e8706676ddf63",
+      "recorded_at": "2026-12-01T00:03:09.437412\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "RoomCreated",
+        "fields": {
+          "name": "Night one",
+          "rules": {
+            "Package": "aevor-session-test",
+            "Revision": 1
+          },
+          "creator": "seat-a57a0cb426b646c3941e8706676ddf63"
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 2,
+      "event_id": "a46de331-673c-4bb1-9c14-f04e697c836f",
+      "command_id": "821db017-d913-4914-83c3-f1bc7de1a62c",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.537268\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "SeatClaimed",
+        "fields": {
+          "Item1": "seat-2dac23b5c5684b74ac62256d08c036eb",
+          "displayName": "Ada"
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 3,
+      "event_id": "e209947a-624b-477f-a3e7-d3ac290640c3",
+      "command_id": "966a6d23-c435-4db0-9b51-8be240c11aa5",
+      "issuer_seat": "seat-41b557bfafaa48669fe38b0596a89df0",
+      "recorded_at": "2026-12-01T00:03:09.547593\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "SeatClaimed",
+        "fields": {
+          "Item1": "seat-41b557bfafaa48669fe38b0596a89df0",
+          "displayName": "Bo"
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 4,
+      "event_id": "3eb049cb-e404-40be-a3f0-8fe0a284686e",
+      "command_id": "6214db5d-18e8-49b8-914f-ade2e91cf1ba",
+      "issuer_seat": "seat-a57a0cb426b646c3941e8706676ddf63",
+      "recorded_at": "2026-12-01T00:03:09.576617\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": "SessionStarted"
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 5,
+      "event_id": "ea8d190f-85b0-4672-a159-63b4797b0688",
+      "command_id": "6214db5d-18e8-49b8-914f-ade2e91cf1ba",
+      "issuer_seat": "seat-a57a0cb426b646c3941e8706676ddf63",
+      "recorded_at": "2026-12-01T00:03:09.576617\u002B00:00",
+      "audience": "ServerOnly",
+      "schema_version": 1,
+      "payload": {
+        "kind": "DecksPrepared",
+        "fields": {
+          "Item": [
+            {
+              "Pile": {
+                "Id": "encounter",
+                "Kind": "EncounterDeck",
+                "Custody": "Digital",
+                "FaceAudience": "ServerOnly"
+              },
+              "Order": [
+                {
+                  "Id": "encounter#4",
+                  "Definition": "encounter-4"
+                },
+                {
+                  "Id": "encounter#3",
+                  "Definition": "encounter-3"
+                },
+                {
+                  "Id": "encounter#2",
+                  "Definition": "encounter-2"
+                },
+                {
+                  "Id": "encounter#1",
+                  "Definition": "encounter-1"
+                }
+              ]
+            },
+            {
+              "Pile": {
+                "Id": "encounter/discard",
+                "Kind": "DiscardPile",
+                "Custody": "Digital",
+                "FaceAudience": "Table"
+              },
+              "Order": []
+            },
+            {
+              "Pile": {
+                "Id": "shared",
+                "Kind": "SharedDeck",
+                "Custody": "Digital",
+                "FaceAudience": "ServerOnly"
+              },
+              "Order": [
+                {
+                  "Id": "shared#1",
+                  "Definition": "universal-1"
+                }
+              ]
+            },
+            {
+              "Pile": {
+                "Id": "shared/discard",
+                "Kind": "DiscardPile",
+                "Custody": "Digital",
+                "FaceAudience": "Table"
+              },
+              "Order": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 6,
+      "event_id": "4fa69bcd-a367-4d57-8ba8-c6057a9dfc9e",
+      "command_id": "a2cc678a-2132-4a46-bba4-c85f8b6d5810",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.608158\u002B00:00",
+      "audience": "ServerOnly",
+      "schema_version": 1,
+      "payload": {
+        "kind": "DecksPrepared",
+        "fields": {
+          "Item": [
+            {
+              "Pile": {
+                "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb",
+                "Kind": {
+                  "kind": "PersonalDeck",
+                  "fields": {
+                    "Item": "seat-2dac23b5c5684b74ac62256d08c036eb"
+                  }
+                },
+                "Custody": "Digital",
+                "FaceAudience": "ServerOnly"
+              },
+              "Order": [
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#9",
+                  "Definition": "universal-5"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#5",
+                  "Definition": "universal-3"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#12",
+                  "Definition": "universal-6"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#1",
+                  "Definition": "universal-1"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#10",
+                  "Definition": "universal-5"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#8",
+                  "Definition": "universal-4"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#7",
+                  "Definition": "universal-4"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#6",
+                  "Definition": "universal-3"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#2",
+                  "Definition": "universal-1"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#11",
+                  "Definition": "universal-6"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#3",
+                  "Definition": "universal-2"
+                },
+                {
+                  "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#4",
+                  "Definition": "universal-2"
+                }
+              ]
+            },
+            {
+              "Pile": {
+                "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb/discard",
+                "Kind": "DiscardPile",
+                "Custody": "Digital",
+                "FaceAudience": "Table"
+              },
+              "Order": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 7,
+      "event_id": "d123fcd6-6233-4e2a-aeef-543fb933e402",
+      "command_id": "a2cc678a-2132-4a46-bba4-c85f8b6d5810",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.608158\u002B00:00",
+      "audience": {
+        "kind": "SeatsAndGameMasters",
+        "fields": {
+          "Item": [
+            "seat-2dac23b5c5684b74ac62256d08c036eb"
+          ]
+        }
+      },
+      "schema_version": 1,
+      "payload": {
+        "kind": "CardMoved",
+        "fields": {
+          "from": {
+            "kind": "InPile",
+            "fields": {
+              "Item": "personal:seat-2dac23b5c5684b74ac62256d08c036eb"
+            }
+          },
+          "Item1": {
+            "Id": "personal:seat-2dac23b5c5684b74ac62256d08c036eb#9",
+            "Definition": "universal-5"
+          },
+          "toZone": {
+            "kind": "InHand",
+            "fields": {
+              "Item": "seat-2dac23b5c5684b74ac62256d08c036eb"
+            }
+          }
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 8,
+      "event_id": "5fce4f1b-5951-489f-82bf-73a10aa37406",
+      "command_id": "a2cc678a-2132-4a46-bba4-c85f8b6d5810",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.608158\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "DrawRecorded",
+        "fields": {
+          "rule": "player-draw",
+          "seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+          "award": "a2cc678a-2132-4a46-bba4-c85f8b6d5810/player-draw/seat-2dac23b5c5684b74ac62256d08c036eb",
+          "granted": 1,
+          "requested": 1
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 9,
+      "event_id": "c1b8050d-7c6c-4914-87bf-87e947ce5890",
+      "command_id": "89adec49-6dd7-43c0-b90a-865535cac19e",
+      "issuer_seat": "seat-41b557bfafaa48669fe38b0596a89df0",
+      "recorded_at": "2026-12-01T00:03:09.61617\u002B00:00",
+      "audience": {
+        "kind": "SeatsAndGameMasters",
+        "fields": {
+          "Item": [
+            "seat-41b557bfafaa48669fe38b0596a89df0"
+          ]
+        }
+      },
+      "schema_version": 1,
+      "payload": {
+        "kind": "CardMoved",
+        "fields": {
+          "from": {
+            "kind": "InPile",
+            "fields": {
+              "Item": "shared"
+            }
+          },
+          "Item1": {
+            "Id": "shared#1",
+            "Definition": "universal-1"
+          },
+          "toZone": {
+            "kind": "InHand",
+            "fields": {
+              "Item": "seat-41b557bfafaa48669fe38b0596a89df0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 10,
+      "event_id": "255535eb-9d8b-4149-aa75-6d7da64329e6",
+      "command_id": "89adec49-6dd7-43c0-b90a-865535cac19e",
+      "issuer_seat": "seat-41b557bfafaa48669fe38b0596a89df0",
+      "recorded_at": "2026-12-01T00:03:09.61617\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "DrawRecorded",
+        "fields": {
+          "rule": "shared-draw",
+          "seat": "seat-41b557bfafaa48669fe38b0596a89df0",
+          "award": "89adec49-6dd7-43c0-b90a-865535cac19e/shared-draw/seat-41b557bfafaa48669fe38b0596a89df0",
+          "granted": 1,
+          "requested": 1
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 11,
+      "event_id": "449fd73b-824f-41a8-81ff-5ee0920f15f7",
+      "command_id": "d0f992b2-44db-4fd3-a259-3a27783d38d2",
+      "issuer_seat": "seat-a57a0cb426b646c3941e8706676ddf63",
+      "recorded_at": "2026-12-01T00:03:09.624579\u002B00:00",
+      "audience": "GameMasters",
+      "schema_version": 1,
+      "payload": {
+        "kind": "DiceRolled",
+        "fields": {
+          "Roll": "411ed5803c4c4e0a8ad517bbfb3e8813",
+          "Faces": [
+            {
+              "Face": 3,
+              "Sides": 6
+            },
+            {
+              "Face": 4,
+              "Sides": 6
+            }
+          ],
+          "Total": 8,
+          "Source": "ServerSampled",
+          "Modifier": 1,
+          "Replaces": null,
+          "Expression": {
+            "Groups": [
+              {
+                "Count": 2,
+                "Sides": 6
+              }
+            ],
+            "Modifier": 1,
+            "Operation": null
+          },
+          "Interpretation": null
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 12,
+      "event_id": "8e43b74e-775d-43c9-8045-512ec685e748",
+      "command_id": "87298396-e367-4459-b399-76dc4ae3364c",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.633256\u002B00:00",
+      "audience": {
+        "kind": "Seats",
+        "fields": {
+          "Item": [
+            "seat-2dac23b5c5684b74ac62256d08c036eb"
+          ]
+        }
+      },
+      "schema_version": 1,
+      "payload": {
+        "kind": "DiceRolled",
+        "fields": {
+          "Roll": "ca5461b93fa14169bd2e57bc4aa241fc",
+          "Faces": [
+            {
+              "Face": 3,
+              "Sides": 6
+            },
+            {
+              "Face": 5,
+              "Sides": 6
+            }
+          ],
+          "Total": 9,
+          "Source": "ServerSampled",
+          "Modifier": 1,
+          "Replaces": null,
+          "Expression": {
+            "Groups": [
+              {
+                "Count": 2,
+                "Sides": 6
+              }
+            ],
+            "Modifier": 1,
+            "Operation": null
+          },
+          "Interpretation": null
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 13,
+      "event_id": "0d21ad57-6843-4663-a50a-7b050f1f9f2c",
+      "command_id": "ba672887-8e89-4112-af1d-24f3487f22b7",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.649148\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "CharacterAdded",
+        "fields": {
+          "name": "Hero",
+          "Item1": "bb8ca3716d4a407288d0a79d6835951f",
+          "owner": "seat-2dac23b5c5684b74ac62256d08c036eb"
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 14,
+      "event_id": "2d66e2df-0fcd-466f-ac66-ebb55432f4f4",
+      "command_id": "29ec798c-2359-4eb5-ab40-0462ec73e9c2",
+      "issuer_seat": "seat-2dac23b5c5684b74ac62256d08c036eb",
+      "recorded_at": "2026-12-01T00:03:09.668542\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "ResourceAdjusted",
+        "fields": {
+          "Item1": "bb8ca3716d4a407288d0a79d6835951f",
+          "after": 2,
+          "before": 3,
+          "resource": "resolve"
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 15,
+      "event_id": "cc8a2e6c-15c3-487a-b3fa-52f75e73db6e",
+      "command_id": "d595b978-8b44-4177-9ec5-c910a801eb7c",
+      "issuer_seat": "seat-a57a0cb426b646c3941e8706676ddf63",
+      "recorded_at": "2026-12-01T00:03:09.677872\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "RulingRecorded",
+        "fields": {
+          "text": "Fixture ruling",
+          "Item1": "8e5b8d9718d243dbb65283250e7ee69a"
+        }
+      }
+    },
+    {
+      "room_id": "b99c38d0be39449e91ef3ea80a6a6879",
+      "sequence": 16,
+      "event_id": "9e8f6fed-6402-4752-9082-670f488fdc8f",
+      "command_id": "97f5f735-9e7c-4a2c-878c-5e5ef94f68b0",
+      "issuer_seat": "seat-a57a0cb426b646c3941e8706676ddf63",
+      "recorded_at": "2026-12-01T00:03:09.687525\u002B00:00",
+      "audience": "Table",
+      "schema_version": 1,
+      "payload": {
+        "kind": "SessionPaused",
+        "fields": {
+          "lastSaved": "2026-12-01T00:03:09.6873883\u002B00:00"
+        }
+      }
+    }
+  ]
+}

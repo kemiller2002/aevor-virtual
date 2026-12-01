@@ -1,7 +1,9 @@
 // Shared helpers for the Aevor browser specs.
 import { expect } from "@playwright/test";
 
-export const home = "/src/kernel/index.html";
+// The practice table is scripted in the page (AV-138); the server specs open `serverHome`.
+export const home = "/src/kernel/index.html?practice";
+export const serverHome = "/src/kernel/index.html";
 
 /** Collects script errors, failed requests and console errors, so a spec can assert there were none. */
 export const watch = (page) => {

@@ -73,6 +73,10 @@ type RoomEvent =
     | RecapUpdated of text: string
     | ReminderSet of SeatId * text: string
     | CarryOverSaved of CarryOver
+    /// The launched scenario's prepared encounter names, for the game master
+    /// (AV-137).
+    | ScenarioEncountersPrepared of string list
+    | ControllerChanged of EntityId * before: SeatId option * after: SeatId
     | CharacterBuilt of EntityId * occupation: string * abilities: string list
     | CharacterAdvanced of EntityId * advancement: string * grants: string list * before: (string * int) list * after: (string * int) list * PackageRevision
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool

@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:35:24Z",
+  "updatedAt": "2026-12-01T00:35:24.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -515,6 +515,78 @@
         }
       },
       "completedAt": "2026-12-01T00:35:24Z"
+    },
+    {
+      "id": "WI-0007",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-11-30T23:55:32Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T235533328Z-e9321a36"
+      ],
+      "latestCheckpoint": {
+        "id": "33abe44adff01dba7d25ecdb",
+        "recordedAt": "2026-12-01T00:30:48Z",
+        "executionId": "EXE-20261130T235533328Z-e9321a36",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-ec",
+        "commit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-ec",
+        "remoteCommit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "summary": "PR #18 green at 939d877 (AV-130, AV-051, AV-080, AV-078, AV-044)",
+        "nextAction": "AV-082 capacity; AV-065 deletion and AV-149/150 forks need contract decisions",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0017",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Remote.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:30:53Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T002422637Z-ff5db159"
+      ],
+      "latestCheckpoint": {
+        "id": "932edf6a4620cebe8d6d2499",
+        "recordedAt": "2026-12-01T00:30:53Z",
+        "executionId": "EXE-20261201T002422637Z-ff5db159",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-c-transport",
+        "commit": "1d0a8af18ecb9be23f863c4c8e78476421900e28",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-c-transport",
+        "remoteCommit": "1d0a8af18ecb9be23f863c4c8e78476421900e28",
+        "summary": "Real transport, e2e against Kestrel, cross-browser runs",
+        "nextAction": "Complete WI-0017; open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:30:53Z"
     }
   ]
 }

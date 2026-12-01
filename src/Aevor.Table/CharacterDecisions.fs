@@ -76,3 +76,14 @@ module CharacterDecisions =
                     | ServerOnly -> false
 
                 Ok [ Guards.decided audience (EventCorrected(target, explanation, disclosed)) ])
+
+    /// A game master hands a character to another seat (AV-109).
+    let changeController (state: TableState) (issuer: SeatId) (entity: EntityId) (seat: SeatId) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.requireActive state)
+        |> Result.bind (fun () ->
+            match state.Characters |> Map.tryFind entity with
+            | None -> Error(Guards.invalid "That character does not exist.")
+            | Some c when c.Owner = Some seat -> Error(Guards.invalid "That seat already controls the character.")
+            | Some _ when not (DrawDecisions.eligibleSeats state |> List.contains seat) -> Error(Guards.invalid "That seat cannot take a character.")
+            | Some c -> Ok [ Guards.decided Table (ControllerChanged(entity, c.Owner, seat)) ])
