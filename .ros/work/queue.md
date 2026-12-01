@@ -5,9 +5,9 @@
 | ROS-INSTALL-3-26-0 | ROS-INSTALL-3-26-0 | complete |  |  |
 | WI-0001 | EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI | complete |  | high |
 | WI-0002 | EQ-085 Rules engine and rules packages: pilot (P) requirements | complete | eq-085, package-a, stage-p, implementation-package | high |
-| WI-0003 | EQ-085 Rules engine and rules packages: experiments and campaign (E, C) requirements | captured | eq-085, package-a, stage-ec, implementation-package | medium |
+| WI-0003 | EQ-085 Rules engine and rules packages: experiments and campaign (E, C) requirements | ready | eq-085, package-a, stage-ec, implementation-package | medium |
 | WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | complete | eq-086, package-a, stage-p, implementation-package | high |
-| WI-0005 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: experiments and campaign (E, C) requirements | captured | eq-086, package-a, stage-ec, implementation-package | medium |
+| WI-0005 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: experiments and campaign (E, C) requirements | ready | eq-086, package-a, stage-ec, implementation-package | medium |
 | WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | complete | eq-087, package-b, stage-p, implementation-package | high |
 | WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | captured | eq-087, package-b, stage-ec, implementation-package | medium |
 | WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | complete | eq-088, package-c, stage-p, implementation-package | high |
