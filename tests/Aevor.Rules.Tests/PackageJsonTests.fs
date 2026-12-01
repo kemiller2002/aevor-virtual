@@ -63,7 +63,8 @@ let ``every optional field round-trips`` () =
                 PublicHandCounts = false
                 PublicDiscardFaces = false
                 ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] }
-                Turns = TurnPolicy.conversational } }
+                Turns = TurnPolicy.conversational
+                Groups = GroupPolicy.established } } 
 
     Assert.Equal(package, parsed (PackageJson.write package))
 
@@ -96,7 +97,8 @@ let ``turn policy and capabilities round-trip; the default writes nothing new (A
             Capabilities = [ { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }; { Id = "nose"; Label = "Nose"; Summary = "Tracks"; SuppressedBy = [] } ]
             Settings =
                 { Presets.starter.Settings with
-                    Turns = { Order = Initiative; TimerSeconds = Some 45; NarrativePrompt = Some "What do you do?" } } }
+                    Turns = { Order = Initiative; TimerSeconds = Some 45; NarrativePrompt = Some "What do you do?" }
+                    Groups = GroupPolicy.established } } 
 
     let json = PackageJson.write package
     Assert.Equal(package, parsed json)
@@ -105,6 +107,17 @@ let ``turn policy and capabilities round-trip; the default writes nothing new (A
     Assert.Equal(untimed, parsed (PackageJson.write untimed))
     Assert.DoesNotContain("turns", PackageJson.write Presets.starter)
     Assert.DoesNotContain("capabilities", PackageJson.write Presets.starter)
+
+[<Fact>]
+let ``a group policy round-trips; a package that omits it keeps players from leaving (DF-AEVOR-2026-0020)`` () =
+    let permitting = { Presets.starter with Settings = { Presets.starter.Settings with Groups = { PlayersMayLeave = true } } }
+    let json = PackageJson.write permitting
+    Assert.Equal(permitting, parsed json)
+    Assert.Contains("\"playersMayLeave\":true", json.Replace(" ", ""))
+    // The starter writes nothing new, and reads back as the established default.
+    Assert.DoesNotContain("playersMayLeave", PackageJson.write Presets.starter)
+    Assert.False((parsed (PackageJson.write Presets.starter)).Settings.Groups.PlayersMayLeave)
+    Assert.Equal(GroupPolicy.established, (parsed (PackageJson.write Presets.starter)).Settings.Groups)
 
 let private table basis =
     { Id = "t"
