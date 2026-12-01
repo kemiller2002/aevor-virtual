@@ -123,6 +123,18 @@ module DiceRules =
             let sum = total faces modifier
             sum, Some(if sum >= t then $"success: {sum} meets {t}" else $"failure: {sum} is below {t}")
 
+    /// The package-defined degree a total reaches, if any (AV-024). Degrees
+    /// are data: the package names them and their thresholds, and validation
+    /// keeps them from overlapping, so at most one matches.
+    let degreeOf (degrees: DegreeDefinition list) (total: int) : RolledDegree option =
+        degrees
+        |> List.tryFind (fun d -> d.AtLeast |> Option.forall (fun n -> total >= n) && d.AtMost |> Option.forall (fun n -> total <= n))
+        |> Option.map (fun d -> { Id = d.Id; Label = d.Label })
+
+    /// Records the degree the result's total reaches under `degrees`.
+    let withDegree (degrees: DegreeDefinition list) (result: DiceResult) : DiceResult =
+        { result with Degree = degreeOf degrees result.Total }
+
     /// The outcome of an opposed check between two stored rolls (AV-023).
     type Opposed =
         | FirstWins of margin: int

@@ -68,12 +68,12 @@ module Evolve =
                           State = Occupied
                           CredentialGeneration = 1 }
                     ) }
-        | SessionStarted
+        | SessionStarted -> { state with State = Active; Sessions = max 1 state.Sessions }
         | SessionResumed -> { state with State = Active }
         | SessionPaused _
         | BreakRequested -> { state with State = Paused }
         | SessionEnded -> { state with State = Ended }
-        | SessionReopened -> { state with State = Paused }
+        | SessionReopened -> { state with State = Paused; Sessions = state.Sessions + 1 }
         | AdmissionClosed -> { state with AdmissionOpen = false }
         | AdmissionReopened -> { state with AdmissionOpen = true }
         | SeatClaimed(seat, name) ->

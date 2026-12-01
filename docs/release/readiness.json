@@ -46,8 +46,8 @@
       "note": "Push delivery is permitted, not built."
     },
     "AV-079": {
-      "status": "partial",
-      "note": "Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/)."
+      "status": "tested",
+      "note": "Per-room backup and restore resume (RecoveryTests); the repeatable deployment in deploy/ (reproducible build, ledgered migrations, backup before migrate, verified restore, health, config refusal: SettingsTests) is proven end to end against PostgreSQL 16 and Chromium by deploy/e2e.sh in CI job 'Deployment' (WI-0062). Owner steps (host, secrets, TLS/DNS, first real deployment) are in docs/operations/deploy.md."
     },
     "AV-085": {
       "status": "untested",
@@ -72,8 +72,7 @@
       "note": "Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075."
     },
     "AV-024": {
-      "note": "Degrees of success are free text (WI-0063).",
-      "status": "partial"
+      "note": "The package defines named degrees of success as data (DegreeDefinition: id, label, summary, inclusive total thresholds); validation rejects duplicate, empty-label, inverted or overlapping degrees; a roll stores the degree its total reaches, copied from the pinned package, and reaches the table with the roll's own audience (DegreeTests, DegreeViewTests, PackageValidationTests, CodecTests). Starter revision 2 ships provisional degrees; revision 1 is unchanged. The roll list shows the degree label (CreatureTests). Costs, injuries and unresolved choices are the existing ChoiceRaised/ResolveChoice and ruling paths (WI-0063)."
     },
     "AV-042": {
       "status": "partial",
@@ -81,7 +80,7 @@
     },
     "AV-148": {
       "status": "partial",
-      "note": "No deck-list snapshot (WI-0064)."
+      "note": "AdvanceCharacter now also records DeckListSnapshotted: the owner's deck list (every card definition with its copies, composition only), before and after, with the session and the rules revision, delivered to the owner and game masters only (BuildBonusTests, ProjectionTests, CreatureTests; WI-0064). Still open: an advancement cannot change the deck (the package schema has no card grants), so before equals after, and the client has no advancement control, only the history line."
     },
     "AV-159": {
       "status": "deferred",

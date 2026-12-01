@@ -17,11 +17,11 @@ Statuses:
 
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
-| pilot | 113 | 4 | 2 | 0 | 0 | 119 |
-| experiments | 34 | 4 | 0 | 0 | 3 | 41 |
+| pilot | 114 | 3 | 2 | 0 | 0 | 119 |
+| experiments | 35 | 3 | 0 | 0 | 3 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
-**Pilot release:** 6 of 119 pilot requirements are not yet `tested`; they are listed first below.
+**Pilot release:** 5 of 119 pilot requirements are not yet `tested`; they are listed first below.
 
 ## Release conditions outside single requirements
 
@@ -38,7 +38,6 @@ Statuses:
 | ID | Package | Status | Evidence | What remains |
 |---|---|---|---|---|
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
-| AV-079 | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
 | AV-085 | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
 | AV-155 | C EQ-088 WI-0008 | partial | — | Forma and the compiled Aevor theme are in use; Percepta not adopted (WI-0067), Communication Engineering blocked (WI-0068), echelon-theme package installed but not consumed. |
 | AV-160 | B EQ-087 WI-0006 | untested | — | Conditional: no staff or author sign-in surface ships in the pilot (Fides deferred); the guest invitation and seat recovery paths are tested under AV-004/AV-005. |
@@ -68,10 +67,10 @@ Statuses:
 | AV-018 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
 | AV-019 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` |  |
 | AV-020 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
-| AV-021 | P | A EQ-086 WI-0004 | tested | `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
+| AV-021 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/DegreeViewTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `Aevor.Table.Tests/DegreeTests.fs` +1 |  |
 | AV-022 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
 | AV-023 | E | A EQ-085 WI-0003 | tested | `Aevor.Rules.Tests/DiceOperationTests.fs` |  |
-| AV-024 | E | A EQ-085 WI-0003 | partial | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ExperimentTests.fs` | Degrees of success are free text (WI-0063). |
+| AV-024 | E | A EQ-085 WI-0003 | tested | `Aevor.Persistence.Tests/DegreeViewTests.fs`, `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PackageValidationTests.fs`, `Aevor.Session.Tests/CodecTests.fs` +3 | The package defines named degrees of success as data (DegreeDefinition: id, label, summary, inclusive total thresholds); validation rejects duplicate, empty-label, inverted or overlapping degrees; a roll stores the degree its total reaches, copied from the pinned package, and reaches the table with the roll's own audience (DegreeTests, DegreeViewTests, PackageValidationTests, CodecTests). Starter revision 2 ships provisional degrees; revision 1 is unchanged. The roll list shows the degree label (CreatureTests). Costs, injuries and unresolved choices are the existing ChoiceRaised/ResolveChoice and ruling paths (WI-0063). |
 | AV-025 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-026 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-027 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
@@ -126,10 +125,10 @@ Statuses:
 | AV-076 | P | B EQ-087 WI-0006 | tested | LatencyTests (incremental polling on the event cursor, DF-AEVOR-2026-0003) | Push delivery is permitted, not built. |
 | AV-077 | P | E EQ-090 WI-0012 | tested | `Aevor.Foundation.Tests/ArchitectureTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Rules.Tests/RandomnessTests.fs`, `Aevor.Session.Tests/MultiClientTests.fs` +1 |  |
 | AV-078 | P | E EQ-090 WI-0012 | tested | `Aevor.Persistence.Tests/OperationsTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs` |  |
-| AV-079 | P | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
+| AV-079 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/RecoveryTests.fs`, `Aevor.Persistence.Tests/SettingsTests.fs` | Per-room backup and restore resume (RecoveryTests); the repeatable deployment in deploy/ (reproducible build, ledgered migrations, backup before migrate, verified restore, health, config refusal: SettingsTests) is proven end to end against PostgreSQL 16 and Chromium by deploy/e2e.sh in CI job 'Deployment' (WI-0062). Owner steps (host, secrets, TLS/DNS, first real deployment) are in docs/operations/deploy.md. |
 | AV-080 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/CompatibilityTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/CodecTests.fs` |  |
 | AV-081 | C | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
-| AV-082 | C | E EQ-090 WI-0013 | tested | `Aevor.Persistence.Tests/CapacityTests.fs` |  |
+| AV-082 | C | E EQ-090 WI-0013 | tested | `Aevor.Persistence.Tests/CapacityTests.fs`, `Aevor.Persistence.Tests/SettingsTests.fs` |  |
 | AV-083 | P | C EQ-088 WI-0008 | tested | `browser/themes.spec.js` |  |
 | AV-084 | P | C EQ-088 WI-0008 | tested | `browser/themes.spec.js` |  |
 | AV-085 | P | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
@@ -185,7 +184,7 @@ Statuses:
 | AV-135 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-136 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
 | AV-137 | P | A EQ-085 WI-0002 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js` |  |
-| AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Research.Tests/PracticeTests.fs`, `App.Engine.Tests/SummaryTests.fs` +2 | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
+| AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SettingsTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Research.Tests/PracticeTests.fs` +3 | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
 | AV-139 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
 | AV-140 | E | D EQ-089 WI-0011 | partial | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs`, `App.Engine.Tests/ResearchTests.fs` +1 | DeclareBlindPlaytest and RecordAuthorAssistance mark a blind run and its assistance, and the summary identifies an assisted run (ExperimentTests). The game master declares and records assistance in the Research section, and no player device receives either (server-research.spec.js). The customer-facing packet itself is not produced by this repository. |
 | AV-141 | E | D EQ-089 WI-0011 | tested | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs`, `App.Engine.Tests/ResearchTests.fs` +1 | FlagUncertainty records the passage text with its revision and the interpretation as a ruling, then play continues; the summary links text, encounter and ruling after the packet is revised (ExperimentTests). The game master flags a passage from the Research section (server-research.spec.js). |
@@ -195,7 +194,7 @@ Statuses:
 | AV-145 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-146 | C | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-147 | E | A EQ-085 WI-0003 | tested | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
-| AV-148 | E | A EQ-085 WI-0003 | partial | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` | No deck-list snapshot (WI-0064). |
+| AV-148 | E | A EQ-085 WI-0003 | partial | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` +1 | AdvanceCharacter now also records DeckListSnapshotted: the owner's deck list (every card definition with its copies, composition only), before and after, with the session and the rules revision, delivered to the owner and game masters only (BuildBonusTests, ProjectionTests, CreatureTests; WI-0064). Still open: an advancement cannot change the deck (the package schema has no card grants), so before equals after, and the client has no advancement control, only the history line. |
 | AV-149 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs`, `Aevor.Session.Tests/TestRules.fs` |  |
 | AV-150 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
 | AV-151 | E | D EQ-089 WI-0011 | tested | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs`, `App.Engine.Tests/ResearchTests.fs` +1 | Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). Each is one press in the Research section, explained once, with an optional note later (server-research.spec.js). |

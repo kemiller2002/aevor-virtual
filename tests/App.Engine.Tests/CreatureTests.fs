@@ -79,3 +79,28 @@ let ``AV-042 the history names a possession gained or lost, and a seat it was wi
     Assert.Contains($"no longer has {card.Name}", (taken.History |> List.head).Text)
     let withheld = facts [ { line 2L (PossessionChanged(EntityId "c1", card.Id, true)) with Event = None; Audience = None; Issuer = None } ]
     Assert.Empty(withheld.History |> List.filter (fun l -> l.Text.Contains "has"))
+[<Fact>]
+let ``AV-148 the history says a deck list was kept, with its session and rules revision, and only for a seat that received the event`` () =
+    let rev = { Package = PackageId "aevor-starter"; Revision = 2 }
+    let deck = [ { Card = CardDefinitionId "a"; Copies = 2 }; { Card = CardDefinitionId "b"; Copies = 1 } ]
+    let facts events = Facts.ofEvents (SeatId "ada") events
+    let own = facts [ line 1L (CharacterAdded(EntityId "c1", "Mara", Some(SeatId "ada"))); line 2L (DeckListSnapshotted(EntityId "c1", "keen-eye", 1, deck, deck, rev)) ]
+    Assert.Contains("2 cards, 3 copies (session 1, rules aevor-starter revision 2)", (own.History |> List.head).Text)
+    // A seat the host withheld it from receives a bare sequence: no event, no line.
+    let withheld = facts [ { line 2L (DeckListSnapshotted(EntityId "c1", "keen-eye", 1, deck, deck, rev)) with Event = None; Audience = None; Issuer = None } ]
+    Assert.DoesNotContain(withheld.History, fun l -> l.Text.Contains "deck list")
+
+[<Fact>]
+let ``AV-024 a roll row shows the package's degree label only when the roll has one`` () =
+    let result degree : DiceResult =
+        { Roll = RollId "r1"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+          Faces = [ { Sides = 6; Face = 4 }; { Sides = 6; Face = 5 } ]; Modifier = 0; Total = 9; Interpretation = None
+          Degree = degree; Source = ServerSampled; Replaces = None }
+    let row degree =
+        let m = Model.initial (match Routes.define () with Ok r -> r | Error e -> failwithf "%A" e) page
+        let facts = Facts.ofEvents (SeatId "gm") [ line 1L (DiceRolled(result degree)) ]
+        rows { m with Facts = facts } "rolls" |> List.exactlyOne
+    let flag (r: (string * View.Scalar) list) name = List.find (fst >> (=) name) r |> snd
+    Assert.Equal(View.Flag true, flag (row (Some { Id = "partial"; Label = "Success at a cost" })) "hasDegree")
+    Assert.Equal("Degree: Success at a cost", field (row (Some { Id = "partial"; Label = "Success at a cost" })) "degree")
+    Assert.Equal(View.Flag false, flag (row None) "hasDegree")
