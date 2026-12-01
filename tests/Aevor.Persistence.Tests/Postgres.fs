@@ -69,6 +69,22 @@ let private admin (cs: string) (sql: string) =
     use cmd = new NpgsqlCommand(sql, connection)
     cmd.ExecuteNonQuery() |> ignore
 
+/// Drops a test database. FORCE has to end sessions of other logins (the
+/// application and purge logins), which this login may not signal: a pooled
+/// connection that is still closing makes PostgreSQL answer 42501 ("permission
+/// denied to terminate process"). That race made unrelated tests fail
+/// intermittently, so retry briefly; a real permission problem still fails.
+let private dropDatabase (cs: string) (name: string) =
+    let rec attempt n =
+        try
+            admin cs $"DROP DATABASE IF EXISTS {name} WITH (FORCE)"
+        with :? PostgresException as e when e.SqlState = "42501" && n < 40 ->
+            NpgsqlConnection.ClearAllPools()
+            Threading.Thread.Sleep 150
+            attempt (n + 1)
+
+    attempt 1
+
 /// The application's login: reads, inserts and the few updates it needs,
 /// never DELETE (DF-AEVOR-2026-0012).
 [<Literal>]
@@ -116,7 +132,13 @@ let private template =
                    GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA aevor TO {AppLogin};
                    GRANT UPDATE ON aevor.room, aevor.seat_credential, aevor.room_invite, aevor.seat_recovery TO {AppLogin};
                    REVOKE ALL ON aevor.fault_log FROM {AppLogin};
-                   GRANT INSERT ON aevor.fault_log TO {AppLogin}",
+                   GRANT INSERT ON aevor.fault_log TO {AppLogin};
+                   REVOKE ALL ON FUNCTION aevor.fault_log_expire() FROM PUBLIC;
+                   REVOKE ALL ON FUNCTION aevor.fault_log_scope(text) FROM PUBLIC;
+                   GRANT EXECUTE ON FUNCTION aevor.fault_log_expire() TO {AppLogin};
+                   GRANT EXECUTE ON FUNCTION aevor.fault_log_scope(text) TO {AppLogin};
+                   REVOKE ALL ON FUNCTION aevor.purge_fault_log(text) FROM PUBLIC;
+                   GRANT EXECUTE ON FUNCTION aevor.purge_fault_log(text) TO aevor_purger",
                  connection
              )
 
@@ -124,7 +146,7 @@ let private template =
 
          AppDomain.CurrentDomain.ProcessExit.Add(fun _ ->
              NpgsqlConnection.ClearAllPools()
-             admin cs $"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+             dropDatabase cs name)
 
          name)
 
@@ -155,4 +177,4 @@ type Database() =
             source.Dispose()
             purger.Dispose()
             NpgsqlConnection.ClearAllPools()
-            admin cs $"DROP DATABASE IF EXISTS {name} WITH (FORCE)"
+            dropDatabase cs name

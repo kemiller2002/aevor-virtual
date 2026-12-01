@@ -1913,6 +1913,90 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0240",
+      "title": "contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:50:58Z",
+      "updatedAt": "2026-12-01T19:03:00Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0226",
+      "title": "Item 10: creature capabilities stay GM-only until revealed; verify every read path",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:22:05Z",
+      "updatedAt": "2026-12-01T18:22:06Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0227",
+      "title": "Item 11: players leave their own group when the pinned package permits it",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:22:10Z",
+      "updatedAt": "2026-12-01T18:22:11Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0232",
+      "title": "Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:22:35Z",
+      "updatedAt": "2026-12-01T18:22:37Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0220",
       "title": "Decision 3 (E4): recorded human review before exporting free text",
       "description": null,
@@ -2027,69 +2111,6 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:24:17Z",
       "updatedAt": "2026-12-01T18:24:19Z",
-      "createdBy": "unknown",
-      "createdByActor": {
-        "kind": "agent",
-        "id": "anthropic/claude-code",
-        "provider": "anthropic",
-        "model": "unknown",
-        "runtime": "claude-code"
-      },
-      "source": "manual",
-      "sourceReference": null
-    },
-    {
-      "id": "WI-0226",
-      "title": "Item 10: creature capabilities stay GM-only until revealed; verify every read path",
-      "description": null,
-      "tags": [],
-      "priority": "medium",
-      "status": "ready",
-      "attachments": [],
-      "createdAt": "2026-12-01T18:22:05Z",
-      "updatedAt": "2026-12-01T18:22:06Z",
-      "createdBy": "unknown",
-      "createdByActor": {
-        "kind": "agent",
-        "id": "anthropic/claude-code",
-        "provider": "anthropic",
-        "model": "unknown",
-        "runtime": "claude-code"
-      },
-      "source": "manual",
-      "sourceReference": null
-    },
-    {
-      "id": "WI-0227",
-      "title": "Item 11: players leave their own group when the pinned package permits it",
-      "description": null,
-      "tags": [],
-      "priority": "medium",
-      "status": "ready",
-      "attachments": [],
-      "createdAt": "2026-12-01T18:22:10Z",
-      "updatedAt": "2026-12-01T18:22:11Z",
-      "createdBy": "unknown",
-      "createdByActor": {
-        "kind": "agent",
-        "id": "anthropic/claude-code",
-        "provider": "anthropic",
-        "model": "unknown",
-        "runtime": "claude-code"
-      },
-      "source": "manual",
-      "sourceReference": null
-    },
-    {
-      "id": "WI-0232",
-      "title": "Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2)",
-      "description": null,
-      "tags": [],
-      "priority": "medium",
-      "status": "ready",
-      "attachments": [],
-      "createdAt": "2026-12-01T18:22:35Z",
-      "updatedAt": "2026-12-01T18:22:37Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
