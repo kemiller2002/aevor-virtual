@@ -66,3 +66,84 @@ jobs:
             echo "::error::Only $ran PostgreSQL cases ran; the store was not exercised."; exit 1
           fi
           echo "$ran PostgreSQL cases passed."
+
+  # Does the mock table still represent the application? (WI-0210,
+  # DF-AEVOR-2026-0021.) The same short exchange runs against the mock and
+  # against the ordinary host over a disposable database the spec creates and
+  # drops; the player-visible results and delivered event kinds must match.
+  mock-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aevor
+          POSTGRES_PASSWORD: aevor
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aevor"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AEVOR_TEST_DATABASE: Host=localhost;Port=5432;Username=aevor;Password=aevor;Database=postgres
+      AEVOR_PARITY: "1"
+      PGPASSWORD: aevor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build the host
+        run: dotnet build src/Aevor.Server/Aevor.Server.fsproj -c Release
+      - name: Install npm dependencies
+        run: tools/ci/retry.sh npm ci
+      - name: Resolve the installed Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore the Chromium build for that version
+        id: chromium-cache
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - name: Download Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: npx playwright install chromium
+      # The OS libraries go through the one shared installer (cached .deb files,
+      # bounded retries): tools/ci/install-browser-deps.sh.
+      - name: Identify the runner image
+        id: image
+        run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      - name: Restore chromium's OS dependency packages
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/aevor-apt-archives
+          key: apt-debs-chromium-${{ steps.image.outputs.image }}-${{ steps.playwright.outputs.version }}
+          restore-keys: |
+            apt-debs-chromium-${{ steps.image.outputs.image }}-
+      - name: Install chromium's OS dependencies (cached, bounded retries)
+        timeout-minutes: 16
+        run: tools/ci/install-browser-deps.sh chromium
+      # `./dev db apply` runs Strata, as deployment does.
+      - uses: ./.github/actions/install-strata
+      - name: Mock-versus-PostgreSQL parity
+        run: npx playwright test --project=parity
+      - name: Upload browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces-parity
+          path: test-results/
+          retention-days: 7

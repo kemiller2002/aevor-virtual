@@ -96,17 +96,57 @@ let ``the rules engine and table domain use no I/O`` () =
 let ``live play draws its randomness from the host's cryptographic source`` () =
     Assert.Contains("Random = HostRandom.cryptographic", File.ReadAllText(Repository.path "src/Aevor.Server/Composition.fs"))
 
-    let sanctioned = set [ "src/Aevor.Contracts/Randomness.fs"; "src/Aevor.Rules/DrawRules.fs" ]
+    // The only files that may hold a fixed-seed or predictable source. The mock
+    // table is the one named exception (DF-AEVOR-2026-0021): it is composed only
+    // when `Aevor:Mock` is on, which the host refuses beside PostgreSQL.
+    let sanctioned =
+        set [ "src/Aevor.Contracts/Randomness.fs"; "src/Aevor.Rules/DrawRules.fs"; "src/Aevor.Server/MockTable.fs" ]
+
+    // Any way to make a predictable source, not just the contracts' own name: a
+    // seeded System.Random, a hand-written source (an implementation of the
+    // RandomSource record), or the constants of the common generators.
+    let predictable =
+        [ "RandomSource.deterministic"
+          "let deterministic"
+          "NextBelow ="
+          "NextBelow="
+          "Random(" // System.Random with a seed; the cryptographic source is RandomNumberGenerator
+          "0x9E3779B97F4A7C15" // SplitMix64
+          "6364136223846793005" // PCG / LCG multiplier
+          "1103515245" ] // classic LCG
 
     let users =
         Directory.GetFiles(Repository.path "src", "*.fs", SearchOption.AllDirectories)
         |> Array.filter (fun f ->
             File.ReadAllLines f
             |> Array.filter (fun line -> not (line.TrimStart().StartsWith "//"))
-            |> Array.exists (fun line -> line.Contains "RandomSource.deterministic" || line.Contains "let deterministic"))
+            |> Array.exists (fun line -> not (line.Contains "RandomNumberGenerator") && predictable |> List.exists line.Contains))
         |> Array.map (fun f -> Path.GetRelativePath(Repository.root.Value, f).Replace('\\', '/'))
         |> Array.filter (fun f -> not (sanctioned.Contains f))
 
     Assert.Empty(users)
     let preview = File.ReadAllText(Repository.path "src/Aevor.Rules/DrawRules.fs")
     Assert.Contains("let random = RandomSource.deterministic 0UL\n        let cards prefix n = [ for i in 1..n -> CardCopyId $\"{prefix}{i}\" ]", preview.Replace("\r\n", "\n"))
+
+/// DF-AEVOR-2026-0021: the mock's fixed-seed source is reachable only when
+/// `Aevor:Mock` is on. The ordinary composition never names the mock; the host
+/// builds the mock table only under that setting; and that setting is refused
+/// beside any database (Settings.problems, tested in MockModeTests).
+[<Fact>]
+let ``the mock's fixed-seed source is reachable only when Aevor:Mock is on`` () =
+    let text file = File.ReadAllText(Repository.path file)
+    // The ordinary composition path: cryptographic, and no mention of the mock.
+    let composition = text "src/Aevor.Server/Composition.fs"
+    Assert.Contains("Random = HostRandom.cryptographic", composition)
+    for name in [ "MockTable"; "MockScenarios"; "MockFaults"; "RandomSource.deterministic" ] do
+        Assert.DoesNotContain(name, composition)
+    // Only the mock's own files name the table, apart from the one gated line in Program.fs.
+    let namingTable =
+        Directory.GetFiles(Repository.path "src/Aevor.Server", "*.fs")
+        |> Array.filter (fun f -> File.ReadAllText(f).Contains "MockTable")
+        |> Array.map Path.GetFileName
+        |> Array.sort
+    Assert.Equal<string array>([| "MockEndpoints.fs"; "MockTable.fs"; "Program.fs" |], namingTable)
+    let program = text "src/Aevor.Server/Program.fs"
+    Assert.Contains("if Settings.mockOn setting then Some(MockTable", program)
+    Assert.Equal(1, program.Split("MockTable(").Length - 1)
