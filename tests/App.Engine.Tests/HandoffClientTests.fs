@@ -37,7 +37,8 @@ let private package: RulesPackage =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
           HandLimit = None; PublicHandCounts = true; PublicDiscardFaces = true
           ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
-          Turns = { Order = Conversational; TimerSeconds = None; NarrativePrompt = None } } }
+          Turns = { Order = Conversational; TimerSeconds = None; NarrativePrompt = None }
+          Groups = GroupPolicy.established } }
 
 let private line n audience event : ProjectedEvent =
     { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some seat; Audience = Some audience; Event = Some event }
