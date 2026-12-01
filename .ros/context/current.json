@@ -168,8 +168,29 @@
       "evidence": [],
       "updatedAt": "2026-11-30T23:32:00Z",
       "telemetryExecutionIds": [
-        "EXE-20261130T232023348Z-7d1c3ab7"
-      ]
+        "EXE-20261130T232023348Z-7d1c3ab7",
+        "EXE-20261201T000851054Z-88a8edf6"
+      ],
+      "latestCheckpoint": {
+        "id": "18d159ccce8ca3e172b99398",
+        "recordedAt": "2026-12-01T00:08:53Z",
+        "executionId": "EXE-20261201T000851054Z-88a8edf6",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-a-complete-pilot",
+        "commit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-a-complete-pilot",
+        "remoteCommit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "summary": "Pilot scope delivered in merged PRs #5, #6, #8, #11; residuals captured as WI-0041 and WI-0042",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0004",
@@ -179,8 +200,29 @@
       "evidence": [],
       "updatedAt": "2026-11-30T23:32:00Z",
       "telemetryExecutionIds": [
-        "EXE-20261130T232023561Z-0c09b58d"
-      ]
+        "EXE-20261130T232023561Z-0c09b58d",
+        "EXE-20261201T000854319Z-0c0bdf53"
+      ],
+      "latestCheckpoint": {
+        "id": "b15c13a56df6d3f455bb7cb1",
+        "recordedAt": "2026-12-01T00:08:56Z",
+        "executionId": "EXE-20261201T000854319Z-0c0bdf53",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-a-complete-pilot",
+        "commit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-a-complete-pilot",
+        "remoteCommit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "summary": "Pilot scope delivered in merged PRs #5, #6, #8, #11; residuals captured as WI-0041 and WI-0042",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0008",
