@@ -58,7 +58,7 @@ let ``every optional field round-trips`` () =
                     Offer = Some { Keep = 2; Remainder = TopOfSource }
                     Visibility = Seats(set [ SeatId "a"; SeatId "b" ]) } ]
             Settings =
-              { Seats = { LateJoin = NoOpeningDeal; Reclaim = RedealOpening }
+              { Seats = { LateJoin = NoOpeningDeal; Reclaim = RedealOpening; ControllerChange = RedealOpening }
                 HandLimit = None
                 PublicHandCounts = false
                 PublicDiscardFaces = false

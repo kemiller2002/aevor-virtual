@@ -91,3 +91,27 @@ let ``a fault carries no gameplay content to the device or the log (AV-157, AV-0
     Assert.Contains(Faults.Unexpected, reply.Body)
     Assert.DoesNotContain("Ace of Knives", reply.Body)
     Assert.DoesNotContain(server.Logs, fun line -> line.Contains "Ace of Knives")
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``operational metrics count outcomes and refusals without naming rooms, seats or content (AV-078)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, players, created = table server [ "Ada" ]
+    let ada = players[0]
+    ada.Command TestRules.personalDraw |> accepted |> ignore
+    ada.Command PauseSession |> ignore // refused: not a GM
+    use stranger = new Device(server)
+    stranger.Room <- created.Room
+    stranger.Credential <- "not-a-credential"
+    stranger.Events Sequence.zero |> ignore
+    let reply = gm.Send(HttpMethod.Get, "/api/metrics")
+    let metrics = decode<Map<string, int64>> reply
+    Assert.True(metrics["command accepted"] >= 2L)
+    Assert.Equal(1L, metrics[$"command rejected {RejectionCode.notAuthorized}"])
+    Assert.Equal(1L, metrics["access refused stale-credential"])
+    Assert.Equal(1L, metrics["room created"])
+    let (RoomId room) = created.Room
+    let (SeatId seat) = ada.Seat
+
+    for forbidden in [ room; seat; "Ada"; "universal-"; "personal:"; gm.Credential ] do
+        Assert.DoesNotContain(forbidden, reply.Body)

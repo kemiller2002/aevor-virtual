@@ -83,6 +83,7 @@ module Http =
                 match! Access.authenticate host.Access token with
                 | Some access when access.Room = RoomId(route ctx "room") -> return Some access
                 | _ ->
+                    host.Monitor.Count "access refused stale-credential"
                     do! problem ctx 401 RejectionCode.staleCredential "This device's seat credential is no longer valid."
                     return None
         }

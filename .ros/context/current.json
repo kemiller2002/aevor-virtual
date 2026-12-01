@@ -368,47 +368,6 @@
       "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
-      "id": "WI-0040",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": ".github/workflows/conditor-verify.yml"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
-        }
-      ],
-      "updatedAt": "2026-12-01T00:04:41Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T000338850Z-9fc63861"
-      ],
-      "latestCheckpoint": {
-        "id": "b31c75ca521d73b1da753470",
-        "recordedAt": "2026-12-01T00:04:41Z",
-        "executionId": "EXE-20261201T000338850Z-9fc63861",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-conditor-0.10.31",
-        "commit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-conditor-0.10.31",
-        "remoteCommit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
-        "summary": "Conditor pin bumped to 0.10.31 in CI and the capability inventory",
-        "nextAction": "Merge after CI green",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T00:04:41Z"
-    },
-    {
       "id": "WI-0016",
       "type": "task",
       "state": "complete",
@@ -470,6 +429,78 @@
       "telemetryExecutionIds": [
         "EXE-20261201T001425422Z-91266b67"
       ]
+    },
+    {
+      "id": "WI-0007",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-11-30T23:55:32Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T235533328Z-e9321a36"
+      ],
+      "latestCheckpoint": {
+        "id": "33abe44adff01dba7d25ecdb",
+        "recordedAt": "2026-12-01T00:30:48Z",
+        "executionId": "EXE-20261130T235533328Z-e9321a36",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-ec",
+        "commit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-ec",
+        "remoteCommit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "summary": "PR #18 green at 939d877 (AV-130, AV-051, AV-080, AV-078, AV-044)",
+        "nextAction": "AV-082 capacity; AV-065 deletion and AV-149/150 forks need contract decisions",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0040",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/conditor-verify.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:04:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T000338850Z-9fc63861"
+      ],
+      "latestCheckpoint": {
+        "id": "b31c75ca521d73b1da753470",
+        "recordedAt": "2026-12-01T00:04:41Z",
+        "executionId": "EXE-20261201T000338850Z-9fc63861",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-conditor-0.10.31",
+        "commit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-conditor-0.10.31",
+        "remoteCommit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "summary": "Conditor pin bumped to 0.10.31 in CI and the capability inventory",
+        "nextAction": "Merge after CI green",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:04:41Z"
     },
     {
       "id": "WI-0017",
