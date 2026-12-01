@@ -10,6 +10,7 @@
     <Compile Include="Wire.fs" />
     <Compile Include="Monitoring.fs" />
     <Compile Include="Composition.fs" />
+    <Compile Include="PracticeRouting.fs" />
     <Compile Include="Http.fs" />
     <Compile Include="Endpoints.fs" />
     <Compile Include="Family.fs" />
@@ -19,6 +20,7 @@
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
     <ProjectReference Include="../Aevor.Rules/Aevor.Rules.fsproj" />
     <ProjectReference Include="../Aevor.Table/Aevor.Table.fsproj" />
+    <ProjectReference Include="../Aevor.Research/Aevor.Research.fsproj" />
     <ProjectReference Include="../Aevor.Session/Aevor.Session.fsproj" />
     <ProjectReference Include="../Aevor.Persistence/Aevor.Persistence.fsproj" />
   </ItemGroup>

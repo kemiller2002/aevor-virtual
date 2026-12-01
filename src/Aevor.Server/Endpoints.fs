@@ -7,6 +7,7 @@ open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Routing
 open Aevor.Contracts
 open Aevor.Session
+open Aevor.Research
 
 /// The session's HTTP surface (docs/architecture/delivery-and-sync.md). Every
 /// handler authenticates the seat, then calls the pipeline or one read path;
@@ -43,14 +44,14 @@ module Endpoints =
         && name.Length <= limit
         && not (name |> Seq.exists Char.IsControl)
 
-    let createRoom (host: SessionHost) (ctx: HttpContext) : Task =
+    let private createWith (newRoom: SessionHost -> RoomId) (host: SessionHost) (ctx: HttpContext) : Task =
         task {
             match! Http.body<Wire.CreateRoom> ctx host.Limits.RequestBytes with
             | None -> ()
             | Some request when not (validName host.Limits.RoomName request.Name) ->
                 do! Http.invalid ctx $"A room name is 1 to {host.Limits.RoomName} characters."
             | Some request ->
-                let room = RoomId(host.NewId())
+                let room = newRoom host
                 let seat = SeatId $"seat-{host.NewId()}"
 
                 let creation =
@@ -84,6 +85,13 @@ module Endpoints =
                                    Outcome = handled.Outcome }
                                 : Wire.RoomCreated)
         }
+
+    let createRoom: SessionHost -> HttpContext -> Task = createWith (fun host -> RoomId(host.NewId()))
+
+    /// A practice room: the same room under the reserved prefix, held in
+    /// memory only and never written to the durable store (AV-138).
+    let createPractice: SessionHost -> HttpContext -> Task =
+        createWith (fun host -> Practice.roomOf (host.NewId()))
 
     /// A new participant takes a new seat with an invite (AV-002, AV-003).
     /// The server chooses the seat id, so an invite can never reclaim a seat.
@@ -368,6 +376,28 @@ module Endpoints =
         let upTo = Sequence(Http.queryInt64 ctx "to" Int64.MaxValue)
         reading host ctx (fun access -> Reads.replay host.Pipeline.Checkpoints host.Pipeline.Store access upTo)
 
+    /// The game master's summary of the session (AV-067): the requesting seat
+    /// is the viewer, so only a game master receives it, only from events its
+    /// audience admits, and a practice room has none.
+    let summary (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                let! state = run (load host access.Room)
+
+                match Pipeline.viewerOf state access.Seat with
+                | None -> do! Http.forbidden ctx
+                | Some viewer ->
+                    let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
+
+                    match SessionSummary.build viewer events with
+                    | Ok built -> do! Http.respond ctx 200 built
+                    | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
+                        do! Http.problem ctx 403 refusal.Code refusal.Explanation
+                    | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
+        }
+
     /// Operational counters (AV-078); they name no room, seat or content.
     let metrics (host: SessionHost) (ctx: HttpContext) : Task = Http.respond ctx 200 (host.Monitor.Snapshot())
 
@@ -386,6 +416,7 @@ module Endpoints =
         gameMaster host ctx (fun access ->
             task {
                 match host.Recovery with
+                | _ when Practice.isPractice access.Room -> do! Http.problem ctx 422 RejectionCode.invalidInput "A practice room is not recorded."
                 | None -> do! Http.problem ctx 501 "AEVOR.RECOVERY.UNAVAILABLE" "Recovery files need the durable store."
                 | Some recovery ->
                     match! Http.body<Wire.RecoveryFileRequest> ctx host.Limits.RequestBytes with
@@ -449,6 +480,8 @@ module Endpoints =
 
         app.MapGet("/health", Func<string>(fun () -> "ok")) |> ignore
         on "POST" "/api/rooms" createRoom
+        on "POST" "/api/practice" createPractice
+        on "GET" "/api/rooms/{room}/summary" summary
         on "POST" "/api/resumable" resumable
         on "POST" "/api/rooms/{room}/join" join
         on "POST" "/api/rooms/{room}/recover" recover

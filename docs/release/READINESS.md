@@ -122,14 +122,14 @@ Statuses:
 | AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-058 | P | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
 | AV-059 | E | C EQ-088 WI-0009 | deferred | — |  |
-| AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Session.Tests/AccessTests.fs` +2 |  |
+| AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/SummaryTests.fs` +3 |  |
 | AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +1 |  |
 | AV-062 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs` |  |
 | AV-063 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
 | AV-064 | P | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
 | AV-065 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
 | AV-066 | P | D EQ-089 WI-0010 | tested | `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |
-| AV-067 | P | D EQ-089 WI-0010 | tested | `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |
+| AV-067 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs` |  |
 | AV-068 | E | D EQ-089 WI-0011 | deferred | — |  |
 | AV-069 | E | D EQ-089 WI-0011 | deferred | — |  |
 | AV-070 | E | D EQ-089 WI-0011 | deferred | — |  |
@@ -200,7 +200,7 @@ Statuses:
 | AV-135 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-136 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
 | AV-137 | P | A EQ-085 WI-0002 | partial | `Aevor.Table.Tests/ScenarioTests.fs` | Scenario encounter references through launch are WI-0041 (PR #22, open). |
-| AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Research.Tests/PracticeTests.fs`, `browser/support.js` | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
+| AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/PracticeTests.fs`, `browser/support.js` | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
 | AV-139 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
 | AV-140 | E | D EQ-089 WI-0011 | deferred | — |  |
 | AV-141 | E | D EQ-089 WI-0011 | deferred | — |  |

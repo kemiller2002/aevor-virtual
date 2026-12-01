@@ -20,7 +20,7 @@ let private allowed =
           "src/Aevor.Persistence/Aevor.Persistence.fsproj",
           ([ "Aevor.Contracts"; "Aevor.Session" ], [ "EchelonFoundry.Aegis.Core"; "Npgsql" ])
           "src/Aevor.Server/Aevor.Server.fsproj",
-          ([ "Aevor.Contracts"; "Aevor.Rules"; "Aevor.Table"; "Aevor.Session"; "Aevor.Persistence" ],
+          ([ "Aevor.Contracts"; "Aevor.Rules"; "Aevor.Table"; "Aevor.Research"; "Aevor.Session"; "Aevor.Persistence" ],
            [ "EchelonFoundry.Aegis.Core" ])
           "src/engine/App.Engine.fsproj",
           ([ "Aevor.Contracts"; "Aevor.Contracts.Json" ], [ "EchelonFoundry.Aegis.Core"; "EchelonFoundry.Limen.Routing"; "EchelonFoundry.Limen.Contract"; "EchelonFoundry.Limen.Guest"; "EchelonFoundry.Limen.Store" ]) ]
