@@ -26,7 +26,7 @@
     "review.accept"
   ],
   "baselineRevision": "a119c287a706167a0fe4d04cbad3473e529b7962",
-  "candidateRevision": null,
+  "candidateRevision": "47282e1c7d5930268cdb05b28db91ad1aa74fd48",
   "workspace": "checkout:EXE-20261201T092527184Z-715020a8",
   "workspaceBinding": {
     "id": "checkout:EXE-20261201T092527184Z-715020a8",
@@ -50,7 +50,7 @@
   "humanOnlyTransitions": [],
   "parentExecution": null,
   "startedAt": "2026-12-01T09:25:27.541Z",
-  "state": "active",
+  "state": "completed",
   "stateReason": null,
   "origin": {
     "kind": "work-transition",
