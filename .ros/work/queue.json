@@ -1645,10 +1645,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "captured",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:20:12Z",
-      "updatedAt": "2026-12-01T13:20:12Z",
+      "updatedAt": "2026-12-01T18:13:31Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1750,10 +1750,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:21:02Z",
-      "updatedAt": "2026-12-01T13:21:09Z",
+      "updatedAt": "2026-12-01T14:20:27Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1922,6 +1922,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:34:44Z",
       "updatedAt": "2026-12-01T18:34:44Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0232",
+      "title": "Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:22:35Z",
+      "updatedAt": "2026-12-01T18:22:37Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

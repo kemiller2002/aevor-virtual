@@ -25,6 +25,21 @@ let ``a GM-only roll reaches the GM and only the sequence reaches players (AV-02
         Assert.Equal(None, forAda.Issuer)
 
 [<Fact>]
+let ``a break request is visible to all but its issuer only to the requester (AV-136)`` () =
+    let h = started ()
+
+    match submit h (envelope ada RequestBreak) with
+    | Rejected r -> failwith r.Code
+    | Accepted ack ->
+        let stored = events h |> List.find (fun e -> e.Sequence = ack.Last)
+        let project v = Projection.project v stored
+        Assert.Equal(Some BreakRequested, (project (viewer bo [ Player ])).Event)
+        Assert.Equal(None, (project (viewer bo [ Player ])).Issuer)
+        Assert.Equal(Some BreakRequested, (project (viewer gm [ GameMaster ])).Event)
+        Assert.Equal(None, (project (viewer gm [ GameMaster ])).Issuer)
+        Assert.Equal(Some ada, (project (viewer ada [ Player ])).Issuer)
+
+[<Fact>]
 let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` () =
     let h = started ()
     let all = events h
@@ -88,4 +103,30 @@ let ``a scheduled and an applied deck change reach the owner and the GM and no o
         let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
         Assert.True(other.Event.IsNone)
         Assert.Equal(None, other.Audience)
+        Assert.DoesNotContain("secret-lantern", Codec.encode other)
+
+[<Fact>]
+let ``an advancement request, decision and override reach the owner and the GM and no other player (AV-148, AV-061)`` () =
+    let owner = SeatsAndGameMasters(set [ ada ])
+    let choice = { Add = [ { Card = CardDefinitionId "secret-lantern"; Copies = 1 } ]; Remove = []; Swap = [] }
+
+    let stored (event: RoomEvent) =
+        { Room = room
+          Sequence = Sequence 9L
+          EventId = EventId(System.Guid.NewGuid())
+          CausedBy = CommandId(System.Guid.NewGuid())
+          Issuer = ada
+          RecordedAt = System.DateTimeOffset.UnixEpoch
+          Audience = owner
+          Event = event }
+
+    for event in
+        [ AdvancementRequested(AdvancementRequestId "r1", EntityId "c1", "sharpen", choice, ada)
+          AdvancementDecided(AdvancementRequestId "r1", false, Some "secret-lantern is not yours", gm)
+          AdvancementOverridden(EntityId "c1", "sharpen", "secret-lantern", [], gm) ] do
+        let e = stored event
+        Assert.True((Projection.project (viewer ada [ Player ]) e).Event.IsSome)
+        Assert.True((Projection.project (viewer gm [ GameMaster ]) e).Event.IsSome)
+        let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
+        Assert.True(other.Event.IsNone)
         Assert.DoesNotContain("secret-lantern", Codec.encode other)

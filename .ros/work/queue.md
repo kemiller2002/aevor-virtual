@@ -78,8 +78,8 @@
 | WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
 | WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | complete |  | medium |
 | WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | active |  | medium |
-| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | captured |  | medium |
-| WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
+| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
+| WI-0205 | Decision 6: accept final debriefs only after the session ends | complete |  | medium |
 | WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
 | WI-0210 | Local developer entry point and mock mode for the real UI | active |  | medium |
@@ -87,4 +87,5 @@
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
-| WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | ready |  | medium |
+| WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
+| WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | active |  | medium |
