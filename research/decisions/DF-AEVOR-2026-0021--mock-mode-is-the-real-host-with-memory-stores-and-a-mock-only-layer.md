@@ -18,14 +18,16 @@ tags: [mock, local-development, testing, privacy, idempotency]
 provenance:
   contributions:
     EXE-20261201T134710871Z-91d430d6:
-      operations: [created]
+      operations: [created, modified]
       at: 2026-12-01T14:04:44.861Z
+      last: 2026-12-01T15:04:11.349Z
       actor:
         kind: agent
         id: anthropic/claude-code
         provider: anthropic
         model: unknown
         runtime: claude-code
+      reason: "State that the mock carries its own seeded source (AV-077 guard)"
 ---
 # DF-AEVOR-2026-0021 — Mock mode is the real host over in-memory stores with a mock-only layer, enabled only by an explicit setting and refused beside PostgreSQL
 
@@ -43,7 +45,7 @@ The client already has two transports behind one boundary: Limen's `Http` effect
 ## Decision
 
 1. **The mock is the real host.** `Aevor:Mock` (environment `AEVOR__MOCK`) switches on a mock-only layer in the one host process: the real decider, pipeline, projection and per-seat audiences, over the in-memory stores that already exist (`InMemoryEventStore`, `Checkpoints.inMemory`, `InMemoryAccessStore`). The client is unchanged apart from a banner; it speaks to `/api` exactly as against production. A loopback host process is "no network service": nothing outside the machine is involved. The practice table stays what it is, a rehearsal for players; it is not used as the mock.
-2. **Scenarios are commands, not fixtures.** A scenario is a list of steps. Each step is an ordinary `RoomCommand` sent as a seat through `Pipeline`, with a fixed `RandomSource.deterministic` seed derived from the scenario name (`DF-AEVOR-2026-0008` rules are package data and are untouched). While a scenario is built, ids and time are deterministic too, so a rebuild gives the same hands, pile order and pending choices. A step the decider refuses fails the build, naming the step: a contract change that invalidates a scenario breaks the scenario, and the tests, rather than passing silently. `RandomSource.deterministic` was documented as for tests and fixtures only; the mock composition is the one non-test place that composes it, and only while `Aevor:Mock` is on.
+2. **Scenarios are commands, not fixtures.** A scenario is a list of steps. Each step is an ordinary `RoomCommand` sent as a seat through `Pipeline`, with a fixed seed derived from the scenario name (`DF-AEVOR-2026-0008` rules are package data and are untouched). While a scenario is built, ids and time are deterministic too, so a rebuild gives the same hands, pile order and pending choices. A step the decider refuses fails the build, naming the step: a contract change that invalidates a scenario breaks the scenario, and the tests, rather than passing silently. The contracts' `RandomSource.deterministic` is for tests and fixtures only and the architecture test (AV-077) holds it to its sanctioned files, so the mock carries its own small seeded source (the same SplitMix64 algorithm) inside the mock table, composed only while `Aevor:Mock` is on; no live-play path can name a fixed-seed source.
 3. **Reset discards and rebuilds.** The stores are swappable behind forwarding ports; reset swaps in empty ones and rebuilds the scenario. Credentials of a scenario are fixed strings (`mock-<scenario>-<gm|p1|p2>`) so an open page survives a reset; they authorize nothing outside the mock and the host holds no other room.
 4. **Faults act at the transport boundary and around the real pipeline.** A middleware, registered only in mock mode, consults a per-room queue: `delay` holds a request, then serves it; `reject` answers the contract's own `Rejected` outcome (`AEVOR.MOCK.REJECTED`) and commits nothing; `drop-acknowledgement` lets a command run to its commit, discards the answer and cuts the connection, so the client's recovery by the same command id (AV-046, AV-126) and the host's idempotency (AV-019) are exercised for real.
 5. **Never in a normal host.** The mock layer's address surface (`/api/mock/*`, and `/?mock=` on the site root) is registered only when `Aevor:Mock` is on; elsewhere it does not exist and answers 404 (or the static site). `Settings.problems` refuses `Aevor:Mock` unless `Aevor:Store=memory` and no `Aevor:Database` is set, naming the setting and never a value, so a host with a PostgreSQL store cannot start in mock mode. `GET /api/version` carries `Mock` (`"mock"` or null); the client reads it once at start and shows a banner from the view keys `mock` and `mockText`: "Mock table: scenario X, not a real session".
