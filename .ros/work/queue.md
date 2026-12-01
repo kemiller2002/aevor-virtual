@@ -25,7 +25,7 @@
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | complete |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
 | WI-0060 | Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs) | captured | eq-087, eq-088, integration-limit | high |
-| WI-0061 | contract: CreateRoom carries the GM's display name | captured | eq-087, eq-088, contract, integration-limit | medium |
+| WI-0061 | contract: CreateRoom carries the GM's display name | complete | eq-087, eq-088, contract, integration-limit | medium |
 | WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | captured | eq-090, package-e, deploy, integration-limit | high |
 | WI-0063 | AV-024: degrees of success as rules-package data, not free text | captured | eq-085, package-a, stage-e, integration-limit | medium |
 | WI-0064 | AV-148: deck-list snapshot | captured | eq-085, eq-087, package-a, stage-e, integration-limit | medium |
@@ -47,6 +47,12 @@
 | WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |
 | WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
+| WI-0105 | CI: postgres-store prints test output when tests fail | complete |  | medium |
+| WI-0110 | Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133) | complete |  | medium |
+| WI-0111 | GM display name: host and domain record the name CreateRoom carries (AV-001) | complete |  | medium |
+| WI-0112 | contract: optional turn order, creature capabilities and group pools (AV-037, AV-038) | complete |  | medium |
+| WI-0113 | Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038) | complete |  | medium |
+| WI-0114 | Participant statement: what is saved, who sees it, retention and deletion (AV-064) | complete |  | medium |
 | WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
 | WI-0131 | Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded | complete |  | medium |
 | WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | complete |  | medium |

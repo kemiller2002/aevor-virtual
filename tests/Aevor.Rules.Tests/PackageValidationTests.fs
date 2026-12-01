@@ -22,6 +22,7 @@ let private sample =
       Occupations = []
       Advancements = []
       Attributions = []
+      Capabilities = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } } ]
       Cards = [ card "steady"; card "push" ]
@@ -51,7 +52,8 @@ let private sample =
           HandLimit = Some 5
           PublicHandCounts = true
           PublicDiscardFaces = true
-          ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None } } }
+          ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
+          Turns = TurnPolicy.conversational } }
 
 [<Fact>]
 let ``a well-formed package has no problems`` () =
@@ -77,3 +79,18 @@ let ``problems name the field and the kind (AV-012)`` () =
     Assert.Contains(("resources[resolve]", InvalidRange), kinds)
     Assert.Contains(("decks[personal].entries", MissingReference), kinds)
     Assert.Contains(("drawRules[exchange-refill].source", MissingReference), kinds)
+
+[<Fact>]
+let ``a turn timer, a narrative prompt and capability ids are checked (AV-037, AV-038)`` () =
+    let cap id = { Id = id; Label = id; Summary = ""; SuppressedBy = [] }
+
+    let broken =
+        { sample with
+            Capabilities = [ cap "bite"; cap "bite" ]
+            Settings = { sample.Settings with Turns = { Order = Initiative; TimerSeconds = Some 0; NarrativePrompt = Some " " } } }
+
+    let fields = PackageValidation.validate broken |> List.map _.Field |> Set.ofList
+    Assert.True(fields.Contains "settings.turns.timerSeconds")
+    Assert.True(fields.Contains "settings.turns.narrativePrompt")
+    Assert.True(fields |> Set.exists (fun f -> f.StartsWith "capabilities"))
+    Assert.Empty(PackageValidation.validate { sample with Settings = { sample.Settings with Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "Go" } } })

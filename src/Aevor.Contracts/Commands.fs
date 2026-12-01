@@ -19,7 +19,9 @@ type FrictionKind =
 /// Adding a case is a contract change (docs/OWNERSHIP.md).
 type RoomCommand =
     // Room lifecycle (Ordo model `room`)
-    | CreateRoom of name: string * rules: PackageRevision
+    /// `gameMaster` is the display name the creating GM chose for their seat;
+    /// `None` keeps the default label "Game master" (AV-001, WI-0061).
+    | CreateRoom of name: string * rules: PackageRevision * gameMaster: string option
     | StartSession
     | PauseSession
     | ResumeSession
@@ -88,6 +90,19 @@ type RoomCommand =
     | AdjustResource of entity: EntityId * resource: string * delta: int
     | RecordRuling of text: string
     | CorrectEvent of EventId * explanation: string
+    // Turns (AV-037): only under a package with initiative order
+    /// A game master sets an encounter's initiative order; the first turn
+    /// starts.
+    | SetTurnOrder of EncounterId * order: EntityId list
+    /// The acting entity's controller, or a game master, ends the current
+    /// turn; the next one starts. `narration` answers the package's prompt.
+    | EndTurn of EncounterId * narration: string option
+    // Creatures and groups (AV-038)
+    /// A game master adds a nonplayer creature with package capabilities.
+    | AddCreature of name: string * capabilities: string list
+    /// A game master forms a group of entities that share the `pooled`
+    /// resources and the group's conditions.
+    | FormGroup of name: string * members: EntityId list * pooled: string list
     // Experiments and campaign (WI-0003, WI-0005)
     | RaiseChoice of ChoiceKind * text: string * subject: RollId option * decider: SeatId option
     | ResolveChoice of ChoiceId * ChoiceResolution

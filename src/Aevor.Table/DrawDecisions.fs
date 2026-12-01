@@ -149,7 +149,7 @@ module DrawDecisions =
                 match b.Condition with
                 | HandAtMost n -> hand <= n
                 | ResourceAtLeast(resource, n) ->
-                    characterOf state seat |> Option.exists (fun c -> TableState.balance package c resource >= n)
+                    characterOf state seat |> Option.exists (fun c -> Entities.balance package state c.Id resource >= n)
 
             if holds then b.Extra else 0)
 
@@ -177,7 +177,7 @@ module DrawDecisions =
             match rule.Cost with
             | Some cost ->
                 match characterOf state seat with
-                | Some c -> TableState.balance package c cost.Resource < cost.Amount
+                | Some c -> Entities.balance package state c.Id cost.Resource < cost.Amount
                 | None -> true
             | None -> false
 
@@ -190,8 +190,8 @@ module DrawDecisions =
             let charged =
                 match rule.Cost, characterOf state seat with
                 | Some cost, Some c when granted made > 0 ->
-                    let before = TableState.balance package c cost.Resource
-                    [ Guards.decided Table (ResourceAdjusted(c.Id, cost.Resource, before, before - cost.Amount)) ]
+                    let before = Entities.balance package state c.Id cost.Resource
+                    [ Guards.decided Table (ResourceAdjusted(Entities.poolFor state c.Id cost.Resource, cost.Resource, before, before - cost.Amount)) ]
                 | _ -> []
 
             let replaced =

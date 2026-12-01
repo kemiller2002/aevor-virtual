@@ -52,7 +52,7 @@ let state events = Decider.fold events
 
 /// A started room on the starter preset with the given seats claimed.
 let started (room: RoomId) (seats: SeatId list) =
-    let created = step room [] gm (CreateRoom("Night one", Presets.starterRevision))
+    let created = step room [] gm (CreateRoom("Night one", Presets.starterRevision, None))
 
     seats
     |> List.fold (fun events seat -> step room events seat (ClaimSeat(match seat with SeatId raw -> raw))) created

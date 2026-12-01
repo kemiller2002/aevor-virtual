@@ -74,12 +74,12 @@ module ReactionDecisions =
             | None -> Error(Guards.invalid "That character does not exist.")
             | Some c when c.Owner <> Some viewer.Seat && not (Role.isGameMaster viewer.Roles) ->
                 Error(Guards.refuse RejectionCode.notAuthorized "That is not your character.")
-            | Some c ->
+            | Some _ ->
                 if amount < 1 then
                     Error(Guards.invalid "A spend must be at least 1.")
                 else
                     ResourceRules.find package resource
-                    |> Result.bind (fun d -> ResourceRules.preview d (TableState.balance package c resource) (-amount))
+                    |> Result.bind (fun d -> ResourceRules.preview d (Entities.balance package state entity resource) (-amount))
                     |> Result.map ignore
                     |> Result.mapError Guards.invalid
 
@@ -136,8 +136,9 @@ module ReactionDecisions =
                     let made = [ Guards.decided Table (CardMoved(copy, zone, InPlay)) ]
                     Evolve.speculate issuer working made, out @ made
                 | Some v, SpendResource(entity, resource, amount) when (eligible working package v intent).IsOk ->
-                    let balance = TableState.balance package working.Characters[entity] resource
-                    let made = [ Guards.decided Table (ResourceAdjusted(entity, resource, balance, balance - amount)) ]
+                    let balance = Entities.balance package working entity resource
+                    let holder = Entities.poolFor working entity resource
+                    let made = [ Guards.decided Table (ResourceAdjusted(holder, resource, balance, balance - amount)) ]
                     Evolve.speculate issuer working made, out @ made
                 | _ -> working, out)
             (state, [])

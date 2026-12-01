@@ -172,6 +172,20 @@ module PackageJsonRead =
                 { Card = CardDefinitionId(str e p "card")
                   Copies = int' e p "copies" }) }
 
+    /// Optional; absent means conversational order (AV-037).
+    let private readTurns (settings: JsonElement) : TurnPolicy =
+        match settings.TryGetProperty "turns" with
+        | true, t when t.ValueKind = JsonValueKind.Object ->
+            let path = "$.settings.turns"
+
+            { Order = choice path "order" (str t path "order") [ "conversational", Conversational; "initiative", Initiative ]
+              TimerSeconds =
+                (match t.TryGetProperty "timerSeconds" with
+                 | true, v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())
+                 | _ -> None)
+              NarrativePrompt = optStr t path "narrativePrompt" }
+        | _ -> TurnPolicy.conversational
+
     let private read (root: JsonElement) : RulesPackage =
         let settings = prop root "$" "settings"
         let seats = prop settings "$.settings" "seats"
@@ -230,6 +244,12 @@ module PackageJsonRead =
                 { Subject = str a p "subject"
                   Source = str a p "source"
                   Permission = choice p "permission" (str a p "permission") [ "permitted", Permitted; "restricted", Restricted; "unknown", PermissionUnknown ] })
+          Capabilities =
+            optList root "$" "capabilities" (fun p c ->
+                { Id = str c p "id"
+                  Label = str c p "label"
+                  Summary = str c p "summary"
+                  SuppressedBy = strs c p "suppressedBy" })
           Decks = list root "$" "decks" readDeck
           DrawRules = list root "$" "drawRules" readRule
           Settings =
@@ -252,7 +272,8 @@ module PackageJsonRead =
                     (if bool' policy "$.settings.reactionPolicy" "priorityDeclared" then
                          Some(list policy "$.settings.reactionPolicy" "priority" (fun _ e -> asText e))
                      else
-                         None) } } }
+                         None) }
+              Turns = readTurns settings } }
 
     /// Reads a package, or says which field is wrong.
     let parse (json: string) : Result<RulesPackage, string> =

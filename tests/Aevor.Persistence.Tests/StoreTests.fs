@@ -35,7 +35,7 @@ let private committed result =
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``appends are gap-free, ordered and guarded by the expected sequence`` (backend: Backend) =
     use s = stores backend
-    let first = s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules))) created |> run |> committed
+    let first = s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules, None))) created |> run |> committed
     Assert.Equal<int64 list>([ 1L ], first |> List.map (fun e -> Sequence.value e.Sequence))
 
     let two =
@@ -57,7 +57,7 @@ let ``appends are gap-free, ordered and guarded by the expected sequence`` (back
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``a command id commits once and its receipt names its issuer (AV-019, AV-115)`` (backend: Backend) =
     use s = stores backend
-    let create = command gm (CreateRoom("Store", rules))
+    let create = command gm (CreateRoom("Store", rules, None))
     s.Events.Append room Sequence.zero create created |> run |> committed |> ignore
     let start = command gm StartSession
     s.Events.Append room (Sequence 1L) start [ Table, SessionStarted ] |> run |> committed |> ignore
@@ -81,7 +81,7 @@ let ``a refusal is recorded once, for an existing room only (AV-046)`` (backend:
     let orphan = command gm StartSession
     Assert.Equal(Rejected refusal, s.Events.RecordRejection orphan refusal |> run)
     Assert.Equal(None, s.Events.OutcomeOf orphan.CommandId |> run)
-    s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules))) created |> run |> ignore
+    s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules, None))) created |> run |> ignore
     let refused = command (SeatId "ada") StartSession
     Assert.Equal(Rejected refusal, s.Events.RecordRejection refused refusal |> run)
     let other = { refusal with Code = "OTHER" }
@@ -91,7 +91,7 @@ let ``a refusal is recorded once, for an existing room only (AV-046)`` (backend:
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``credentials, invites and recovery codes persist hashed (AV-003, AV-005)`` (backend: Backend) =
     use s = stores backend
-    s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules))) created |> run |> ignore
+    s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules, None))) created |> run |> ignore
     let token = Access.issue s.Access room gm 1 |> run
     Assert.Equal(Some { Room = room; Seat = gm; Generation = 1 }, Access.authenticate s.Access token |> run)
     let id, invite = Access.createInvite s.Access room |> run
@@ -108,7 +108,7 @@ let ``credentials, invites and recovery codes persist hashed (AV-003, AV-005)`` 
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``a stored checkpoint decodes to the state it saved (AV-121)`` (backend: Backend) =
     use s = stores backend
-    let events = s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules))) created |> run |> committed
+    let events = s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules, None))) created |> run |> committed
     let state = Decider.fold events
     s.Checkpoints.Save room state.Sequence state |> run
     s.Checkpoints.Save room state.Sequence state |> run
@@ -120,7 +120,7 @@ let ``the PostgreSQL event log refuses UPDATE and DELETE (AV-050, AV-158)`` () =
     | None -> Assert.False(Postgres.required, "AEVOR_REQUIRE_POSTGRES is set but AEVOR_TEST_DATABASE is not")
     | Some _ ->
         use s = stores Postgres
-        s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules))) created |> run |> ignore
+        s.Events.Append room Sequence.zero (command gm (CreateRoom("Store", rules, None))) created |> run |> ignore
         use connection = (Option.get s.Database).Source.OpenConnection()
 
         for sql in [ "UPDATE aevor.room_event SET issuer_seat = 'x'"; "DELETE FROM aevor.room_event" ] do

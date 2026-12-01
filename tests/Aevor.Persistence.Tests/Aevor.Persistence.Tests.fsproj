@@ -27,6 +27,10 @@
     <Compile Include="SummaryPracticeTests.fs" />
     <Compile Include="CapacityTests.fs" />
     <Compile Include="OperationsTests.fs" />
+    <Compile Include="ReactionHostTests.fs" />
+    <Compile Include="PrivacyStatementTests.fs" />
+    <Compile Include="TurnsCreaturesHostTests.fs" />
+    <Compile Include="CreationTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
