@@ -71,4 +71,4 @@
 | WI-0170 | Consent screen: optional experience choice (AV-068, AV-072) | complete |  | medium |
 | WI-0171 | GM session summary screen (AV-067) | complete |  | medium |
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
-| WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | ready |  | medium |
+| WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |

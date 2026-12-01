@@ -1582,10 +1582,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T11:31:44Z",
-      "updatedAt": "2026-12-01T11:31:48Z",
+      "updatedAt": "2026-12-01T11:39:09Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

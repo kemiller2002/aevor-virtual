@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T11:31:50Z",
+  "updatedAt": "2026-12-01T11:39:09Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2494,13 +2494,43 @@
     {
       "id": "WI-0180",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T11:31:50Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Possessions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/App.Engine.Tests/PossessionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T11:39:09Z",
       "telemetryExecutionIds": [
         "EXE-20261201T113151130Z-26333a8f"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "a3fd4148563f23dfe04684ac",
+        "recordedAt": "2026-12-01T11:39:07Z",
+        "executionId": "EXE-20261201T113151130Z-26333a8f",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r6-controls",
+        "commit": "13c57c9caafddeee06ca513876f043d87c9fae1d",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r6-controls",
+        "remoteCommit": "13c57c9caafddeee06ca513876f043d87c9fae1d",
+        "summary": "Controls, engine tests and browser spec done and pushed",
+        "nextAction": "Complete the work item and open the draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T11:39:09Z"
     }
   ]
 }
