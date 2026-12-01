@@ -87,8 +87,8 @@
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
-| WI-0220 | Decision 3 (E4): recorded human review before exporting free text | active |  | medium |
-| WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | active |  | medium |
+| WI-0220 | Decision 3 (E4): recorded human review before exporting free text | complete |  | medium |
+| WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | complete |  | medium |
 | WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |
 | WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
 | WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
