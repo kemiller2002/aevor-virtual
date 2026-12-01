@@ -17,7 +17,11 @@
 #      first, applies it once, refuses an edited applied file, rolls back a
 #      failing file, and the room survives byte-for-byte;
 #   6. a backup restores into an empty database, the restored instance serves
-#      the room and accepts new writes, and retention expires old backups.
+#      the room and accepts new writes, and retention expires old backups
+#      (retention is optional, default 14 days: the hosting platform's policy
+#      governs real retention, docs/operations/deploy.md).
+# Also: the fault log migration applies with an INSERT-only application role,
+# and /api/metrics needs the operator token (OWNER-2026-12-01-01).
 # AEVOR_E2E_OUT_V1 / AEVOR_E2E_OUT_V2 name existing builds to reuse.
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -30,6 +34,7 @@ work="$(mktemp -d)"
 db="aevor_e2e_$run"; db2="${db}_restored"; app="aevor_e2e_app_$run"
 app_pw="$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')"   # throwaway, local only
 salt="e2e-salt-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+metrics_token="e2e-metrics-$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"   # throwaway, local only
 server_pid=""
 admin_db="$PGDATABASE"
 pass() { echo "PASS  $*" >&2; }
@@ -53,14 +58,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-backup_env() { export AEVOR_BACKUP_DIR="$work/backups" AEVOR_BACKUP_RETAIN_DAYS=30; }
+backup_env() { export AEVOR_BACKUP_DIR="$work/backups" AEVOR_BACKUP_RETAIN_DAYS=30; }   # retention is optional; 30 is set here to exercise it
 conn() { echo "Host=$PGHOST;Port=$PGPORT;Username=$app;Password=$app_pw;Database=$1"; }
 
 # Starts the host from a build, against a database; returns when it answers.
 start_host() { # <out> <database>
   port="$(free_port)"; base="http://127.0.0.1:$port"
   AEVOR_DEPLOY_OUT="$1" ASPNETCORE_URLS="$base" AEVOR__DATABASE="$(conn "$2")" \
-    AEVOR__RESEARCH__EXPORT=on AEVOR__RESEARCH__EXPORTSALT="$salt" \
+    AEVOR__RESEARCH__EXPORT=on AEVOR__RESEARCH__EXPORTSALT="$salt" AEVOR__OPERATIONS__METRICSTOKEN="$metrics_token" \
     "$DEPLOY_DIR/start.sh" >"$work/host.log" 2>&1 &
   server_pid=$!
   AEVOR_HEALTH_WAIT=60 "$DEPLOY_DIR/healthcheck.sh" "$base" 2>/dev/null || { cat "$work/host.log" >&2; fail "host healthy at $2"; }
@@ -76,7 +81,7 @@ echo "== 2. refusal without configuration" >&2
 refuse() { # <label> <must-name> <must-not-print> env...
   local label="$1" named="$2" secret="$3"; shift 3
   local status=0
-  env -u AEVOR__DATABASE -u AEVOR__RESEARCH__EXPORTSALT -u AEVOR__STORE "$@" ASPNETCORE_URLS="http://127.0.0.1:$(free_port)" \
+  env -u AEVOR__DATABASE -u AEVOR__RESEARCH__EXPORTSALT -u AEVOR__OPERATIONS__METRICSTOKEN -u AEVOR__STORE "$@" ASPNETCORE_URLS="http://127.0.0.1:$(free_port)" \
     timeout 60 dotnet "$v1/server/Aevor.Server.dll" >"$work/refuse.out" 2>"$work/refuse.err" || status=$?
   [ "$status" -eq 78 ] || fail "$label: exit $status, expected 78"
   grep -q "$named" "$work/refuse.err" || fail "$label: does not name $named"
@@ -88,6 +93,8 @@ refuse "research export with a short salt: names the salt, prints neither value"
   AEVOR__DATABASE="Host=h;Password=pw-must-not-print" AEVOR__RESEARCH__EXPORT=on AEVOR__RESEARCH__EXPORTSALT=tooshortsalt
 refuse "a salt set but short, without the export switch: still refused" "AEVOR__RESEARCH__EXPORTSALT" "tooshortsalt" \
   AEVOR__DATABASE="Host=h;Password=pw-must-not-print" AEVOR__RESEARCH__EXPORTSALT=tooshortsalt
+refuse "a metrics token shorter than 32 characters: names the key, prints no value" "AEVOR__OPERATIONS__METRICSTOKEN" "tiny-token-value" \
+  AEVOR__DATABASE="Host=h;Password=pw-must-not-print" AEVOR__OPERATIONS__METRICSTOKEN=tiny-token-value
 refuse "a malformed limit is named" "AEVOR__LIMITS__PAGESIZE" "" AEVOR__DATABASE="Host=h;Password=x" AEVOR__LIMITS__PAGESIZE=abc
 grep -q "pw-must-not-print" "$work/refuse.err" && fail "database password printed"
 pass "no refusal printed a connection string or salt"
@@ -104,12 +111,17 @@ pass "fresh migrate applied $files schema files"
 out="$(as_db "$db" "$DEPLOY_DIR/migrate.sh" 2>&1)"; [[ "$out" == *"nothing to apply"* ]] && pass "second migrate applied nothing (idempotent)" || fail "second migrate"
 [ "$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")" = "$files" ] && pass "ledger unchanged" || fail "ledger changed"
 as_db "$db" "$DEPLOY_DIR/migrate.sh" --check >/dev/null 2>&1 && pass "migrate --check: current" || fail "migrate --check"
+[ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.fault_log') IS NOT NULL AND has_table_privilege('$app','aevor.fault_log','INSERT') AND NOT has_table_privilege('$app','aevor.fault_log','SELECT') AND NOT has_table_privilege('$app','aevor.fault_log','DELETE')")" = t ] \
+  && pass "fault log migration applied: aevor.fault_log exists and the application role may only INSERT" || fail "fault log table or its grants"
 
 start_host "$v1" "$db"
 expect "/health and /health/ready answer" "$DEPLOY_DIR/healthcheck.sh" "$base"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/src/kernel/index.html")" = 200 ] && pass "page served by the host" || fail "page"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/build/wasm/wwwroot/_framework/dotnet.js")" = 200 ] && pass "WebAssembly runtime served" || fail "wasm runtime"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/privacy")" = 200 ] && pass "/api served from the same origin" || fail "/api"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/metrics")" = 401 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer wrong-$metrics_token" "$base/api/metrics")" = 401 ] \
+  && pass "/api/metrics refuses a missing or wrong operator token" || fail "/api/metrics open"
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $metrics_token" "$base/api/metrics")" = 200 ] && pass "/api/metrics answers the operator token; /health and /health/ready stay public" || fail "/api/metrics with the token"
 curl -s -D - -o /dev/null -H "Origin: https://elsewhere.example" "$base/api/privacy" | grep -qi '^access-control-allow-origin' && fail "CORS is on" || pass "no CORS headers"
 
 echo "== 4. create a room" >&2
@@ -130,13 +142,13 @@ fi
 echo "== 5. upgrade to a rebuilt artifact with a pending migration" >&2
 stop_server
 cp -R "$v2/db" "$work/db-next"; mkdir -p "$work/db-next/migrations"
-echo "COMMENT ON TABLE aevor.room IS 'applied by the deploy e2e';" > "$work/db-next/migrations/0001_e2e_marker.sql"
+echo "COMMENT ON TABLE aevor.room IS 'applied by the deploy e2e';" > "$work/db-next/migrations/9001_e2e_marker.sql"
 as_db "$db" env AEVOR_DB_DIR="$work/db-next" "$DEPLOY_DIR/migrate.sh" --check >/dev/null 2>&1 && fail "pending migration not reported" || pass "migrate --check reports the pending file"
 as_db "$db" env AEVOR_DB_DIR="$work/db-next" "$DEPLOY_DIR/migrate.sh" 2>"$work/m2.log" || { cat "$work/m2.log" >&2; fail "upgrade migrate"; }
 [ "$(ls "$work/backups"/*pre-migrate.dump | wc -l)" = 1 ] && pass "a backup was taken before the migration" || fail "no pre-migrate backup"
 [ "$(as_db "$db" sql -c "SELECT obj_description('aevor.room'::regclass)")" = "applied by the deploy e2e" ] && pass "migration applied" || fail "migration not applied"
 cp -R "$work/db-next" "$work/db-broken"
-printf 'CREATE TABLE aevor.e2e_half (a int);\nSELECT 1/0;\n' > "$work/db-broken/migrations/0002_broken.sql"
+printf 'CREATE TABLE aevor.e2e_half (a int);\nSELECT 1/0;\n' > "$work/db-broken/migrations/9002_broken.sql"
 as_db "$db" env AEVOR_DB_DIR="$work/db-broken" "$DEPLOY_DIR/migrate.sh" >/dev/null 2>&1 && fail "broken migration succeeded"
 [ "$(as_db "$db" sql -c "SELECT to_regclass('aevor.e2e_half') IS NULL")" = t ] && pass "a failing migration rolled back completely" || fail "half-applied"
 [ "$(as_db "$db" sql -c "SELECT count(*) FROM aevor_deploy.schema_migration")" = "$((files + 1))" ] && pass "ledger records only what applied" || fail "ledger"
@@ -151,6 +163,8 @@ stop_server
 touch -d '40 days ago' "$work/backups/aevor-19990101T000000Z-1-old.dump" "$work/backups/aevor-19990101T000000Z-1-old.dump.sha256"
 dump="$(as_db "$db" "$DEPLOY_DIR/backup.sh" e2e 2>/dev/null)" || fail "backup"
 [ ! -e "$work/backups/aevor-19990101T000000Z-1-old.dump" ] && [ -f "$dump" ] && pass "backup written; one older than the retention was expired" || fail "retention"
+log="$(as_db "$db" env -u AEVOR_BACKUP_RETAIN_DAYS "$DEPLOY_DIR/backup.sh" e2e-default 2>&1 >/dev/null)" || fail "backup without AEVOR_BACKUP_RETAIN_DAYS"
+[[ "$log" == *"retention 14 day(s)"* ]] && pass "retention is optional: backup.sh defaults to 14 days" || fail "default retention"
 PGDATABASE="$admin_db" sql -c "CREATE DATABASE $db2"
 cp "$dump" "$work/bad.dump"; cp "$dump.sha256" "$work/bad.dump.sha256"; printf 'x' >> "$work/bad.dump"
 as_db "$db2" "$DEPLOY_DIR/restore.sh" "$work/bad.dump" >/dev/null 2>&1 && fail "damaged backup restored" || pass "a damaged backup is refused"

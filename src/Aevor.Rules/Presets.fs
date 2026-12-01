@@ -42,13 +42,16 @@ module Presets =
           DicePresets =
             [ { Id = "d6"
                 Label = "One d6"
-                Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None } }
+                Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None }
+                DegreeTable = None }
               { Id = "2d6"
                 Label = "Two d6"
-                Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } }
+                Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+                DegreeTable = None }
               { Id = "d20"
                 Label = "One d20"
-                Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 0; Operation = None } } ]
+                Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 0; Operation = None }
+                DegreeTable = None } ]
           Cards = universal @ encounter
           Decks =
             [ { Id = "personal"
@@ -65,8 +68,8 @@ module Presets =
                 Entries = encounter |> List.map (fun c -> { Card = c.Id; Copies = 1 }) } ]
           Occupations = []
           Advancements = []
-          Degrees = []
           Items = []
+          DegreeTables = []
           Attributions = []
           Capabilities = []
           DrawRules =
@@ -155,29 +158,71 @@ module Presets =
                   Priority = None }
               Turns = TurnPolicy.conversational } }
 
-    /// Revision 2 adds provisional degrees of success (AV-024). Revision 1 is
+    /// Revision 2 adds provisional degrees of success (AV-024) as two named
+    /// tables that two new presets reference; the three presets it inherits
+    /// are plain rolls and stay so (DF-AEVOR-2026-0015). Revision 1 is
     /// untouched: a room pinned to it plays as it always did. Like every
     /// number in the starter, the thresholds are placeholders for an author.
+    /// Revision 2 first shipped with package-wide degrees; nothing was
+    /// deployed, so its data was reshaped in place (DF-AEVOR-2026-0015).
     let starterR2: RulesPackage =
         { starter with
             Revision = { starterRevision with Revision = 2 }
             BasedOn = Some starterRevision
-            Degrees =
-              [ { Id = "setback"
-                  Label = "Setback"
-                  Summary = "It goes wrong; the game master says what it costs."
-                  AtLeast = None
-                  AtMost = Some 6 }
-                { Id = "partial"
-                  Label = "Success at a cost"
-                  Summary = "It works, with a complication."
-                  AtLeast = Some 7
-                  AtMost = Some 9 }
-                { Id = "full"
-                  Label = "Full success"
-                  Summary = "It works."
-                  AtLeast = Some 10
-                  AtMost = None } ] }
+            DicePresets =
+              starter.DicePresets
+              @ [ { Id = "2d6-check"
+                    Label = "Two d6 check, with degrees"
+                    Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+                    DegreeTable = Some "check" }
+                  { Id = "2d6-contest"
+                    Label = "Two d6 contest, with degrees"
+                    Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+                    DegreeTable = Some "contest" } ]
+            DegreeTables =
+              [ { Id = "check"
+                  Label = "Check"
+                  Basis = RollTotal
+                  Degrees =
+                    [ { Id = "setback"
+                        Label = "Setback"
+                        Summary = "It goes wrong; the game master says what it costs."
+                        AtLeast = None
+                        AtMost = Some 6 }
+                      { Id = "partial"
+                        Label = "Success at a cost"
+                        Summary = "It works, with a complication."
+                        AtLeast = Some 7
+                        AtMost = Some 9 }
+                      { Id = "full"
+                        Label = "Full success"
+                        Summary = "It works."
+                        AtLeast = Some 10
+                        AtMost = None } ] }
+                { Id = "contest"
+                  Label = "Contest"
+                  Basis = OpposedMargin
+                  Degrees =
+                    [ { Id = "lost"
+                        Label = "Lost"
+                        Summary = "The other side prevails."
+                        AtLeast = None
+                        AtMost = Some -1 }
+                      { Id = "even"
+                        Label = "Stalemate"
+                        Summary = "Neither side prevails."
+                        AtLeast = Some 0
+                        AtMost = Some 0 }
+                      { Id = "narrow"
+                        Label = "Narrow win"
+                        Summary = "It works, barely."
+                        AtLeast = Some 1
+                        AtMost = Some 3 }
+                      { Id = "clear"
+                        Label = "Clear win"
+                        Summary = "It works well."
+                        AtLeast = Some 4
+                        AtMost = None } ] } ] }
 
     /// Every package this build ships, by revision.
     let builtIn: RulesPackage list = [ starter; starterR2 ]

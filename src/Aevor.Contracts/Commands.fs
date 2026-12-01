@@ -21,6 +21,14 @@ type FrictionKind =
     /// beside physical-table effort (AV-151).
     | CumbersomeOnPaper
 
+/// The deck change a player chooses with an advancement (AV-148): copies to
+/// add, copies to remove and swaps, each within what the advancement's
+/// `DeckChangeRule` permits. All empty means no deck change.
+type DeckChoice =
+    { Add: DeckEntry list
+      Remove: DeckEntry list
+      Swap: DeckSwap list }
+
 /// What a participant agrees to share for research (AV-068). An empty list is
 /// a decline; gameplay never depends on it.
 type ConsentScope =
@@ -85,6 +93,11 @@ type RoomCommand =
     | RevealRoll of RollId * Audience
     /// A new roll linked to the roll it replaces; both stay visible (AV-022).
     | Reroll of original: RollId * RollRequest
+    /// Compares two stored rolls for an opposed check and records the margin
+    /// and, when the first roll's preset names an opposed-margin degree table,
+    /// the degree (AV-023, AV-024, DF-AEVOR-2026-0015). The issuer must be able
+    /// to read both rolls.
+    | ResolveOpposed of first: RollId * second: RollId
     // Cards (Ordo model `card-copy`)
     | Shuffle of PileId
     | DrawCards of rule: string option * source: PileId * count: int
@@ -145,6 +158,12 @@ type RoomCommand =
     /// A game master forms a group of entities that share the `pooled`
     /// resources and the group's conditions.
     | FormGroup of name: string * members: EntityId list * pooled: string list
+    /// A game master shows the table one capability of a creature (AV-038).
+    | RevealCapability of entity: EntityId * capability: string
+    /// A game master ends a group (AV-038).
+    | DisbandGroup of group: EntityId
+    /// A game master takes a member out of a group (AV-038).
+    | RemoveFromGroup of group: EntityId * removed: EntityId
     // Experiments and campaign (WI-0003, WI-0005)
     | RaiseChoice of ChoiceKind * text: string * subject: RollId option * decider: SeatId option
     | ResolveChoice of ChoiceId * ChoiceResolution
@@ -164,6 +183,10 @@ type RoomCommand =
     | SaveCarryOver of EntityId list
     | BuildCharacter of name: string * occupation: string * owner: SeatId option
     | AdvanceCharacter of EntityId * advancement: string
+    /// `AdvanceCharacter` with the player's chosen deck change (AV-148,
+    /// DF-AEVOR-2026-0016). The character advancement and the deck change are
+    /// validated and committed together, or refused together.
+    | AdvanceCharacterWithDeck of EntityId * advancement: string * DeckChoice
     /// A game master gives a character a possession or takes it away. A
     /// possession is a card definition of the pinned package (AV-042).
     | ChangePossession of EntityId * item: CardDefinitionId * held: bool
