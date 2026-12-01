@@ -71,6 +71,19 @@ test.afterAll(() => {
 
 /** The ordinary host: the GM creates the room, the players join from its link. */
 const realTable = async (browser) => {
+  // A deal visits seats in seat-id order. The mock's ids are fixed (Ann before Bo, who also joined in that
+  // order); the real host's are random. Open the room again until its two players' ids sort as they joined,
+  // so both tables deal in the same order and the delivered events can be compared in full. (Expected: two
+  // tries; the chance of eight misses is 1 in 256.)
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
+    const table = await realTableOnce(browser);
+    if (table.a.seat < table.b.seat) return table;
+    for (const who of [table.gm, table.a, table.b]) await who.context.close();
+  }
+  throw new Error("the real host dealt eight rooms whose seat ids sorted against their join order");
+};
+
+const realTableOnce = async (browser) => {
   const person = async () => {
     const context = await browser.newContext({ colorScheme: "light" });
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: base });
@@ -100,10 +113,6 @@ const realTable = async (browser) => {
     who.seat = await who.page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith("aevor.seat."))[1].split("|")[0]);
     players.push(who);
   }
-  // A deal visits seats in seat-id order, and the real host's seat ids are random while the mock's are fixed.
-  // So the players are compared by that order (first dealt, second dealt), not by the name they happened to
-  // choose; each side's names are replaced by their role below. Event order itself is compared in full.
-  players.sort((x, y) => (x.seat < y.seat ? -1 : 1));
   return { gm, a: players[0], b: players[1], names: [players[0].name, players[1].name] };
 };
 
