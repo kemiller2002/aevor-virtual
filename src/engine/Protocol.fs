@@ -70,6 +70,8 @@ type Inbound =
     | HttpResult of correlationId: string * HttpOutcome
     /// A scheduled wake-up fired (`limen.schedule`).
     | Woke of correlationId: string
+    /// A focus request was answered (`limen.focus`); the engine never retries it.
+    | Focused of correlationId: string
 
 /// What the engine asks of the browser.
 type Request =
@@ -81,6 +83,8 @@ type Request =
     | Http of correlationId: string * method: string * url: string * headers: (string * string) list * body: string option
     /// Ask to be woken in `delayMs` (`limen.schedule`).
     | Wake of correlationId: string * delayMs: int
+    /// Move focus to the element named `target` (and the row `key`, when given) (`limen.focus`).
+    | FocusOn of correlationId: string * target: string * key: string option
 
 /// An optional capability pack the engine selects when the kernel offers it,
 /// at exactly this version and fingerprint.
@@ -94,6 +98,12 @@ let schedule =
     { Id = "limen.schedule"
       Version = 1
       Fingerprint = "sha256:627657798f0fa735ac6f955eb4f413e7c397f0aef6942b340a87683a30db54d0" }
+
+/// `limen.focus` v1 (from @echelon-foundry/limen 0.9.1's generated contract).
+let focus =
+    { Id = "limen.focus"
+      Version = 1
+      Fingerprint = "sha256:6180bce797be6bf993594d62570550a2dc72507edc136263c52e262c5f7c66ec" }
 
 let private location (path: string) (node: JsonNode) =
     required "path" path asString node, (optional "hash" path asString node |> Option.defaultValue "")
@@ -142,6 +152,7 @@ let private effectResult (node: JsonNode) =
         match required "capability" path asString node, required "kind" $"{path}.outcome" asString outcome with
         | "limen.schedule", "Completed" -> Woke correlation
         | "limen.schedule", _ -> Woke correlation
+        | "limen.focus", _ -> Focused correlation
         | other, _ -> raise (CapabilityFailed(other, $"Unexpected {other} ({correlation}): the application selected no such pack"))
     | other -> raise (CapabilityFailed(other, $"Unexpected {other} ({correlation}): the application requests no such effect"))
 
@@ -232,7 +243,7 @@ let answer (offer: JsonNode option) =
                         { Id = required "id" at asString item; Version = required "version" at asInt item; Fingerprint = required "fingerprint" at asString item })
                 | None -> []
 
-            Accepted(min minor ProtocolMinor, contract, [ schedule ] |> List.filter (fun w -> List.contains w offered))
+            Accepted(min minor ProtocolMinor, contract, [ schedule; focus ] |> List.filter (fun w -> List.contains w offered))
 
 // ---------------------------------------------------------------------------
 // The engine's reply: view, effects, and (to Initialize only) the handshake.
@@ -323,6 +334,21 @@ let private writeRequest (writer: Utf8JsonWriter) (request: Request) =
         writer.WriteStartObject()
         writer.WriteString("operation", "timeout")
         writer.WriteNumber("delayMs", delayMs)
+        writer.WriteEndObject()
+    | FocusOn(id, target, key) ->
+        writer.WriteString("kind", "Capability")
+        writer.WriteString("correlationId", id)
+        writer.WriteString("capability", focus.Id)
+        writer.WriteNumber("version", focus.Version)
+        writer.WritePropertyName "request"
+        writer.WriteStartObject()
+        writer.WriteString("operation", "focus")
+        writer.WritePropertyName "target"
+        writer.WriteStartObject()
+        writer.WriteString("name", target)
+        key |> Option.iter (fun k -> writer.WriteString("key", k))
+        writer.WriteEndObject()
+        writer.WriteBoolean("preventScroll", false)
         writer.WriteEndObject()
 
     writer.WriteEndObject()

@@ -17,11 +17,11 @@ Statuses:
 
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
-| pilot | 98 | 10 | 8 | 3 | 0 | 119 |
+| pilot | 101 | 10 | 5 | 3 | 0 | 119 |
 | experiments | 26 | 3 | 0 | 0 | 12 | 41 |
-| campaign | 3 | 1 | 0 | 0 | 1 | 5 |
+| campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
-**Pilot release:** 21 of 119 pilot requirements are not yet `tested`; they are listed first below.
+**Pilot release:** 18 of 119 pilot requirements are not yet `tested`; they are listed first below.
 
 ## Release conditions outside single requirements
 
@@ -43,18 +43,15 @@ Statuses:
 | AV-037 | A EQ-086 WI-0004 | open | — | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
 | AV-038 | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
-| AV-058 | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
 | AV-064 | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
 | AV-079 | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
 | AV-085 | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
-| AV-086 | C EQ-088 WI-0008 | untested | — | No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C). |
-| AV-091 | C EQ-088 WI-0008 | untested | — | No spec names card-kind treatments or identical face-down backs (C). |
 | AV-109 | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ControllerTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs`, `Aevor.Table.Tests/Harness.fs` | Changing-controller opening deal is WI-0042 (PR #22, open). |
 | AV-113 | A EQ-086 WI-0004 | untested | DealPlanTests (rounds, recipient order, shortages) without naming it | Add a named test including resuming an unfinished deal (A). |
-| AV-132 | A EQ-086 WI-0004 | partial | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/table-extras.spec.js` | Card reactions and passes survive through the real host (server-table.spec.js); a Resolve spend is refused there because the client names the wrong entity and resource (WI-0072). |
+| AV-132 | A EQ-086 WI-0004 | partial | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | Card reactions and passes survive through the real host (server-table.spec.js); a Resolve spend is refused there because the client names the wrong entity and resource (WI-0072). |
 | AV-137 | A EQ-085 WI-0002 | partial | `Aevor.Table.Tests/ScenarioTests.fs` | Scenario encounter references through launch are WI-0041 (PR #22, open). |
-| AV-142 | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/table-extras.spec.js` | Players never receive unrevealed content (server-table.spec.js), but the GM never receives HandoutPrepared, so nothing can be revealed against the real host (WI-0070). |
-| AV-143 | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/table-extras.spec.js` | Blocked against the real host by WI-0070; covered on the practice table. |
+| AV-142 | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | Players never receive unrevealed content (server-table.spec.js), but the GM never receives HandoutPrepared, so nothing can be revealed against the real host (WI-0070). |
+| AV-143 | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | Blocked against the real host by WI-0070; covered on the practice table. |
 | AV-155 | C EQ-088 WI-0008 | partial | — | Forma and the compiled Aevor theme are in use; Percepta not adopted (WI-0067), Communication Engineering blocked (WI-0068), echelon-theme package installed but not consumed. |
 | AV-160 | B EQ-087 WI-0006 | untested | — | Conditional: no staff or author sign-in surface ships in the pilot (Fides deferred); the guest invitation and seat recovery paths are tested under AV-004/AV-005. |
 | AV-161 | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075. |
@@ -69,7 +66,7 @@ Statuses:
 | AV-004 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
 | AV-005 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` +1 |  |
 | AV-006 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
-| AV-007 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/GrantTests.fs`, `Aevor.Table.Tests/GuardTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
+| AV-007 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/GrantTests.fs`, `Aevor.Table.Tests/GuardTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
 | AV-008 | P | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
 | AV-009 | P | A EQ-085 WI-0002 | tested | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PresetTests.fs` |  |
 | AV-010 | P | A EQ-085 WI-0002 | tested | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PresetTests.fs` |  |
@@ -97,7 +94,7 @@ Statuses:
 | AV-032 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-033 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-034 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
-| AV-035 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
+| AV-035 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/EncounterCharacterTests.fs`, `App.Engine.Tests/RemoteTests.fs` |  |
 | AV-036 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
 | AV-037 | P | A EQ-086 WI-0004 | open | — | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
 | AV-038 | P | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
@@ -120,10 +117,10 @@ Statuses:
 | AV-055 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-056 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/table-extras.spec.js` |  |
-| AV-058 | P | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
+| AV-058 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-059 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
-| AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/SummaryTests.fs` +3 |  |
-| AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +1 |  |
+| AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs` +4 |  |
+| AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +2 |  |
 | AV-062 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs` |  |
 | AV-063 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
 | AV-064 | P | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
@@ -143,17 +140,17 @@ Statuses:
 | AV-078 | P | E EQ-090 WI-0012 | tested | `Aevor.Persistence.Tests/OperationsTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs` |  |
 | AV-079 | P | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
 | AV-080 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/CompatibilityTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/CodecTests.fs` |  |
-| AV-081 | C | B EQ-087 WI-0007 | deferred | — |  |
+| AV-081 | C | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
 | AV-082 | C | E EQ-090 WI-0013 | tested | `Aevor.Persistence.Tests/CapacityTests.fs` |  |
 | AV-083 | P | C EQ-088 WI-0008 | tested | `browser/themes.spec.js` |  |
 | AV-084 | P | C EQ-088 WI-0008 | tested | `browser/themes.spec.js` |  |
 | AV-085 | P | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
-| AV-086 | P | C EQ-088 WI-0008 | untested | — | No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C). |
+| AV-086 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-087 | P | C EQ-088 WI-0008 | tested | `browser/smoke.spec.js` |  |
 | AV-088 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js` |  |
 | AV-089 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js` |  |
 | AV-090 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
-| AV-091 | P | C EQ-088 WI-0008 | untested | — | No spec names card-kind treatments or identical face-down backs (C). |
+| AV-091 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-092 | P | C EQ-088 WI-0008 | tested | `Aevor.Session.Tests/ProjectionTests.fs`, `browser/journeys.spec.js`, `browser/themes.spec.js` |  |
 | AV-093 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
 | AV-094 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
@@ -178,7 +175,7 @@ Statuses:
 | AV-113 | P | A EQ-086 WI-0004 | untested | DealPlanTests (rounds, recipient order, shortages) without naming it | Add a named test including resuming an unfinished deal (A). |
 | AV-114 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/DealPlanTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-115 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
-| AV-116 | E | A EQ-086 WI-0005 | partial | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs`, `browser/table-extras.spec.js` | Works on the practice table; against the real host the client asks for an 'offer' rule the starter preset lacks, so every offer is refused (WI-0071, found by server-table.spec.js). |
+| AV-116 | E | A EQ-086 WI-0005 | partial | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs`, `App.Engine.Tests/ClientTests.fs`, `browser/server-table.spec.js` +1 | Works on the practice table; against the real host the client asks for an 'offer' rule the starter preset lacks, so every offer is refused (WI-0071, found by server-table.spec.js). |
 | AV-117 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-118 | E | A EQ-086 WI-0005 | tested | `Aevor.Foundation.Tests/ArchitectureTests.fs`, `Aevor.Rules.Tests/PackageToolsTests.fs` |  |
 | AV-119 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/RecoveryTests.fs`, `Aevor.Session.Tests/CheckpointTests.fs` |  |
@@ -193,9 +190,9 @@ Statuses:
 | AV-128 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/ClientSyncTests.fs` |  |
 | AV-129 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/CheckpointTests.fs`, `Aevor.Session.Tests/ClientSyncTests.fs` |  |
 | AV-130 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/RecoveryFileTests.fs` |  |
-| AV-131 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs`, `browser/table-extras.spec.js` |  |
-| AV-132 | P | A EQ-086 WI-0004 | partial | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/table-extras.spec.js` | Card reactions and passes survive through the real host (server-table.spec.js); a Resolve spend is refused there because the client names the wrong entity and resource (WI-0072). |
-| AV-133 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs`, `browser/table-extras.spec.js` |  |
+| AV-131 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
+| AV-132 | P | A EQ-086 WI-0004 | partial | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | Card reactions and passes survive through the real host (server-table.spec.js); a Resolve spend is refused there because the client names the wrong entity and resource (WI-0072). |
+| AV-133 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-134 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-135 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-136 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
@@ -204,9 +201,9 @@ Statuses:
 | AV-139 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
 | AV-140 | E | D EQ-089 WI-0011 | deferred | — |  |
 | AV-141 | E | D EQ-089 WI-0011 | deferred | — |  |
-| AV-142 | P | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/table-extras.spec.js` | Players never receive unrevealed content (server-table.spec.js), but the GM never receives HandoutPrepared, so nothing can be revealed against the real host (WI-0070). |
-| AV-143 | P | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/table-extras.spec.js` | Blocked against the real host by WI-0070; covered on the practice table. |
-| AV-144 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/table-extras.spec.js` | The scene update reached only the practice engine in server mode; fixed and covered end to end in PR #32 (WI-0073). |
+| AV-142 | P | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | Players never receive unrevealed content (server-table.spec.js), but the GM never receives HandoutPrepared, so nothing can be revealed against the real host (WI-0070). |
+| AV-143 | P | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | Blocked against the real host by WI-0070; covered on the practice table. |
+| AV-144 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` | The scene update reached only the practice engine in server mode; fixed and covered end to end in PR #32 (WI-0073). |
 | AV-145 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-146 | C | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-147 | E | A EQ-085 WI-0003 | tested | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |

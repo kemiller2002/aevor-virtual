@@ -182,6 +182,8 @@
             <template data-if="canAdvance"><button type="button" class="aevor-button" data-event="advanceExchange" data-bind-aria-disabled="rollBlocked">Advance the exchange</button></template>
             <template data-if="canEndEncounter"><button type="button" class="aevor-button" data-event="endEncounter" data-bind-aria-disabled="rollBlocked">End the encounter</button></template>
           </div>
+        </template>
+        <template data-if="isGm">
           <form class="aevor-field" id="ruling-form" data-event="recordRuling" novalidate>
             <label for="ruling">Record a ruling</label>
             <input class="aevor-input" id="ruling" type="text" autocomplete="off" data-event="rulingText" data-bind-value="ruleText">
@@ -242,8 +244,8 @@
           <template data-if="handIllustrated">
             <ul class="aevor-hand" id="hand-illustrated" aria-label="Cards in your hand">
               <template data-each="hand" data-key="key">
-                <li>
-                  <button type="button" class="aevor-card-button" data-event="inspectCard" data-bind-aria-pressed="selected">
+                <li data-bind-data-focus-key="key">
+                  <button type="button" class="aevor-card-button" data-event="inspectCard" data-focus-target="card" data-bind-aria-pressed="selected">
                     <span class="aevor-card__name" data-text="name"></span>
                     <span class="aevor-card__type" data-text="type"></span>
                     <span class="aevor-card__cost" data-text="cost"></span>
@@ -258,8 +260,8 @@
           <template data-if="handText">
             <ol class="aevor-textcards" id="hand-text" aria-label="Cards in your hand, text view">
               <template data-each="hand" data-key="key">
-                <li>
-                  <button type="button" class="aevor-textcard" data-event="inspectCard" data-bind-aria-pressed="selected">
+                <li data-bind-data-focus-key="key">
+                  <button type="button" class="aevor-textcard" data-event="inspectCard" data-focus-target="card" data-bind-aria-pressed="selected">
                     <span class="aevor-card__name" data-text="name"></span>
                     <span class="aevor-card__type" data-text="type"></span>
                     <span class="aevor-card__cost" data-text="cost"></span>
@@ -287,7 +289,7 @@
               </div>
             </article>
           </template>
-          <button type="button" class="aevor-button" id="draw" data-event="drawCard" data-bind-aria-disabled="drawBlocked" aria-describedby="hand-reason">Draw a card</button>
+          <button type="button" class="aevor-button" id="draw" data-focus-target="draw" data-event="drawCard" data-bind-aria-disabled="drawBlocked" aria-describedby="hand-reason">Draw a card</button>
           <p class="aevor-reason" id="hand-reason" data-text="blockReason"></p>
         </section>
       </template>

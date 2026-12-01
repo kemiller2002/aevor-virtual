@@ -181,6 +181,12 @@ module Update =
         | "me", Some seat -> Seats(Set.singleton seat)
         | _ -> Table
 
+    /// Asks the browser to move focus to a named control, for when the control
+    /// that held it has just left the page (WCAG 2.4.3, AV-058).
+    let private returnFocus (model: Model) (target: string) (key: string option) =
+        let model, id = Model.mint "focus" model
+        { model with Outbox = model.Outbox @ [ FocusOn(id, target, key) ] }
+
     let private rollRequest (model: Model) =
         let preset = Catalogue.tryPreset model.Draft.Preset |> Option.defaultValue Catalogue.presets.Head
         preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None }
@@ -291,18 +297,23 @@ module Update =
                 Play.releaseHeld { model with Draft = { model.Draft with Inspected = None } }, []
             else
                 { model with Draft = { model.Draft with Inspected = chosen } }, []
-        | "closeInspect" -> Play.releaseHeld { model with Draft = { model.Draft with Inspected = None } }, []
+        | "closeInspect" ->
+            // Closing removes the focused Close button: focus returns to the card that was open.
+            let closed = Play.releaseHeld { model with Draft = { model.Draft with Inspected = None } }
+            match model.Draft.Inspected with
+            | Some(CardCopyId card) -> returnFocus closed "card" (Some card), []
+            | None -> closed, []
         | "playCard" ->
             match model.Draft.Inspected with
             | Some card ->
                 let sent, requests = fact "Play a card" (PlayCard card)
-                Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }, requests
+                returnFocus (Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }) "draw" None, requests
             | None -> model, []
         | "discardCard" ->
             match model.Draft.Inspected with
             | Some card ->
                 let sent, requests = fact "Discard a card" (DiscardCard card)
-                Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }, requests
+                returnFocus (Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }) "draw" None, requests
             | None -> model, []
         | "startEncounter" -> fact "Start the encounter" (StartEncounter "The Collapsing Gallery")
         | "revealEncounterCard" -> fact "Reveal the encounter card" (RevealEncounterCard(PileId "encounter-deck"))
@@ -519,6 +530,7 @@ module Update =
                     | StorageResult(id, StorageFailed _) -> afterStorage model id None
                     | HttpResult(id, outcome) -> arrive (Remote.onResponse id outcome model, [])
                     | Woke _ -> Remote.woke model, []
+                    | Focused _ -> model, []
                     | Initialize _ -> model, []
 
         drain result
