@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T03:47:13Z",
+  "updatedAt": "2026-12-01T03:51:11Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -1340,13 +1340,47 @@
     {
       "id": "WI-0112",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T03:47:13Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts/RulesPackage.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts/Events.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/CodecTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:51:11Z",
       "telemetryExecutionIds": [
         "EXE-20261201T034713963Z-711dfbc0"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "9538de15086d033b43c9323b",
+        "recordedAt": "2026-12-01T03:51:09Z",
+        "executionId": "EXE-20261201T034713963Z-711dfbc0",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-pilot-contract-turns-creatures",
+        "commit": "5da0c8c43cfd04115167f2c18c8a8f6d59248037",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-pilot-contract-turns-creatures",
+        "remoteCommit": "5da0c8c43cfd04115167f2c18c8a8f6d59248037",
+        "summary": "Turn/creature/group contract pushed",
+        "nextAction": "Implementation PR stacked on it",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:51:11Z"
     }
   ]
 }
