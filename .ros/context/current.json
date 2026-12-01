@@ -2338,20 +2338,20 @@
         "EXE-20261201T095541100Z-f9b3eebc"
       ],
       "latestCheckpoint": {
-        "id": "e814c0864e9ba3899ea3c46f",
-        "recordedAt": "2026-12-01T10:01:33Z",
+        "id": "3398a964893727f86e5acb40",
+        "recordedAt": "2026-12-01T10:22:26Z",
         "executionId": "EXE-20261201T095541100Z-f9b3eebc",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r5-contract",
-        "commit": "af1a28ef5c596a148554cbfe94b4a9e4dbd8fa6c",
+        "branch": "claude/aevor-r5-degrees",
+        "commit": "ac86ed5e5bf6e8ad82abc1ba8ffef3d93c460222",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r5-contract",
-        "remoteCommit": "af1a28ef5c596a148554cbfe94b4a9e4dbd8fa6c",
-        "summary": "Contract PR for degrees, deck-list snapshot and possessions",
-        "nextAction": "Feature PRs after the contract merges",
+        "remoteBranch": "claude/aevor-r5-degrees",
+        "remoteCommit": "ac86ed5e5bf6e8ad82abc1ba8ffef3d93c460222",
+        "summary": "Degrees of success as package data",
+        "nextAction": "Complete WI-0063 and open the PR",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
