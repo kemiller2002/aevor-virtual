@@ -248,7 +248,9 @@ test.describe("the print view with Folio (AV-059, AV-106, AV-156)", () => {
     await createRoom(page);
     await openPrint(page);
     await expect(page.locator("#print-cards")).toContainText("The Collapsing Gallery");
-    await expect(page.locator("#print-cards .aevor-printcard")).toHaveCount(16);
+    // The practice table's own reference package: seven cards in three categories
+    // (until WI-0060 this list also held a copy of the starter package's ten).
+    await expect(page.locator("#print-cards .aevor-printcard")).toHaveCount(7);
   });
 
   test("on paper: no clipped text, cards whole on one page, boundaries and categories survive grayscale, in Letter and A4", async ({ page, browserName }) => {

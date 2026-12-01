@@ -54,6 +54,8 @@ module Catalogue =
               (Some "Luck is a loan, and the lender keeps the books.")
           card "second-wind" "Second Wind" "Personal" "Gain 1 Resolve." (Some "On your turn") None None
           card "cold-reading" "Cold Reading" "Personal" "Ask the game master one yes-or-no question about the encounter card." (Some "Before you roll") (Some "1 Resolve") None
+          // A universal card no deck deals yet: the reference package's third category (AV-106).
+          card "second-look" "Second Look" "Universal" "Look at the top card of your deck, then put it back." (Some "Before you draw") None None
           card "collapsing-gallery" "The Collapsing Gallery" "Encounter" "Every seat rolls 1d6 at the start of each exchange. On a 1 or 2 the seat loses 1 Resolve." (Some "Each exchange") None (Some "Plaster dust, and a long way to the door.") ]
 
     /// Every card the practice table's reference package defines: what a game
