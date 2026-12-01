@@ -1,6 +1,7 @@
 # The database: declare, plan, apply, verify, recover
 
 Decision: DF-AEVOR-2026-0022; model: [database-lifecycle](../architecture/database-lifecycle.md).
+The signed staging-then-production release of the artifact is [release.md](release.md).
 Covers AV-079, AV-080, AV-158. Strata is **0.1.1** (commit
 `f650d91e2930dfcbe82a1d2c52d8c5245e0f9996`), the release `conditor.json` pins;
 `strata verify --root .` must report `healthy: true` before any command here runs

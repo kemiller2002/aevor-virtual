@@ -1766,6 +1766,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0212",
+      "title": "Release path for the database artifact: build once, sign, promote to staging then production with Strata",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T14:55:58Z",
+      "updatedAt": "2026-12-01T15:07:03Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0211",
       "title": "Strata-supported database update path and upgrade rehearsal",
       "description": null,
