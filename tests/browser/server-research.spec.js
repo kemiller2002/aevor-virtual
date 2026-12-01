@@ -128,7 +128,8 @@ test("the keyboard alone reaches every research control", async ({ browser }) =>
   const section = gm.page.locator("#section-research");
   await section.getByLabel("my flags and the notes I add to them").focus();
   await gm.page.keyboard.press("Space");
-  for (let i = 0; i < 4; i++) await gm.page.keyboard.press("Tab");
+  // Three more scopes, then the experience group (one tab stop: its checked radio), then the button.
+  for (let i = 0; i < 5; i++) await gm.page.keyboard.press("Tab");
   await expect(section.getByRole("button", { name: "Record my choices" })).toBeFocused();
   await gm.page.keyboard.press("Enter");
   await expect(section.locator("#consent-summary")).toContainText("my flags", { timeout: 15_000 });

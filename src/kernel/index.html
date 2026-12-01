@@ -544,6 +544,12 @@
               <label class="aevor-choice"><input type="checkbox" data-event="consentScope" data-bind-checked="checked"><span data-text="label"></span></label>
             </template>
           </fieldset>
+          <fieldset class="aevor-choices" id="experience-choices" aria-describedby="experience-hint"><legend>How familiar are you with the game? (optional)</legend>
+            <p class="aevor-hint" id="experience-hint">Optional. It lets sessions be compared by experience and is shared only if you agree to be in the research export.</p>
+            <template data-each="experienceChoices" data-key="key">
+              <label class="aevor-choice"><input type="radio" name="experience" data-event="consentExperience" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+            </template>
+          </fieldset>
           <div class="aevor-actions">
             <button type="button" class="aevor-button aevor-button--primary" id="record-consent" data-event="recordConsent" data-bind-aria-disabled="researchBlocked">Record my choices</button>
             <button type="button" class="aevor-button" id="withdraw-consent" data-event="withdrawConsent" data-bind-aria-disabled="researchBlocked">Withdraw all consent</button>
