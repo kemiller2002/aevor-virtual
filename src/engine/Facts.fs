@@ -133,6 +133,7 @@ module Facts =
         | SessionPaused _ -> Some $"{who} paused the session."
         | SessionResumed -> Some $"{who} resumed the session."
         | SessionEnded -> Some $"{who} ended the session."
+        | SessionReopened -> Some $"{who} reopened the session; it is paused."
         | SeatClaimed(_, name) -> Some $"{name} took a seat."
         | AdmissionClosed -> Some $"{who} closed admission."
         | AdmissionReopened -> Some $"{who} reopened admission."
@@ -190,6 +191,7 @@ module Facts =
                     Seats = facts.Seats.Add(creator, { Id = creator; Name = "Game master"; Roles = Set.singleton GameMaster; State = Occupied }) }
             | SessionStarted
             | SessionResumed -> { facts with RoomState = Active }
+            | SessionReopened
             | SessionPaused _ -> { facts with RoomState = Paused }
             | SessionEnded -> { facts with RoomState = Ended }
             | SeatClaimed(seat, name) ->

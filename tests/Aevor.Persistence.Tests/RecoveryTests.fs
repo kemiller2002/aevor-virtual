@@ -47,7 +47,7 @@ let ``the table survives a server restart: pause, close everything, restart, res
     gm.Credential <- gmCredential
     ada.Credential <- adaCredential
     ada.Seat <- adaSeat
-    let resumable = decode<RoomStatus list> (gm.Send(HttpMethod.Post, "/api/resumable", Codec.encode ({ Credentials = [ gm.Credential; ada.Credential ] }: Wire.Resumable)))
+    let resumable = decode<RoomStatus list> (gm.Send(HttpMethod.Post, "/api/resumable", Codec.encode ({ Credentials = [ gm.Credential; ada.Credential ]; Query = None }: Wire.Resumable)))
     Assert.Equal<RoomId list>([ room ], resumable |> List.map _.Room)
     let restored = Checkpoints.load s.Checkpoints s.Events room |> run
     Assert.Equal(before, restored)
