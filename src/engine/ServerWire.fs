@@ -58,6 +58,10 @@ module ServerWire =
           Title: string
           Sections: PrivacySection list }
 
+    /// What the client reads of GET /api/version: only whether the host is the
+    /// mock table (WI-0210). The other versions are the host's business.
+    type HostVersion = { Mock: string option }
+
     /// The package revision a new room pins: the starter package the server
     /// ships (Aevor.Rules.Presets.starterRevision).
     let starter: PackageRevision = { Package = PackageId "aevor-starter"; Revision = 1 }

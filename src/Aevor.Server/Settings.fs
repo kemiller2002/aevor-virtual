@@ -34,6 +34,8 @@ module Settings =
     [<Literal>]
     let private SiteKey = "Aevor:Site:Root"
 
+    let mockOn (setting: string -> string) = truthy (setting "Aevor:Mock")
+
     let private env (key: string) = key.Replace(":", "__").ToUpperInvariant()
 
     let private named (key: string) = $"{key} ({env key})"
@@ -70,4 +72,15 @@ module Settings =
             | root when String.IsNullOrWhiteSpace root || Directory.Exists root -> []
             | _ -> [ $"{named SiteKey} does not name an existing directory" ]
 
-        database @ salt @ numbers @ site
+        // The mock table keeps everything in memory and answers with fixed
+        // credentials; beside a real store it could write mock rooms to it or
+        // serve a real room to a known token (WI-0210, DF-AEVOR-2026-0021).
+        let mockName = named "Aevor:Mock"
+
+        let mock =
+            if mockOn setting && (setting "Aevor:Store" <> "memory" || not (String.IsNullOrWhiteSpace(setting "Aevor:Database"))) then
+                [ $"{mockName} needs Aevor:Store=memory and no Aevor:Database: mock mode never touches PostgreSQL" ]
+            else
+                []
+
+        database @ mock @ salt @ numbers @ site

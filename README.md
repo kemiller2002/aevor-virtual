@@ -17,6 +17,20 @@ and resumes without losing anything that was committed.
 - **Agents:** [`AGENTS.md`](AGENTS.md) (Praxis contract) and [`BOOTSTRAP.md`](BOOTSTRAP.md);
   work items are in Praxis (`./praxis work context`).
 
+## Quick start
+
+```bash
+./dev doctor      # checks .NET 10, Node 22, git, curl, python3; says how to fix anything missing
+./dev build       # restore + build as CI does; needs no database
+./dev run         # the real application at http://127.0.0.1:5088/ (Ctrl-C stops it)
+./dev ui mock     # the real UI over a mock table: http://127.0.0.1:5089/?mock=table&seat=p1
+./dev test        # unit tests, requirements catalogue and the browser suite
+```
+
+Tested on Linux only; see [docs/development/local.md](docs/development/local.md) for the commands,
+the mock scenarios and what has not been tested (macOS, Windows). The schema is an explicit step
+(`./dev db plan|apply|verify`).
+
 ## Build and test
 
 ```bash

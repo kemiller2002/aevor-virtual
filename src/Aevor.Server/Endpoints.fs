@@ -413,14 +413,15 @@ module Endpoints =
     /// Operational counters (AV-078); they name no room, seat or content.
     let metrics (host: SessionHost) (ctx: HttpContext) : Task = Http.respond ctx 200 (host.Monitor.Snapshot())
 
-    let versions (_: SessionHost) (ctx: HttpContext) : Task =
+    let versions (host: SessionHost) (ctx: HttpContext) : Task =
         Http.respond
             ctx
             200
             ({ Wire = Wire.WireVersion
                EventSchema = Aevor.Persistence.Schema.EventSchemaVersion
                Snapshot = Reads.SnapshotVersion
-               RecoveryFile = Aevor.Persistence.RecoveryFile.Version }
+               RecoveryFile = Aevor.Persistence.RecoveryFile.Version
+               Mock = host.Mock }
             : Wire.Versions)
 
     /// A GM exports the room's encrypted recovery file (AV-130).

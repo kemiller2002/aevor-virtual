@@ -196,3 +196,37 @@ let ``AV-001 GameMasterNamed renames the creator's seat and keeps its game maste
         Facts.ofEvents gm [ line 1L (RoomCreated("Night", starter, gm)); line 2L (GameMasterNamed(gm, "Marlowe")) ]
     Assert.Equal("Marlowe", Facts.seatName facts gm)
     Assert.True(Facts.isGameMaster facts gm)
+
+// -- The mock table (WI-0210, DF-AEVOR-2026-0021) ----------------------------
+
+let private viewValue (model: Model) key = Project.view model |> List.pick (fun (k, v) -> if k = key then Some v else None)
+
+[<Fact>]
+let ``a real table asks the host what it is, and a host that says it is the mock table is announced as one`` () =
+    let model, requests = initialize "#/"
+    let id, method, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/api/version")
+    Assert.Equal("GET", method)
+    // Until the host answers, nothing claims to be a mock.
+    Assert.Equal(View.Value(View.Flag false), viewValue model "mock")
+    // An ordinary host says null: still no banner.
+    let ordinary, _ = answer model id 200 """{"Wire":1,"EventSchema":1,"Snapshot":1,"RecoveryFile":1,"Mock":null}"""
+    Assert.Equal(View.Value(View.Flag false), viewValue ordinary "mock")
+    // The mock table says so, and the banner names the scenario its room belongs to.
+    let mock, _ = answer model id 200 """{"Wire":1,"EventSchema":1,"Snapshot":1,"RecoveryFile":1,"Mock":"mock"}"""
+    Assert.Equal(View.Value(View.Flag true), viewValue mock "mock")
+    Assert.Equal(View.Value(View.Text "Mock table, not a real session"), viewValue mock "mockText")
+    let inRoom = { mock with Sync = ClientSync.start (RoomId "mock-reactions") }
+    Assert.Equal(View.Value(View.Text "Mock table: scenario reactions, not a real session"), viewValue inRoom "mockText")
+
+[<Fact>]
+let ``a failed read of the host's version loses nothing and shows no banner`` () =
+    let model, requests = initialize "#/"
+    let id, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/api/version")
+    let failed, _ = Update.step (Some model) (HttpResult(id, HttpFailed "offline"))
+    Assert.Equal(model.Sync.Connected, failed.Sync.Connected)
+    Assert.Equal(View.Value(View.Flag false), viewValue failed "mock")
+
+[<Fact>]
+let ``the practice table asks the host nothing, so it can never be a mock`` () =
+    let _, requests = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Query = "?practice" }, None))
+    Assert.DoesNotContain(https requests, fun (_, _, u, _) -> u.EndsWith "/api/version")

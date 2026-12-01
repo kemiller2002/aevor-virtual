@@ -376,8 +376,18 @@ module Project =
           flag "privacyAtTable" (shown && atTable)
           flag "privacyFailed" (model.PrivacyFailed && not model.Practice && (before || atTable)) ]
 
+    /// A mock table is never mistaken for a session: the host says so, and the
+    /// banner names the scenario its room belongs to (WI-0210).
+    let private mock (model: Model) =
+        let (RoomId room) = model.Sync.Cursor.Room
+        let scenario = if room.StartsWith "mock-" then room.Substring 5 else ""
+
+        [ flag "mock" model.Mock.IsSome
+          text "mockText" (if scenario = "" then "Mock table, not a real session" else $"Mock table: scenario {scenario}, not a real session") ]
+
     let view (model: Model) : ViewState =
         privacy model
+        @ mock model
         @ chrome model
         @ screens model
         @ roomHeader model

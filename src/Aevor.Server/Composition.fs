@@ -47,6 +47,9 @@ type SessionHost =
       /// `Aevor:Research:ExportSalt`. None until a deployment sets one: the
       /// export is refused rather than hashed with a value anyone could guess.
       ResearchSalt: string option
+      /// Set only by the mock table (`Aevor:Mock`, WI-0210): the host says so
+      /// at GET /api/version, and the page shows a mock-environment banner.
+      Mock: string option
       NewId: unit -> string }
 
 [<RequireQualifiedAccess>]
@@ -113,6 +116,7 @@ module Composition =
           Access = access
           Limits = limits
           ResearchSalt = None
+          Mock = None
           NewId = newId }
 
     /// A research salt is usable only when it is long enough not to be guessed.

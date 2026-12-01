@@ -151,7 +151,9 @@ module Wire =
         { Wire: int
           EventSchema: int
           Snapshot: int
-          RecoveryFile: int }
+          RecoveryFile: int
+          /// "mock" when the host is the mock table (WI-0210); absent otherwise.
+          Mock: string option }
 
     /// The room's pinned rules package as this seat may read it (AV-008,
     /// WI-0060). `Complete` is true for a game master, who reads all of it;
