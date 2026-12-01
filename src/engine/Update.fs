@@ -187,6 +187,31 @@ module Update =
             let next = { model with Server = Some served; Rehearsal = { model.Rehearsal with Guest = Some guestId } }
             (if next.Sync.Connected then Play.deliver next else next), []
 
+    let private lastWindow (server: Scripted) =
+        server.Log
+        |> List.rev
+        |> List.tryPick (fun e -> match e.Event with | ReactionWindowOpened(w, _) -> Some w | _ -> None)
+
+    /// Another seat acts, by the same command a person would send.
+    let private actAs (model: Model) (seat: SeatId) (build: Scripted -> RoomCommand option) : Step =
+        match model.Server with
+        | None -> model, []
+        | Some server ->
+            match build server with
+            | None -> model, []
+            | Some command ->
+                let envelope =
+                    { CommandId = CommandId(System.Guid(2000 + server.Log.Length, 3s, 3s, Array.zeroCreate 8))
+                      Room = server.Room
+                      Issuer = seat
+                      CredentialGeneration = 0
+                      BasedOn = Sequence.zero
+                      Command = command }
+
+                let served, _ = Scripted.submit server envelope
+                let next = { model with Server = Some served }
+                (if next.Sync.Connected then Play.deliver next else next), []
+
     let private guestCommand (command: RoomCommand) (server: Scripted) (seat: SeatId) =
         { CommandId = CommandId(System.Guid(1000 + server.Log.Length, 2s, 2s, Array.zeroCreate 8))
           Room = server.Room
@@ -196,6 +221,16 @@ module Update =
           Command = command }
 
     let private encounterId (model: Model) = model.Facts.Encounter |> Option.map _.Id
+
+    let private portionOf (key: string) =
+        match key.Split('/', 2) with
+        | [| handout; portion |] -> Some(HandoutId handout, portion)
+        | _ -> None
+
+    let private windowCommand (model: Model) (key: string option) (label: string) (command: ReactionWindowId -> RoomCommand) : Step =
+        match key with
+        | Some window -> guarded model label (command (ReactionWindowId window))
+        | None -> model, []
 
     // -- Events --------------------------------------------------------------
 
@@ -269,6 +304,68 @@ module Update =
         | "pauseSession" -> fact "Pause the session" PauseSession
         | "resumeSession" -> fact "Resume the session" ResumeSession
         | "togglePreview" -> { model with Draft = { model.Draft with Preview = not model.Draft.Preview } }, []
+        // Reaction windows (AV-131..133).
+        | "openReaction" ->
+            match model.Facts.Rolls |> List.tryHead with
+            | Some latest -> fact "Open a reaction window" (OpenReactionWindow latest.Result.Roll)
+            | None -> model, []
+        | "closeWindow" -> windowCommand model key "Close the reaction window" (fun w -> CloseReactionWindow(w, None))
+        | "resolveWindow" -> windowCommand model key "Resolve the reaction window" ResolveReactionWindow
+        | "reactPlay" ->
+            match model.Draft.Inspected with
+            | Some card -> windowCommand model key "React with a card" (fun w -> SubmitReaction(w, PlayCardReaction card))
+            | None -> model, []
+        | "reactSpend" ->
+            let me = model.Seat |> Option.map (fun (SeatId s) -> EntityId s) |> Option.defaultValue (EntityId "")
+            windowCommand model key "Spend Resolve" (fun w -> SubmitReaction(w, SpendResource(me, "Resolve", 1)))
+        | "reactPass" -> windowCommand model key "Pass" (fun w -> SubmitReaction(w, Pass))
+        // Offers (AV-116).
+        | "offerCards" ->
+            match key with
+            | Some seat -> fact "Offer cards" (OfferCards($"a{model.Sequence}", "offer", SeatId seat))
+            | None -> model, []
+        | "toggleOfferCard" ->
+            match key with
+            | Some card ->
+                let id = CardCopyId card
+                let pick = if List.contains id model.Draft.OfferPick then model.Draft.OfferPick |> List.filter ((<>) id) else model.Draft.OfferPick @ [ id ]
+                { model with Draft = { model.Draft with OfferPick = pick } }, []
+            | None -> model, []
+        | "confirmOffer" ->
+            match model.Facts.Offers |> List.tryHead with
+            | Some offer when model.Draft.OfferPick.Length = offer.Keep ->
+                let sent, requests = fact "Keep the chosen cards" (KeepOffered(offer.Id, model.Draft.OfferPick))
+                { sent with Draft = { sent.Draft with OfferPick = [] } }, requests
+            | _ -> model, []
+        // Handouts (AV-142, AV-143).
+        | "handoutAudience" -> editDraft (fun d -> { d with HandoutAudience = value }) model
+        | "revealPortion" ->
+            match key |> Option.bind portionOf with
+            | Some(handout, portion) ->
+                let audience = if model.Draft.HandoutAudience = "table" then Table else SeatsAndGameMasters(Set.singleton (SeatId model.Draft.HandoutAudience))
+                fact "Reveal a handout portion" (RevealHandoutPortion(handout, portion, audience))
+            | None -> model, []
+        | "sharePortion" ->
+            match key |> Option.bind portionOf with
+            | Some(handout, portion) -> fact "Share a handout portion" (ShareHandoutPortion(handout, portion, Table))
+            | None -> model, []
+        // The scene (AV-144): every changed field in one action.
+        | "sceneLocation" -> editDraft (fun d -> { d with SceneLocation = value }) model
+        | "scenePeople" -> editDraft (fun d -> { d with ScenePeople = value }) model
+        | "scenePressure" -> editDraft (fun d -> { d with ScenePressure = value }) model
+        | "updateScene" ->
+            let d = model.Draft
+
+            let changes =
+                [ SceneField.Location, trim d.SceneLocation; SceneField.People, trim d.ScenePeople; SceneField.Pressure, trim d.ScenePressure ]
+                |> List.filter (fun (_, t) -> t <> "")
+
+            match Play.blocked model, changes with
+            | Some reason, _ -> { model with Standing = Declined reason }, []
+            | None, [] -> model, []
+            | None, _ ->
+                let sent = Play.submitAll "Update the scene" (changes |> List.map UpdateScene) model
+                { sent with Draft = { sent.Draft with SceneLocation = ""; ScenePeople = ""; ScenePressure = "" } }, []
         | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
         | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []
         | "confirmEndSession" ->
@@ -303,6 +400,23 @@ module Update =
                 let served, _ = Scripted.submit server (guestCommand secret server Scripted.gameMasterSeat)
                 let next = { model with Server = Some served }
                 (if next.Sync.Connected then Play.deliver next else next), []
+        | "rehearseGmOpensWindow" ->
+            // The latest roll anyone made, as the GM sees it.
+            actAs model Scripted.gameMasterSeat (fun server ->
+                server.Log
+                |> List.rev
+                |> List.tryPick (fun e -> match e.Event with | DiceRolled r -> Some r.Roll | _ -> None)
+                |> Option.map OpenReactionWindow)
+        | "rehearseGmClosesWindow" -> actAs model Scripted.gameMasterSeat (fun server -> lastWindow server |> Option.map (fun w -> CloseReactionWindow(w, None)))
+        | "rehearseGmOffersCards" ->
+            actAs model Scripted.gameMasterSeat (fun _ -> model.Seat |> Option.map (fun seat -> OfferCards($"gm{model.Sequence}", "offer", seat)))
+        | "rehearseGmRevealsPortion" ->
+            actAs model Scripted.gameMasterSeat (fun _ ->
+                model.Seat |> Option.map (fun seat -> RevealHandoutPortion(Catalogue.handout.Id, "greeting", SeatsAndGameMasters(Set.singleton seat))))
+        | "rehearseGmUpdatesScene" -> actAs model Scripted.gameMasterSeat (fun _ -> Some(UpdateScene(SceneField.Pressure, "The floor groans underfoot.")))
+        | "rehearseAdaReacts" ->
+            let ada = model.Rehearsal.Guest |> Option.defaultValue (SeatId "seat-1")
+            actAs model ada (fun server -> lastWindow server |> Option.map (fun w -> SubmitReaction(w, Pass)))
         | "rehearseOtherRolls" ->
             others model (Some(fun s seat -> guestCommand (RollDice { Expression = Catalogue.presets.Head.Expression; Audience = Table; ManualFaces = None }) s seat))
         | "rehearseOtherDraws" ->

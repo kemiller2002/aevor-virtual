@@ -181,6 +181,49 @@
         </template>
       </section>
 
+      <!-- 1b. The scene, shared, changed by the GM in one action (AV-144). -->
+      <section class="aevor-section" id="section-scene" aria-labelledby="h-scene">
+        <header><h2 id="h-scene">Scene</h2></header>
+        <dl class="aevor-facts">
+          <template data-each="scene" data-key="key"><div><dt data-text="label"></dt><dd data-text="value"></dd></div></template>
+        </dl>
+        <template data-if="isGm">
+          <form class="aevor-field" id="scene-form" data-event="updateScene" novalidate>
+            <label for="scene-location">Location</label>
+            <input class="aevor-input" id="scene-location" type="text" autocomplete="off" data-event="sceneLocation" data-bind-value="sceneLocationValue">
+            <label for="scene-people">Who is present</label>
+            <input class="aevor-input" id="scene-people" type="text" autocomplete="off" data-event="scenePeople" data-bind-value="scenePeopleValue">
+            <label for="scene-pressure">The pressure</label>
+            <input class="aevor-input" id="scene-pressure" type="text" autocomplete="off" data-event="scenePressure" data-bind-value="scenePressureValue">
+            <p class="aevor-hint">Leave a field empty to keep what it says now.</p>
+            <button type="submit" class="aevor-button aevor-button--primary" data-bind-aria-disabled="rollBlocked">Update the scene</button>
+          </form>
+        </template>
+      </section>
+
+      <!-- 2a. Cards offered to you to choose from (AV-116). -->
+      <template data-if="hasOffer">
+        <section class="aevor-section aevor-section--offer" id="section-offer" aria-labelledby="h-offer">
+          <header><h2 id="h-offer">Cards offered to you</h2></header>
+          <p data-text="offerHeading"></p>
+          <ul class="aevor-hand" aria-label="Offered cards">
+            <template data-each="offerCards" data-key="key">
+              <li>
+                <button type="button" class="aevor-card-button" data-event="toggleOfferCard" data-bind-aria-pressed="picked">
+                  <span class="aevor-card__name" data-text="name"></span>
+                  <span class="aevor-card__type" data-text="type"></span>
+                  <span class="aevor-card__effect" data-text="effect"></span>
+                  <span class="aevor-card__cost" data-text="cost"></span>
+                  <span class="aevor-card__selected" data-text="pickedLabel"></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+          <p class="aevor-hint" id="offer-hint" role="status" data-text="offerHint"></p>
+          <button type="button" class="aevor-button aevor-button--primary" id="keep-offer" data-event="confirmOffer" data-bind-aria-disabled="offerBlocked" aria-describedby="offer-hint">Keep the chosen cards</button>
+        </section>
+      </template>
+
       <!-- 2. Your hand, with inspection of a single card (players). -->
       <template data-if="isPlayer">
         <section class="aevor-section" id="section-hand" aria-labelledby="h-hand">
@@ -235,6 +278,32 @@
         <p class="aevor-reason" id="roll-reason" data-text="blockReason"></p>
       </section>
 
+      <!-- 3b. Reaction windows: every seat's reaction is kept; the GM closes and resolves (AV-131..133). -->
+      <template data-if="hasWindows">
+        <section class="aevor-section" id="section-reactions" aria-labelledby="h-reactions">
+          <header><h2 id="h-reactions">Reactions</h2></header>
+          <ul class="aevor-list" aria-label="Reaction windows, newest first">
+            <template data-each="windows" data-key="key">
+              <li class="aevor-window">
+                <p><strong data-text="status"></strong></p>
+                <p data-text="subject"></p>
+                <p data-text="reactions"></p>
+                <div class="aevor-actions">
+                  <template data-if="canReact"><button type="button" class="aevor-button" data-event="reactPlay" data-bind-aria-disabled="cardBlocked">React with the card you are inspecting</button></template>
+                  <template data-if="canReact"><button type="button" class="aevor-button" data-event="reactSpend" data-bind-aria-disabled="blocked">Spend 1 Resolve</button></template>
+                  <template data-if="canReact"><button type="button" class="aevor-button" data-event="reactPass" data-bind-aria-disabled="blocked">Pass</button></template>
+                  <template data-if="canClose"><button type="button" class="aevor-button aevor-button--primary" data-event="closeWindow" data-bind-aria-disabled="blocked">Close the window</button></template>
+                  <template data-if="canResolve"><button type="button" class="aevor-button aevor-button--primary" data-event="resolveWindow" data-bind-aria-disabled="blocked">Mark it resolved</button></template>
+                </div>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </template>
+      <template data-if="canOpenWindow">
+        <div class="aevor-actions"><button type="button" class="aevor-button" id="open-reaction" data-event="openReaction" data-bind-aria-disabled="rollBlocked">Open a reaction window on the latest roll</button></div>
+      </template>
+
       <!-- 4. Resolve and resources (AV-094). -->
       <section class="aevor-section" id="section-resources" aria-labelledby="h-resources">
         <header><h2 id="h-resources">Resolve and resources</h2></header>
@@ -266,6 +335,34 @@
           </template>
         </ul>
       </section>
+
+      <!-- 5b. Handouts: only what was revealed to you, and who else can see it (AV-142, AV-143). -->
+      <template data-if="hasHandouts">
+        <section class="aevor-section" id="section-handouts" aria-labelledby="h-handouts">
+          <header><h2 id="h-handouts">Handouts</h2></header>
+          <template data-if="isGm">
+            <fieldset class="aevor-choices"><legend>Reveal a portion to</legend>
+              <template data-each="handoutChoices" data-key="key">
+                <label class="aevor-choice"><input type="radio" name="handout-audience" data-event="handoutAudience" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+              </template>
+            </fieldset>
+          </template>
+          <ul class="aevor-list" aria-label="Handout portions">
+            <template data-each="portions" data-key="key">
+              <li class="aevor-handout" data-bind-data-revealed="revealed">
+                <p class="aevor-card__type" data-text="title"></p>
+                <p class="aevor-card__effect" data-text="text"></p>
+                <p class="aevor-hint" data-text="state"></p>
+                <span class="aevor-audience" data-bind-data-audience="audienceCode"><span aria-hidden="true" data-text="audienceMark"></span><span data-text="audience"></span></span>
+                <div class="aevor-actions">
+                  <template data-if="canReveal"><button type="button" class="aevor-button" data-event="revealPortion" data-bind-aria-disabled="blocked">Reveal this portion</button></template>
+                  <template data-if="canShare"><button type="button" class="aevor-button" data-event="sharePortion" data-bind-aria-disabled="blocked">Share it with the table</button></template>
+                </div>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </template>
 
       <!-- 6. Latest events: an accessible history to catch up on (AV-056). -->
       <section class="aevor-section" id="section-history" aria-labelledby="h-history">
@@ -304,6 +401,7 @@
             <template data-each="seats" data-key="key">
               <li class="aevor-seat">
                 <span><strong data-text="name"></strong>, <span data-text="role"></span> <span class="aevor-hint" data-text="cards"></span></span>
+                <template data-if="canOffer"><button type="button" class="aevor-button" data-event="offerCards" data-bind-aria-disabled="blocked">Offer cards</button></template>
                 <template data-if="canRemove"><button type="button" class="aevor-button aevor-button--danger" data-event="removeSeat" data-bind-aria-disabled="blocked">Remove from the table</button></template>
               </li>
             </template>
@@ -369,6 +467,12 @@
         <button type="button" class="aevor-button" data-event="rehearseJoin">Ada takes a seat</button>
         <button type="button" class="aevor-button" data-event="rehearseOtherRolls">Ada rolls</button>
         <button type="button" class="aevor-button" data-event="rehearseOtherDraws">Ada draws</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmOpensWindow">The GM opens a reaction window</button>
+        <button type="button" class="aevor-button" data-event="rehearseAdaReacts">Ada reacts</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmClosesWindow">The GM closes the window</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmOffersCards">The GM offers me cards</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmRevealsPortion">The GM shows me a handout portion</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmUpdatesScene">The GM updates the scene</button>
         <button type="button" class="aevor-button" data-event="rehearseGmRolls">The GM rolls in secret</button>
         <button type="button" class="aevor-button" data-event="rehearseHold">Hold the table's answers</button>
         <button type="button" class="aevor-button" data-event="rehearseRelease">Deliver held answers</button>

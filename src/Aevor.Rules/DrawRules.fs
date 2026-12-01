@@ -160,3 +160,32 @@ module DrawRules =
           Dealt = dealt
           Recycled = recycled
           Supply = left }
+
+    /// Previews rules in order against sample hands and supply without
+    /// touching anything live (AV-118): a fixed source, synthetic cards and
+    /// pure inputs, so the real deck order and random outcomes cannot be
+    /// disturbed. Each rule sees the hands the earlier ones left.
+    let preview
+        (handLimit: int option)
+        (supply: int)
+        (discards: int)
+        (hands: (SeatId * int) list)
+        (rules: DrawRule list)
+        : (string * DealPlan) list =
+        let random = RandomSource.deterministic 0UL
+        let cards prefix n = [ for i in 1..n -> CardCopyId $"{prefix}{i}" ]
+
+        rules
+        |> List.fold
+            (fun (state: int * int * (SeatId * int) list, out) rule ->
+                let (s, d, hs) = state
+
+                let p =
+                    plan random rule handLimit (cards "s" s) (cards "d" d) [ for (seat, h) in hs -> { Seat = seat; Hand = h } ]
+
+                let granted = p.Allocations |> List.map (fun a -> a.Seat, a.Cards.Length) |> Map.ofList
+                let hs' = hs |> List.map (fun (seat, h) -> seat, h + (granted |> Map.tryFind seat |> Option.defaultValue 0))
+                let d' = if p.Recycled.IsEmpty then d else 0
+                (p.Supply.Length, d', hs'), out @ [ rule.Id, p ])
+            ((supply, discards, hands), [])
+        |> snd

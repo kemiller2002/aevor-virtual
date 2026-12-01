@@ -41,7 +41,14 @@ type Draft =
       Ruling: string
       ConfirmingEnd: bool
       /// The GM's preview of a sample player's screen is open (AV-139).
-      Preview: bool }
+      Preview: bool
+      /// Cards ticked in an offer, not yet sent (AV-116).
+      OfferPick: CardCopyId list
+      /// "table" or a seat id: who a handout portion is revealed to.
+      HandoutAudience: string
+      SceneLocation: string
+      ScenePeople: string
+      ScenePressure: string }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -87,7 +94,12 @@ module Model =
           Inspected = None
           Ruling = ""
           ConfirmingEnd = false
-          Preview = false }
+          Preview = false
+          OfferPick = []
+          HandoutAudience = "table"
+          SceneLocation = ""
+          ScenePeople = ""
+          ScenePressure = "" }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page
