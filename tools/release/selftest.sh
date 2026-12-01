@@ -46,8 +46,9 @@ sed -i 's/^    last_sequence bigint NOT NULL DEFAULT 0,/&\n    note text,/' "$t/
 sed -i 's/^    last_sequence bigint NOT NULL DEFAULT 0,/&\n    note text,\n    release_tag text NOT NULL,/' "$t/db3/schema/aevor/tables/room.sql"
 build "$t/db2" "$t/b2" || exit 1; build "$t/db3" "$t/b3" || exit 1
 for v in 1 2 3; do cp "$t/b$v/aevor.strata" "$t/v$v.strata"; strata sign --artifact "$t/v$v.strata" --key "$t/k1.pem" >/dev/null || exit 1; done
-# build once: a second build of the same db/ is byte-identical, so the digest is a stable name
-build "$root/db" "$t/b1again" && expect_eq "$(sha256sum "$t/b1again/aevor.strata" | cut -d' ' -f1)" "$(sha256sum "$t/b1/aevor.strata" | cut -d' ' -f1)" "compile is reproducible against a fresh database"
+# build once: the digest names the bytes CI built; a later build need not be byte-identical
+canon() { jq -S 'del(.integrity) | walk(if type == "array" then sort_by(tojson) else . end)' "$1"; }
+build "$root/db" "$t/b1again" && expect_eq "$(canon "$t/b1again/aevor.strata" | sha256sum)" "$(canon "$t/b1/aevor.strata" | sha256sum)" "two builds of db/ agree on content (byte order of lists may differ)"
 cp "$t/v1.strata" "$t/tamper.strata"; sed -i '0,/room_purge/s//room_purgf/' "$t/tamper.strata"
 cp "$t/b1/aevor.strata" "$t/unsigned.strata"
 cp "$t/b1/aevor.strata" "$t/wrongkey.strata"; strata sign --artifact "$t/wrongkey.strata" --key "$t/k2.pem" >/dev/null

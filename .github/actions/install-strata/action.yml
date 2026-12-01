@@ -40,4 +40,7 @@ runs:
 
     - name: Check the strata on PATH is the pinned release
       shell: bash
-      run: tools/release/db-artifact.sh identity
+      run: |
+        set -euo pipefail
+        tools/release/db-artifact.sh identity
+        strata version | jq -r '"strata \(.releaseVersion) \(.sourceCommit)"'

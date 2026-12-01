@@ -9,3 +9,5 @@ GRANT UPDATE ON aevor.room, aevor.seat_credential, aevor.room_invite, aevor.seat
 -- migrate.sh runs this after the migrations, so the table exists.
 REVOKE ALL ON aevor.fault_log FROM :"app_role";
 GRANT INSERT ON aevor.fault_log TO :"app_role";
+-- fault_log_cap is SECURITY DEFINER and only the trigger needs it; Strata does not model PUBLIC grants, so the revoke lives here (idempotent).
+REVOKE ALL ON FUNCTION aevor.fault_log_cap() FROM PUBLIC;

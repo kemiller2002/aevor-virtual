@@ -40,9 +40,11 @@ against PostgreSQL 16.15, the same `db/`:
 
 The artifact also records the compiling server's full version (`compiledWith.full`), so the same `db/` compiled by two different PostgreSQL 16 builds (a developer's distribution package and CI's `postgres:16` image) has two digests. CI is the one canonical builder; a digest from a workstation is not comparable.
 
+Strata 0.1.1 also does not emit a table's check constraints in a stable order: two compiles against the same empty database were seen to differ in bytes (different digests) with identical content. That alone rules out "rebuild and compare digests"; the content comparison in CI is a sanity check, and `build.json` records whether the two builds were byte-identical.
+
 So "rebuild and compare" is only a proof when both builds use an equally empty,
-owned database. The release does not rely on it: CI builds once (twice against
-the same empty service, which must match, and with no warnings, or CI fails),
+owned database. The release does not rely on it: CI builds once (compiling twice against
+the same empty service, the two must agree on content, and the artifact must carry no warnings, or CI fails),
 records the sha256, and the release workflow downloads those bytes, verifies the
 sha256 the operator named, signs them and promotes only them. Signing writes
 the signature into the file, so the deployed digest is the **signed** sha256;

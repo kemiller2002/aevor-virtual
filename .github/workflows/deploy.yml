@@ -66,6 +66,8 @@ jobs:
           tools/ci/retry.sh sudo apt-get install -y -qq postgresql-client-16
           ls /usr/lib/postgresql; /usr/lib/postgresql/16/bin/pg_dump --version
 
+      - uses: ./.github/actions/install-strata
+
       - name: The scripts parse
         run: for f in deploy/*.sh; do bash -n "$f"; done
 

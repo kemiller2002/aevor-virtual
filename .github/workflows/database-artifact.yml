@@ -39,7 +39,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # An empty database the login owns: the only state compile is reproducible against.
+      # An empty database the login owns: the state compile's output is defined against.
       AEVOR_COMPILE_PG: Host=localhost;Port=5432;Username=aevor;Password=aevor;Database=aevor_compile
     steps:
       - uses: actions/checkout@v4
