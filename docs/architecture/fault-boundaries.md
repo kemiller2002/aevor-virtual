@@ -24,3 +24,11 @@ Rules:
 4. **Missing optional providers** (AV-164) degrade to a recorded unavailable state; an active
    table can still draw, roll, pause and resume.
 5. Programming defects keep Aegis fail-loud semantics.
+6. **Where faults go** (OWNER-2026-12-01-01). On PostgreSQL the Aegis sink is
+   `FaultLog.sink` (`src/Aevor.Session/FaultLog.fs`), which writes `aevor.fault_log` through
+   `PostgresFaultLog`. It reads only the fault's code, correlation id, time and exception type
+   from the Aegis event, and the request middleware adds the route template, room and final
+   status; an unhandled defect (which Aegis re-raises) is recorded by that middleware with its
+   type and `AEVOR.SESSION.UNEXPECTED`. No message, stack trace, body or credential reaches the
+   table (`FaultLogTests`). The table is capped at 10000 rows, a failed write is swallowed and
+   counted, and local practice mode keeps the no-op sink. See `docs/operations/deploy.md`.

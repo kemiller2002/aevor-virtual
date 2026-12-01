@@ -73,5 +73,10 @@
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
+| WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |
 | WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | captured |  | medium |
-| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | ready |  | medium |
+| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
+| WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | active |  | medium |
+| WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
+| WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
+| WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
