@@ -2049,7 +2049,27 @@
       "updatedAt": "2026-12-01T07:48:18Z",
       "telemetryExecutionIds": [
         "EXE-20261201T074819257Z-2deec6e6"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "37ce6f85d797ef15e0c4c690",
+        "recordedAt": "2026-12-01T07:51:44Z",
+        "executionId": "EXE-20261201T074819257Z-2deec6e6",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-d2-contract",
+        "commit": "11a3caf1e722bc0916da26692d33b25a14c6bf18",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-d2-contract",
+        "remoteCommit": "11a3caf1e722bc0916da26692d33b25a14c6bf18",
+        "summary": "Contract PR pushed: consent, uncertainty, blind playtest, observation",
+        "nextAction": "Feature PR after contract merges",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
