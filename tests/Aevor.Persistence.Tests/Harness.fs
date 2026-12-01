@@ -82,6 +82,8 @@ let aegis = Faults.configure [ Aegis.Sinks.noOp ]
 /// the tests, 32 characters or more.
 [<Literal>]
 let TestMetricsToken = "test-only-metrics-token-0123456789abcdef"
+let TestReviewerToken = "test-only-reviewer-token-0123456789abcdef"
+let TestReviewerName = "Test Reviewer"
 
 /// A running server on a loopback port over the given stores.
 type Server
@@ -91,6 +93,7 @@ type Server
         ?researchSalt: string,
         ?faults: FaultWriter,
         ?metricsToken: string option,
+        ?reviewer: ReviewerConfig option,
         ?available: PackageRevision -> bool,
         ?correlationKey: CorrelationKey option
     ) =
@@ -117,6 +120,7 @@ type Server
             FaultLog = faults
             CorrelationKey = correlationKey
             MetricsToken = defaultArg metricsToken (Some TestMetricsToken)
+            Reviewer = defaultArg reviewer (Composition.reviewerFrom TestReviewerName TestReviewerToken)
             Recovery =
                 stores.Database
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))

@@ -93,6 +93,7 @@ module Play =
                 | "packet" -> { r with Packet = "" }
                 | "assistance" -> { r with Assistance = "" }
                 | "debrief" -> { r with Debrief = "" }
+                | "revision" -> { r with Revision = "" }
                 | "decision" -> { r with DecisionSubject = ""; DecisionSeconds = "" }
                 | _ -> r
 

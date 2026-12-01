@@ -34,6 +34,7 @@
     <Compile Include="HandoffApplyDecisions.fs" />
     <Compile Include="TableExtrasDecisions.fs" />
     <Compile Include="ResearchDecisions.fs" />
+    <Compile Include="TextReviewDecisions.fs" />
     <Compile Include="EncounterDecisions.fs" />
     <Compile Include="ReactionDecisions.fs" />
     <Compile Include="EntityDecisions.fs" />

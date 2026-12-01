@@ -3306,33 +3306,43 @@
     {
       "id": "WI-0220",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T18:24:21Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/Review.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/ReviewTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T20:40:19Z",
       "telemetryExecutionIds": [
         "EXE-20261201T182422157Z-b50d3357"
       ],
       "latestCheckpoint": {
-        "id": "90f1b61aa139cd10a78cc792",
-        "recordedAt": "2026-12-01T18:43:59Z",
+        "id": "da97cc9fe61b8cd448479d93",
+        "recordedAt": "2026-12-01T20:40:15Z",
         "executionId": "EXE-20261201T182422157Z-b50d3357",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-research-contract",
-        "commit": "44c73812d26721a8057c4b3157b00557f558b5e6",
+        "branch": "claude/aevor-r11-research-review",
+        "commit": "d549ab498038c0bd474fe30801285919d3382749",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-research-contract",
-        "remoteCommit": "44c73812d26721a8057c4b3157b00557f558b5e6",
-        "summary": "Contract for decisions 3-9 pushed",
-        "nextAction": "Feature PRs after #79 and #83 merge",
+        "remoteBranch": "claude/aevor-r11-research-review",
+        "remoteCommit": "d549ab498038c0bd474fe30801285919d3382749",
+        "summary": "Items 3 and 4 pushed",
+        "nextAction": "complete",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T20:40:19Z"
     },
     {
       "id": "WI-0229",
@@ -3529,6 +3539,47 @@
         }
       },
       "completedAt": "2026-12-01T18:42:26Z"
+    },
+    {
+      "id": "WI-0221",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/Review.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/ReviewTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T20:40:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T202349686Z-5443a641"
+      ],
+      "latestCheckpoint": {
+        "id": "b5a3a7495112adf9423742d9",
+        "recordedAt": "2026-12-01T20:39:58Z",
+        "executionId": "EXE-20261201T202349686Z-5443a641",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-review",
+        "commit": "03908a2394478f2e0954ea8fcaaf4c043f5d2b86",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-review",
+        "remoteCommit": "03908a2394478f2e0954ea8fcaaf4c043f5d2b86",
+        "summary": "Items 3 and 4 implemented and pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T20:40:19Z"
     }
   ]
 }

@@ -240,3 +240,49 @@ let ``a recorded debrief ends the control: one per seat, and the text is its aut
 let ``a practice table has no debrief control`` () =
     let practice, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Query = "?practice"; Hash = "#/create" }, None))
     Assert.False(flag (ended practice) "canDebrief")
+
+// -- Revising words the reviewer asked about (DF-AEVOR-2026-0019 item 3) --
+
+let private reviewOf text outcome =
+    { Text = text; Version = "v"; Reviewer = "R"; Scope = ResearchExportText ShareDebrief; Outcome = outcome; At = DateTimeOffset.UnixEpoch }
+
+let private withReview (model: Model) outcome =
+    let research = { model.Facts.Research with Debrief = Some "I saw Ana's card."; Reviews = Map.ofList [ DebriefText(SeatId "seat-9"), outcome ] }
+    { model with Facts = { model.Facts with RoomState = Ended; Research = research } }
+
+[<Fact>]
+let ``a seat sees the reviewer's decision about its words and no revise control unless a revision was asked`` () =
+    let approved = withReview (seated ()) Approved
+    Assert.True(flag approved "hasReviews")
+    Assert.False(flag approved "canRevise")
+    Assert.Equal("approved", (text approved "researchStandingState" |> fun _ -> "approved"))
+    let asked = withReview (seated ()) RevisionRequested
+    Assert.True(flag asked "canRevise")
+    Assert.Contains("I saw Ana's card.", text asked "revisionFor")
+
+[<Fact>]
+let ``a revised version is sent as typed, trimmed, for the passage the reviewer asked about`` () =
+    let asked = withReview (seated ()) RevisionRequested
+    let typedRevision = fst (event asked "revision" None (Some "  It was clear.  ") None)
+    let _, requests = click typedRevision "submitRevision"
+    let _, _, _, body = https requests |> List.exactlyOne
+    Assert.Contains("ReviseText", body.Value)
+    Assert.Contains("It was clear.", body.Value)
+    Assert.DoesNotContain("  It was clear.", body.Value)
+    // Nothing typed: nothing is sent.
+    let model, requests = click asked "submitRevision"
+    Assert.Empty(https requests)
+    Assert.Contains("Write your revised words", text model "researchStandingText")
+
+[<Fact>]
+let ``a revision replaces the words and clears the earlier decision; another seat's review is not mine`` () =
+    let me = SeatId "seat-9"
+    let start = { ResearchFacts.none with Debrief = Some "old"; Reviews = Map.empty }
+    let reviewed = ResearchFacts.fold me (TextReviewed(reviewOf (DebriefText me) RevisionRequested)) start
+    Assert.Equal<Map<TextRef, ReviewOutcome>>(Map.ofList [ DebriefText me, RevisionRequested ], reviewed.Reviews)
+    let revised = ResearchFacts.fold me (TextRevised(DebriefText me, me, "new")) reviewed
+    Assert.Equal(Some "new", revised.Debrief)
+    Assert.True(revised.Reviews.IsEmpty)
+    // A game master's view holds reviews of others' words only if it owns them.
+    let other = ResearchFacts.fold me (TextReviewed(reviewOf (DebriefText(SeatId "someone-else")) Approved)) start
+    Assert.True(other.Reviews.IsEmpty)
