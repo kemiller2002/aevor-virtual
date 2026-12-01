@@ -27,4 +27,4 @@
 | WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
 | WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
 | WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
-| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | ready |  | medium |
+| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
