@@ -49,7 +49,7 @@ let ``a duplicate command acts once and returns the original outcome (AV-019, AV
     let _, players, _ = table server [ "Ada" ]
     let ada = List.head players
     let id = CommandId(Guid.NewGuid())
-    let roll = RollDice { Expression = { Groups = [ { Count = 3; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None }
+    let roll = RollDice { Expression = { Groups = [ { Count = 3; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None; Preset = None }
     let first = ada.Submit(id, roll)
     let second = ada.Submit(id, roll)
     Assert.Equal(200, first.Status)

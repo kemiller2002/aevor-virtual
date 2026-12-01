@@ -8,6 +8,14 @@ type FlagPlace =
     { Encounter: EncounterId option
       Exchange: ExchangeId option }
 
+/// A copy created into a character owner's draw pile by a deck change.
+type DeckCopyCreated = { Copy: CardCopy; Pile: PileId }
+
+/// A copy retired from a character owner's deck by a deck change, and the
+/// zone it left. A retired copy stays in the room's history and never returns
+/// to play.
+type DeckCopyRetired = { Copy: CardCopy; From: Zone }
+
 /// Durable, append-only facts about a room (AV-043, AV-121). An event is
 /// never edited or deleted; a correction is a new linked event (AV-050).
 /// Adding a case is a contract change; changing a case's meaning requires a
@@ -29,6 +37,10 @@ type RoomEvent =
     | RoleRevoked of SeatId * Role
     | DiceRolled of DiceResult
     | RollRevealed of RollId * Audience
+    /// The comparison of two rolls for an opposed check, with the degree it
+    /// reached, copied from the first roll's own table (AV-023, AV-024,
+    /// DF-AEVOR-2026-0015). Delivered to the audience both rolls share.
+    | OpposedResolved of OpposedResult
     | PileShuffled of PileId
     /// The piles of the pinned package with their copies in order, created
     /// when the session starts. `ServerOnly` (AV-025, AV-026).
@@ -89,9 +101,25 @@ type RoomEvent =
     | CharacterAdvanced of EntityId * advancement: string * grants: string list * before: (string * int) list * after: (string * int) list * PackageRevision
     /// The character's deck list, every card definition with its copies as
     /// the character's owner holds them, before and after an advancement,
-    /// with the session it took effect in and the rules revision (AV-148).
+    /// with the session the change takes effect in (the next one by default,
+    /// the current one under an explicit in-session rule) and the rules
+    /// revision (AV-148, DF-AEVOR-2026-0016). A pending change counts in
+    /// `after` and in a later advancement's `before`.
     /// Owner and game masters (composition only, never order or zone).
     | DeckListSnapshotted of EntityId * advancement: string * session: int * before: DeckEntry list * after: DeckEntry list * PackageRevision
+    /// A deck change an advancement chose, waiting for `effective`, the
+    /// session it takes effect in: the copies to add and to remove by card
+    /// definition (a swap is both). No copy moves yet: the hand, draw pile and
+    /// offers are untouched until then (AV-148, DF-AEVOR-2026-0016). Owner and
+    /// game masters.
+    | DeckChangeScheduled of EntityId * advancement: string * effective: int * additions: DeckEntry list * removals: DeckEntry list * PackageRevision
+    /// A deck change taking effect, in `session`: every copy created and every
+    /// copy retired with the zone it left, and the removals that could not be
+    /// met yet (their copies were in a hand, in play or in an offer), which
+    /// stay pending. `timing` says whether this is the scheduled start of a
+    /// session or the package's explicit in-session rule (AV-148). Owner and
+    /// game masters.
+    | DeckChangeApplied of EntityId * advancement: string * session: int * timing: DeckChangeTiming * created: DeckCopyCreated list * retired: DeckCopyRetired list * outstanding: DeckEntry list * PackageRevision
     /// A character gains or loses a possession (AV-042). Owner and game
     /// masters.
     | PossessionChanged of EntityId * item: CardDefinitionId * held: bool
@@ -169,6 +197,27 @@ type RoomEvent =
     /// A group entity whose members share the `pooled` resources and the
     /// group's conditions (AV-038). Table.
     | GroupFormed of group: EntityId * name: string * members: EntityId list * pooled: string list
+    /// A nonplayer creature joins the table by name only (AV-038). Table. A
+    /// creature's capabilities are the game master's knowledge until shown:
+    /// they follow in `CreatureCapabilitiesSet` (game masters) and reach the
+    /// table one at a time in `CapabilityRevealed`. Decided by
+    /// DF-AEVOR-2026-0020; `CreatureAdded` keeps its earlier meaning and is
+    /// only read, never produced, for new creatures.
+    | CreatureIntroduced of EntityId * name: string
+    /// The package capabilities a game master gave a creature (AV-038,
+    /// AV-039). Game masters only: eligibility is decided on the server from
+    /// them, and a player's client never receives them until revealed.
+    | CreatureCapabilitiesSet of EntityId * capabilities: CapabilityDefinition list
+    /// A game master shows the table one of a creature's capabilities, because
+    /// the table has observed it (AV-038). Table. Nothing is un-disclosed
+    /// (AV-050).
+    | CapabilityRevealed of EntityId * CapabilityDefinition
+    /// A game master ends a group; its members keep their own balances and
+    /// conditions, and the pooled balance and group conditions end with it
+    /// (AV-038). Table.
+    | GroupDisbanded of group: EntityId
+    /// A game master takes one member out of a group (AV-038). Table.
+    | GroupMemberRemoved of group: EntityId * removed: EntityId
 
 /// The stored and delivered form of an event. `Audience` is decided by the
 /// rules when the event is produced and enforced by the session host on every

@@ -12,7 +12,7 @@ open Aevor.Tests
 open Aevor.Persistence.Tests.Harness
 
 let private twoD6 faces audience =
-    RollDice { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = audience; ManualFaces = Some faces }
+    RollDice { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = audience; ManualFaces = Some faces; Preset = Some "2d6-check" }
 
 let private table (server: Server) =
     let gm = new Device(server)
@@ -59,4 +59,4 @@ let ``AV-024 a player reads the package's degrees with its rules`` (backend: Bac
     use ada = ada
     let served = decode<Wire.RoomRules> (ada.Send(HttpMethod.Get, ada.RoomPath "/rules"))
     Assert.False(served.Complete)
-    Assert.Equal<DegreeDefinition list>(Presets.starterR2.Degrees, served.Package.Degrees)
+    Assert.Equal<DegreeTable list>(Presets.starterR2.DegreeTables, served.Package.DegreeTables)

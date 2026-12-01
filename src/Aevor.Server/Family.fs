@@ -185,7 +185,7 @@ module FamilyEndpoints =
         }
 
     let private notes =
-        [ "Backups are not changed; they expire on this deployment's backup retention schedule."
+        [ "Backups are not changed; they expire under the hosting platform's backup policy."
           "No linked identities or research datasets are stored for rooms yet."
           "Devices may keep data they already downloaded until they reconnect or are cleared." ]
 

@@ -54,9 +54,16 @@ exchange and the pinned rules revision, AV-066), `FlagExplained` (the flagging s
 explanation) and `DebriefSubmitted` (AV-067). Each is delivered to the author's seat and game
 masters only; none reaches the table. Research consent and export are `Aevor.Research`.
 
-Campaign and advancement events (WI-0063, WI-0064, WI-0065): `DiceResult.Degree` names the
-package-defined degree of success a roll reached (AV-024; omitted from the stored JSON when
-absent, so rolls stored before it decode unchanged), `DeckListSnapshotted` keeps a character's
+Degrees of success (AV-024, DF-AEVOR-2026-0015): a roll carries a degree only when it was made with a
+dice preset whose pinned package names a degree table. `RollRequest.Preset` names the preset;
+`DiceResult.Preset` records the preset, the package revision and the table it used, and
+`DiceResult.Degree` the degree a roll-total table gave. Both are omitted from the stored JSON
+when absent, so rolls and commands from before decode unchanged. A table on the opposed margin
+leaves the degree open; `ResolveOpposed` compares two stored rolls and `OpposedResolved` records
+the margin and the degree, copied from the first roll's table. A stored roll is never
+re-interpreted. Both cases are new; no existing event changed meaning.
+
+Campaign and advancement events (WI-0063, WI-0064, WI-0065): `DeckListSnapshotted` keeps a character's
 deck list before and after an advancement with the session and rules revision (AV-148), and
 `PossessionChanged` records a possession gained or lost (AV-042). The last two reach the
 character's owner and game masters only. The contract PR adds the shapes; the table refuses
@@ -74,6 +81,24 @@ restrictions are data (`RulesPackage.Items`). `HandoffCommitted`, `HandoffClaime
 `RoomInitializedFromHandoff` carry a campaign's possessions from one room to the next, once. The
 contract PR adds the shapes and the fold; the table refuses the new commands until the two feature
 PRs (handoff, drop) decide them.
+Deck changes by advancement (WI-0202, DF-AEVOR-2026-0016): `Advancement.Deck` is an optional
+`DeckChangeRule` in the package (permitted additions, removals and swaps, required cards and
+earlier advancements, minimum and maximum deck size, and a timing: `NextSession` by default or
+`ApplyImmediately` as the package's explicit in-session rule); a package without it keeps its
+JSON byte for byte. `AdvanceCharacterWithDeck` carries the player's `DeckChoice`.
+`DeckChangeScheduled` records a pending change and the session it takes effect in;
+`DeckChangeApplied` records every copy created and retired with the zone it left. Both reach
+the character's owner and game masters only. The contract PR adds the shapes; the table
+refuses `AdvanceCharacterWithDeck` until the feature PR decides it.
+
+Creature and group events (WI-0207, DF-AEVOR-2026-0020): a creature joins as
+`CreatureIntroduced` (name only, Table) with its package capabilities in
+`CreatureCapabilitiesSet` (game masters only); `RevealCapability` produces `CapabilityRevealed`
+(Table) for one capability the table has observed. `CreatureAdded` keeps its meaning for events
+already stored and is no longer produced; a viewer who is not a game master reads it without
+its capability list. `DisbandGroup` and `RemoveFromGroup` produce `GroupDisbanded` and
+`GroupMemberRemoved` (Table). The contract PR adds the shapes; the table refuses the three
+commands until the feature PR decides them.
 
 ## Catch-up (src/Aevor.Session/Projection.fs)
 

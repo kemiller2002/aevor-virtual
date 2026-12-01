@@ -183,7 +183,7 @@ module Update =
 
     let private rollRequest (model: Model) =
         let preset = Catalogue.tryPreset model.Draft.Preset |> Option.defaultValue Catalogue.presets.Head
-        preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None }
+        preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None; Preset = None }
 
     let private deckOf (model: Model) =
         // The package's personal deck is named by its id; the table finds this seat's pile (AV-107).
@@ -229,7 +229,7 @@ module Update =
             fact $"Roll {preset.Label}" (RollDice request)
         | "rerollLast" ->
             match model.Seat |> Option.bind (fun me -> model.Facts.Rolls |> List.tryFind (fun r -> r.Issuer = Some me && not r.Superseded)) with
-            | Some last -> fact "Reroll" (Reroll(last.Result.Roll, { Expression = last.Result.Expression; Audience = last.Audience; ManualFaces = None }))
+            | Some last -> fact "Reroll" (Reroll(last.Result.Roll, { Expression = last.Result.Expression; Audience = last.Audience; ManualFaces = None; Preset = None }))
             | None -> model, []
         | "drawCard" -> fact "Draw a card" (DrawCards((if model.Practice then None else Some "player-draw"), deckOf model, 1))
         | "startSession" -> sendUnguarded model "Start the session" StartSession

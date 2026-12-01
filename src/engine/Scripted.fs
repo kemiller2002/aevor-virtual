@@ -99,6 +99,7 @@ module Scripted =
               Total = total
               Interpretation = None
               Degree = None
+              Preset = None
               Source = ServerSampled
               Replaces = replaces }
 
