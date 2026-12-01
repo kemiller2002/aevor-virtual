@@ -37,6 +37,7 @@ let private package: RulesPackage =
       Attributions = []
       Capabilities = []
       Items = []
+      Handoff = None
       DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }

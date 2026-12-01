@@ -22,6 +22,10 @@
     <Compile Include="HandoffRoom.fs" />
     <Compile Include="Privacy.fs" />
     <Compile Include="RoomRules.fs" />
+    <Compile Include="MockFaults.fs" />
+    <Compile Include="MockScenarios.fs" />
+    <Compile Include="MockTable.fs" />
+    <Compile Include="MockEndpoints.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>

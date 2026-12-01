@@ -180,7 +180,9 @@ module Project =
           text "encCardEffect" (cfield (fun d -> Some d.Effect))
           text "encCardTiming" (cfield (fun d -> d.Timing |> Option.map (fun t -> $"Timing: {t}")))
           flag "canStartEncounter" e.IsNone
+          // A card in play can be replaced by a further reveal (AV-029, DF-AEVOR-2026-0020).
           flag "canRevealCard" ((Package.encounterPile model).IsSome && e |> Option.exists (fun x -> x.Card.IsNone))
+          flag "canRevealAnother" ((Package.encounterPile model).IsSome && e |> Option.exists (fun x -> x.Card.IsSome))
           flag "canAdvance" e.IsSome
           flag "canEndEncounter" e.IsSome ]
 
@@ -385,8 +387,18 @@ module Project =
           flag "privacyAtTable" (shown && atTable)
           flag "privacyFailed" (model.PrivacyFailed && not model.Practice && (before || atTable)) ]
 
+    /// A mock table is never mistaken for a session: the host says so, and the
+    /// banner names the scenario its room belongs to (WI-0210).
+    let private mock (model: Model) =
+        let (RoomId room) = model.Sync.Cursor.Room
+        let scenario = if room.StartsWith "mock-" then room.Substring 5 else ""
+
+        [ flag "mock" model.Mock.IsSome
+          text "mockText" (if scenario = "" then "Mock table, not a real session" else $"Mock table: scenario {scenario}, not a real session") ]
+
     let view (model: Model) : ViewState =
         privacy model
+        @ mock model
         @ chrome model
         @ screens model
         @ roomHeader model

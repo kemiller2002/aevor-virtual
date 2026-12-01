@@ -57,13 +57,6 @@ type HandoutFact =
       Prepared: HandoutPortion list
       Shown: (HandoutPortion * Audience) list }
 
-/// A character the table knows (`CharacterAdded` is a table-wide fact): who
-/// owns it decides which one a seat spends from.
-type CharacterFact =
-    { Id: EntityId
-      Name: string
-      Owner: SeatId option }
-
 /// An encounter's initiative order and the turn running in it (AV-037).
 /// Absent under conversational order: nobody waits for a turn.
 type TurnFact =
@@ -74,19 +67,6 @@ type TurnFact =
       Deadline: System.DateTimeOffset option
       /// The narrative prompt the turn answers, when the package has one.
       Prompt: string option }
-
-/// A nonplayer creature and the capabilities the pinned package gave it (AV-038).
-type CreatureFact =
-    { Id: EntityId
-      Name: string
-      Capabilities: CapabilityDefinition list }
-
-/// A group whose members share the pooled resources and the group's conditions (AV-038).
-type GroupFact =
-    { Id: EntityId
-      Name: string
-      Members: EntityId list
-      Pooled: string list }
 
 /// A flag this seat raised, and the note it added later, if any (AV-066, AV-151).
 type FlagFact =
@@ -305,7 +285,11 @@ module Facts =
             Some $"{who} revealed part of {title}."
         | ScenarioLaunched(scenario, _) -> Some $"{who} launched the scenario {Catalogue.scenarioName scenario}."
         | SceneChanged(field, text) -> Some $"Scene: {sceneLabel field} is now {text}"
-        | CreatureAdded(_, name, _) -> Some $"{who} added the creature {name}."
+        | CreatureAdded(_, name, _)
+        | CreatureIntroduced(_, name) -> Some $"{who} added the creature {name}."
+        | CapabilityRevealed(entity, capability) -> Some $"{who} showed the table that {ownerLabel facts entity} has {capability.Label}."
+        | GroupDisbanded group -> Some $"{who} ended the group {ownerLabel facts group}."
+        | GroupMemberRemoved(group, removed) -> Some $"{who} took {ownerLabel facts removed} out of the group {ownerLabel facts group}."
         | GroupFormed(_, name, members, pooled) ->
             let names = members |> List.map (ownerLabel facts) |> String.concat ", "
             let shared = if pooled.IsEmpty then "" else " They share " + (pooled |> List.map Catalogue.resourceLabel |> String.concat ", ") + "."
@@ -405,12 +389,15 @@ module Facts =
             | EncounterEnded(_, _) -> { facts with Encounter = None; Turn = None }
             // A creature is an entity like a character, with no owning seat: names,
             // turn order and resources find it the same way (AV-038).
-            | CreatureAdded(id, name, capabilities) ->
-                { facts with
-                    Characters = (facts.Characters |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Owner = None } ]
-                    Creatures = (facts.Creatures |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Capabilities = capabilities } ] }
-            | GroupFormed(id, name, members, pooled) ->
-                { facts with Groups = (facts.Groups |> List.filter (fun g -> g.Id <> id)) @ [ { Id = id; Name = name; Members = members; Pooled = pooled } ] }
+            | CreatureAdded _
+            | CreatureIntroduced _
+            | CreatureCapabilitiesSet _
+            | CapabilityRevealed _
+            | GroupFormed _
+            | GroupDisbanded _
+            | GroupMemberRemoved _ ->
+                let characters, creatures, groups = CreatureFacts.apply event (facts.Characters, facts.Creatures, facts.Groups)
+                { facts with Characters = characters; Creatures = creatures; Groups = groups }
             | ConditionChanged(entity, condition, active, _) ->
                 let now = facts.Conditions.TryFind entity |> Option.defaultValue Set.empty
                 { facts with Conditions = facts.Conditions.Add(entity, (if active then now.Add condition else now.Remove condition)) }

@@ -57,7 +57,8 @@ let ``AV-038 a game master adds a creature, forms a group with a shared pool, an
     Assert.Equal("Shared pool: Resolve, at its starting value.", field group "pool")
     Assert.Equal("In the group Pack.", field (rows gm "creatures" |> List.exactlyOne) "group")
     let gm = click (click gm "rehearseGmKnocksGroupProne") "rehearseGmSpendsPool"
-    Assert.Equal<string list>([ "Bite: Harms someone within reach." ], rows gm "creatures" |> List.exactlyOne |> shown)
+    // The game master's reference marks what the table has not been shown yet.
+    Assert.Equal<string list>([ "Bite: Harms someone within reach. (not yet shown to the table)" ], rows gm "creatures" |> List.exactlyOne |> shown)
     Assert.Equal("Shared pool: Resolve 2.", field (rows gm "groups" |> List.exactlyOne) "pool")
     Assert.Contains(gm.Facts.History, fun l -> l.Text = "Pack is now prone.")
 
@@ -109,3 +110,32 @@ let ``AV-024 a roll row shows the package's degree label only when the roll has 
     // A plain roll shows no degree, whatever a stored value says.
     Assert.Equal(View.Flag false, flag (row partial None) "hasDegree")
     Assert.Equal(View.Flag false, flag (row None None) "hasDegree")
+
+let private empty () =
+    let m = Model.initial (match Routes.define () with Ok r -> r | Error e -> failwithf "%A" e) page
+    m
+
+[<Fact>]
+let ``AV-038 a player holds only the capabilities the table was shown; the game master holds all (DF-AEVOR-2026-0020)`` () =
+    let wolf = EntityId "wolf"
+    let caps = Scripted.capabilities
+    let bite = caps |> List.find (fun c -> c.Id = "bite")
+    let announced = [ line 1L (CreatureIntroduced(wolf, "Grey wolf")) ]
+    let forGm = announced @ [ line 2L (CreatureCapabilitiesSet(wolf, caps)) ]
+    let names (viewer: string) events =
+        let m = empty ()
+        rows { m with Facts = Facts.ofEvents (SeatId viewer) events } "creatures" |> List.exactlyOne |> shown |> List.length
+    // A player's projection never carries the GM-only event, so the reference starts empty.
+    Assert.Equal(0, names "ada" announced)
+    Assert.Equal(caps.Length, names "gm" forGm)
+    Assert.Equal(1, names "ada" (announced @ [ line 3L (CapabilityRevealed(wolf, bite)) ]))
+    // A reveal after the GM-only event does not list the capability twice.
+    Assert.Equal(caps.Length, names "gm" (forGm @ [ line 3L (CapabilityRevealed(wolf, bite)) ]))
+
+[<Fact>]
+let ``AV-038 an ended group leaves the reference and its members stay (DF-AEVOR-2026-0020)`` () =
+    let wolf, pack = EntityId "wolf", EntityId "pack"
+    let events = [ line 1L (CreatureIntroduced(wolf, "Grey wolf")); line 2L (GroupFormed(pack, "Pack", [ wolf ], [ "resolve" ])); line 3L (GroupDisbanded pack) ]
+    let m = { empty () with Facts = Facts.ofEvents (SeatId "gm") events }
+    Assert.Empty(rows m "groups")
+    Assert.Equal(1, (rows m "creatures").Length)
