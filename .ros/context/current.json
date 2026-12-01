@@ -2541,7 +2541,27 @@
       "updatedAt": "2026-12-01T11:53:31Z",
       "telemetryExecutionIds": [
         "EXE-20261201T115331804Z-1b831526"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "cf31153f652499ef61686016",
+        "recordedAt": "2026-12-01T11:53:53Z",
+        "executionId": "EXE-20261201T115331804Z-1b831526",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r7-scripted-split",
+        "commit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r7-scripted-split",
+        "remoteCommit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
+        "summary": "Scripted.fs split into ScriptedState.fs (type + event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
+        "nextAction": "Record WI-0181 completion evidence and mark PR #72 ready only if the owner asks; do not merge.",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
