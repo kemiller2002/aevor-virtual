@@ -131,6 +131,11 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
+        | RecordConsent _
+        | FlagUncertainty _
+        | DeclareBlindPlaytest _
+        | RecordAuthorAssistance _
+        | ObserveDecision _ -> Error(Refusal.illegal "Experiment recording" "it is not available in this build yet")
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities

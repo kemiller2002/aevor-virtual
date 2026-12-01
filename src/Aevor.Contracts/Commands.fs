@@ -12,6 +12,48 @@ type ReactionIntent =
 type FrictionKind =
     | Confusion
     | Friction
+    /// A step that needed a rule looked up (AV-151).
+    | RuleLookup
+    /// A step the digital table performed that a game master would otherwise
+    /// do by hand (AV-151).
+    | AutomatedOperation
+    /// A step that is cumbersome on paper, so digital timing can be read
+    /// beside physical-table effort (AV-151).
+    | CumbersomeOnPaper
+
+/// What a participant agrees to share for research (AV-068). An empty list is
+/// a decline; gameplay never depends on it.
+type ConsentScope =
+    | ShareFlags
+    | ShareDebrief
+    | ShareTiming
+    | ShareInExport
+
+/// How familiar a participant says they are with the game (AV-072). Optional
+/// and self-described.
+type Experience =
+    | Newcomer
+    | Familiar
+    | Veteran
+
+type ResearchConsent =
+    { Scopes: ConsentScope list
+      Experience: Experience option }
+
+/// Where a passage of the rules, a card or a scenario comes from (AV-141).
+type PassageKind =
+    | RulePassage
+    | CardPassage
+    | ScenarioPassage
+
+/// The exact text a game master was unsure about, kept with the revision it
+/// came from so a later revision of the packet cannot change what was read
+/// (AV-141).
+type Passage =
+    { Kind: PassageKind
+      Reference: string
+      Revision: PackageRevision
+      Text: string }
 
 /// The commands a client may submit for a room. They are intentions: the
 /// session host authorizes them against the issuing seat and the rules decide
@@ -132,6 +174,22 @@ type RoomCommand =
     | ExplainFlag of FlagId * text: string
     /// A participant's optional debrief of the session (AV-067).
     | SubmitDebrief of text: string
+    // Experiments (WI-0011)
+    /// A participant records, changes or withdraws research consent and its
+    /// scope; an empty scope is a decline (AV-068).
+    | RecordConsent of ResearchConsent
+    /// A game master flags a passage as uncertain, records the interpretation
+    /// used and keeps playing; the interpretation becomes a ruling (AV-141).
+    | FlagUncertainty of Passage * interpretation: string
+    /// A game master declares this room a blind playtest of the named
+    /// customer-facing packet version (AV-140).
+    | DeclareBlindPlaytest of packet: string
+    /// Someone from the author side helped; the run is then an assisted run
+    /// (AV-140).
+    | RecordAuthorAssistance of note: string
+    /// A game master records how long a decision was observed to take, or that
+    /// it was not observed (AV-071).
+    | ObserveDecision of subject: string * seconds: int option
 
 /// What a client sends. `CommandId` is generated on the device before the
 /// first attempt and reused on every retry, so the host can return the
