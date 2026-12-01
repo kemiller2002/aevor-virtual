@@ -318,6 +318,11 @@ module PackageJsonWrite =
         w.WriteStartObject "seats"
         text w "lateJoin" (match package.Settings.Seats.LateJoin with DealOpeningOnJoin -> "dealOpeningOnJoin" | NoOpeningDeal -> "noOpeningDeal")
         text w "reclaim" (match package.Settings.Seats.Reclaim with RetainHand -> "retainHand" | RedealOpening -> "redealOpening")
+
+        // Written only when not the default, so existing packages keep their bytes.
+        if package.Settings.Seats.ControllerChange = RedealOpening then
+            text w "controllerChange" "redealOpening"
+
         w.WriteEndObject()
 
         match package.Settings.HandLimit with

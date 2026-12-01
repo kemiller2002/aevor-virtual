@@ -120,7 +120,8 @@ module Decider =
         | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter _
-        | AdvanceCharacter _ ->
+        | AdvanceCharacter _
+        | ChangeController _ ->
             Error
                 { Code = "AEVOR.NOT_IMPLEMENTED"
                   Explanation = "That command is not implemented yet." }
