@@ -853,8 +853,10 @@
             "runtime": "claude-code"
           },
           "at": "2026-12-01T13:24:17Z",
+          "last": "2026-12-01T14:01:09Z",
           "operations": [
-            "created"
+            "created",
+            "modified"
           ],
           "reason": "WI-0206 research ethics"
         },

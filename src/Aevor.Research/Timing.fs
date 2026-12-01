@@ -78,6 +78,9 @@ module Timing =
             events
             |> List.groupBy _.CausedBy
             |> List.map (fun (_, group) -> List.head group)
+            // A private break request names no seat (AV-136): it is a table event,
+            // never an action of the seat that asked, so the report cannot say who.
+            |> List.filter (fun e -> e.Event <> BreakRequested)
             |> List.sortBy _.Sequence
 
         let breaks (a: EventEnvelope) (b: EventEnvelope) =

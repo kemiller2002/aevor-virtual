@@ -57,7 +57,7 @@ module Export =
           e "at" "ISO 8601 UTC" "When the host recorded the event." "never empty"
           e "sequence" "integer" "The event's position in the room's history." "never empty"
           e "kind" "label" "The event's case name." "never empty"
-          e "detail" "text" "Event-specific content, only for scopes the participant shared." "null when not shared"
+          e "detail" "text" "Event-specific content, only for scopes the participant shared. Free text is the participant's own words, unreviewed and unredacted: it may contain names or personal details, so store the export as private research data." "null when not shared"
           e "cards_never_drawn" "cards" "Player-deck cards never moved out of their pile." "never empty"
           e "cards_held_unused" "cards" "Player-deck cards drawn, never played, and not removed." "never empty"
           e "resolve_spent" "points" "Total decrease of the Resolve resource across characters." "never empty"
@@ -112,11 +112,13 @@ module Export =
             let included = Consent.seatsFor consents ShareInExport
             let state = Decider.fold events
             let pid = pseudonym salt room
-            let counts = Counts.build Counts.defaults events
+            let counts = Counts.buildFor Counts.defaults included events
 
             let exported =
                 events
-                |> List.filter (fun e -> included.Contains e.Issuer)
+                // A private break request names no seat (AV-136, DF-AEVOR-2026-0004): its
+                // envelope issuer must not reach an export.
+                |> List.filter (fun e -> included.Contains e.Issuer && e.Event <> BreakRequested)
                 |> List.map (fun e ->
                     { Sequence = Sequence.value e.Sequence
                       At = e.RecordedAt.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
