@@ -78,8 +78,8 @@
 | WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
 | WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | complete |  | medium |
 | WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | active |  | medium |
-| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | captured |  | medium |
-| WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
+| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
+| WI-0205 | Decision 6: accept final debriefs only after the session ends | complete |  | medium |
 | WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
 | WI-0210 | Local developer entry point and mock mode for the real UI | active |  | medium |
@@ -87,7 +87,7 @@
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
-| WI-0220 | Decision 3 (E4): recorded human review before exporting free text | ready |  | medium |
+| WI-0220 | Decision 3 (E4): recorded human review before exporting free text | active |  | medium |
 | WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | ready |  | medium |
 | WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |
 | WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
