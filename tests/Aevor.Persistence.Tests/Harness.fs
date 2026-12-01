@@ -240,7 +240,7 @@ let roll audience =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 /// A character the device's seat adds for itself; returns its id.
 let character (device: Device) =

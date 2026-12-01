@@ -10,10 +10,14 @@ type ResourceDefinition =
       Maximum: int
       Starting: int }
 
+/// A dice preset. A preset may name one degree table of its own package;
+/// the table applies to rolls made with that preset and to no others
+/// (AV-024, DF-AEVOR-2026-0015). Written to the package JSON only when set.
 type DicePreset =
     { Id: string
       Label: string
-      Expression: DiceExpression }
+      Expression: DiceExpression
+      DegreeTable: string option }
 
 type DeckEntry =
     { Card: CardDefinitionId
@@ -204,9 +208,9 @@ type Occupation =
       Conflicts: string list
       StartingDeck: string option }
 
-/// A named degree of success, defined by the package as data (AV-024). A roll
-/// reaches it when its total is at least `AtLeast` and at most `AtMost`; a
-/// missing bound is open. Degrees of one package must not overlap, so a total
+/// A named degree of success, defined by the package as data (AV-024). A
+/// value reaches it when it is at least `AtLeast` and at most `AtMost`; a
+/// missing bound is open. Degrees of one table must not overlap, so a value
 /// reaches at most one.
 type DegreeDefinition =
     { Id: string
@@ -214,6 +218,23 @@ type DegreeDefinition =
       Summary: string
       AtLeast: int option
       AtMost: int option }
+
+/// What a degree table measures (DF-AEVOR-2026-0015).
+type DegreeBasis =
+    /// The roll's own total: known the moment the roll is made.
+    | RollTotal
+    /// The total of the roll minus the total of the roll it is compared
+    /// with: unknown until an opposed check names both rolls.
+    | OpposedMargin
+
+/// A named table of degrees that dice presets reference (AV-024). A table
+/// must have at least one degree; its degrees must not overlap or be
+/// inverted. Written to the package JSON only when a package has tables.
+type DegreeTable =
+    { Id: string
+      Label: string
+      Basis: DegreeBasis
+      Degrees: DegreeDefinition list }
 
 /// Trades `Copies` of one card definition for `Copies` of another (AV-148).
 type DeckSwap =
@@ -280,9 +301,10 @@ type RulesPackage =
       DrawRules: DrawRule list
       Occupations: Occupation list
       Advancements: Advancement list
-      /// Named degrees of success by total, in no particular order (AV-024).
-      /// Empty means rolls carry no degree.
-      Degrees: DegreeDefinition list
+      /// Named degree tables that dice presets reference (AV-024). A roll
+      /// carries a degree only when its preset names one of these; an empty
+      /// list means no preset does (DF-AEVOR-2026-0015).
+      DegreeTables: DegreeTable list
       Attributions: Attribution list
       /// The capabilities creatures may be given (AV-038).
       Capabilities: CapabilityDefinition list

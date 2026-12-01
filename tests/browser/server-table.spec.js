@@ -141,6 +141,11 @@ test("a GM and two players change the scene and react to a roll through the real
   // host asks for a ruling when intentions compete (the next spec closes a window
   // with one). The spend names the character Ann controls and the
   // package's resource id, and every seat sees the balance change.
+  // Bo acts only once his own table has caught up: Ann seeing the window resolved says nothing
+  // about Bo's poll, and a roll clicked while he is still catching up is declined ("Actions
+  // return in a moment"), which is the documented behaviour, not a lost click.
+  await expect(bo.page.locator("#section-history")).toContainText("The reaction window was resolved.", { timeout: 15_000 });
+  await expect(bo.page.locator("#roll-reason")).toHaveText("", { timeout: 15_000 });
   await bo.page.getByRole("button", { name: "Roll", exact: true }).click();
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(2, { timeout: 15_000 });
   await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
