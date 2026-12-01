@@ -455,7 +455,7 @@ module Update =
                     let first = { Model.initial routing page with Now = System.DateTimeOffset.UtcNow }
                     let started, requests = started first
                     // A real table's host says what it keeps before anyone joins (AV-064).
-                    let started = if started.Practice then started else Remote.fetchPrivacy started
+                    let started = if started.Practice then started else Remote.fetchHost (Remote.fetchPrivacy started)
                     let adopted, more = adopt started page.Hash
                     adopted, requests @ more
                 | Error problems -> invalidOp $"The route table is invalid: %A{problems}"
