@@ -387,7 +387,7 @@ module Update =
             | Some reason, _ -> { model with Standing = Declined reason }, []
             | None, [] -> model, []
             | None, _ ->
-                let sent = Play.submitAll "Update the scene" (changes |> List.map UpdateScene) model
+                let sent = changes |> List.fold (fun m change -> send m "Update the scene" (UpdateScene change)) model
                 { sent with Draft = { sent.Draft with SceneLocation = ""; ScenePeople = ""; ScenePressure = "" } }, []
         | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
         | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []

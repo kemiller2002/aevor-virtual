@@ -6,8 +6,12 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4321;
+// Ports are overridable so two checkouts on one machine do not share (and
+// silently reuse) each other's servers: AEVOR_PAGE_PORT, AEVOR_HOST_PORT.
+const port = Number(process.env.AEVOR_PAGE_PORT ?? 4321);
 const origin = `http://127.0.0.1:${port}`;
+const hostPort = Number(process.env.AEVOR_HOST_PORT ?? 5088);
+process.env.AEVOR_HOST_PORT = String(hostPort);
 
 // Some environments ship a Chromium that Playwright did not download itself.
 // Where that binary exists it is used as-is; everywhere else Playwright
@@ -32,7 +36,7 @@ export default defineConfig({
     ...(process.env.AEVOR_BROWSERS ?? "")
       .split(",")
       .filter((name) => ["firefox", "webkit"].includes(name))
-      .map((name) => ({ name, testIgnore: /server\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
+      .map((name) => ({ name, testIgnore: /server(-[a-z]+)?\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
   ],
   webServer: [
     {
@@ -48,8 +52,8 @@ export default defineConfig({
     // nothing to provision. tests/browser/server.spec.js drives it.
     {
       command: "dotnet run --project src/Aevor.Server/Aevor.Server.fsproj -c Release --no-launch-profile",
-      url: "http://127.0.0.1:5088/health",
-      env: { ASPNETCORE_URLS: "http://127.0.0.1:5088", Aevor__Store: "memory", DOTNET_NOLOGO: "1" },
+      url: `http://127.0.0.1:${hostPort}/health`,
+      env: { ASPNETCORE_URLS: `http://127.0.0.1:${hostPort}`, Aevor__Store: "memory", DOTNET_NOLOGO: "1" },
       stdout: "ignore",
       stderr: "ignore",
       reuseExistingServer: !process.env.CI,

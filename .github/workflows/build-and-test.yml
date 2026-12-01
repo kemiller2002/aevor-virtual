@@ -139,3 +139,63 @@ jobs:
           name: playwright-traces
           path: test-results/
           retention-days: 7
+
+  # The same browser suite in Firefox and WebKit (EQ-090). Each engine runs in
+  # its own job, so a Firefox or WebKit failure names its engine and never
+  # hides or delays the Chromium result above, which branch protection
+  # requires. Specs are not retried: a flaky spec fails here and is fixed, not
+  # masked. The server specs run once, in Chromium (playwright.config.js).
+  other-browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install npm dependencies
+        run: npm ci
+      - name: Resolve the installed Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Restore the ${{ matrix.browser }} build for that version
+        id: browser-cache
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ matrix.browser }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - name: Download ${{ matrix.browser }}
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 5
+        run: npx playwright install ${{ matrix.browser }}
+      # Firefox and WebKit need OS libraries the runner image may lack. apt
+      # runs with per-request timeouts, retries and an overall deadline, so a
+      # stalled mirror fails this step by name instead of hanging the job
+      # (the reason the Chromium job avoids --with-deps).
+      - name: Install ${{ matrix.browser }}'s OS dependencies (bounded)
+        timeout-minutes: 8
+        run: |
+          printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
+            | sudo tee /etc/apt/apt.conf.d/99-bounded-network > /dev/null
+          timeout 420 npx playwright install-deps ${{ matrix.browser }} \
+            || { echo "::error::Installing ${{ matrix.browser }}'s OS dependencies failed or took longer than seven minutes."; exit 1; }
+      - name: Verify the pages in ${{ matrix.browser }}
+        env:
+          AEVOR_BROWSERS: ${{ matrix.browser }}
+        run: npx playwright test --project=${{ matrix.browser }}
+      - name: Upload browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces-${{ matrix.browser }}
+          path: test-results/
+          retention-days: 7

@@ -49,3 +49,27 @@ export const openRehearsal = (page) => page.locator("#rehearsal summary").click(
  * action would not: the controls sit in a closed disclosure.
  */
 export const hook = (page, event) => page.locator(`[data-event="${event}"]`).dispatchEvent("click");
+
+// The real session host the server specs drive (playwright.config.js starts it).
+export const hostUrl = `http://127.0.0.1:${process.env.AEVOR_HOST_PORT ?? 5088}`;
+
+/**
+ * A person at their own device against the real host: a fresh browser context
+ * whose `/api` requests go to the host, as a one-origin deployment would.
+ */
+export const serverPerson = async (browser) => {
+  const context = await browser.newContext({ colorScheme: "light" });
+  await context.route("**/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    await route.fulfill({ response: await route.fetch({ url: `${hostUrl}${url.pathname}${url.search}` }) });
+  });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const page = await context.newPage();
+  return { context, page, problems: watch(page) };
+};
+
+/** Opens the server-backed page at a route and waits for the engine to run. */
+export const serverReady = async (page, hash) => {
+  await page.goto(`${serverHome}${hash}`);
+  await expect(page.locator("html")).toHaveAttribute("data-kernel", "running", { timeout: 30_000 });
+};
