@@ -14,6 +14,7 @@ let private allowed =
           "src/Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj", ([ "Aevor.Contracts" ], [ "FSharp.SystemTextJson" ])
           "src/Aevor.Rules/Aevor.Rules.fsproj", ([ "Aevor.Contracts" ], [])
           "src/Aevor.Table/Aevor.Table.fsproj", ([ "Aevor.Contracts"; "Aevor.Rules" ], [])
+          "src/Aevor.Research/Aevor.Research.fsproj", ([ "Aevor.Contracts"; "Aevor.Rules"; "Aevor.Table" ], [])
           "src/Aevor.Session/Aevor.Session.fsproj",
           ([ "Aevor.Contracts"; "Aevor.Contracts.Json"; "Aevor.Rules"; "Aevor.Table" ], [ "EchelonFoundry.Aegis.Core" ])
           "src/Aevor.Persistence/Aevor.Persistence.fsproj",
