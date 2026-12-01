@@ -88,7 +88,53 @@ let refill =
         Revision = revision "refill"
         DrawRules = Presets.starter.DrawRules @ [ rule "bonus" GameMasterAward "personal" (Fixed 1) PartialFulfilment DrawToCapacity ] }
 
-let private known = [ lastCard; recycling; prioritized; refill ]
+let private withSeats seats = { Presets.starter.Settings with Seats = seats }
+
+/// A late joiner receives nothing until the GM deals (AV-109).
+let manualJoin =
+    { Presets.starter with
+        Revision = revision "manual-join"
+        Settings = withSeats { LateJoin = NoOpeningDeal; Reclaim = RetainHand } }
+
+/// A reclaimed seat is dealt a fresh opening hand (AV-109).
+let redeal =
+    { Presets.starter with
+        Revision = revision "redeal"
+        Settings = withSeats { LateJoin = DealOpeningOnJoin; Reclaim = RedealOpening } }
+
+/// One player-requested draw per seat per exchange (AV-110).
+let limited =
+    { Presets.starter with
+        Revision = revision "limited"
+        DrawRules =
+          Presets.starter.DrawRules
+          |> List.map (fun r ->
+              if r.Id = "player-draw" then { r with Uses = Some { Limit = 1; Scope = PerExchange; CountZeroDraws = false } } else r) }
+
+/// Offer three from the personal deck, keep one, the rest to the bottom in
+/// displayed order (AV-116).
+let offering =
+    { Presets.starter with
+        Revision = revision "offering"
+        DrawRules =
+          Presets.starter.DrawRules
+          @ [ { rule "reward" GameMasterAward "personal" (Fixed 3) PartialFulfilment DrawToCapacity with
+                  Offer = Some { Keep = 1; Remainder = BottomOfSource } } ] }
+
+/// A physical shared pile of three cards dealt by hand (AV-134, AV-135).
+let physical =
+    { lastCard with
+        Revision = revision "physical"
+        Cards = [ card "p1"; card "p2"; card "p3" ]
+        Decks =
+          [ { Id = "table"
+              Label = "Table pile"
+              Kind = SharedDeck
+              Custody = PhysicalCustody
+              Entries = [ "p1"; "p2"; "p3" ] |> List.map (fun c -> { Card = CardDefinitionId c; Copies = 1 }) } ]
+        DrawRules = [ rule "grab" PlayerRequested "table" (Fixed 1) PartialFulfilment DrawToCapacity ] }
+
+let private known = [ lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

@@ -31,6 +31,27 @@ type ReactionWindow =
       /// The ruling that closed or reopened the window last, if any.
       Ruling: RulingId option }
 
+/// Cards reserved for a seat to choose from (AV-116).
+type Offer =
+    { Id: OfferId
+      Recipient: SeatId
+      Keep: int
+      /// In the order offered; the remainder goes on in this order.
+      Offered: CardCopyId list
+      Remainder: RemainderDestination
+      Source: PileId
+      Open: bool }
+
+/// One recorded award, with the encounter and exchange it happened in, so
+/// allowances can be counted per scope (AV-110).
+type DrawEntry =
+    { Award: string
+      Seat: SeatId
+      Rule: string
+      Granted: int
+      Encounter: EncounterId option
+      Exchange: ExchangeId option }
+
 /// The authoritative state of one room, rebuilt by folding its events
 /// (checkpoint + subsequent events reconstruct the same state, AV-121).
 /// Server-side only: it holds hidden information (deck order, private hands)
@@ -65,6 +86,16 @@ type TableState =
       /// say whether a secret was already disclosed (AV-050).
       EventAudiences: Map<EventId, Audience>
       ReactionWindows: Map<ReactionWindowId, ReactionWindow>
+      Offers: Map<OfferId, Offer>
+      DrawLog: DrawEntry list
+      /// Physical piles whose order is unknown until the operator confirms
+      /// them (AV-135).
+      UnknownOrder: Set<PileId>
+      Scenario: ScenarioRef option
+      /// Full handouts, server-side only; players see revealed portions.
+      Handouts: Map<HandoutId, Handout>
+      HandoutReveals: Map<HandoutId * string, Audience>
+      Scene: Map<SceneField, string>
       Sequence: Sequence }
 
 [<RequireQualifiedAccess>]
@@ -90,6 +121,13 @@ module TableState =
           Rulings = Map.empty
           EventAudiences = Map.empty
           ReactionWindows = Map.empty
+          Offers = Map.empty
+          DrawLog = []
+          UnknownOrder = Set.empty
+          Scenario = None
+          Handouts = Map.empty
+          HandoutReveals = Map.empty
+          Scene = Map.empty
           Sequence = Sequence.zero }
 
     /// Convention: each draw pile's discards go to its own discard pile.

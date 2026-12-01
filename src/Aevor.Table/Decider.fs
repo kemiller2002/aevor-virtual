@@ -17,22 +17,23 @@ module Decider =
     /// starts and shuffled once (AV-025, AV-026). Personal piles are created
     /// for each seat when it is first dealt to. A room whose package this
     /// build does not have starts without piles.
-    let private prepareShared (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) =
+    let private prepareShared (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) =
         match Guards.package catalog state with
         | Error _ -> []
         | Ok package ->
             let setups =
                 package.Decks
                 |> List.filter (fun d -> not (Decks.isPersonal d))
-                |> List.collect (fun d -> Decks.build context.Random package.Settings d None)
+                |> List.collect (fun d -> Decks.build context.Random package.Settings issuer d None)
 
-            if setups.IsEmpty then [] else [ Guards.decided ServerOnly (DecksPrepared setups) ]
+            if setups.IsEmpty then [] else DrawDecisions.prepared setups
 
     /// Decides a command against the pinned package from `catalog`. The
     /// session host passes the packages it has stored; `decide` uses the
     /// ones shipped in this build.
-    let decideWith
+    let decideIn
         (catalog: DrawDecisions.Catalog)
+        (scenarios: ScenarioDecisions.Catalog)
         (context: DecisionContext)
         (state: TableState)
         (envelope: CommandEnvelope)
@@ -43,20 +44,30 @@ module Decider =
         | CreateRoom _ -> Error(Refusal.illegal "Creating a room" "it already exists")
         | StartSession ->
             room state envelope.Issuer RoomLifecycle.Start SessionStarted
-            |> Result.map (fun started -> started @ prepareShared catalog context state)
-        | PauseSession -> room state envelope.Issuer RoomLifecycle.Pause (SessionPaused context.Now)
+            |> Result.map (fun started -> started @ prepareShared catalog context state envelope.Issuer)
+        | PauseSession ->
+            room state envelope.Issuer RoomLifecycle.Pause (SessionPaused context.Now)
+            |> Result.map (fun paused -> paused @ PhysicalDecisions.markUnknown state)
         | ResumeSession -> room state envelope.Issuer RoomLifecycle.Resume SessionResumed
         | EndSession -> room state envelope.Issuer RoomLifecycle.End SessionEnded
         | RequestBreak ->
             // Requester identity stays out of shared views (AV-136): the
             // event names no seat and its envelope issuer is projected away.
             RoomLifecycle.transition state.State RoomLifecycle.Break
-            |> Result.map (fun _ -> [ { Audience = Table; Event = BreakRequested } ])
-        | ClaimSeat name -> SeatDecisions.claim state envelope.Issuer name
+            |> Result.map (fun _ -> { Audience = Table; Event = BreakRequested } :: PhysicalDecisions.markUnknown state)
+        | ClaimSeat name ->
+            SeatDecisions.claim state envelope.Issuer name
+            |> Result.map (fun claimed ->
+                claimed
+                @ SeatPolicyDecisions.afterClaim catalog context (Evolve.speculate envelope.Issuer state claimed) envelope.Issuer)
         | CloseAdmission -> SeatDecisions.closeAdmission state envelope.Issuer
         | ReopenAdmission -> SeatDecisions.reopenAdmission state envelope.Issuer
         | RemoveSeat seat -> SeatDecisions.remove state envelope.Issuer seat
-        | RecoverSeat seat -> SeatDecisions.recover state envelope.Issuer seat
+        | RecoverSeat seat ->
+            SeatDecisions.recover state envelope.Issuer seat
+            |> Result.map (fun recovered ->
+                let after = Evolve.speculate envelope.Issuer state recovered
+                recovered @ SeatPolicyDecisions.afterRecover catalog context after seat after.Seats[seat].CredentialGeneration)
         | GrantRole(seat, role) -> SeatDecisions.grant state envelope.Issuer seat role
         | RevokeRole(seat, role) -> SeatDecisions.revoke state envelope.Issuer seat role
         | RollDice request -> DiceDecisions.roll context state envelope.Issuer request
@@ -83,14 +94,15 @@ module Decider =
         | CloseReactionWindow(id, ruling) -> ReactionDecisions.close state envelope.Issuer id ruling
         | ReopenReactionWindow(id, ruling) -> ReactionDecisions.reopen state envelope.Issuer id ruling
         | ResolveReactionWindow id -> ReactionDecisions.resolve catalog state envelope.Issuer id
-        | KeepOffered _
-        | OfferCards _
-        | RecordPhysicalDraw _
-        | ConfirmPhysicalPile _
-        | LaunchScenario _
-        | RevealHandoutPortion _
-        | ShareHandoutPortion _
-        | UpdateScene _
+        | KeepOffered(offer, kept) -> OfferDecisions.keep catalog state envelope.Issuer offer kept
+        | OfferCards(award, rule, recipient) -> OfferDecisions.make catalog context state envelope.Issuer award rule recipient
+        | RecordPhysicalDraw(pile, recipient, card) -> PhysicalDecisions.draw state envelope.Issuer pile recipient card
+        | ConfirmPhysicalPile(pile, remaining) -> PhysicalDecisions.confirm state envelope.Issuer pile remaining
+        | LaunchScenario(reference, assignments) ->
+            ScenarioDecisions.launch catalog scenarios context state envelope.Issuer reference assignments
+        | RevealHandoutPortion(id, portion, audience) -> ScenarioDecisions.reveal state envelope.Issuer id portion audience
+        | ShareHandoutPortion(id, portion, audience) -> ScenarioDecisions.share state envelope.Issuer id portion audience
+        | UpdateScene(field, text) -> ScenarioDecisions.updateScene state envelope.Issuer field text
         | RaiseChoice _
         | ResolveChoice _
         | TransitionRules _
@@ -112,6 +124,15 @@ module Decider =
             Error
                 { Code = "AEVOR.NOT_IMPLEMENTED"
                   Explanation = "That command is not implemented yet." }
+
+    /// As `decideIn` with the scenarios shipped in this build.
+    let decideWith
+        (catalog: DrawDecisions.Catalog)
+        (context: DecisionContext)
+        (state: TableState)
+        (envelope: CommandEnvelope)
+        : Result<Decided list, Refusal> =
+        decideIn catalog Scenarios.find context state envelope
 
     let decide (context: DecisionContext) (state: TableState) (envelope: CommandEnvelope) : Result<Decided list, Refusal> =
         decideWith Presets.find context state envelope
