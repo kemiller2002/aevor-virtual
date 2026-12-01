@@ -2574,6 +2574,37 @@
       "completedAt": "2026-12-01T11:54:02Z"
     },
     {
+      "id": "WI-0202",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:18:38Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T131839109Z-f7d35e7f"
+      ],
+      "latestCheckpoint": {
+        "id": "29afcad8bebe8bad88ea4d83",
+        "recordedAt": "2026-12-01T13:33:46Z",
+        "executionId": "EXE-20261201T131839109Z-f7d35e7f",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-deck-contract",
+        "commit": "dc36bd0e2dc3bbbdbbfa476223f595bba88d1930",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-deck-contract",
+        "remoteCommit": "dc36bd0e2dc3bbbdbbfa476223f595bba88d1930",
+        "summary": "Contract PR pushed: deck-change shapes, DF-0016, codec and projection tests",
+        "nextAction": "Implement the feature on a branch from the contract",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
       "id": "WI-0205",
       "type": "task",
       "state": "active",

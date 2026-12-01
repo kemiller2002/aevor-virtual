@@ -560,6 +560,50 @@
   },
   {
     "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0016",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0016--advancement-may-change-a-deck-and-takes-effect-next-session.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T131839109Z-f7d35e7f": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:33:21Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "WI-0202 owner decision 3"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "docs/architecture/authorization-and-visibility.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "advancement",
+      "decks",
+      "packages",
+      "replay"
+    ],
+    "title": "An advancement may change a character's deck; the change commits with the advancement and takes effect next session unless the package says otherwise",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
     "id": "DF-AEVOR-2026-0018",
     "owners": [
       "aevor-virtual"
