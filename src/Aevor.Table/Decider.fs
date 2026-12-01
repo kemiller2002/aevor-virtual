@@ -161,6 +161,7 @@ module Decider =
         | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
         | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
         | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
+        | ApplyHandoffEffects _ -> Error(Refusal.illegal "Applying a handoff's effects" "the host does not decide it yet")
         | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration

@@ -74,7 +74,8 @@ module Pipeline =
     let isHostOnly (command: RoomCommand) =
         match command with
         | ClaimHandoff _
-        | InitializeFromHandoff _ -> true
+        | InitializeFromHandoff _
+        | ApplyHandoffEffects _ -> true
         | _ -> false
 
     let private afterCommit (deps: Dependencies) (envelope: CommandEnvelope) (before: TableState) (state: TableState) =

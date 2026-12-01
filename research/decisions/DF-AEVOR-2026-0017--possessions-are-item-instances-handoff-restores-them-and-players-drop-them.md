@@ -2,7 +2,7 @@
 id: DF-AEVOR-2026-0017
 title: Possessions are item instances; a committed campaign handoff restores them once, and a player drops what they control into the scene
 status: accepted
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-01
 updated: 2026-12-01
 owners:
@@ -28,6 +28,16 @@ provenance:
         model: unknown
         runtime: claude-code
       reason: "Owner decisions 4 and 5: item instances, campaign handoff, player drop"
+    EXE-20261201T185619243Z-b90e97d7:
+      operations: [modified]
+      at: 2026-12-01T18:57:43.498Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Record owner decision 17: handoff carries injuries, resources and consequences by package policy; item controls"
 ---
 # DF-AEVOR-2026-0017 — Possessions are item instances; a committed campaign handoff restores them once, and a player drops what they control into the scene
 
@@ -61,6 +71,14 @@ A possession was a card definition id in a list (`Character.Possessions`): no id
 12. **What initialization does.** One event, `RoomInitializedFromHandoff` (game masters only), creates the continuing characters under their old `EntityId`s without a controller (the new room's seats are new) and places each item with its character, in the quantity, condition and visibility recorded. The GM then assigns controllers with `ChangeController`; the new owner receives `PossessionsDisclosed`. Seat ids and credentials are never carried.
 13. **Isolation.** Only the room that is the continuing campaign may commit or have a handoff claimed: practice rooms, forks (a room with a lineage record, DF-AEVOR-2026-0011), experimental rooms and blind playtests are refused (`AEVOR.HANDOFF.UNAVAILABLE`). A fork's events never write to the parent's handoff and a fork cannot consume it; naming a fork as the source is refused. A fresh room created without a handoff has no items and its own campaign.
 14. **A later revision drops a carried card.** The room's pinned package decides. An item whose definition the package lacks is not lost and not placed: it is recorded in the same event under `Withheld` with the reason, held as `AwaitingRuling` and reported to the game masters at initialization. The GM records a ruling with `RuleOnHeldPossession`: `RetireHeldItem reason` (out of play) or `SubstituteHeldItem(card, reason)` (a card the package defines; the item returns to its character). Both write a `RulingRecorded` and a `HeldPossessionRuled` linking the item to it. This keeps the owner's principle of a recorded GM ruling where the package leaves an interaction unresolved.
+
+### Version 1.1.0: the handoff completes AV-042 (owner decision 17, WI-0233)
+
+15. **Injuries, resource values and outstanding consequences join possessions in the handoff.** The pinned package names, explicitly, what happens to each: `RulesPackage.Handoff : HandoffPolicy option` with a `CarryAction` for injuries, one per resource, and consequences. `Carry` keeps it; `Reset` returns it to the package's value (an injury healed, a resource at its starting value, a consequence settled); `Expire` lets it lapse (an injury fades, a resource at its minimum, a consequence ends); `Transform` turns an injury into another named condition or carries a consequence under a heading. A resource cannot transform. Validation requires every resource to have a rule. A package with no policy carries characters and possessions only, so shipped revisions behave exactly as before; a revision that declares the policy is a new revision.
+16. **Effects are their own records, so stored events keep their shape.** `CommitHandoff` records `HandoffCommitted` as before and, when the package has a policy, `HandoffEffectsRecorded` (game masters): per character the injuries (each with an identity derived from the character and the condition, so it is the same injury in every room), the resource value before and after the policy, and the outstanding consequences with their scope. The next room applies them once with the host-only `ApplyHandoffEffects` (refused from every seat, like claim and initialization) and records `HandoffEffectsApplied`: injuries as lasting conditions under their kept identity, resources given the package value once, consequences raised under their scope.
+17. **Preview.** `HandoffPreview` (the handoff and its effects) is computed by the same pure function the commit uses and shown to the game master before confirming, so what is shown is what is recorded.
+18. **Scope never widens.** A consequence that was private to a seat is carried as `ScopeOwnersOf` its characters and raised for the game masters until a controller is assigned; a table-wide one stays `ScopeTable`.
+19. **Item controls.** The game master's client can set quantity and condition when granting (`GrantPossession`); a character's controller can recover and transfer. Recover and transfer apply the package's restrictions, check custody and availability against the ledger, and move both ends of a transfer in one event, so a contested pickup or a transfer racing a drop is decided by committed order with every unit accounted for.
 
 ## Consequences
 
