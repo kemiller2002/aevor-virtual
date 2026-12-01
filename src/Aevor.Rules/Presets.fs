@@ -66,6 +66,7 @@ module Presets =
           Occupations = []
           Advancements = []
           Attributions = []
+          Capabilities = []
           DrawRules =
             [ { Id = "opening-deal"
                 Occasion = OpeningDeal
@@ -149,7 +150,8 @@ module Presets =
               PublicDiscardFaces = true
               ReactionPolicy =
                 { WhoMayReact = "any-seat"
-                  Priority = None } } }
+                  Priority = None }
+              Turns = TurnPolicy.conversational } }
 
     /// Every package this build ships, by revision.
     let builtIn: RulesPackage list = [ starter ]

@@ -11,7 +11,28 @@ type Character =
       Resources: Map<string, int>
       Conditions: Map<string, ConditionExpiry>
       Abilities: string list
-      Occupation: string option }
+      Occupation: string option
+      /// A creature's package capabilities, active or not (AV-038).
+      Capabilities: CapabilityDefinition list
+      /// The group whose pool and conditions it shares (AV-038).
+      Group: EntityId option }
+
+/// Entities that share the `Pooled` resources and the group's conditions
+/// (AV-038). The group is itself an entity in `Characters`, which holds the
+/// pool's balances and the group's conditions.
+type Group =
+    { Id: EntityId
+      Name: string
+      Members: EntityId list
+      Pooled: string list }
+
+/// The current turn of an encounter under initiative order (AV-037).
+type TurnState =
+    { Encounter: EncounterId
+      Order: EntityId list
+      Current: EntityId
+      Deadline: System.DateTimeOffset option
+      Prompt: string option }
 
 /// A choice, optional effect or proposed detail awaiting a decision, or the
 /// decision once made (AV-024, AV-033, AV-041).
@@ -141,6 +162,9 @@ type TableState =
       Flags: Map<FlagId, Flag>
       /// Each seat's debrief (AV-067).
       Debriefs: Map<SeatId, string>
+      Groups: Map<EntityId, Group>
+      /// The running turn when an encounter uses initiative order (AV-037).
+      Turns: TurnState option
       Sequence: Sequence }
 
 [<RequireQualifiedAccess>]
@@ -182,6 +206,8 @@ module TableState =
           CarryOvers = []
           Flags = Map.empty
           Debriefs = Map.empty
+          Groups = Map.empty
+          Turns = None
           Sequence = Sequence.zero }
 
     /// Convention: each draw pile's discards go to its own discard pile.

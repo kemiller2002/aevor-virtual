@@ -8,7 +8,7 @@ open Aevor.Table.Tests.Harness
 
 let private scenario = Scenarios.starter.Ref
 let private both = [ "first", ada; "second", ben ]
-let private room () = step (step (step [] gm (CreateRoom("n", Presets.starterRevision))) ada (ClaimSeat "Ada")) ben (ClaimSeat "Ben")
+let private room () = step (step (step [] gm (CreateRoom("n", Presets.starterRevision, None))) ada (ClaimSeat "Ada")) ben (ClaimSeat "Ben")
 let private launched () = step (room ()) gm (LaunchScenario(scenario, both))
 let private telegram = HandoutId "telegram"
 
@@ -63,7 +63,7 @@ let ``launch is validated: GM only, known scenario, matching rules, every slot a
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (LaunchScenario(scenario, [ "first", ada; "second", SeatId "ghost" ]))))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (LaunchScenario(scenario, both @ [ "third", gm ]))))
     // A room on a different package cannot run this scenario.
-    let other = step (step [] gm (CreateRoom("n", lastCard.Revision))) ada (ClaimSeat "Ada")
+    let other = step (step [] gm (CreateRoom("n", lastCard.Revision, None))) ada (ClaimSeat "Ada")
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run other gm (LaunchScenario(scenario, both))))
 
 [<Fact>]

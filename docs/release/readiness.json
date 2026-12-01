@@ -11,37 +11,30 @@
   ],
   "requirements": {
     "AV-001": {
-      "note": "GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061)."
+      "note": "The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it and shows it (C)."
     },
     "AV-008": {
       "status": "partial",
       "note": "Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play."
     },
     "AV-030": {
-      "status": "untested",
-      "evidence": "DrawRulesTests, DealPlanTests (hand limit, empty deck, reshuffle) without naming it",
-      "note": "Add a named test, including the interface's explanation of an unavailable draw (A, C)."
+      "note": "Domain refusals and DrawShort reasons carry the explanation (DealAndReactionTests); the client renders the refusal explanation (C)."
     },
     "AV-031": {
-      "status": "untested",
-      "evidence": "ReactionTests (cards against a completed roll) without naming it",
-      "note": "Add a named test for play against an unresolved action and the recorded change (A)."
+      "note": "Card reactions against an unresolved action record the submission and, at resolution, the card's move (DealAndReactionTests)."
     },
     "AV-037": {
-      "status": "open",
-      "note": "No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms?"
+      "note": "Conversational order is the default; initiative, a turn timer and a mandatory narrative prompt are package data (Settings.Turns) enforced by the domain (TurnsAndCreaturesTests, TurnsCreaturesHostTests). The turn view is C's."
     },
     "AV-038": {
-      "status": "open",
-      "note": "No compact creature reference or shared group resource pool on main (A for the model, C for the view)."
+      "note": "CreatureAdded carries the creature's package capabilities; Entities.reference / Capability.isActive give the compact reference with only active capabilities; groups share pooled resources and conditions (TurnsAndCreaturesTests). The view is C's."
     },
     "AV-044": {
       "status": "partial",
       "note": "p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074."
     },
     "AV-064": {
-      "status": "open",
-      "note": "No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent)."
+      "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client renders it (C); the backup retention period is set at deployment (WI-0062)."
     },
     "AV-074": {
       "status": "tested",
@@ -62,9 +55,7 @@
       "note": "Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering)."
     },
     "AV-113": {
-      "status": "untested",
-      "evidence": "DealPlanTests (rounds, recipient order, shortages) without naming it",
-      "note": "Add a named test including resuming an unfinished deal (A)."
+      "note": "Rounds and complete-each-hand in stable seat order, shortage allocation and resuming an unfinished occurrence (DealAndReactionTests)."
     },
     "AV-138": {
       "note": "Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice."

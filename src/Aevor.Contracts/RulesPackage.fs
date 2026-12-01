@@ -127,6 +127,31 @@ type ReactionPolicy =
     { WhoMayReact: string
       Priority: string list option }
 
+/// How participants take turns (AV-037). `Conversational` is the default:
+/// nobody waits for a turn. `Initiative` is optional: in an encounter a game
+/// master sets the order, and only the entity whose turn it is acts
+/// (reactions and game masters excepted).
+type TurnOrder =
+    | Conversational
+    | Initiative
+
+/// The optional turn mechanics of a package (AV-037).
+type TurnPolicy =
+    { Order: TurnOrder
+      /// How long a turn lasts. Once it has passed, a game master may end the
+      /// turn without its narration; the turn is recorded as timed out.
+      TimerSeconds: int option
+      /// A narrative prompt each turn must answer before it ends.
+      NarrativePrompt: string option }
+
+[<RequireQualifiedAccess>]
+module TurnPolicy =
+    /// The default: conversational order, no timer, no prompt.
+    let conversational =
+        { Order = Conversational
+          TimerSeconds = None
+          NarrativePrompt = None }
+
 /// What a seat that joins after the opening deal receives (AV-109).
 type LateJoinPolicy =
     | DealOpeningOnJoin
@@ -150,7 +175,24 @@ type PackageSettings =
       HandLimit: int option
       PublicHandCounts: bool
       PublicDiscardFaces: bool
-      ReactionPolicy: ReactionPolicy }
+      ReactionPolicy: ReactionPolicy
+      /// Turn order, timer and prompt (AV-037).
+      Turns: TurnPolicy }
+
+/// A capability a creature or character can have (AV-038, AV-039). It is
+/// inactive while any condition in `SuppressedBy` is active on the entity or
+/// on a group it belongs to; a compact reference lists only active ones.
+type CapabilityDefinition =
+    { Id: string
+      Label: string
+      Summary: string
+      SuppressedBy: string list }
+
+[<RequireQualifiedAccess>]
+module Capability =
+    /// Active unless one of the entity's active conditions suppresses it.
+    let isActive (conditions: Set<string>) (capability: CapabilityDefinition) =
+        capability.SuppressedBy |> List.forall (conditions.Contains >> not)
 
 /// Occupation guidance for building a character (AV-147).
 type Occupation =
@@ -194,6 +236,8 @@ type RulesPackage =
       Occupations: Occupation list
       Advancements: Advancement list
       Attributions: Attribution list
+      /// The capabilities creatures may be given (AV-038).
+      Capabilities: CapabilityDefinition list
       Settings: PackageSettings }
 
 /// A validation problem names the field and the problem (AV-012).

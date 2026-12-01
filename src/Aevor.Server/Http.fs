@@ -35,8 +35,8 @@ module Http =
     let forbidden (ctx: HttpContext) =
         problem ctx 403 RejectionCode.notAuthorized "This device is not seated at this table."
 
-    /// The request body decoded, or None (after answering 400).
-    let body<'T> (ctx: HttpContext) (limit: int64) : Task<'T option> =
+    /// The request body decoded by `decode`, or None (after answering 400).
+    let bodyWith<'T> (decode: string -> Result<'T, string>) (ctx: HttpContext) (limit: int64) : Task<'T option> =
         task {
             if ctx.Request.ContentLength.HasValue && ctx.Request.ContentLength.Value > limit then
                 do! invalid ctx "The request is too large."
@@ -49,12 +49,15 @@ module Http =
                     do! invalid ctx "The request is too large."
                     return None
                 else
-                    match Codec.decode<'T> text with
+                    match decode text with
                     | Ok value -> return Some value
                     | Error problem ->
                         do! invalid ctx problem
                         return None
         }
+
+    /// The request body decoded with the contracts' codec.
+    let body<'T> (ctx: HttpContext) (limit: int64) : Task<'T option> = bodyWith Codec.decode<'T> ctx limit
 
     let route (ctx: HttpContext) (name: string) =
         match ctx.Request.RouteValues.TryGetValue name with
