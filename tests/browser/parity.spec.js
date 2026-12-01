@@ -141,6 +141,9 @@ const exchange = async ({ gm, ann, bo }) => {
       hand: await hand(who).count(),
       encounter: (await who.page.locator("#section-encounter .aevor-card--encounter .aevor-card__type").innerText()).trim(),
       kinds: [...sequences.entries()].sort((a, b) => a[0] - b[0]).map(([, kind]) => kind)
+        // Seats are dealt in seat-id order, and the real host's seat ids are random: the kinds of event are the
+        // application's meaning, their order between seats is not. Compare them as a multiset.
+        .sort()
     };
   }
   return seen;
