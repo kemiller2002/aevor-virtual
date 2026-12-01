@@ -31,6 +31,7 @@ provenance:
     EXE-20261201T185619243Z-b90e97d7:
       operations: [modified]
       at: 2026-12-01T18:57:43.498Z
+      last: 2026-12-01T22:12:18Z
       actor:
         kind: agent
         id: anthropic/claude-code
