@@ -295,7 +295,7 @@ module PackageJsonRead =
             optList root "$" "degreeTables" (fun p (t: JsonElement) ->
                 { Id = str t p "id"
                   Label = str t p "label"
-                  Basis = choice p "basis" (str t p "basis") [ "rollTotal", RollTotal; "opposedMargin", OpposedMargin ]
+                  Basis = choice p "basis" (str t p "basis") [ "rollTotal", RollTotal; "opposedMargin", OpposedMargin; "targetMargin", TargetMargin ]
                   Degrees =
                     list t p "degrees" (fun dp (d: JsonElement) ->
                         let bound (name: string) =

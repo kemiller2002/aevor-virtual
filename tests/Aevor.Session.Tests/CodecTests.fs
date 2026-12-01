@@ -255,3 +255,16 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
                 rev
             )
         )
+
+[<Fact>]
+let ``settling a roll against a target survives the codec: the command and the outcome event (decision 15)`` () =
+    roundTrip (ResolveAgainstTarget(RollId "r1", 9, GameMasters))
+    roundTrip (ResolveAgainstTarget(RollId "r1", -2, Table))
+    roundTrip (TargetResolved { Roll = RollId "r1"; Target = 9; Margin = 2; Degree = Some { Id = "narrow"; Label = "Narrow" } })
+    roundTrip (TargetResolved { Roll = RollId "r1"; Target = 9; Margin = -4; Degree = None })
+
+[<Fact>]
+let ``a scenario with declared compatibility and requirements round-trips (decision 13)`` () =
+    let scenario = Aevor.Rules.Scenarios.starter
+    roundTrip scenario
+    Assert.NotEmpty scenario.Compatible
