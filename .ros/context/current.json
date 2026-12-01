@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T03:32:51Z",
+  "updatedAt": "2026-12-01T03:48:02Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -1258,13 +1258,43 @@
     {
       "id": "WI-0131",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T03:32:51Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Update.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/pilot-interface.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:48:02Z",
       "telemetryExecutionIds": [
         "EXE-20261201T033251684Z-4247c323"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "da1fd95edfdc7da8aa7459b0",
+        "recordedAt": "2026-12-01T03:48:01Z",
+        "executionId": "EXE-20261201T033251684Z-4247c323",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-pilot-ui-specs",
+        "commit": "01fd40c995fc6ab3214a7c577daaba79fcf809fd",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-pilot-ui-specs",
+        "remoteCommit": "01fd40c995fc6ab3214a7c577daaba79fcf809fd",
+        "summary": "specs and fixes done",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:48:02Z"
     }
   ]
 }
