@@ -1453,10 +1453,10 @@
         "research"
       ],
       "priority": "medium",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
       "createdAt": "2026-12-01T08:05:07Z",
-      "updatedAt": "2026-12-01T08:05:07Z",
+      "updatedAt": "2026-12-01T08:42:08Z",
       "createdBy": "claude-code",
       "createdByActor": {
         "kind": "agent",

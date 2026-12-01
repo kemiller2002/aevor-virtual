@@ -42,6 +42,24 @@ type Standing =
     | Declined of explanation: string
     | NoAnswer of label: string
 
+/// Research choices and notes typed but not sent (AV-068, AV-141, AV-140, AV-071).
+type ResearchDraft =
+    { /// The scopes ticked and not yet recorded; None shows the recorded choice.
+      Scopes: ConsentScope list option
+      Note: string
+      PassageKind: PassageKind
+      PassageRef: string
+      PassageText: string
+      Interpretation: string
+      Packet: string
+      Assistance: string
+      DecisionSubject: string
+      DecisionSeconds: string
+      /// Why the last research action was not sent, said in the research section.
+      Told: string
+      /// The research command whose typed text is cleared once the table confirms it, and which text.
+      Clearing: (CommandId * string) option }
+
 /// Text the participant is typing or choosing but has not sent. Unrelated
 /// updates never touch it (AV-057).
 type Draft =
@@ -77,7 +95,8 @@ type Draft =
       CreaturePick: string list
       GroupName: string
       GroupMembers: EntityId list
-      GroupPooled: string list }
+      GroupPooled: string list
+      Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -181,7 +200,20 @@ module Model =
           CreaturePick = []
           GroupName = ""
           GroupMembers = []
-          GroupPooled = [] }
+          GroupPooled = []
+          Research =
+            { Scopes = None
+              Note = ""
+              PassageKind = RulePassage
+              PassageRef = ""
+              PassageText = ""
+              Interpretation = ""
+              Packet = ""
+              Assistance = ""
+              DecisionSubject = ""
+              DecisionSeconds = ""
+              Told = ""
+              Clearing = None } }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page

@@ -1,0 +1,119 @@
+module App.Engine.Tests.ResearchTests
+
+// The research screens (AV-068, AV-066, AV-151, AV-141, AV-140, AV-071): what
+// a seat sees and sends, held only by connection; a practice table has none.
+
+open System
+open Xunit
+open Aevor.Contracts
+open Aevor.Engine
+open Aevor.Engine.Protocol
+open Aevor.Engine.ServerWire
+
+let private page = { Origin = "https://example.org"; Path = "/app/"; Query = ""; Hash = "" }
+let private initialize hash = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Hash = hash }, None))
+let private event (model: Model) name key value isChecked = Update.step (Some model) (Event(name, key, value, isChecked))
+let private click model name = event model name None None None
+let private https (requests: Request list) = requests |> List.choose (function | Http(id, m, url, _, body) -> Some(id, m, url, body) | _ -> None)
+let private answer (model: Model) id status body = Update.step (Some model) (HttpResult(id, HttpSucceeded(status, body)))
+let private ack = { CommandId = CommandId(Guid.Empty); First = Sequence 1L; Last = Sequence 1L }
+let private emptyPage room = Codec.encode ({ Events = []; Next = Cursor.start (RoomId room); SnapshotRequired = false }: CatchUpResponse)
+let private value (model: Model) name = Project.view model |> List.find (fun (k, _) -> k = name) |> snd
+let private text model name = match value model name with | View.Value(View.Text t) -> t | _ -> failwith name
+let private flag model name = match value model name with | View.Value(View.Flag f) -> f | _ -> failwith name
+
+/// A remote table joined as a player, caught up; the session has not started.
+let private seated () =
+    let model, _ = initialize "#/join/r1?invite=abc"
+    let model, _ = event model "joinName" None (Some "Bo") None
+    let model, requests = click model "claimSeat"
+    let id, _, _, _ = https requests |> List.exactlyOne
+    let joined = Codec.encode ({ Room = RoomId "r1"; Seat = Some(SeatId "seat-9"); Credential = Some "secret"; Outcome = CommandOutcome.Accepted ack }: JoinedBody)
+    let model, requests = answer model id 200 joined
+    let readId, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events?after=0")
+    fst (answer model readId 200 (emptyPage "r1"))
+
+[<Fact>]
+let ``a practice table shows no research controls at all`` () =
+    let practice, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard" ], { page with Query = "?practice"; Hash = "#/create" }, None))
+    Assert.False(flag practice "showResearch")
+    Assert.False(flag practice "showGmResearch")
+
+[<Fact>]
+let ``a seated player sees research choices, not the game master's records`` () =
+    let model = seated ()
+    Assert.True(flag model "showResearch")
+    Assert.False(flag model "showGmResearch")
+    Assert.Contains("not chosen", text model "consentSummary")
+
+[<Fact>]
+let ``the consent wording is the host's own research statement`` () =
+    let statement: PrivacyStatement =
+        { Version = 1
+          Title = "t"
+          Sections = [ { Id = "research"; Title = "Research is optional"; Points = [ "First point."; "Second point."; "Third point." ] } ] }
+
+    let model = { seated () with Privacy = Some statement }
+    Assert.Equal("First point. Second point.", text model "consentStatement")
+
+[<Fact>]
+let ``recording consent sends the ticked scopes, even before the session starts`` () =
+    let model = seated ()
+    let model, _ = event model "consentScope" (Some "flags") None (Some true)
+    let model, _ = event model "consentScope" (Some "timing") None (Some true)
+    let model, requests = click model "recordConsent"
+    let _, _, url, body = https requests |> List.exactlyOne
+    Assert.EndsWith("/api/rooms/r1/commands", url)
+    Assert.Contains("RecordConsent", body.Value)
+    Assert.Contains("ShareFlags", body.Value)
+    Assert.Contains("ShareTiming", body.Value)
+    Assert.DoesNotContain("ShareDebrief", body.Value)
+
+[<Fact>]
+let ``withdrawing consent sends an empty scope`` () =
+    let model, requests = click (seated ()) "withdrawConsent"
+    let _, _, _, body = https requests |> List.exactlyOne
+    Assert.Contains("RecordConsent", body.Value)
+    Assert.Contains("[]", body.Value)
+
+[<Theory>]
+[<InlineData("confusion", "Confusion")>]
+[<InlineData("friction", "Friction")>]
+[<InlineData("rule-lookup", "RuleLookup")>]
+[<InlineData("automated", "AutomatedOperation")>]
+[<InlineData("paper", "CumbersomeOnPaper")>]
+let ``each kind of flag is one action`` (key: string, kind: string) =
+    let _, requests = event (seated ()) "flagKind" (Some key) None None
+    let _, _, _, body = https requests |> List.exactlyOne
+    Assert.Contains("FlagFriction", body.Value)
+    Assert.Contains(kind, body.Value)
+
+[<Fact>]
+let ``a seat that has not agreed is told plainly that nothing was recorded, and play is unaffected`` () =
+    let model, requests = event (seated ()) "flagKind" (Some "friction") None None
+    let id, _, _, _ = https requests |> List.exactlyOne
+    let command = model.Sync.Submissions |> Map.toList |> List.head |> fst
+
+    let refused =
+        Codec.encode (CommandOutcome.Rejected { Code = RejectionCode.illegalTransition; Explanation = "Research recording is not possible while this seat has not agreed to it; gameplay is not affected."; Current = Sequence 0L })
+
+    let model, _ = answer model id 422 refused
+    ignore command
+    Assert.Contains("not recorded", text model "researchStandingText")
+    Assert.Contains("Play carries on", text model "researchStandingText")
+    Assert.Equal("rejected", text model "researchStandingState")
+    // The top standing bar does not say it a second time.
+    Assert.False(flag model "hasStanding")
+    Assert.True(model.Sync.Connected)
+
+[<Fact>]
+let ``a note needs words, and the game master's seconds need to be seconds`` () =
+    let model = seated ()
+    let model, requests = click model "explainFlag"
+    Assert.Empty(https requests)
+    Assert.Contains("Write your note", text model "researchStandingText")
+    let model, _ = event model "decisionSubject" None (Some "Which door") None
+    let model, _ = event model "decisionSeconds" None (Some "soon") None
+    let model, requests = click model "observeDecision"
+    Assert.Empty(https requests)
+    Assert.Contains("whole seconds", text model "researchStandingText")

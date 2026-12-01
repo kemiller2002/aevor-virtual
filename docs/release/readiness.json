@@ -113,7 +113,7 @@
     },
     "AV-068": {
       "status": "partial",
-      "note": "RecordConsent records scope per seat; flags, debriefs, timing and export honour the latest consent and a decline never blocks play (ResearchDecisionTests, ExperimentTests, PracticeTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host."
+      "note": "RecordConsent records scope per seat; flags, debriefs, timing and export honour the latest consent and a decline never blocks play (ResearchDecisionTests, ExperimentTests, PracticeTests). The Research section records and withdraws consent in the host's own wording from /api/privacy, and a seat that has not agreed is told plainly that nothing was recorded while play carries on (server-research.spec.js, ResearchTests). The optional experience self-description has no control yet."
     },
     "AV-069": {
       "note": "GET /api/rooms/{room}/research-export returns versioned JSON events, participant and session CSVs and a data dictionary, with pseudonyms, only for consenting seats (ExperimentTests, SummaryPracticeTests)."
@@ -122,8 +122,7 @@
       "note": "Counts.build separates never drawn, held but unused and played, with opportunities, Resolve spent, injuries, rulings and corrections (ExperimentTests)."
     },
     "AV-071": {
-      "status": "partial",
-      "note": "Timing.build keeps action gaps, observed decisions and server latency apart and marks pauses, interruptions and missing observations; the host does not yet record per-command latency, so it reports Missing (WI-0161). Observed decisions need a screen (WI-0162)."
+      "note": "Timing.build keeps action gaps, observed decisions and server latency apart and marks pauses, interruptions and missing observations; the host times every command from receipt to commit and GET /api/rooms/{room}/timing reports it, Missing until a command is timed (OperationsTests, both stores). A game master records or declines observed decisions in the Research section (server-research.spec.js)."
     },
     "AV-072": {
       "note": "Compare.by groups sessions by scenario, package, experience and group size with sample sizes, denominators and shared notes (ExperimentTests). Domain function only; no screen or endpoint yet."
@@ -134,15 +133,13 @@
     },
     "AV-140": {
       "status": "partial",
-      "note": "DeclareBlindPlaytest and RecordAuthorAssistance mark a blind run and its assistance, and the summary identifies an assisted run (ExperimentTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host. The customer-facing packet itself is not produced by this repository."
+      "note": "DeclareBlindPlaytest and RecordAuthorAssistance mark a blind run and its assistance, and the summary identifies an assisted run (ExperimentTests). The game master declares and records assistance in the Research section, and no player device receives either (server-research.spec.js). The customer-facing packet itself is not produced by this repository."
     },
     "AV-141": {
-      "status": "partial",
-      "note": "FlagUncertainty records the passage text with its revision and the interpretation as a ruling, then play continues; the summary links text, encounter and ruling after the packet is revised (ExperimentTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host."
+      "note": "FlagUncertainty records the passage text with its revision and the interpretation as a ruling, then play continues; the summary links text, encounter and ruling after the packet is revised (ExperimentTests). The game master flags a passage from the Research section (server-research.spec.js)."
     },
     "AV-151": {
-      "status": "partial",
-      "note": "Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). The client screen is not built (Package C, WI-0162); the command and its decision are tested against the table and the HTTP host."
+      "note": "Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). Each is one press in the Research section, explained once, with an optional note later (server-research.spec.js)."
     }
   }
 }

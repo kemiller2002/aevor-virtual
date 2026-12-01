@@ -1,0 +1,13 @@
+// A practice table has no research controls: nothing there is recorded, so
+// nothing is asked (AV-138, AV-068).
+import { expect, test } from "@playwright/test";
+import { createRoom, open } from "./support.js";
+
+test("a practice table shows no research controls to a game master or a player", async ({ page }) => {
+  await createRoom(page);
+  await expect(page.locator("#section-history")).toBeVisible();
+  await expect(page.locator("#section-research")).toHaveCount(0);
+  await expect(page.locator("#section-research-gm")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Record my choices|Withdraw all consent|I had to look up a rule/ })).toHaveCount(0);
+  await open(page, "#/");
+});

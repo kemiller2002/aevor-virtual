@@ -22,8 +22,10 @@
 
 Research recording needs the seat's consent: without it a flag, explanation, debrief or observation is declined with a plain explanation and play is unaffected; an uncertainty still records its ruling. The latest consent counts, so a withdrawal removes that seat from the summary, timing and export. Export, counts and comparison read the host's whole stream but publish only aggregates, pseudonyms and text the seat shared. Practice rooms (`practice-` ids) are never counted, summarised, exported or compared.
 
-Gaps recorded: per-command server latency is not recorded by the host (WI-0161, Package B); the simulation and its input catalogue do not exist in any Echelon system, so `simulation-inputs.json` is a provisional placeholder (WI-0160); the client screens for consent, flags, blind mode, uncertainty and observed decisions are Package C (WI-0162).
+Gaps recorded: per-command server latency is not recorded by the host (WI-0161, Package B); the simulation and its input catalogue do not exist in any Echelon system, so `simulation-inputs.json` is a provisional placeholder (WI-0160).
 
 Rules: a flag or debrief reaches only its author's seat and game masters; the summary is built from events the viewer's audience admits and only a game master may ask; a room whose id starts `practice-` is never counted and has no summary.
+
+The Research section of the table (`#section-research`, game master records in `#section-research-gm`) is the client for consent, flags, uncertainty, blind mode, assistance and observed decisions (WI-0162); a practice room has none. Proof: `tests/browser/server-research.spec.js`, `tests/browser/research.spec.js`, `tests/App.Engine.Tests/ResearchTests.fs`.
 
 The summary has an HTTP read (`GET /api/rooms/{room}/summary`); its screen is Package C.
