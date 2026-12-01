@@ -117,3 +117,30 @@ let ``degrees of success round-trip with open bounds; a package without them wri
 
     Assert.Equal(package, parsed (PackageJson.write package))
     Assert.DoesNotContain("degrees", PackageJson.write Presets.starter)
+
+[<Fact>]
+let ``an advancement's deck rule round-trips; a package without one writes nothing new, byte for byte (AV-148)`` () =
+    let bare = { Id = "sharpen"; Label = "Sharpen"; Requires = []; Grants = []; ResourceChanges = []; Deck = None }
+    let withoutRule = { Presets.starter with Advancements = [ bare ] }
+    let json = PackageJson.write withoutRule
+    Assert.DoesNotContain("\"deck\"", json)
+    Assert.Equal(withoutRule, parsed json)
+    Assert.Equal(json, PackageJson.write (parsed json))
+
+    let entry (card: string) copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
+    let rule: DeckChangeRule =
+        { Additions = [ entry "lantern" 2 ]
+          Removals = [ entry "rope" 1 ]
+          Swaps = [ { Out = CardDefinitionId "rope"; In = CardDefinitionId "lantern"; Copies = 1 } ]
+          RequiresCards = [ entry "rope" 1 ]
+          RequiresAdvancements = [ "scout" ]
+          MinSize = Some 4
+          MaxSize = Some 12
+          Timing = ApplyImmediately }
+
+    for r in [ rule; { rule with Additions = []; Removals = []; Swaps = []; RequiresCards = []; RequiresAdvancements = []; MinSize = None; MaxSize = None; Timing = NextSession } ] do
+        let package = { Presets.starter with Advancements = [ { bare with Deck = Some r } ] }
+        let written = PackageJson.write package
+        Assert.Equal(package, parsed written)
+        Assert.Equal(written, PackageJson.write (parsed written))

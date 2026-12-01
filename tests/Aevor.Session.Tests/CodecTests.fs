@@ -162,3 +162,29 @@ let ``degrees, deck-list snapshots and possessions survive the codec; a roll sto
     let event = Codec.encode (DiceRolled { roll with Degree = None })
     Assert.DoesNotContain("Degree", event)
     roundTrip (DiceRolled { roll with Degree = None })
+
+[<Fact>]
+let ``a deck change survives the codec: the command, the scheduled and applied events (AV-148)`` () =
+    let rev = { Package = PackageId "starter"; Revision = 3 }
+    let entity = EntityId "c1"
+    let lantern = CardDefinitionId "lantern"
+    let rope = CardDefinitionId "rope"
+    let entry card copies : DeckEntry = { Card = card; Copies = copies }
+    let choice = { Add = [ entry lantern 1 ]; Remove = []; Swap = [ { Out = rope; In = lantern; Copies = 1 } ] }
+    roundTrip (AdvanceCharacterWithDeck(entity, "sharpen", choice))
+    roundTrip (AdvanceCharacterWithDeck(entity, "sharpen", { Add = []; Remove = []; Swap = [] }))
+    roundTrip (DeckChangeScheduled(entity, "sharpen", 2, [ entry lantern 1 ], [ entry rope 1 ], rev))
+
+    for timing in [ NextSession; ApplyImmediately ] do
+        roundTrip (
+            DeckChangeApplied(
+                entity,
+                "sharpen",
+                2,
+                timing,
+                [ { Copy = { Id = CardCopyId "deck:ada#x1"; Definition = lantern }; Pile = PileId "deck:ada" } ],
+                [ { Copy = { Id = CardCopyId "deck:ada#4"; Definition = rope }; From = InHand(SeatId "ada") } ],
+                [ entry rope 1 ],
+                rev
+            )
+        )
