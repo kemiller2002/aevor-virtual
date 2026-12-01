@@ -571,6 +571,16 @@
               <button type="submit" class="aevor-button" data-bind-aria-disabled="researchBlocked">Add the note</button>
             </form>
           </template>
+          <template data-if="canDebrief">
+            <form class="aevor-field" id="debrief-form" data-event="submitDebrief" novalidate>
+              <h3 id="h-debrief">Debrief</h3>
+              <label for="debrief">How did the session go? (optional)</label>
+              <textarea class="aevor-input" id="debrief" rows="4" maxlength="2000" aria-describedby="debrief-hint" data-on="input" data-event="debrief" data-bind-value="debriefValue"></textarea>
+              <p class="aevor-hint" id="debrief-hint" data-text="debriefHint"></p>
+              <button type="submit" class="aevor-button" id="send-debrief" data-bind-aria-disabled="researchBlocked">Send my debrief</button>
+            </form>
+          </template>
+          <template data-if="hasMyDebrief"><p id="my-debrief" data-text="myDebrief"></p></template>
           <template data-if="hasResearchStanding"><p class="aevor-status" id="research-standing" role="status" data-bind-data-state="researchStandingState" data-text="researchStandingText"></p></template>
         </section>
       </template>

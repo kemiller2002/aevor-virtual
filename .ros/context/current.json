@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T09:22:00.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T09:31:24Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1941,7 +1941,7 @@
         },
         "remoteBranch": "claude/aevor-ui3-spend-check",
         "remoteCommit": "45eb2f4fff46fec0627952ab816d75dd5185d006",
-        "summary": "Spend assertions target Ann\u0027s row before and after resolve",
+        "summary": "Spend assertions target Ann's row before and after resolve",
         "nextAction": "Complete WI-0144 and open the PR",
         "verification": {
           "status": "verified",
@@ -2285,6 +2285,47 @@
         }
       },
       "completedAt": "2026-12-01T09:12:13Z"
+    },
+    {
+      "id": "WI-0172",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Research.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-debrief.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T09:31:24Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T092527184Z-715020a8"
+      ],
+      "latestCheckpoint": {
+        "id": "f9bd55622fa13ac91a531d61",
+        "recordedAt": "2026-12-01T09:31:16Z",
+        "executionId": "EXE-20261201T092527184Z-715020a8",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r4-debrief",
+        "commit": "47282e1c7d5930268cdb05b28db91ad1aa74fd48",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r4-debrief",
+        "remoteCommit": "47282e1c7d5930268cdb05b28db91ad1aa74fd48",
+        "summary": "Debrief control, tests",
+        "nextAction": "complete and open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T09:31:24Z"
     }
   ]
 }
