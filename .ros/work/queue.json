@@ -1934,22 +1934,13 @@
       "sourceReference": null
     },
     {
-<<<<<<< HEAD
-      "id": "WI-0234",
-      "title": "Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation",
-=======
       "id": "WI-0226",
       "title": "Item 10: creature capabilities stay GM-only until revealed; verify every read path",
->>>>>>> origin/claude/aevor-r11-ops-contract
       "description": null,
       "tags": [],
       "priority": "medium",
       "status": "ready",
       "attachments": [],
-<<<<<<< HEAD
-      "createdAt": "2026-12-01T18:34:44Z",
-      "updatedAt": "2026-12-01T18:34:44Z",
-=======
       "createdAt": "2026-12-01T18:22:05Z",
       "updatedAt": "2026-12-01T18:22:06Z",
       "createdBy": "unknown",
@@ -1973,7 +1964,6 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:22:10Z",
       "updatedAt": "2026-12-01T18:22:11Z",
->>>>>>> origin/claude/aevor-r11-ops-contract
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1995,6 +1985,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:22:35Z",
       "updatedAt": "2026-12-01T18:22:37Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0234",
+      "title": "Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:34:44Z",
+      "updatedAt": "2026-12-01T18:34:44Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
