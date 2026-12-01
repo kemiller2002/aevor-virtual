@@ -109,6 +109,11 @@ type Draft =
       /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
       AdvanceDeck: string
       /// The roll (by its row key) the game master or roller is comparing, the roll chosen to compare it with, and the target form for a fixed difficulty ("" = none, decision 15).
+      /// The starter revision the game master chose on the create page, as "package|revision"; "" = the default (decision 14).
+      Revision: string
+      /// The settlement being corrected (by roll row key) and the reason typed (decision 15).
+      Correct: string
+      CorrectReason: string
       Compare: string
       CompareWith: string
       Target: string
@@ -132,6 +137,7 @@ type Purpose =
     | PAsk of CommandId
     | PSnapshot
     | PPrivacy
+    | PRevisions
     | PRules
     | PSummary
 
@@ -182,6 +188,8 @@ type Model =
       /// `PrivacyFailed` when it could not be read.
       Privacy: ServerWire.PrivacyStatement option
       PrivacyFailed: bool
+      /// The revisions the create page offers, read from the host (decision 14).
+      Revisions: ServerWire.StarterRevisions option
       /// The room's pinned rules package as this seat may read it (AV-008):
       /// None until the host has served it.
       Rules: ServerWire.RoomRules option
@@ -227,6 +235,9 @@ module Model =
           AdvanceOwner = ""
           AdvanceChoice = ""
           AdvanceDeck = ""
+          Revision = ""
+          Correct = ""
+          CorrectReason = ""
           Compare = ""
           CompareWith = ""
           Target = ""
@@ -275,6 +286,7 @@ module Model =
           Ticking = false
           Privacy = None
           PrivacyFailed = false
+          Revisions = None
           Rules = None
           RulesAskedFor = Set.empty
           Summary = NotAsked

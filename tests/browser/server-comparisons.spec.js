@@ -62,6 +62,21 @@ test("decision 15 a target and a comparison reach only their audience, and plain
   await expect(ann.page.locator("#section-rolls")).not.toContainText("Against target");
   await expect(ann.page.locator("body")).not.toContainText("target of 8");
 
+  // The GM corrects the settlement with a reason: the original stays in the history, the roll is open again.
+  await versus.getByRole("button", { name: "Correct this settlement" }).click();
+  await expect(gm.page.locator("#section-correct")).toBeVisible();
+  await gm.page.getByRole("button", { name: "Correct it" }).click();
+  await expect(gm.page.getByText("Say why the settlement is being corrected.")).toBeVisible();
+  await gm.page.getByLabel(/Correct the settlement of/).fill("The target was 6.");
+  await gm.page.getByRole("button", { name: "Correct it" }).click();
+  await expect(versus).not.toContainText("Against target", { timeout: 15_000 });
+  await expect(versus.getByRole("button", { name: "Settle against a target" })).toBeVisible();
+  await expect(gm.page.locator("#section-history")).toContainText("The target was 6.", { timeout: 15_000 });
+  await settle(gm, versus);
+  await gm.page.getByLabel(/Target for/).fill("6");
+  await gm.page.getByRole("button", { name: "Settle the roll" }).click();
+  await expect(versus).toContainText("Against target 6", { timeout: 15_000 });
+
   // The opposed preset: Ann rolls it, the GM compares it with their plain roll.
   await rollAs(ann, "Two d6 contest, with degrees");
   await expect(rolls(gm)).toHaveCount(3, { timeout: 15_000 });

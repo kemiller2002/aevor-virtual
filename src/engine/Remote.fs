@@ -35,8 +35,20 @@ module Remote =
     /// The GM's display name travels with the room; an empty one is left out
     /// and the server labels the seat "Game master" (AV-001).
     let createRoom (name: string) (gmName: string) (model: Model) =
-        let body: CreateRoomBody = { Name = name; DisplayName = (if gmName = "" then None else Some gmName) }
-        ask PCreate "POST" "/rooms" (Some(Codec.encode body)) model
+        let display = if gmName = "" then None else Some gmName
+
+        // The default flow names no revision; a chosen one is sent explicitly (decision 14).
+        let chosen =
+            match model.Draft.Revision.Split '|' with
+            | [| package; revision |] when fst (Int32.TryParse revision) -> Some { Package = PackageId package; Revision = int revision }
+            | _ -> None
+
+        let body =
+            match chosen with
+            | Some rules -> Codec.encode ({ Name = name; Rules = rules; DisplayName = display }: CreateRoomWithRulesBody)
+            | None -> Codec.encode ({ Name = name; DisplayName = display }: CreateRoomBody)
+
+        ask PCreate "POST" "/rooms" (Some body) model
 
     let joinRoom (room: RoomId) (invite: string) (name: string) (model: Model) =
         let (RoomId r) = room
@@ -55,6 +67,9 @@ module Remote =
 
     /// The participant statement (AV-064): read once, before anyone joins.
     let fetchPrivacy (model: Model) = ask PPrivacy "GET" "/privacy" None model
+
+    /// The revisions the create page offers (decision 14).
+    let fetchRevisions (model: Model) = ask PRevisions "GET" "/starter-revisions" None model
 
     let private asking (purpose: Purpose) (model: Model) = model.Remote.InFlight |> Map.exists (fun _ p -> p = purpose)
 
@@ -227,6 +242,12 @@ module Remote =
                 | Ok statement -> { model with Privacy = Some statement; PrivacyFailed = false }
                 | Error _ -> { model with PrivacyFailed = true }
             | _, PPrivacy -> { model with PrivacyFailed = true }
+            | HttpSucceeded(200, body), PRevisions ->
+                match Codec.decode<StarterRevisions> body with
+                | Ok offered -> { model with Revisions = Some offered }
+                | Error _ -> model
+            // Without the list the page offers only the default, which always works.
+            | _, PRevisions -> model
             | HttpSucceeded(200, body), PRules ->
                 match Codec.decode<RoomRules> body with
                 | Ok rules -> Play.refresh { model with Rules = Some rules }

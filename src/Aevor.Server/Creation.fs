@@ -47,6 +47,21 @@ module Creation =
             | Error problem ->
                 Error(503, "rules-unavailable", $"The configured default rules could not be validated, so no room was created: {problem} Choose a supported revision explicitly ({supported}) or ask the host operator to correct the package manifest.")
 
+    /// GET /api/starter-revisions: the revisions a new room can be created
+    /// under, so the create page can offer a choice (decision 14).
+    let revisions (host: SessionHost) (ctx: HttpContext) : Task =
+        let choices =
+            Aevor.Rules.Presets.builtIn
+            |> List.filter (fun p -> host.Available p.Revision)
+            |> List.map (fun p -> ({ Revision = p.Revision; Label = $"{p.Name}, revision {p.Revision.Revision}" }: Wire.StarterChoice))
+
+        Http.respond
+            ctx
+            200
+            ({ Default = PackageConfiguration.defaultStarter () |> Result.toOption |> Option.filter host.Available
+               Revisions = choices }
+            : Wire.StarterRevisions)
+
     let private createWith (newRoom: SessionHost -> RoomId) (host: SessionHost) (ctx: HttpContext) : Task =
         task {
             match! Http.bodyWith Wire.decodeCreateRoom ctx host.Limits.RequestBytes with

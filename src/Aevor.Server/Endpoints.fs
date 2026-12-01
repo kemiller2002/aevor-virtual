@@ -415,6 +415,7 @@ module Endpoints =
             app.MapMethods(pattern, [ verb ], RequestDelegate(handler host)) |> ignore
 
         app.MapGet("/health", Func<string>(fun () -> "ok")) |> ignore
+        on "GET" "/api/starter-revisions" Creation.revisions
         on "POST" "/api/rooms" Creation.createRoom
         on "POST" "/api/practice" Creation.createPractice
         on "GET" "/api/rooms/{room}/summary" summary

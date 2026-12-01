@@ -219,6 +219,7 @@ module Update =
         let fact label cmd = guarded model label cmd
 
         match name with
+        | "pickRevision" -> editDraft (fun d -> { d with Revision = value }) model
         | "sessionName" -> editDraft (fun d -> { d with SessionName = value }) model
         | "gmName" -> editDraft (fun d -> { d with GmName = value }) model
         | "joinName" -> editDraft (fun d -> { d with JoinName = value }) model
@@ -462,7 +463,7 @@ module Update =
                     let first = { Model.initial routing page with Now = System.DateTimeOffset.UtcNow }
                     let started, requests = started first
                     // A real table's host says what it keeps before anyone joins (AV-064).
-                    let started = if started.Practice then started else Remote.fetchPrivacy started
+                    let started = if started.Practice then started else Remote.fetchRevisions (Remote.fetchPrivacy started)
                     let adopted, more = adopt started page.Hash
                     adopted, requests @ more
                 | Error problems -> invalidOp $"The route table is invalid: %A{problems}"

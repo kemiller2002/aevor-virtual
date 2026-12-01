@@ -414,7 +414,8 @@ module Scripted =
               CausedBy = e.CausedBy
               Event = if visible then Some e.Event else None
               Audience = if visible then Some e.Audience else None
-              Issuer = if visible then Some e.Issuer else None }
+              Issuer = if visible then Some e.Issuer else None
+              EventId = if visible then Some e.EventId else None }
 
         { Events = page |> List.map project
           Next = { cursor with After = page |> List.tryLast |> Option.map _.Sequence |> Option.defaultValue cursor.After }

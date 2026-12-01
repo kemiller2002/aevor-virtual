@@ -43,6 +43,16 @@ module Wire =
         with :? System.Text.Json.JsonException as ex ->
             Error $"The document does not match CreateRoom at {ex.Path}."
 
+    /// A starter revision a game master may choose when creating a room.
+    type StarterChoice = { Revision: PackageRevision; Label: string }
+
+    /// What the create page offers: the revisions this host can serve and the
+    /// configured default (None if it cannot be validated). A game master who
+    /// picks none sends no revision and gets the default (decision 14).
+    type StarterRevisions =
+        { Default: PackageRevision option
+          Revisions: StarterChoice list }
+
     type RoomCreated =
         { Room: RoomId
           Seat: SeatId

@@ -318,6 +318,17 @@ module Project =
           flag "screenPrint" (is (function Print _ -> seated | _ -> false))
           flag "screenProblem" place.IsNone
           text "sessionNameValue" model.Draft.SessionName
+          flag "showRevisions" (not model.Practice && (model.Revisions |> Option.exists (fun r -> r.Revisions.Length > 1)))
+          "revisionChoices",
+          Items(
+              model.Revisions
+              |> Option.map _.Revisions
+              |> Option.defaultValue []
+              |> List.map (fun c ->
+                  let (PackageId package) = c.Revision.Package
+                  let key = $"{package}|{c.Revision.Revision}"
+                  [ "key", Text key; "label", Text c.Label; "picked", Flag(key = model.Draft.Revision) ])
+          )
           text "gmNameValue" model.Draft.GmName
           text
               "gmNameHint"

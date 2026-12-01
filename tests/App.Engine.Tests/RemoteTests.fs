@@ -19,6 +19,7 @@ let private https (requests: Request list) =
 
 let private answer (model: Model) id status body = Update.step (Some model) (HttpResult(id, HttpSucceeded(status, body)))
 
+let private flagValue (model: Model) name = Project.view model |> List.exists (fun (k, v) -> k = name && v = View.Value(View.Flag true))
 let private ack = { CommandId = CommandId(Guid.Empty); First = Sequence 1L; Last = Sequence 1L }
 let private emptyPage room = Codec.encode ({ Events = []; Next = Cursor.start (RoomId room); SnapshotRequired = false }: CatchUpResponse)
 
@@ -194,8 +195,57 @@ let ``AV-001 the GM's chosen display name travels with the new room, and an empt
 [<Fact>]
 let ``AV-001 GameMasterNamed renames the creator's seat and keeps its game master role`` () =
     let gm = SeatId "seat-gm"
-    let line n event : ProjectedEvent = { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some gm; Audience = Some Table; Event = Some event }
+    let line n event : ProjectedEvent = { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some gm; Audience = Some Table; Event = Some event; EventId = None }
     let facts =
         Facts.ofEvents gm [ line 1L (RoomCreated("Night", { Package = PackageId "aevor-starter"; Revision = 2 }, gm)); line 2L (GameMasterNamed(gm, "Marlowe")) ]
     Assert.Equal("Marlowe", Facts.seatName facts gm)
     Assert.True(Facts.isGameMaster facts gm)
+
+// -- The creator chooses a starter revision, or none (decision 14) ------------
+
+let private offeredBody (choices: (int * string) list) : string =
+    let pick n : PackageRevision = { Package = PackageId "aevor-starter"; Revision = n }
+    Codec.encode ({ Default = Some(pick 2); Revisions = [ for n, label in choices -> { Revision = pick n; Label = label } ] }: StarterRevisions)
+
+[<Fact>]
+let ``decision 14 the create page offers the host's revisions with the default first, and sends no revision unless one is chosen`` () =
+    let model, requests = initialize "#/create"
+    let id, _, url, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/starter-revisions")
+    Assert.EndsWith("/api/starter-revisions", url)
+    Assert.False(flagValue model "showRevisions")
+
+    let model, _ = answer model id 200 (offeredBody [ 1, "Aevor starter, revision 1"; 2, "Aevor starter, revision 2"; 4, "Aevor starter, revision 4" ])
+    Assert.True(flagValue model "showRevisions")
+    let model, _ = event model "sessionName" "Night"
+    let model, _ = event model "gmName" "Marlowe"
+
+    // Nothing chosen: no Rules at all in the body.
+    let _, sent = event model "createRoom" ""
+    let _, _, _, body = https sent |> List.exactlyOne
+    Assert.DoesNotContain("Rules", body.Value)
+
+    // Chosen: the revision is sent explicitly; choosing the default again drops it.
+    let chosen, _ = event model "pickRevision" "aevor-starter|4"
+    let _, explicitly = event chosen "createRoom" ""
+    let _, _, _, withRules = https explicitly |> List.exactlyOne
+
+    match Codec.decode<CreateRoomWithRulesBody> withRules.Value with
+    | Ok sentBody -> Assert.Equal({ Package = PackageId "aevor-starter"; Revision = 4 }, sentBody.Rules)
+    | Error e -> failwith e
+
+    let back, _ = event chosen "pickRevision" ""
+    let _, again = event back "createRoom" ""
+    Assert.DoesNotContain("Rules", (https again |> List.exactlyOne |> fun (_, _, _, b) -> b.Value))
+
+[<Fact>]
+let ``decision 14 without a list from the host, or with only one revision, the page shows no selector`` () =
+    let model, requests = initialize "#/create"
+    let id, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/starter-revisions")
+    let failed, _ = answer model id 503 "{}"
+    Assert.False(flagValue failed "showRevisions")
+    let one, _ = answer model id 200 (offeredBody [ 2, "Aevor starter, revision 2" ])
+    Assert.False(flagValue one "showRevisions")
+    // The practice table has no host to ask and no choice to make.
+    let practice, preq = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Hash = "#/create"; Query = "practice" }, None))
+    Assert.Empty(https preq |> List.filter (fun (_, _, u, _) -> u.EndsWith "/starter-revisions"))
+    Assert.False(flagValue practice "showRevisions")
