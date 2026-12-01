@@ -527,20 +527,20 @@
         "EXE-20261130T235533328Z-e9321a36"
       ],
       "latestCheckpoint": {
-        "id": "e577b66c57d12c4dd0de6279",
-        "recordedAt": "2026-12-01T00:43:19Z",
+        "id": "09180e1e8d318b2635814ad4",
+        "recordedAt": "2026-12-01T01:19:55Z",
         "executionId": "EXE-20261130T235533328Z-e9321a36",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-b-lineage",
-        "commit": "d09c35769708518218d1d3e85ccc4e92403f7efd",
+        "branch": "claude/aevor-b-grants-campaign",
+        "commit": "52ac28787a840eeea02d9792c48d291ca2a211d7",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-b-lineage",
-        "remoteCommit": "d09c35769708518218d1d3e85ccc4e92403f7efd",
-        "summary": "Forks, deletion, capacity pushed on claude/aevor-b-lineage (stacked on contract #24)",
-        "nextAction": "Open PR; AV-007 grants and AV-081 campaign items remain",
+        "remoteBranch": "claude/aevor-b-grants-campaign",
+        "remoteCommit": "52ac28787a840eeea02d9792c48d291ca2a211d7",
+        "summary": "AV-007 grants and fork rules revision implemented and tested; AV-081 pending",
+        "nextAction": "AV-081 contract PR (reopen), then practice routing and GM summary endpoint",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"

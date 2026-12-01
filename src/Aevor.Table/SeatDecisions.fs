@@ -20,6 +20,17 @@ module SeatDecisions =
         | Some s when s.State <> Removed -> Ok s
         | _ -> Error(Guards.invalid "That seat is not at this table.")
 
+    /// Roles and the removal of a game master are the game master's own:
+    /// a co-game master runs the table but cannot promote itself or remove the
+    /// seat that granted it the role (AV-007).
+    let private requirePrimary (state: TableState) (issuer: SeatId) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun v ->
+            if v.Roles.Contains GameMaster then
+                Ok v
+            else
+                Error(Guards.refuse RejectionCode.notAuthorized "Only a game master can change roles."))
+
     let claim (state: TableState) (issuer: SeatId) (name: string) =
         if not state.AdmissionOpen then
             Error(Guards.refuse RejectionCode.notAuthorized $"Admission is closed; {name} cannot take a seat.")
@@ -53,7 +64,10 @@ module SeatDecisions =
         Guards.requireSeat state issuer
         |> Result.bind (fun _ ->
             if seat <> issuer then
-                Guards.requireGameMaster state issuer |> Result.map ignore
+                let holdsGameMaster = state.Seats |> Map.tryFind seat |> Option.exists (fun s -> s.Roles.Contains GameMaster)
+
+                (if holdsGameMaster then requirePrimary state issuer else Guards.requireGameMaster state issuer)
+                |> Result.map ignore
             else
                 Ok())
         |> Result.bind (fun () -> target state seat)
@@ -72,13 +86,13 @@ module SeatDecisions =
             |> Result.map (fun _ -> table (SeatRecovered(seat, s.CredentialGeneration + 1))))
 
     let grant (state: TableState) (issuer: SeatId) (seat: SeatId) (role: Role) =
-        Guards.requireGameMaster state issuer
+        requirePrimary state issuer
         |> Result.bind (fun _ -> target state seat)
         |> Result.bind (fun s ->
             if s.Roles.Contains role then Error(Guards.invalid "That seat already has the role.") else Ok(table (RoleGranted(seat, role))))
 
     let revoke (state: TableState) (issuer: SeatId) (seat: SeatId) (role: Role) =
-        Guards.requireGameMaster state issuer
+        requirePrimary state issuer
         |> Result.bind (fun _ -> target state seat)
         |> Result.bind (fun s ->
             if not (s.Roles.Contains role) then
