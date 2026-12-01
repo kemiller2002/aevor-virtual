@@ -287,6 +287,12 @@ module Evolve =
             { state with
                 Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
         | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(FlagExplanationText id, _, text) ->
+            { state with
+                Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
+        | TextRevised(DebriefText seat, _, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(ObservationText _, _, _)
+        | TextReviewed _ -> state
         | ConsentRecorded(seat, consent) -> { state with Consents = state.Consents.Add(seat, consent) }
         | BlindPlaytestDeclared packet -> { state with BlindPacket = Some packet }
         | OfferMade(id, seat, keep, offered, remainder, source) ->

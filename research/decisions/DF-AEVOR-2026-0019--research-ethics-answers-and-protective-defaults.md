@@ -2,7 +2,7 @@
 id: DF-AEVOR-2026-0019
 title: Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner
 status: accepted
-version: 1.0.0
+version: 2.0.0
 created: 2026-12-01
 updated: 2026-12-01
 owners:
@@ -31,6 +31,16 @@ provenance:
         model: unknown
         runtime: claude-code
       reason: "WI-0206 research ethics"
+    EXE-20261201T182422157Z-b50d3357:
+      operations: [modified]
+      at: 2026-12-01T18:28:07Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "WI-0220..WI-0225 owner decisions 3-9 recorded"
 ---
 # DF-AEVOR-2026-0019 — Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner
 
@@ -133,3 +143,77 @@ Seven questions have a recorded answer; three behaviours changed (session aggreg
 ## Revisit when
 
 Revisit when a pilot design needs linkage across sessions, when any participant under the age of majority is considered, when a research dataset beyond the event log exists (DF-0012 point 6), or when the owner decides the review step.
+
+## Owner decisions of 2026-12-01 (items 3 to 9) — version 2.0.0
+
+The owner answered the open judgments above in a message to the coordinator session on 2026-12-01 (owner decisions, round 11). They are recorded here under their original item numbers. Where an item says "E-number" it settles the matching question above; the recommendation in that section is replaced by the decision below, and an owner judgment listed as open is now closed. **Enforced** means code or CI refuses or fails; **recorded policy** means a person must follow it and the repository cannot check it. Test names are those the feature PRs add; the status table in each feature PR's description says which are merged.
+
+### Item 3 (E4) — recorded human review before exporting free text
+
+> Default research exports to structured data. The consent text must name the designated reviewer and explain what they may read and why. Review only text its author consented to share for that purpose. If the text reveals another player's hidden card, private action or identifying detail, omit the passage or ask the author for a revised version. Never automatically redact and release text. Bind approval to the exact reviewed version, reviewer, time and export scope. An edit invalidates approval. Test: a consenting author who names a decliner's private card.
+
+Decision and design. The default export carries structured data only, with no free text at all. A passage (an explanation of a flag, a debrief, the subject of an observed decision) reaches an export only when the designated reviewer has recorded `Approved` for its exact version and scope, and the author's consent for that kind of text still stands. The contract adds `TextRef` (which passage), `TextReview` (passage, version, reviewer, scope, outcome, time), `ReviewOutcome` (`Approved`, `Omitted`, `RevisionRequested`), the command `ReviewText` (host only, never a seat) and `ReviseText` (the author), and the events `TextReviewed` and `TextRevised`. A version is the lowercase SHA-256 of the passage text; a revision is a new version, so an earlier approval stops applying; a review of a version that is no longer current is refused with `AEVOR.RESEARCH.TEXT_VERSION_STALE`. The reviewer reads only passages whose author's effective consent covers the passage and only through the host's review endpoint; the reviewer is a configured identifier (`Aevor:Research:Reviewer`), not a seat, and the participant statement names them. Nothing is redacted automatically: the reviewer omits a passage or asks the author for a revision.
+
+- **Enforced (feature PR for WI-0220):** an unreviewed, omitted, revision-requested or stale passage is absent from the export; an approval binds version, reviewer, scope and time; an edit removes the passage again; a review is refused for an old version; a seat cannot issue `ReviewText`; the statement version names the reviewer and the host refuses to start research export without a reviewer configured. Required test: `a consenting author who names a decliner's private card: unreviewed and omitted text is absent, a revision is exported only once approved, and an edit removes it again`.
+- **Recorded policy:** what the reviewer should look for (another player's hidden card, a private action, an identifying detail) and that they omit or ask for a revision rather than edit; the reviewer's choice of person.
+
+### Item 4 (E5) — adults-only pilot
+
+> State "18 or older" in recruitment and consent materials. The recruiter communicates and enforces eligibility before issuing a pilot invitation. Collect no birth date, age, ID image or age field. Record the recruitment procedure without creating individual age records. Research consent remains a separate choice.
+
+Decision and design. Both the participant statement and the recruitment procedure (`docs/research/recruitment.md`) say "18 or older". Eligibility is a recruiter's act before an invitation is issued; the host verifies nothing and records nothing about age. The procedure is recorded as a procedure, not as a list of people.
+
+- **Enforced (feature PR for WI-0221):** the statement and the recruitment document both contain "18 or older", and a test fails if any contract type, event, command, export field or dictionary entry carries an age, birth date, ID image or guardian field (extends `the consent record and the export hold no age, birth date or guardian field`).
+- **Recorded policy:** the recruiter checks eligibility before the invitation; the research consent is asked separately and never required to play.
+
+### Item 5 (E6) — withdrawal across a room family
+
+> Apply withdrawal across the source room and every descendant fork, including existing siblings and future forks. Resolve consent separately for each purpose. A later withdrawal overrides stale grants everywhere in the family. Conflicting or indeterminate records use the more restrictive choice. A new opt-in must be explicit and prospective. Recheck effective consent at export time, including for queued exports and old checkpoints. Use a family-scoped participant identifier. Test: withdrawal from a child after a sibling has already queued an export.
+
+Decision and design. A *family* is the root room and every descendant reached through lineage (DF-AEVOR-2026-0011), found at the moment of use, so a fork made later is covered. The family's consent events are gathered from every member, de-duplicated by event id (an inherited event keeps its id), and ordered by the time the host recorded them. For each participant and each purpose (flags, debrief, timing, export) the effective choice is the latest record; records with the same time that disagree, or an unreadable record, resolve to the more restrictive choice (no consent). A later grant after a withdrawal is an opt-in: it covers events recorded after it, never the earlier ones. Effective consent is computed when a report or export is produced, never stored, so an export recorded for later production and an export built from an old checkpoint both use the consent that stands when they are produced. The participant identity used to apply this is the **family-scoped participant id**: a salted hash of the family root, and the seat id the fork inherited (a seat id is the same in every room that shares the history).
+
+Today's export is synchronous: a game master requests it and the host builds it in that request, so nothing waits in a queue. The honest model of "queued" is therefore an **export request recorded and produced later**: the export register (item 8) records a requested export and the host produces the file at the custodian's call. Consent is recomputed at production in both paths, and the test below withdraws between the request and the production.
+
+- **Enforced (feature PR for WI-0222):** the effective-consent rules above, evaluated across the family on every summary, timing, comparison and export read; the family-scoped id used for enforcement and de-duplication. Tests: `a withdrawal in a child after a sibling requested an export excludes that participant when the export is produced`, `the latest withdrawal in any family member wins and a conflicting record is the more restrictive`, `an opt-in is prospective`, `a fork made after the withdrawal inherits it`.
+- **Recorded policy:** the participant statement says the choice applies to the whole family of rooms.
+
+### Item 6 (E1) — no longitudinal study
+
+> Conduct no longitudinal player study in the pilot. Independent rooms receive independent research identifiers. The family-scoped identifier in item 5 exists to enforce consent and deduplicate related observations. Keep it out of general-purpose research exports unless a documented analysis requires it. Campaign identity needed for gameplay remains separate from research identity.
+
+Decision and design. No identifier links independent rooms: two rooms that share no history share no code under one salt (already so, kept and tested). The family-scoped id is internal to consent enforcement and de-duplication and is not a field of the general export; the export's lineage fields (item 9) are room-family and event identifiers, not participant identifiers. A documented analysis that needs the family id must be added to this record and the dictionary first. Campaign identity (DF-AEVOR-2026-0017) is a gameplay record; it is not read by research code.
+
+- **Enforced (feature PR for WI-0222):** `the family-scoped participant id never appears in the general export`, `two independent rooms of one campaign carry unrelated research codes` (extends the E1 tests).
+- **Recorded policy:** no longitudinal analysis in the pilot.
+
+### Item 7 (E3) — mixed-consent sessions
+
+> Retain eligible observations from mixed-consent sessions. Report actual table size and contributing participant count, and disclose during consent that these counts can reveal that someone declined. Never identify the decliner in the export. For each metric, define its unit and denominator. If a measure depends on a decliner's private action and cannot be computed from eligible inputs, omit that observation and record missing coverage. Do not treat missing observations as zero. Test: a three-player table with two contributors.
+
+Decision and design. The export and the summary carry `table_size` (seats that played) and `contributing_participants` (seats whose observations are included). The consent text says these two numbers can reveal that someone declined. Each metric in the data dictionary gains a unit and a denominator. A metric that depends on a decliner's private action (a draw from their deck, a card in their hand, an unplayed card they held) is computed from eligible inputs only; the observations it cannot use are omitted and counted as `missing_coverage` for that metric, and the metric's value is null where nothing eligible remains, never zero.
+
+- **Enforced (feature PR for WI-0223):** `a three-player table with two contributors reports table size 3, contributors 2, the metric denominators, and missing coverage, never zero`.
+- **Recorded policy:** the disclosure in the consent text; analysts treat the two counts as sensitive.
+
+### Item 8 (E7) — bounded pilot export policy
+
+> Custody: Kevin Miller is the initial export custodian. Any additional holder must be individually designated, have a stated purpose, and be disclosed in the consent materials before receiving access. Storage: Keep identifiable or pseudonymous exports in a designated encrypted, access-controlled project location. Exclude participant data from GitHub, issue attachments, email and ordinary CI artifacts. Retention and records: Use 90 days from export creation as the pilot working-copy retention limit. Record export ID, custodian, authorized holders, creation date, expiry, storage location and deletion confirmation. Track derived copies under the original expiry. Withdrawal: Identify affected controlled copies, delete or regenerate them, and record the outcome. Document backup expiry and the practical limits of recalling previously distributed results. Notes: The 90-day period is a project policy decision, not a legal requirement. If the actual storage destination or backup lifecycle is unknown, implement the controls and keep real participant export disabled until the custodian records those details. Synthetic-fixture testing can proceed.
+
+Decision and design. The host keeps an **export register** (`docs/research/export-register.md`): one entry per export with its id, custodian (Kevin Miller; no other detail is recorded), authorised holders each with a purpose, creation time, expiry (creation plus 90 days), storage location, deletion confirmation and derived copies (each expiring with the original). Real participant export is **disabled** with `503 AEVOR.RESEARCH.EXPORT_DESTINATION_UNRECORDED` until the host is given the custodian's recorded storage destination and backup lifecycle (`Aevor:Research:ExportDestination`, `Aevor:Research:BackupLifecycle`). A withdrawal looks up the register for entries that included the participant and marks each one `withdrawal-pending` until the custodian records `deleted` or `regenerated`. A CI guard fails the build if a file shaped like a research export is committed. All fixtures are synthetic.
+
+- **Enforced (feature PR for WI-0224):** the 503 gate; the register's fields, the 90-day expiry and derived-copy expiry; withdrawal marking affected entries; the CI guard. Tests: `real export is refused until the custodian has recorded the destination and the backup lifecycle`, `the register records the export with its expiry 90 days after creation`, `a withdrawal marks the affected exports and records the outcome`, `the repository guard fails on an export-shaped file`.
+- **Recorded policy (cannot be checked by code):** the encrypted, access-controlled location; that no participant data goes to GitHub, issue attachments, email or ordinary CI artifacts; deletion by the custodian within 90 days; disclosure of any additional holder in the consent materials before access. **Limits, stated plainly:** a backup of the storage location is deleted on that location's own schedule, which the custodian records; a result already shared (a table in a report, a screenshot) cannot be recalled by this system. The 90 days is a project decision, not a legal requirement.
+- **Still open (blocker):** the actual storage destination and backup lifecycle are not known to the repository. Until the custodian records them the real export stays disabled; synthetic fixtures run with test values.
+
+### Item 9 — versioned export with fork lineage
+
+> Version the export. Include opaque research identifiers for the family, source branch, parent branch, fork boundary and stable event origin, as needed for deduplication. Preserve provenance across nested forks. Identical outcomes produced independently after a fork count separately. An inherited event counts once in pooled analysis. Keep operational room IDs, credentials and private payloads outside the lineage fields. Mark legacy exports with unknown lineage explicitly. Test: a parent, two siblings and a grandchild.
+
+Decision and design. Export `schemaVersion` becomes 2. Each export carries a `lineage` object: `family` (hash of salt and the family root), `branch` (this room), `parent` (its parent room, or null for a root), `boundary` (the sequence the fork shares, or null) and, per exported event, `origin` (an opaque hash of the salt, the family and the event's id, which an inherited event keeps in every descendant) and `inherited` (true when the event lies at or before the boundary). Pooled analysis counts one record per `origin`; an independent post-fork event has its own `origin`, so identical outcomes after a fork count separately. A nested fork's `parent` is its immediate parent and the family is the same root, so provenance survives any depth. No room id, seat id, credential or private payload appears in these fields. A version 1 export, or an export of a room whose lineage cannot be read, is marked `lineage: "unknown"`.
+
+- **Enforced (feature PR for WI-0225):** `a parent, two siblings and a grandchild export with one family code, correct branch and parent codes, shared origins for the inherited prefix and separate origins afterwards`, `lineage fields hold no room id, seat id or credential`, `a version 1 export is marked unknown lineage`.
+- **Recorded policy:** analysts de-duplicate by `origin` in pooled analysis.
+
+## Status at the contract PR
+
+This contract PR adds only the types, commands and events (`TextRef`, `ReviewOutcome`, `ReviewScope`, `TextReview`, `ReviseText`, `ReviewText`, `TextRevised`, `TextReviewed`, the rejection code `textVersionStale`) and this record. The table refuses `ReviseText` and `ReviewText` until the item 3 feature PR. Items 4 to 9 need no further contract change: the family and lineage are derived from existing events and the lineage store, and the export register is host data, not a room event.

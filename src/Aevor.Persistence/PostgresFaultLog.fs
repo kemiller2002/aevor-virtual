@@ -28,8 +28,8 @@ module PostgresFaultLog =
 
             use command =
                 new NpgsqlCommand(
-                    "INSERT INTO aevor.fault_log (occurred_at, fault_type, error_code, route, http_status, correlation_id, room_id)
-                     VALUES (@at, @type, @code, @route, @status, @correlation, @room)",
+                    "INSERT INTO aevor.fault_log (occurred_at, fault_type, error_code, route, http_status, correlation_id, room_correlation)
+                     VALUES (@at, @type, @code, @route, @status, @correlation, @room_correlation)",
                     connection
                 )
 
@@ -45,9 +45,31 @@ module PostgresFaultLog =
             | None -> add command "status" DBNull.Value
 
             add command "correlation" record.CorrelationId
-            addOptional command "room" record.Room
+            addOptional command "room_correlation" record.RoomCorrelation
             let! _ = command.ExecuteNonQueryAsync token
             return ()
+        }
+
+    /// Applies the age and row limits now (aevor.fault_log_expire): the host
+    /// calls it hourly, since the insert trigger only runs when a fault arrives.
+    /// Returns the rows removed; a failure is swallowed (the next insert or hour retries).
+    let expire (source: NpgsqlDataSource) : Async<int64> =
+        async {
+            try
+                use cancel = new CancellationTokenSource(budget)
+
+                let! removed =
+                    task {
+                        use! connection = source.OpenConnectionAsync cancel.Token
+                        use command = new NpgsqlCommand("SELECT aevor.fault_log_expire()", connection)
+                        let! value = command.ExecuteScalarAsync cancel.Token
+                        return Convert.ToInt64 value
+                    }
+                    |> Async.AwaitTask
+
+                return removed
+            with _ ->
+                return 0L
         }
 
     /// The writer. A failure of any kind is swallowed and reported to
