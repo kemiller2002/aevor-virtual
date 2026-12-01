@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "aevor-virtual",
-  "nextSeq": 17,
+  "nextSeq": 44,
   "items": [
     {
       "id": "WI-0001",
@@ -472,6 +472,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T00:07:35Z",
       "updatedAt": "2026-12-01T00:07:35Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0043",
+      "title": "contract: room lineage (forks) and privileged room purge (needed by WI-0007)",
+      "description": null,
+      "tags": [],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:34:00Z",
+      "updatedAt": "2026-12-01T00:35:24Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
