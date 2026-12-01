@@ -146,10 +146,10 @@ let tighter =
         BasedOn = Some Presets.starterRevision
         Resources = Presets.starter.Resources |> List.map (fun r -> { r with Maximum = 2; Starting = 2 }) }
 
-/// Revision 3 of the starter without the cards the table already holds.
+/// Revision 8 of the starter without the cards the table already holds (3 is the shipped offer-rule revision).
 let withoutCards =
     { Presets.starter with
-        Revision = nextRevision "aevor-starter" 3
+        Revision = nextRevision "aevor-starter" 8
         BasedOn = Some Presets.starterRevision
         Cards = Presets.starter.Cards |> List.filter (fun c -> c.CardType <> "universal")
         Decks = Presets.starter.Decks |> List.filter (fun d -> d.Id = "encounter")
@@ -256,7 +256,14 @@ let itemful =
             { Card = CardDefinitionId "universal-2"; Restrictions = [ Untransferable ]; Conditions = [ "new"; "worn" ] }
             { Card = CardDefinitionId "universal-3"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
 
-let private known = [ itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// A handoff policy as package data (DF-AEVOR-2026-0017 v1.1.0): injuries
+/// carry, Resolve refreshes to the package value, consequences carry.
+let carrying =
+    { itemful with
+        Revision = revision "carrying"
+        Handoff = Some { Injuries = Carry; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry } }
+
+let private known = [ carrying; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

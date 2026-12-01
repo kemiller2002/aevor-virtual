@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Wire.fs" />
+    <Compile Include="PackageConfiguration.fs" />
     <Compile Include="Monitoring.fs" />
     <Compile Include="Composition.fs" />
     <Compile Include="Settings.fs" />
@@ -21,9 +22,17 @@
     <Compile Include="ReviewEndpoints.fs" />
     <Compile Include="Family.fs" />
     <Compile Include="Campaign.fs" />
+    <Compile Include="HandoffRoom.fs" />
     <Compile Include="Privacy.fs" />
     <Compile Include="RoomRules.fs" />
+    <Compile Include="MockFaults.fs" />
+    <Compile Include="MockScenarios.fs" />
+    <Compile Include="MockTable.fs" />
+    <Compile Include="MockEndpoints.fs" />
     <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../packages/manifest.json" LogicalName="aevor-package-manifest.json" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />

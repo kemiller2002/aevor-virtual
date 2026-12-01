@@ -23,6 +23,17 @@ module ServerWire =
           Invite: string
           Outcome: CommandOutcome }
 
+    /// The room started from a campaign handoff (DF-AEVOR-2026-0017).
+    type HandoffRoomBody =
+        { Room: RoomId
+          Seat: SeatId
+          Credential: string
+          InviteId: string
+          Invite: string
+          Handoff: HandoffId
+          Campaign: CampaignId
+          Retried: bool }
+
     type JoinBody =
         { CommandId: CommandId
           Invite: string
@@ -58,6 +69,10 @@ module ServerWire =
         { Version: int
           Title: string
           Sections: PrivacySection list }
+
+    /// What the client reads of GET /api/version: only whether the host is the
+    /// mock table (WI-0210). The other versions are the host's business.
+    type HostVersion = { Mock: string option }
 
     let api = "/api"
 
