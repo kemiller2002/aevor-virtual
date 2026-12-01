@@ -258,7 +258,7 @@
           </ul>
           <ul class="aevor-list" aria-label="Groups">
             <template data-each="groups" data-key="key">
-              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p><button type="button" class="aevor-button" data-event="disbandGroup" data-bind-hidden="noControls">End this group</button></li>
+              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p><button type="button" class="aevor-button" data-event="disbandGroup" data-bind-hidden="noControls">End this group</button><button type="button" class="aevor-button" data-event="leaveGroup" data-bind-hidden="noLeave">Leave this group</button></li>
             </template>
           </ul>
           <template data-if="canRevealCapability">

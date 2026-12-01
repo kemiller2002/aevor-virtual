@@ -26,7 +26,14 @@ module Creatures =
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
-    let handles = set [ "creatureName"; "pickCapability"; "addCreature"; "groupName"; "pickMember"; "pickPooled"; "formGroup"; "revealCapability"; "disbandGroup" ]
+    /// The viewer's own character that belongs to a group.
+    let private ownMember (model: Model) (group: EntityId) =
+        model.Seat
+        |> Option.bind (fun me ->
+            Facts.groupMembers model.Facts group
+            |> List.tryFind (fun m -> model.Facts.Characters |> List.exists (fun c -> c.Id = m && c.Owner = Some me)))
+
+    let handles = set [ "creatureName"; "pickCapability"; "addCreature"; "groupName"; "pickMember"; "pickPooled"; "formGroup"; "revealCapability"; "disbandGroup"; "leaveGroup" ]
 
     let private toggle item list = if List.contains item list then list |> List.filter ((<>) item) else list @ [ item ]
 
@@ -58,6 +65,11 @@ module Creatures =
             | -1 -> model, []
             | i -> Act.guarded model "Show a capability to the table" (RevealCapability(EntityId(k.Substring(0, i)), k.Substring(i + 1)))
         | "disbandGroup", Some k -> Act.guarded model "End a group" (DisbandGroup(EntityId k))
+        | "leaveGroup", Some k ->
+            // The seat's own character in that group; the host decides whether it may go.
+            match ownMember model (EntityId k) with
+            | Some character -> Act.guarded model "Leave a group" (LeaveGroup(EntityId k, character))
+            | None -> model, []
         | _ -> model, []
 
     let private slots (prefix: string) (values: string list) =
@@ -92,7 +104,7 @@ module Creatures =
               "someActive", Flag(not active.IsEmpty) ]
             @ slots "capability" shown)
 
-    let private pool (gm: bool) (facts: Facts) (group: GroupFact) =
+    let private pool (model: Model) (gm: bool) (facts: Facts) (group: GroupFact) =
         let (EntityId key) = group.Id
 
         let balances =
@@ -108,7 +120,8 @@ module Creatures =
           "name", Text group.Name
           "members", Text("Members: " + (group.Members |> List.map (Facts.ownerLabel facts) |> String.concat ", ") + ".")
           "pool", Text(if balances.IsEmpty then "No shared pool." else "Shared pool: " + String.concat "; " balances + ".")
-          "noControls", Flag(not gm) ]
+          "noControls", Flag(not gm)
+          "noLeave", Flag(gm || not (Package.playersMayLeave model) || (ownMember model group.Id).IsNone) ]
 
     /// The capabilities only a game master holds so far: one row each, to show the table.
     let private unshown (facts: Facts) =
@@ -127,7 +140,7 @@ module Creatures =
         [ flag "showCreatures" (gm || not facts.Creatures.IsEmpty || not facts.Groups.IsEmpty)
           flag "noCreatures" (facts.Creatures.IsEmpty && facts.Groups.IsEmpty)
           "creatures", Items(facts.Creatures |> List.collect (reference gm facts))
-          "groups", Items(facts.Groups |> List.map (pool gm facts))
+          "groups", Items(facts.Groups |> List.map (pool model gm facts))
           flag "canRevealCapability" (gm && not (unshown facts).IsEmpty)
           "unshownCapabilities", Items(unshown facts)
           flag "canAddCreature" gm

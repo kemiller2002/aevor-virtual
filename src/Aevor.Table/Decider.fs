@@ -169,10 +169,10 @@ module Decider =
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
         | RevealCapability(entity, capability) -> EntityDecisions.revealCapability state envelope.Issuer entity capability
+        | RevealCapabilityTo(entity, capability, seats) -> EntityDecisions.revealCapabilityTo state envelope.Issuer entity capability seats
         | DisbandGroup group -> EntityDecisions.disbandGroup state envelope.Issuer group
         | RemoveFromGroup(group, removed) -> EntityDecisions.removeFromGroup state envelope.Issuer group removed
-        | RevealCapabilityTo _
-        | LeaveGroup _ -> Error(Refusal.illegal "Showing selected seats a capability and leaving a group" "they are not available in this build yet")
+        | LeaveGroup(group, entity) -> EntityDecisions.leaveGroup catalog state envelope.Issuer group entity
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->
