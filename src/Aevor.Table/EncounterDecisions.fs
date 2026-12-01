@@ -16,7 +16,7 @@ module EncounterDecisions =
         | Error _ -> []
         | Ok package ->
             let working = Evolve.speculate issuer state previous
-            DrawDecisions.award context package working issuer occasion occurrence
+            DrawDecisions.award context package working issuer occasion occurrence None
 
     let start (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) (name: string) =
         gmAndActive state issuer

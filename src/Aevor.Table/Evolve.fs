@@ -117,7 +117,19 @@ module Evolve =
         | PileShuffled _ -> state
         | DecksPrepared setups -> prepared setups state
         | PileOrderSet(pile, order) -> { state with PileOrder = state.PileOrder.Add(pile, order) }
-        | DrawRecorded(award, _, _, _, _) -> { state with Awards = state.Awards.Add award }
+        | DrawRecorded(award, seat, rule, _, granted) ->
+            let exchange = state.ActiveEncounter |> Option.bind (fun id -> state.Encounters[id].Exchange)
+
+            { state with
+                Awards = state.Awards.Add award
+                DrawLog =
+                    { Award = award
+                      Seat = seat
+                      Rule = rule
+                      Granted = granted
+                      Encounter = state.ActiveEncounter
+                      Exchange = exchange }
+                    :: state.DrawLog }
         | CardMoved(copy, from, toZone) -> moved copy from toZone state
         | DrawShort _ -> state
         | EncounterCardRevealed(copy, pile) ->
@@ -190,14 +202,40 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | EventCorrected _ -> state
-        | OfferMade _
-        | OfferResolved _
-        | PhysicalOrderUnknown _
-        | PhysicalPileConfirmed _
-        | ScenarioLaunched _
-        | HandoutPrepared _
-        | HandoutRevealed _
-        | SceneChanged _ -> state
+        | OfferMade(id, seat, keep, offered, remainder, source) ->
+            { state with
+                Offers =
+                    state.Offers.Add(
+                        id,
+                        { Id = id
+                          Recipient = seat
+                          Keep = keep
+                          Offered = offered
+                          Remainder = remainder
+                          Source = source
+                          Open = true }
+                    ) }
+        | OfferResolved(id, _) ->
+            { state with
+                Offers = state.Offers |> Map.change id (Option.map (fun o -> { o with Open = false })) }
+        | PhysicalOrderUnknown pile -> { state with UnknownOrder = state.UnknownOrder.Add pile }
+        | PhysicalPileConfirmed(pile, remaining) ->
+            { state with
+                UnknownOrder = state.UnknownOrder.Remove pile
+                PileOrder = state.PileOrder.Add(pile, remaining) }
+        | ScenarioLaunched(scenario, _) -> { state with Scenario = Some scenario }
+        | HandoutPrepared handout -> { state with Handouts = state.Handouts.Add(handout.Id, handout) }
+        | HandoutRevealed(id, portion, audience) ->
+            { state with
+                HandoutReveals =
+                    state.HandoutReveals
+                    |> Map.change (id, portion.Id) (fun current ->
+                        Some(
+                            match current with
+                            | Some a -> Audience.widen a audience
+                            | None -> audience
+                        )) }
+        | SceneChanged(field, text) -> { state with Scene = state.Scene.Add(field, text) }
 
     let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
         let next = apply state envelope
