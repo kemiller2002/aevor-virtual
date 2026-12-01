@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:45:52.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T00:48:15Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -589,37 +589,6 @@
       "completedAt": "2026-12-01T00:30:53Z"
     },
     {
-      "id": "WI-0009",
-      "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:45:52Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T004552887Z-b9b91593"
-      ],
-      "latestCheckpoint": {
-        "id": "9908cfe90345a05145ad6d81",
-        "recordedAt": "2026-12-01T00:48:11Z",
-        "executionId": "EXE-20261201T004552887Z-b9b91593",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-contract-folio",
-        "commit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-contract-folio",
-        "remoteCommit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
-        "summary": "Folio 0.4.1 adopted via contract PR",
-        "nextAction": "Feature PR: themes, density, text-first hand, print view",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      }
-    },
-    {
       "id": "WI-0090",
       "type": "task",
       "state": "complete",
@@ -659,6 +628,78 @@
         }
       },
       "completedAt": "2026-12-01T00:43:57Z"
+    },
+    {
+      "id": "WI-0010",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:48:15Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T004413047Z-027d3549"
+      ],
+      "latestCheckpoint": {
+        "id": "85199e5aad2aa5a275666f92",
+        "recordedAt": "2026-12-01T00:48:14Z",
+        "executionId": "EXE-20261201T004413047Z-027d3549",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-d-pilot",
+        "commit": "0bb30209f3205697b7b83ff0306a53a65f8228cb",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-d-pilot",
+        "remoteCommit": "0bb30209f3205697b7b83ff0306a53a65f8228cb",
+        "summary": "Flags, debrief, summary, practice isolation implemented and tested",
+        "nextAction": "Open PR; start WI-0011",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:48:15Z"
+    },
+    {
+      "id": "WI-0009",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T00:45:52Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T004552887Z-b9b91593"
+      ],
+      "latestCheckpoint": {
+        "id": "9908cfe90345a05145ad6d81",
+        "recordedAt": "2026-12-01T00:48:11Z",
+        "executionId": "EXE-20261201T004552887Z-b9b91593",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-contract-folio",
+        "commit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-contract-folio",
+        "remoteCommit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "summary": "Folio 0.4.1 adopted via contract PR",
+        "nextAction": "Feature PR: themes, density, text-first hand, print view",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }

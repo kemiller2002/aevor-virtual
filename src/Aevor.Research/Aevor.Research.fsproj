@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Playtest evidence, practice and research (EQ-089, Package D): pure
+       functions over the room's own events. No transport, persistence or
+       browser dependency; the session host and the server call it. -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Research</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Practice.fs" />
+    <Compile Include="SessionSummary.fs" />
+    <Compile Include="Evidence.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Rules/Aevor.Rules.fsproj" />
+    <ProjectReference Include="../Aevor.Table/Aevor.Table.fsproj" />
+  </ItemGroup>
+</Project>
