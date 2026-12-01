@@ -158,7 +158,7 @@ to `main`, against PostgreSQL 16 and Chromium, and fails on any miss:
 - the host refuses to start with no database, with a short salt (export on, or
   a salt set without the switch), and with a malformed limit; each names the
   setting, none prints a connection string or salt;
-- a fresh database migrates (19 files, the fault log migration included, with an INSERT-only application role), a second run applies nothing, and no
+- a fresh database migrates (20 files, the fault log and purge migrations included, with an INSERT-only application role), a second run applies nothing, and no
   backup is taken of an empty database;
 - the host answers `/health` and `/health/ready`, serves the page, the
   WebAssembly runtime and `/api` from one origin, sends no CORS headers, and
@@ -209,7 +209,7 @@ credentials and gameplay content are never stored (AV-061, AV-078); the
 nowhere in the table. `room_id` is included because the host already logs the
 raw request path, room id included, for an unhandled error; it is a random
 identifier, not a credential, and lets an operator find the room that was
-affected. A fault outside any request has no route, status or room.
+affected. A fault outside any request has no route, status or room. Purging a room (AV-065) also deletes its fault-log rows, and the purge report counts them as `fault_log` (`0002_purge_fault_log.sql`).
 
 The table is **bounded by row count**: after every insert,
 `aevor.fault_log_cap()` keeps the newest 10000 rows and deletes the rest. To

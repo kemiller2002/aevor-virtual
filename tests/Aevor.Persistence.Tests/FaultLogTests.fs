@@ -245,3 +245,33 @@ let ``only an Aegis fault report becomes a draft, and only its code, correlation
     Assert.True((FaultLog.draftOf "not json").IsNone)
     Assert.True((FaultLog.draftOf """{"eventType":"FaultAcknowledged","code":"A.B","correlationId":"c","timestamp":"2026-12-01T13:16:14Z"}""").IsNone)
     Assert.True((FaultLog.draftOf ((event "").Replace("AEVOR.PERSISTENCE.UNAVAILABLE", "has spaces and text"))).IsNone)
+
+[<Fact>]
+let ``purging a room deletes its fault-log rows, counts them in the scope, and leaves other rooms' rows`` () =
+    postgres (fun () ->
+        use s = stores Postgres
+        let db = Option.get s.Database
+        use server = new Server(s)
+        let gm, _, created = table server [ "Ada" ]
+        let (RoomId a) = created.Room
+
+        let insert (room: string) (n: int) =
+            scalar db $"INSERT INTO aevor.fault_log (occurred_at, fault_type, error_code, correlation_id, room_id) SELECT now(), 'T', 'AEVOR.X', 'c' || n, '{room}' FROM generate_series(1, {n}) n"
+            |> ignore
+
+        insert a 3
+        insert "other-room" 2
+        let scope = run (Purge.scope db.Source created.Room)
+        Assert.Equal(3L, scope["fault_log"])
+
+        // Purge as the purger login, through the same path the host uses.
+        let removed = run (Purge.run db.Purger created.Room gm.Seat) |> Result.defaultWith failwith
+        Assert.Equal(3L, removed["fault_log"])
+        Assert.Equal(0L, scalar db $"SELECT count(*) FROM aevor.fault_log WHERE room_id = '{a}'" :?> int64)
+        Assert.Equal(2L, scalar db "SELECT count(*) FROM aevor.fault_log WHERE room_id = 'other-room'" :?> int64)
+
+        // The application role still may only insert.
+        use appSource = NpgsqlDataSource.Create db.AppConnectionString
+        use connection = appSource.OpenConnection()
+        use cmd = new NpgsqlCommand("DELETE FROM aevor.fault_log", connection)
+        Assert.Equal("42501", Assert.Throws<PostgresException>(fun () -> cmd.ExecuteNonQuery() |> ignore).SqlState))
