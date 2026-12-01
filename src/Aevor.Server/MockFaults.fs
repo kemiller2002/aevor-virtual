@@ -28,7 +28,7 @@ type MockTarget =
 type FaultPlan = (MockTarget * MockFault) list
 
 /// What the transport boundary did, for a spec to assert on.
-type FaultRecord =
+type MockFaultRecord =
     { Room: string
       Target: string
       Fault: string
@@ -38,7 +38,7 @@ type FaultRecord =
 module MockFaults =
     let private gate = obj ()
     let mutable private pending: Map<string, FaultPlan> = Map.empty
-    let mutable private applied: FaultRecord list = []
+    let mutable private applied: MockFaultRecord list = []
 
     let private name (fault: MockFault) =
         match fault with

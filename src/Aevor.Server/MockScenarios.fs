@@ -71,7 +71,8 @@ module MockScenarios =
             (RollDice
                 { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
                   Audience = Table
-                  ManualFaces = None })
+                  ManualFaces = None
+                  Preset = None })
 
     let private openWindow: MockStep =
         fun state -> state.Rolls |> Map.keys |> Seq.sort |> Seq.tryHead |> Option.map (fun roll -> Gm, OpenReactionWindow roll)
