@@ -255,3 +255,15 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
                 rev
             )
         )
+
+[<Fact>]
+let ``advancement requests, decisions and overrides survive the codec (AV-148, decision 16)`` () =
+    let request = AdvancementRequestId "req-1"
+    let choice = { Add = []; Remove = []; Swap = [] }
+    roundTrip (ApproveAdvancement request)
+    roundTrip (RejectAdvancement(request, "Not yet."))
+    roundTrip (OverrideAdvancement(EntityId "c1", "keen-eye", choice, "Earned off-screen."))
+    roundTrip (AdvancementRequested(request, EntityId "c1", "keen-eye", choice, SeatId "ada"))
+    roundTrip (AdvancementDecided(request, true, None, SeatId "gm"))
+    roundTrip (AdvancementDecided(request, false, Some "Not yet.", SeatId "gm"))
+    roundTrip (AdvancementOverridden(EntityId "c1", "keen-eye", "Earned off-screen.", [ "It needs tracking." ], SeatId "gm"))
