@@ -70,6 +70,12 @@ module Package =
         | Some package -> package.Advancements |> List.map (fun a -> a.Id, a.Label)
         | None -> []
 
+    /// The deck change an advancement of the pinned package permits (AV-148).
+    let deckRule (model: Model) (advancement: string) : DeckChangeRule option =
+        match served model with
+        | Some package -> package.Advancements |> List.tryFind (fun a -> a.Id = advancement) |> Option.bind _.Deck
+        | None -> None
+
     /// The resources a group may pool (AV-038).
     let resources (model: Model) =
         match served model with

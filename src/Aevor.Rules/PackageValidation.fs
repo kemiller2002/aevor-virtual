@@ -235,6 +235,35 @@ module PackageValidation =
                   if not (resources.Contains resource) then
                       yield problem field MissingReference $"Resource '{resource}' is not defined in this package."
 
+              match a.Deck with
+              | None -> ()
+              | Some rule ->
+                  let known (card: CardDefinitionId) = let (CardDefinitionId id) = card in cardIds.Contains id
+
+                  for e in rule.Additions @ rule.Removals @ rule.RequiresCards do
+                      let (CardDefinitionId id) = e.Card
+
+                      if not (known e.Card) then yield problem field MissingReference $"'{id}' is not a card of this package."
+                      if e.Copies <= 0 then yield problem field InvalidRange $"{id} needs at least one copy."
+
+                  for sw in rule.Swaps do
+                      for card in [ sw.Out; sw.In ] do
+                          let (CardDefinitionId id) = card
+                          if not (known card) then yield problem field MissingReference $"'{id}' is not a card of this package."
+
+                      if sw.Copies <= 0 then yield problem field InvalidRange "A swap needs at least one copy."
+                      if sw.Out = sw.In then yield problem field InvalidRange "A swap must trade one card for another."
+
+                  for need in rule.RequiresAdvancements do
+                      if not (package.Advancements |> List.exists (fun x -> x.Id = need)) then
+                          yield problem field MissingReference $"It requires advancement '{need}', which this package does not define."
+
+                  match rule.MinSize, rule.MaxSize with
+                  | Some low, Some high when low > high -> yield problem field InvalidRange $"Minimum deck size {low} is above the maximum {high}."
+                  | _ -> ()
+
+                  if rule.MinSize |> Option.exists (fun n -> n < 0) then yield problem field InvalidRange "A deck size cannot be negative."
+
           for a in package.Attributions do
               if not (cardIds.Contains a.Subject) then
                   yield problem "attributions" MissingReference $"'{a.Subject}' is not a card of this package."

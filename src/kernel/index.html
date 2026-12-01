@@ -320,6 +320,8 @@
               <select class="aevor-input" id="advance-owner" data-event="pickAdvanceOwner"><option value="">Choose a character</option><template data-each="advancePeople" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
               <label for="advance-choice">Advancement</label>
               <select class="aevor-input" id="advance-choice" data-event="pickAdvancement"><option value="">Choose an advancement</option><template data-each="advancements" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <template data-if="hasDeckChanges"><div class="aevor-field" id="advance-deck-form"><label for="advance-deck">Deck change (applies from the next session unless the rules say otherwise)</label>
+              <select class="aevor-input" id="advance-deck" data-event="pickAdvanceDeck"><option value="">No deck change</option><template data-each="deckChanges" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select></div></template>
               <div class="aevor-actions"><button type="button" class="aevor-button" id="advance-character" data-event="advanceCharacter" data-bind-aria-disabled="rollBlocked">Advance</button></div>
             </div>
           </template>

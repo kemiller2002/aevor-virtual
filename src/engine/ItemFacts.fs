@@ -25,6 +25,12 @@ module ItemFacts =
         let name = cards fact.Definition |> Option.map _.Name |> Option.defaultValue "an item"
         $"{fact.Quantity} x {name}"
 
+    /// The events `describe` has a sentence for.
+    let handles (event: RoomEvent) =
+        match event with
+        | PossessionGranted _ | PossessionDropped _ | PossessionRecovered _ | PossessionTransferred _ -> true
+        | _ -> false
+
     let describe (cards: CardDefinitionId -> CardDefinition option) (label: EntityId -> string) (event: RoomEvent) : string option =
         match event with
         | PossessionGranted(fact, entity) -> Some $"{label entity} now has {text cards fact}."

@@ -19,6 +19,7 @@
     <Compile Include="PackageJson.fs" />
     <Compile Include="PackageTools.fs" />
     <Compile Include="BuildRules.fs" />
+    <Compile Include="DeckRules.fs" />
     <Compile Include="Fixtures.fs" />
     <Compile Include="ScenarioRules.fs" />
   </ItemGroup>
