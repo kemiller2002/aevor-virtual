@@ -1106,6 +1106,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0112",
+      "title": "contract: optional turn order, creature capabilities and group pools (AV-037, AV-038)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:47:12Z",
+      "updatedAt": "2026-12-01T03:51:11Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0105",
       "title": "CI: postgres-store prints test output when tests fail",
       "description": null,

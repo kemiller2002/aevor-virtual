@@ -22,6 +22,7 @@ let private sample =
       Occupations = []
       Advancements = []
       Attributions = []
+      Capabilities = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } } ]
       Cards = [ card "steady"; card "push" ]
@@ -51,7 +52,8 @@ let private sample =
           HandLimit = Some 5
           PublicHandCounts = true
           PublicDiscardFaces = true
-          ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None } } }
+          ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
+          Turns = TurnPolicy.conversational } }
 
 [<Fact>]
 let ``a well-formed package has no problems`` () =

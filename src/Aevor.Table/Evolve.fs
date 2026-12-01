@@ -207,7 +207,12 @@ module Evolve =
                     Status = ReactionLifecycle.Open
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
-        | EventCorrected _ -> state
+        | EventCorrected _
+        | TurnOrderSet _
+        | TurnStarted _
+        | TurnEnded _
+        | CreatureAdded _
+        | GroupFormed _ -> state
         | FrictionFlagged(id, kind, seat, place, rules) ->
             { state with
                 Flags =
