@@ -379,6 +379,7 @@ module Project =
         @ controls model
         @ preview model
         @ Turns.view model
+        @ Creatures.view model
         @ Extras.view model
         @ Printing.view model
         @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)

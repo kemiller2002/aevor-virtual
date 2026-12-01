@@ -47,7 +47,7 @@ test.describe("AV-058: one view for the GM, rules text in place for players", ()
     expect(await page.evaluate(() => location.hash)).toBe(here);
     expect(navigations.count).toBe(0);
     await expect(page.locator("#screen-table")).toHaveAttribute("data-mark", "same-view");
-    await expect(page.locator("#screen-table h2")).toHaveText(["Encounter", "Scene", "Roll", "Reactions", "Resolve and resources", "Latest results", "Handouts", "Latest events", "Player preview", "Seats", "Invite players", "Session"]);
+    await expect(page.locator("#screen-table h2")).toHaveText(["Encounter", "Creatures and groups", "Scene", "Roll", "Reactions", "Resolve and resources", "Latest results", "Handouts", "Latest events", "Player preview", "Seats", "Invite players", "Session"]);
   });
 
   test("the GM sees who holds how many cards, never the cards (AV-058, AV-061)", async ({ page }) => {

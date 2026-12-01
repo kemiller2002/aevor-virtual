@@ -224,6 +224,67 @@
         </template>
       </section>
 
+      <!-- 1c. Creatures and groups (AV-038): only active capabilities, and each group's shared pool. -->
+      <template data-if="showCreatures">
+        <section class="aevor-section" id="section-creatures" aria-labelledby="h-creatures">
+          <header><h2 id="h-creatures">Creatures and groups</h2></header>
+          <template data-if="noCreatures"><p class="aevor-empty">No creatures or groups yet.</p></template>
+          <ul class="aevor-list" aria-label="Creature reference: active capabilities only">
+            <template data-each="creatures" data-key="key">
+              <li class="aevor-window">
+                <p><strong data-text="name"></strong> <span data-text="group"></span></p>
+                <p class="aevor-hint" data-text="conditions"></p>
+                <p data-bind-hidden="someActive">No capability is active now.</p>
+                <ul class="aevor-points" aria-label="Active capabilities" data-bind-hidden="noneActive">
+                <li data-text="capability1" data-bind-hidden="skip1"></li>
+                <li data-text="capability2" data-bind-hidden="skip2"></li>
+                <li data-text="capability3" data-bind-hidden="skip3"></li>
+                <li data-text="capability4" data-bind-hidden="skip4"></li>
+                <li data-text="capability5" data-bind-hidden="skip5"></li>
+                <li data-text="capability6" data-bind-hidden="skip6"></li>
+                <li data-text="capability7" data-bind-hidden="skip7"></li>
+                <li data-text="capability8" data-bind-hidden="skip8"></li>
+                </ul>
+              </li>
+            </template>
+          </ul>
+          <ul class="aevor-list" aria-label="Groups">
+            <template data-each="groups" data-key="key">
+              <li class="aevor-window"><p><strong data-text="name"></strong></p><p data-text="members"></p><p data-text="pool"></p></li>
+            </template>
+          </ul>
+          <template data-if="canAddCreature">
+            <form class="aevor-field" id="creature-form" data-event="addCreature" novalidate>
+              <label for="creature-name">Creature name</label>
+              <input class="aevor-input" id="creature-name" type="text" autocomplete="off" data-event="creatureName" data-bind-value="creatureNameValue">
+              <ul class="aevor-list" aria-label="Its capabilities" data-bind-hidden="noCapabilityChoices">
+                <template data-each="capabilityChoices" data-key="key">
+                  <li><button type="button" class="aevor-textcard" data-event="pickCapability" data-bind-aria-pressed="picked"><span data-text="label"></span><span class="aevor-card__selected" data-text="pickedLabel"></span></button></li>
+                </template>
+              </ul>
+              <button type="submit" class="aevor-button" data-bind-aria-disabled="rollBlocked">Add the creature</button>
+            </form>
+          </template>
+          <template data-if="canFormGroup">
+            <form class="aevor-field" id="group-form" data-event="formGroup" novalidate>
+              <label for="group-name">Group name</label>
+              <input class="aevor-input" id="group-name" type="text" autocomplete="off" data-event="groupName" data-bind-value="groupNameValue">
+              <ul class="aevor-list" aria-label="Members">
+                <template data-each="memberChoices" data-key="key">
+                  <li><button type="button" class="aevor-textcard" data-event="pickMember" data-bind-aria-pressed="picked"><span data-text="label"></span><span class="aevor-card__selected" data-text="pickedLabel"></span></button></li>
+                </template>
+              </ul>
+              <ul class="aevor-list" aria-label="Shared pool">
+                <template data-each="pooledChoices" data-key="key">
+                  <li><button type="button" class="aevor-textcard" data-event="pickPooled" data-bind-aria-pressed="picked"><span data-text="label"></span><span class="aevor-card__selected" data-text="pickedLabel"></span></button></li>
+                </template>
+              </ul>
+              <button type="submit" class="aevor-button" data-bind-aria-disabled="rollBlocked">Form the group</button>
+            </form>
+          </template>
+        </section>
+      </template>
+
       <!-- 1a. Launching the scenario: the game master's, once, before play (AV-137). -->
       <template data-if="canLaunch">
         <section class="aevor-section" id="section-scenario" aria-labelledby="h-scenario">
@@ -697,6 +758,8 @@
         <button type="button" class="aevor-button" data-event="rehearseGmRolls">The GM rolls in secret</button>
         <button type="button" class="aevor-button" data-event="rehearseGmSetsTurns">The GM sets a turn order: Ada, then me</button>
         <button type="button" class="aevor-button" data-event="rehearseAdaEndsTurn">Ada ends her turn</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmKnocksGroupProne">The GM knocks the latest group prone</button>
+        <button type="button" class="aevor-button" data-event="rehearseGmSpendsPool">The GM spends 1 Resolve from the latest group's pool</button>
         <button type="button" class="aevor-button" data-event="rehearseHold">Hold the table's answers</button>
         <button type="button" class="aevor-button" data-event="rehearseRelease">Deliver held answers</button>
         <button type="button" class="aevor-button" data-event="rehearseDrop">Drop the connection</button>

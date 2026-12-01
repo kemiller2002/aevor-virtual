@@ -60,3 +60,4 @@
 | WI-0140 | Client: the GM's chosen display name at real tables (AV-001) | complete |  | medium |
 | WI-0141 | Client: show the participant privacy statement before joining and at the table (AV-064) | complete |  | medium |
 | WI-0142 | Client: turn order, advisory countdown, narrative prompt and out-of-turn refusals (AV-037) | complete |  | medium |
+| WI-0143 | Client: compact creature reference with only active capabilities, groups and pooled balances (AV-038) | ready |  | medium |
