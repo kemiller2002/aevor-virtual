@@ -65,7 +65,9 @@ type Draft =
       ScenePeople: string
       ScenePressure: string
       /// Slot -> seat id, chosen for a scenario launch and not yet sent (AV-137).
-      LaunchPick: Map<string, string> }
+      LaunchPick: Map<string, string>
+      /// "" (no ruling) or a ruling id: what the GM closes a reaction window with (AV-132).
+      CloseRuling: string }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
 type Rehearsal =
@@ -144,7 +146,8 @@ module Model =
           SceneLocation = ""
           ScenePeople = ""
           ScenePressure = ""
-          LaunchPick = Map.empty }
+          LaunchPick = Map.empty
+          CloseRuling = "" }
 
     let initial (routing: Routing) (page: PageAddress) =
         { Page = page

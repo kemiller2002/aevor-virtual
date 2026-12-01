@@ -50,7 +50,10 @@ module Extras =
                 let status =
                     match w.Status with
                     | WindowCollecting -> "Open: reactions are being collected."
-                    | WindowClosed -> "Closed: the game master has stopped taking reactions."
+                    | WindowClosed ->
+                        match w.Ruling |> Option.bind (fun r -> facts.Rulings |> List.tryFind (fun (id, _) -> id = r)) with
+                        | Some(_, ruling) -> $"Closed with the ruling: {ruling}"
+                        | None -> "Closed: the game master has stopped taking reactions."
                     | WindowSettled -> "Settled: the game master resolved it."
 
                 let mine = w.Reactions |> List.exists (fun (seat, _) -> seat = me)
@@ -67,7 +70,14 @@ module Extras =
                   "mine", Flag mine
                   "blocked", Flag blocked ])
 
+        let rulings =
+            ("", "No ruling")
+            :: (facts.Rulings |> List.map (fun (RulingId id, text) -> id, text))
+            |> List.map (fun (key, label) -> [ "key", Text(if key = "" then "none" else key); "label", Text label; "checked", Flag(model.Draft.CloseRuling = key) ])
+
         [ flag "hasWindows" (not facts.Windows.IsEmpty)
+          flag "canChooseRuling" (gm && facts.Windows |> List.exists (fun w -> w.Status = WindowCollecting))
+          "closeRulings", Items rulings
           flag "canOpenWindow" (gm && not facts.Rolls.IsEmpty && (facts.Windows |> List.forall (fun w -> w.Status <> WindowCollecting)))
           "windows", Items rows ]
 

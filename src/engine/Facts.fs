@@ -37,7 +37,9 @@ type WindowFact =
     { Id: ReactionWindowId
       Subject: RollId
       Status: WindowStatus
-      Reactions: (SeatId * ReactionIntent) list }
+      Reactions: (SeatId * ReactionIntent) list
+      /// The ruling the window was closed or reopened with, if any (AV-132).
+      Ruling: RulingId option }
 
 /// Cards reserved for the viewer to choose from (AV-116).
 type OfferFact =
@@ -89,7 +91,9 @@ type Facts =
       /// The shared scene, one entry per field, latest text (AV-144).
       Scene: (SceneField * string) list
       /// The scenario the game master launched at this table, if any (AV-137).
-      Launched: ScenarioRef option }
+      Launched: ScenarioRef option
+      /// Rulings the game master recorded, in order (AV-132).
+      Rulings: (RulingId * string) list }
 
 [<RequireQualifiedAccess>]
 module Facts =
@@ -112,7 +116,8 @@ module Facts =
           Reserved = Map.empty
           Handouts = []
           Scene = []
-          Launched = None }
+          Launched = None
+          Rulings = [] }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -288,11 +293,12 @@ module Facts =
                 { facts with Characters = (facts.Characters |> List.filter (fun c -> c.Id <> id)) @ [ { Id = id; Name = name; Owner = owner } ] }
             | ResourceAdjusted(entity, resource, before, after) -> { facts with Resources = facts.Resources.Add((entity, resource), (after, before)) }
             | ReactionWindowOpened(id, subject) ->
-                { facts with Windows = facts.Windows @ [ { Id = id; Subject = subject; Status = WindowCollecting; Reactions = [] } ] }
+                { facts with Windows = facts.Windows @ [ { Id = id; Subject = subject; Status = WindowCollecting; Reactions = []; Ruling = None } ] }
             | ReactionSubmitted(id, seat, intent) ->
                 { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Reactions = w.Reactions @ [ seat, intent ] } else w) }
-            | ReactionWindowClosed(id, _) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowClosed } else w) }
-            | ReactionWindowReopened(id, _) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowCollecting } else w) }
+            | ReactionWindowClosed(id, ruling) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowClosed; Ruling = ruling } else w) }
+            | ReactionWindowReopened(id, ruling) -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowCollecting; Ruling = Some ruling } else w) }
+            | RulingRecorded(id, text) -> { facts with Rulings = facts.Rulings @ [ id, text ] }
             | ReactionWindowResolved id -> { facts with Windows = facts.Windows |> List.map (fun w -> if w.Id = id then { w with Status = WindowSettled } else w) }
             | OfferMade(id, seat, keep, _, _, _) ->
                 if seat = viewer then
