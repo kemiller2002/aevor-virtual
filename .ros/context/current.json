@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T10:22:37Z",
+  "updatedAt": "2026-12-01T10:27:17Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2408,6 +2408,47 @@
         }
       },
       "completedAt": "2026-12-01T10:22:37Z"
+    },
+    {
+      "id": "WI-0064",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/BuildDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/BuildBonusTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T10:27:17Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T101426214Z-a4f57880"
+      ],
+      "latestCheckpoint": {
+        "id": "07c16a3dd3de6a52a4859dcc",
+        "recordedAt": "2026-12-01T10:27:15Z",
+        "executionId": "EXE-20261201T101426214Z-a4f57880",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r5-decklist",
+        "commit": "145de41c498890877d8055319fa2e872c1c10525",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r5-decklist",
+        "remoteCommit": "145de41c498890877d8055319fa2e872c1c10525",
+        "summary": "Deck-list snapshot at advancement",
+        "nextAction": "Complete WI-0064 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T10:27:17Z"
     }
   ]
 }

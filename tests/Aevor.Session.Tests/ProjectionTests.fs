@@ -36,3 +36,28 @@ let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` (
     let none = Projection.catchUp ada' rest.Next 100 all
     Assert.Empty(none.Events)
     Assert.Equal(rest.Next, none.Next)
+
+[<Fact>]
+let ``a deck-list snapshot and a possession reach the owner and the GM and no other player (AV-042, AV-148, AV-061)`` () =
+    let rev = { Package = PackageId "p"; Revision = 1 }
+    let deck = [ { Card = CardDefinitionId "lantern"; Copies = 2 } ]
+    let owner = SeatsAndGameMasters(set [ ada ])
+
+    let stored (event: RoomEvent) =
+        { Room = room
+          Sequence = Sequence 9L
+          EventId = EventId(System.Guid.NewGuid())
+          CausedBy = CommandId(System.Guid.NewGuid())
+          Issuer = ada
+          RecordedAt = System.DateTimeOffset.UnixEpoch
+          Audience = owner
+          Event = event }
+
+    for event in [ DeckListSnapshotted(EntityId "c1", "sharpen", 1, deck, deck, rev); PossessionChanged(EntityId "c1", CardDefinitionId "lantern", true) ] do
+        let e = stored event
+        Assert.True((Projection.project (viewer ada [ Player ]) e).Event.IsSome)
+        Assert.True((Projection.project (viewer gm [ GameMaster ]) e).Event.IsSome)
+        let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
+        Assert.True(other.Event.IsNone)
+        Assert.Equal(None, other.Audience)
+        Assert.DoesNotContain("lantern", Codec.encode other)

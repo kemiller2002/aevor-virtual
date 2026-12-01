@@ -167,6 +167,9 @@ type TableState =
       /// The packet version of a declared blind playtest (AV-140).
       BlindPacket: string option
       Groups: Map<EntityId, Group>
+      /// The ordinal of the current session: 1 once the room starts, one
+      /// more with each reopening (AV-148).
+      Sessions: int
       /// The running turn when an encounter uses initiative order (AV-037).
       Turns: TurnState option
       Sequence: Sequence }
@@ -213,6 +216,7 @@ module TableState =
           Consents = Map.empty
           BlindPacket = None
           Groups = Map.empty
+          Sessions = 0
           Turns = None
           Sequence = Sequence.zero }
 

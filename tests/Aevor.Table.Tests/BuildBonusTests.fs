@@ -153,3 +153,43 @@ let ``replacement art and text-only cards keep the card's identity (AV-017)`` ()
     Assert.NotEmpty(PackageValidation.validate (package ({ card with Art = Some "x.png"; TextOnly = true } :: Presets.starter.Cards.Tail)))
     let orphan = { Presets.starter with Attributions = [ { Subject = "ghost"; Source = "s"; Permission = Permitted } ] }
     Assert.Contains(MissingReference, PackageValidation.validate orphan |> List.map _.Kind)
+
+let private snapshotOf (e: EventEnvelope) =
+    match e.Event with
+    | DeckListSnapshotted(entity, advancement, session, before, after, revision) -> entity, advancement, session, before, after, revision
+    | _ -> failwith "not a snapshot"
+
+[<Fact>]
+let ``an advancement keeps the deck list with the session and revision, for the owner and game masters only (AV-148)`` () =
+    let built = build (room ()) ada
+    let c = (characterOf built ada).Id
+    let before = (state built).Sessions
+    Assert.Equal(1, before)
+    let advanced = step built ada (AdvanceCharacter(c, "keen-eye"))
+
+    let snapshot = added built advanced |> List.pick (fun e -> match e.Event with DeckListSnapshotted _ -> Some e | _ -> None)
+    let (entity, advancement, session, deckBefore, deckAfter, revision) = snapshotOf snapshot
+    Assert.Equal(c, entity)
+    Assert.Equal("keen-eye", advancement)
+    Assert.Equal(1, session)
+    Assert.Equal(builds.Revision, revision)
+    Assert.Equal<DeckEntry list>(deckBefore, deckAfter)
+    // The starting deck: six universal cards, two copies each, by definition.
+    Assert.Equal(6, deckBefore.Length)
+    Assert.True(deckBefore |> List.forall (fun e -> e.Copies = 2))
+    Assert.Equal(SeatsAndGameMasters(set [ ada ]), snapshot.Audience)
+    Assert.False(Audience.admits { Seat = ben; Roles = set [ Player ] } snapshot.Audience)
+    Assert.True(Audience.admits { Seat = gm; Roles = set [ GameMaster ] } snapshot.Audience)
+
+[<Fact>]
+let ``the deck list counts a card wherever it is, and a reopened session is the next session (AV-148)`` () =
+    let built = build (room ()) ada
+    let c = (characterOf built ada).Id
+    let drawn = step built ada (DrawCards(Some "player-draw", PileId "personal:ada", 1))
+    let list events = BuildDecisions.deckList (state events) (Some ada)
+    Assert.Equal<DeckEntry list>(list built, list drawn)
+    let ended = step (step drawn gm EndSession) gm ReopenSession
+    Assert.Equal(2, (state ended).Sessions)
+    let resumed = step ended gm ResumeSession
+    let (_, _, session, _, _, _) = added resumed (step resumed ada (AdvanceCharacter(c, "keen-eye"))) |> List.pick (fun e -> match e.Event with DeckListSnapshotted _ -> Some(snapshotOf e) | _ -> None)
+    Assert.Equal(2, session)

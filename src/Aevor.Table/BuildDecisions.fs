@@ -9,6 +9,26 @@ module BuildDecisions =
     let private sheet (package: RulesPackage) (c: Character) =
         package.Resources |> List.map (fun r -> r.Id, TableState.balance package c r.Id)
 
+    /// The cards a seat's personal decks hold, every definition with its
+    /// copies, wherever they are now: composition only, never order or zone.
+    let deckList (state: TableState) (owner: SeatId option) : DeckEntry list =
+        match owner with
+        | None -> []
+        | Some seat ->
+            let personal =
+                state.Piles
+                |> Map.filter (fun _ pile -> pile.Kind = PersonalDeck seat)
+                |> Map.keys
+                |> Set.ofSeq
+
+            state.Homes
+            |> Map.toList
+            |> List.filter (fun (_, home) -> personal.Contains home)
+            |> List.choose (fun (copy, _) -> state.Cards |> Map.tryFind copy |> Option.map (fun (c, _) -> c.Definition))
+            |> List.countBy id
+            |> List.sortBy fst
+            |> List.map (fun (card, copies) -> { Card = card; Copies = copies })
+
     /// Seats a character built from an occupation. The whole build is
     /// validated first, so nothing is created if any part is illegal.
     let build
@@ -93,5 +113,15 @@ module BuildDecisions =
                             let before = sheet package c
                             let after = before |> List.map (fun (r, v) -> r, (changes |> List.fold (fun cur d -> match d.Event with ResourceAdjusted(_, res, _, a) when res = r -> a | _ -> cur) v))
 
+                            // The deck list is the owner's and the game masters': it
+                            // names cards, so it never reaches the table.
+                            let audience =
+                                match c.Owner with
+                                | Some owner -> SeatsAndGameMasters(set [ owner ])
+                                | None -> GameMasters
+
+                            let deck = deckList state c.Owner
+
                             changes
-                            @ [ Guards.decided Table (CharacterAdvanced(entity, a.Id, a.Grants, before, after, package.Revision)) ]))))
+                            @ [ Guards.decided Table (CharacterAdvanced(entity, a.Id, a.Grants, before, after, package.Revision))
+                                Guards.decided audience (DeckListSnapshotted(entity, a.Id, state.Sessions, deck, deck, package.Revision)) ]))))

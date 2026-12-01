@@ -80,7 +80,7 @@
     },
     "AV-148": {
       "status": "partial",
-      "note": "No deck-list snapshot (WI-0064)."
+      "note": "AdvanceCharacter now also records DeckListSnapshotted: the owner's deck list (every card definition with its copies, composition only), before and after, with the session and the rules revision, delivered to the owner and game masters only (BuildBonusTests, ProjectionTests, CreatureTests; WI-0064). Still open: an advancement cannot change the deck (the package schema has no card grants), so before equals after, and the client has no advancement control, only the history line."
     },
     "AV-159": {
       "status": "deferred",

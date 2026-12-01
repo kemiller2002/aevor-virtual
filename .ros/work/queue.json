@@ -827,10 +827,10 @@
         "integration-limit"
       ],
       "priority": "medium",
-      "status": "captured",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T00:53:06Z",
-      "updatedAt": "2026-12-01T00:53:06Z",
+      "updatedAt": "2026-12-01T10:27:17Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
