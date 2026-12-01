@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T03:23:41Z",
+  "updatedAt": "2026-12-01T03:23:41.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1295,6 +1295,47 @@
         }
       },
       "completedAt": "2026-12-01T03:23:41Z"
+    },
+    {
+      "id": "WI-0104",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/conditor-verify.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:21:01Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T032005751Z-f4623ab5"
+      ],
+      "latestCheckpoint": {
+        "id": "b949d847415836bdc90955ac",
+        "recordedAt": "2026-12-01T03:21:00Z",
+        "executionId": "EXE-20261201T032005751Z-f4623ab5",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-conditor-0.10.32",
+        "commit": "b99fbd12507969deb4f044f3608c795b27b2548e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-conditor-0.10.32",
+        "remoteCommit": "b99fbd12507969deb4f044f3608c795b27b2548e",
+        "summary": "Conditor 0.10.32 pinned; plan digest unchanged",
+        "nextAction": "Complete WI-0104",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:21:01Z"
     }
   ]
 }
