@@ -46,6 +46,7 @@ let ``the GM's display name travels on CreateRoom and GameMasterNamed (AV-001, W
     Assert.Equal("""{"kind":"GameMasterNamed","fields":{"seat":"gm","displayName":"Mara"}}""", Codec.encode (GameMasterNamed(SeatId "gm", "Mara")))
     roundTrip (GameMasterNamed(SeatId "gm", "Mara"))
 
+[<Fact>]
 let ``turn, creature and group commands and events have a stable wire shape (AV-037, AV-038)`` () =
     let encounter = EncounterId "e1"
     let mara, wolf = EntityId "mara", EntityId "wolf"
