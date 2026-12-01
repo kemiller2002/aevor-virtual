@@ -77,6 +77,13 @@ A failed data step also rolls back with its ledger row.
 What `plan` cannot see (Strata 0.1.1, observed): a NOT NULL column with no default
 on a table that holds rows is classed ALLOW and fails at `apply` (23502); an unknown
 column type likewise (42704). Both are safe failures. Avoid the first by staging.
+Both observations were reported upstream (authorised by the owner, 2026-12-01; these are reports, not fixes):
+[kemiller2002/strata#40](https://github.com/kemiller2002/strata/issues/40) (the ALLOW verdict, with an empty-table
+control) and [#39](https://github.com/kemiller2002/strata/issues/39) (the compile order of a table's check
+constraints, which is why two compiles of one source can differ in bytes). The staged change below is the
+workaround for #40; `tools/dev/rehearse-upgrade.sh` case 3 exercises it (nullable column, a late write between
+stages, a retry-safe backfill, row validation, then the requirement as a `CHECK`, because Strata cannot write
+`SET NOT NULL`). When #40 is fixed, revisit the staging advice.
 
 ## Data changes (backfills)
 

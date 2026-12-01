@@ -68,6 +68,15 @@ module Pipeline =
         | ClaimSeat _ -> true
         | _ -> false
 
+    /// Commands only the host may issue, on the strength of what it read from
+    /// a source room: a handoff claim and a room's initialization from it
+    /// (DF-AEVOR-2026-0017). No seat, game master or not, submits them.
+    let isHostOnly (command: RoomCommand) =
+        match command with
+        | ClaimHandoff _
+        | InitializeFromHandoff _ -> true
+        | _ -> false
+
     let private afterCommit (deps: Dependencies) (envelope: CommandEnvelope) (before: TableState) (state: TableState) =
         async {
             let pausing =
@@ -175,7 +184,18 @@ module Pipeline =
     /// A seat's command. Admission commands are refused here: they enter only
     /// through `admit`, after the host authenticated them.
     let execute (deps: Dependencies) (envelope: CommandEnvelope) : Async<Result<Handled, Fault>> =
-        if isAdmission envelope.Command then
+        if isHostOnly envelope.Command then
+            async {
+                return
+                    Ok(
+                        answer (
+                            Rejected(
+                                rejection Sequence.zero RejectionCode.notAuthorized "A campaign handoff is claimed and a room started from it only by the host."
+                            )
+                        )
+                    )
+            }
+        elif isAdmission envelope.Command then
             async {
                 return
                     Ok(
@@ -192,7 +212,7 @@ module Pipeline =
     /// Room creation, or a seat claim the host admitted with a valid invite
     /// (AV-002, AV-003). The host chooses the room and seat ids.
     let admit (deps: Dependencies) (envelope: CommandEnvelope) : Async<Result<Handled, Fault>> =
-        if isAdmission envelope.Command then
+        if isAdmission envelope.Command || isHostOnly envelope.Command then
             Faults.captureAsync deps.Aegis "admission" (run deps false envelope)
         else
             execute deps envelope

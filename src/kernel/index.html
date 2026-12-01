@@ -311,6 +311,24 @@
           </template>
         </section>
       </template>
+      <!-- 1f. Hand the campaign on (AV-042): the game master confirms what each character carries, then starts the next session from it. -->
+      <template data-if="showHandoff">
+        <section class="aevor-section" id="section-handoff" aria-labelledby="h-handoff">
+          <header><h2 id="h-handoff">Hand on to the next session</h2></header>
+          <template data-if="noHandoffCharacters"><p class="aevor-empty">No character has joined the table yet.</p></template>
+          <ul class="aevor-list" id="handoff-characters" aria-label="Characters to carry on"><template data-each="handoffRows" data-key="key"><li><button type="button" class="aevor-textcard" data-event="pickHandoff" data-bind-aria-pressed="picked"><span data-text="label"></span></button></li></template></ul>
+          <p class="aevor-hint" id="handoff-preview" role="status" data-text="handoffPreview"></p>
+          <div class="aevor-actions"><button type="button" class="aevor-button" id="commit-handoff" data-event="commitHandoff" data-bind-aria-disabled="handoffBlocked">Confirm the handoff</button></div>
+          <template data-if="hasHandoffs">
+            <div class="aevor-field" id="handoff-start" role="group" aria-labelledby="h-handoff-start">
+              <h3 id="h-handoff-start">Confirmed handoffs</h3>
+              <label for="next-session-name">Name of the next session</label>
+              <input class="aevor-input" id="next-session-name" type="text" autocomplete="off" data-on="input" data-event="nextSessionName" data-bind-value="nextSessionValue">
+              <ul class="aevor-list" id="handoff-list" aria-label="Confirmed handoffs"><template data-each="handoffCommitted" data-key="key"><li class="aevor-window"><span data-text="text"></span> <button type="button" class="aevor-button" data-event="startNextSession" data-text="action"></button></li></template></ul>
+            </div>
+          </template>
+        </section>
+      </template>
       <template data-if="showAdvancement">
         <section class="aevor-section" id="section-advancement" aria-labelledby="h-advancement">
           <header><h2 id="h-advancement">Advance a character</h2></header>

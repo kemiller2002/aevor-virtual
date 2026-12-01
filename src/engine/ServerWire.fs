@@ -23,6 +23,17 @@ module ServerWire =
           Invite: string
           Outcome: CommandOutcome }
 
+    /// The room started from a campaign handoff (DF-AEVOR-2026-0017).
+    type HandoffRoomBody =
+        { Room: RoomId
+          Seat: SeatId
+          Credential: string
+          InviteId: string
+          Invite: string
+          Handoff: HandoffId
+          Campaign: CampaignId
+          Retried: bool }
+
     type JoinBody =
         { CommandId: CommandId
           Invite: string
