@@ -40,6 +40,19 @@ module ServerWire =
 
     type ProblemBody = { Code: string; Message: string }
 
+    /// The participant statement the host serves at GET /api/privacy
+    /// (Aevor.Server.Privacy, AV-064): what is saved, who sees it, how long
+    /// it is kept and how deletion works. The client shows it as sent.
+    type PrivacySection =
+        { Id: string
+          Title: string
+          Points: string list }
+
+    type PrivacyStatement =
+        { Version: int
+          Title: string
+          Sections: PrivacySection list }
+
     /// The package revision a new room pins: the starter package the server
     /// ships (Aevor.Rules.Presets.starterRevision).
     let starter: PackageRevision = { Package = PackageId "aevor-starter"; Revision = 1 }

@@ -53,6 +53,9 @@ module Remote =
             let (Sequence after) = model.Sync.Cursor.After
             ask PRead "GET" $"{roomPath model}/events?after={after}&limit=200" None model
 
+    /// The participant statement (AV-064): read once, before anyone joins.
+    let fetchPrivacy (model: Model) = ask PPrivacy "GET" "/privacy" None model
+
     let private snapshot (model: Model) = ask PSnapshot "GET" $"{roomPath model}/snapshot" None model
 
     let private outcomeOf (id: CommandId) (model: Model) =
@@ -189,6 +192,12 @@ module Remote =
             let model = { model with Remote = { model.Remote with InFlight = model.Remote.InFlight.Remove id } }
 
             match outcome, purpose with
+            // The statement is read-only and says nothing about the table's connection.
+            | HttpSucceeded(200, body), PPrivacy ->
+                match Codec.decode<PrivacyStatement> body with
+                | Ok statement -> { model with Privacy = Some statement; PrivacyFailed = false }
+                | Error _ -> { model with PrivacyFailed = true }
+            | _, PPrivacy -> { model with PrivacyFailed = true }
             // Nothing reached the server for these: say so and wait.
             | (HttpFailed _ | HttpCancelled), (PCreate | PJoin) -> withProblem "The table could not be reached. Check your connection and try again." model
             | HttpUnknown _, (PCreate | PJoin) -> withProblem "The table may not have answered. Check your connection and try again." model

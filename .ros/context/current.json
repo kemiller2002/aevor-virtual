@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T05:39:38.000Z",
+  "updatedAt": "2026-12-01T05:48:01.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1744,6 +1744,47 @@
         }
       },
       "completedAt": "2026-12-01T04:09:50Z"
+    },
+    {
+      "id": "WI-0141",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Project.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-privacy.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T05:48:01.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T054056713Z-395a43e4"
+      ],
+      "latestCheckpoint": {
+        "id": "64c700e019ab306ddab90680",
+        "recordedAt": "2026-12-01T05:48:00.000Z",
+        "executionId": "EXE-20261201T054056713Z-395a43e4",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ui3-privacy",
+        "commit": "3b8d170c1545e812e8bf1ffecdef6570c9866c8c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ui3-privacy",
+        "remoteCommit": "3b8d170c1545e812e8bf1ffecdef6570c9866c8c",
+        "summary": "Privacy statement fetched and shown on landing, join and table; tests pass",
+        "nextAction": "Complete WI-0141 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T05:48:01.000Z"
     },
     {
       "id": "WI-0140",

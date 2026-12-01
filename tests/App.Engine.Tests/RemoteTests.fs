@@ -140,6 +140,41 @@ let ``spending Resolve names the character this seat controls and the package's 
     Assert.Empty(https (snd (spend without)))
 
 [<Fact>]
+let ``AV-064 a real table reads the host's privacy statement on start and projects each section with its points`` () =
+    let model, requests = initialize "#/"
+    let id, method, url, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/api/privacy")
+    Assert.Equal("GET", method)
+    let points = [ for n in 1..9 -> $"Point {n}." ]
+    let statement: PrivacyStatement =
+        { Version = 1; Title = "What this table keeps"; Sections = [ { Id = "saved"; Title = "What is saved"; Points = points } ] }
+    let model, _ = answer model id 200 (Codec.encode statement)
+    let view = Project.view model
+    let value key = view |> List.pick (fun (k, v) -> if k = key then Some v else None)
+    Assert.Equal(View.Value(View.Flag true), value "privacyBeforeJoining")
+    Assert.Equal(View.Value(View.Text "What this table keeps"), value "privacyTitle")
+    match value "privacy" with
+    | View.Items rows ->
+        // Nine points: the eighth slot ends the first row, the ninth continues in a second.
+        Assert.Equal(2, rows.Length)
+        let shown (row: (string * View.Scalar) list) =
+            [ for n in 1..8 do
+                  match List.find (fst >> (=) $"skip{n}") row |> snd with
+                  | View.Flag false -> yield row |> List.find (fst >> (=) $"point{n}") |> snd
+                  | _ -> () ]
+        Assert.Equal<View.Scalar list>((rows |> List.collect shown), points |> List.map View.Text)
+        Assert.Contains(("title", View.Text "What is saved, continued"), rows[1])
+    | other -> failwithf "not items: %A" other
+    // A failed read is said plainly and leaves the connection alone.
+    let model, requests = initialize "#/"
+    let id, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/api/privacy")
+    let model, _ = Update.step (Some model) (HttpResult(id, HttpFailed "offline"))
+    Assert.True(model.PrivacyFailed)
+    Assert.True(model.Sync.Connected = (Model.initial model.Routing model.Page).Sync.Connected)
+
+[<Fact>]
+let ``AV-064 the practice table asks the host for nothing`` () =
+    let _, requests = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Query = "?practice" }, None))
+    Assert.Empty(https requests)
 let ``AV-001 the GM's chosen display name travels with the new room, and an empty one is left out`` () =
     let create name =
         let model, _ = initialize "#/create"
