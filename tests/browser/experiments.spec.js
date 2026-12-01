@@ -8,8 +8,25 @@ import { createRoom, hook, joinAs, open, openRehearsal } from "./support.js";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
+// Wait for running CSS transitions and animations to finish, so axe measures
+// the settled colours. A theme switch animates button backgrounds while text
+// colours change at once; sampling mid-transition reports a contrast failure
+// that no user sees once the page settles.
+// Looping animations never finish, so only finite ones are awaited, and the
+// wait is capped so a stuck animation cannot hang the test.
+// Two frames first: a transition exists only once style is recalculated after
+// the change that starts it, so reading animations too early finds none.
+const settled = (page) =>
+  page.evaluate(async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const finite = document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime));
+    const done = Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
+    return Promise.race([done, new Promise((resolve) => setTimeout(resolve, 2000))]);
+  });
+
 /** WCAG 2.2 A and AA rules, over the whole page as it is. */
 const violations = async (page) => {
+  await settled(page);
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(() =>
     // eslint-disable-next-line no-undef
@@ -46,7 +63,8 @@ test.describe("theme packs (AV-103)", () => {
     for (const selector of [".aevor-emblem--pack", ".aevor-frame", ".aevor-art"]) {
       const img = page.locator(`#screen-landing ${selector}`).first();
       await expect(img).toBeVisible();
-      expect(await img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
+      // Visible is not loaded: wait for the image to finish loading, then require real pixels.
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0)).toBe(true);
     }
     for (const [label, name] of [["Light", "light"], ["Dark", "dark"], ["High contrast", "high"]]) {
       await prefs(page, label);
