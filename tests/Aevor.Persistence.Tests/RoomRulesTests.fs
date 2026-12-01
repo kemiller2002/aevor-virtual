@@ -1,0 +1,100 @@
+/// The room's pinned rules package served to its seats (AV-008, WI-0060):
+/// GET /api/rooms/{room}/rules. Seat-authorized; a game master reads the
+/// whole package, a player only what it may meet as a player.
+module Aevor.Persistence.Tests.RoomRulesTests
+
+open System.Net.Http
+open Xunit
+open Aevor.Contracts
+open Aevor.Server
+open Aevor.Tests
+open Aevor.Persistence.Tests.Harness
+
+let private rulesOf (device: Device) = device.Send(HttpMethod.Get, device.RoomPath "/rules")
+
+let private seen (device: Device) =
+    (decode<CatchUpResponse> (device.Events Sequence.zero)).Events
+    |> List.choose (fun e ->
+        match e.Event with
+        | Some(CardMoved(copy, _, _))
+        | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
+        | _ -> None)
+    |> Set.ofList
+
+/// A started table on the initiative test package, which has capabilities.
+let private initiativeTable (server: Server) =
+    let gm = new Device(server)
+    let body = $"""{{"Name":"Ambush","Rules":{Codec.encode TestRules.initiativeRevision}}}"""
+    let room = decode<Wire.RoomCreated> (gm.Send(HttpMethod.Post, "/api/rooms", body))
+    gm.Room <- room.Room
+    gm.Seat <- room.Seat
+    gm.Credential <- room.Credential
+    let ada = new Device(server)
+    join ada room.Room room.Invite "Ada"
+    gm.Command StartSession |> accepted |> ignore
+    gm, ada
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``AV-008 a game master reads the room's whole pinned package`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    let reply = rulesOf gm
+    Assert.Equal(200, reply.Status)
+    let served = decode<Wire.RoomRules> reply
+    Assert.True(served.Complete)
+    Assert.Equal(TestRules.initiativePackage, served.Package)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``AV-008 a player reads its decks' cards and what it was shown, never the GM's deck or creature capabilities`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    let package = TestRules.initiativePackage
+    let encounterCards = package.Decks |> List.filter (fun d -> d.Kind = EncounterDeck) |> List.collect (fun d -> d.Entries |> List.map _.Card)
+    Assert.NotEmpty encounterCards
+
+    let player () = decode<Wire.RoomRules> (rulesOf ada)
+    let before = player ()
+    Assert.False(before.Complete)
+    Assert.Equal(package.Revision, before.Package.Revision)
+    Assert.Equal(package.Name, before.Package.Name)
+    Assert.DoesNotContain(before.Package.Decks, fun d -> d.Kind = EncounterDeck)
+    Assert.Empty before.Package.Capabilities
+    Assert.All(before.Package.DrawRules, fun r -> Assert.Contains(before.Package.Decks, fun d -> d.Id = r.Source))
+    Assert.DoesNotContain(before.Package.Cards, fun c -> List.contains c.Id encounterCards && not ((seen ada).Contains c.Id))
+    // The player's own deck is there in full: its hand's names come from it.
+    let personal = package.Decks |> List.find (fun d -> match d.Kind with PersonalDeck _ -> true | _ -> false)
+    Assert.All(personal.Entries, fun e -> Assert.Contains(before.Package.Cards, fun c -> c.Id = e.Card))
+    Assert.Equal<ResourceDefinition list>(package.Resources, before.Package.Resources)
+    Assert.Equal(package.Settings, before.Package.Settings)
+
+    // An encounter card the table was shown becomes the player's to read; the rest stay out.
+    gm.Command(StartEncounter "Ambush") |> accepted |> ignore
+    gm.Command(RevealEncounterCard(PileId "encounter")) |> ignore
+    let shown = seen ada |> Set.filter (fun c -> List.contains c encounterCards)
+    Assert.NotEmpty shown
+    let after = player ()
+    Assert.All(shown, fun c -> Assert.Contains(after.Package.Cards, fun d -> d.Id = c))
+    Assert.DoesNotContain(after.Package.Cards, fun c -> List.contains c.Id encounterCards && not (shown.Contains c.Id))
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``AV-008 the rules are read only with a seat credential of that room`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    use stranger = new Device(server)
+    stranger.Room <- gm.Room
+    Assert.Equal(401, (rulesOf stranger).Status)
+    // A credential for another room does not open this one.
+    let otherGm, otherAda = initiativeTable server
+    use otherGm = otherGm
+    use otherAda = otherAda
+    otherAda.Room <- gm.Room
+    Assert.Equal(401, (rulesOf otherAda).Status)

@@ -35,6 +35,7 @@
     <Compile Include="Scripted.fs" />
     <Compile Include="ServerWire.fs" />
     <Compile Include="Model.fs" />
+    <Compile Include="Package.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="Remote.fs" />
     <Compile Include="Act.fs" />

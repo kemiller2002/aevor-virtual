@@ -17,11 +17,11 @@ Statuses:
 
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
-| pilot | 112 | 5 | 2 | 0 | 0 | 119 |
+| pilot | 113 | 4 | 2 | 0 | 0 | 119 |
 | experiments | 27 | 2 | 0 | 0 | 12 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
-**Pilot release:** 7 of 119 pilot requirements are not yet `tested`; they are listed first below.
+**Pilot release:** 6 of 119 pilot requirements are not yet `tested`; they are listed first below.
 
 ## Release conditions outside single requirements
 
@@ -37,7 +37,6 @@ Statuses:
 
 | ID | Package | Status | Evidence | What remains |
 |---|---|---|---|---|
-| AV-008 | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
 | AV-079 | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
 | AV-085 | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
@@ -56,7 +55,7 @@ Statuses:
 | AV-005 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` +1 |  |
 | AV-006 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
 | AV-007 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/GrantTests.fs`, `Aevor.Table.Tests/GuardTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
-| AV-008 | P | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
+| AV-008 | P | A EQ-085 WI-0002 | tested | `Aevor.Persistence.Tests/RoomRulesTests.fs`, `App.Engine.Tests/PackageTests.fs`, `browser/server-rules.spec.js` | Rooms pin a package revision; GET /api/rooms/{room}/rules serves it to the room's seats (a game master all of it; a player its decks' cards and what it was shown, no GM deck or creature capabilities: RoomRulesTests). The client reads it after taking a seat, names cards from it and shows its name and revision in play and in print (WI-0060, PackageTests, browser/server-rules.spec.js). The practice table keeps its own reference package. |
 | AV-009 | P | A EQ-085 WI-0002 | tested | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PresetTests.fs` |  |
 | AV-010 | P | A EQ-085 WI-0002 | tested | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Rules.Tests/PresetTests.fs` |  |
 | AV-011 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs`, `Aevor.Table.Tests/ReactionTests.fs` |  |

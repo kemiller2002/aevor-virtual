@@ -153,5 +153,10 @@ module Wire =
           Snapshot: int
           RecoveryFile: int }
 
+    /// The room's pinned rules package as this seat may read it (AV-008,
+    /// WI-0060). `Complete` is true for a game master, who reads all of it;
+    /// for other seats GM-held decks and cards not yet shown are left out.
+    type RoomRules = { Package: RulesPackage; Complete: bool }
+
     /// An operational fault: the code only, never the cause (AV-157).
     type Problem = { Code: string; Message: string }

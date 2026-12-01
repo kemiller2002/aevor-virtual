@@ -56,6 +56,26 @@ module Remote =
     /// The participant statement (AV-064): read once, before anyone joins.
     let fetchPrivacy (model: Model) = ask PPrivacy "GET" "/privacy" None model
 
+    let private asking (purpose: Purpose) (model: Model) = model.Remote.InFlight |> Map.exists (fun _ p -> p = purpose)
+
+    /// The room's pinned rules package as this seat may read it (AV-008).
+    let fetchRules (model: Model) =
+        if asking PRules model then model else ask PRules "GET" $"{roomPath model}/rules" None model
+
+    /// Asks again when the table names a card the served rules do not hold (an
+    /// encounter card revealed since), once per such card; and while none has
+    /// arrived, after each page that brought events.
+    let private rulesCurrent (brought: bool) (model: Model) =
+        let missing = Package.missing model
+        let fresh = Set.difference missing model.RulesAskedFor
+
+        if not fresh.IsEmpty then
+            fetchRules { model with RulesAskedFor = model.RulesAskedFor + fresh }
+        elif model.Rules.IsNone && brought && model.Seat.IsSome then
+            fetchRules model
+        else
+            model
+
     let private snapshot (model: Model) = ask PSnapshot "GET" $"{roomPath model}/snapshot" None model
 
     let private outcomeOf (id: CommandId) (model: Model) =
@@ -115,6 +135,8 @@ module Remote =
 
         { model with
             Sync = ClientSync.start target
+            Rules = None
+            RulesAskedFor = Set.empty
             Remote = { model.Remote with Resuming = true }
             Outbox = model.Outbox @ [ StorageGet(id, seatKey target) ] }
 
@@ -137,7 +159,7 @@ module Remote =
             | _ -> model
 
         // Whatever the copy said, the server is authoritative: ask it.
-        catchUp (schedule (Play.refresh { restored with Remote = { restored.Remote with Resuming = false } }))
+        catchUp (schedule (fetchRules (Play.refresh { restored with Remote = { restored.Remote with Resuming = false } })))
 
     // -- Answers --------------------------------------------------------------
 
@@ -179,11 +201,13 @@ module Remote =
                 Seat = Some seat
                 Sync = ClientSync.reconnected (ClientSync.start room)
                 Facts = Facts.empty
+                Rules = None
+                RulesAskedFor = Set.empty
                 Announced = 0L
                 Problem = ""
                 Remote = { model.Remote with Credential = Some credential } }
 
-        catchUp (schedule (persistSeat m))
+        catchUp (schedule (fetchRules (persistSeat m)))
 
     let onResponse (id: string) (outcome: HttpOutcome) (model: Model) : Model =
         match model.Remote.InFlight.TryFind id with
@@ -198,6 +222,12 @@ module Remote =
                 | Ok statement -> { model with Privacy = Some statement; PrivacyFailed = false }
                 | Error _ -> { model with PrivacyFailed = true }
             | _, PPrivacy -> { model with PrivacyFailed = true }
+            | HttpSucceeded(200, body), PRules ->
+                match Codec.decode<RoomRules> body with
+                | Ok rules -> Play.refresh { model with Rules = Some rules }
+                | Error _ -> model
+            // Unread rules are asked for again after the next page with events.
+            | _, PRules -> model
             // Nothing reached the server for these: say so and wait.
             | (HttpFailed _ | HttpCancelled), (PCreate | PJoin) -> withProblem "The table could not be reached. Check your connection and try again." model
             | HttpUnknown _, (PCreate | PJoin) -> withProblem "The table may not have answered. Check your connection and try again." model
@@ -244,7 +274,7 @@ module Remote =
                     | Ok page ->
                         let back = connectionBack model
                         let applied = Play.refresh { back with Sync = ClientSync.applyCatchUp page back.Sync }
-                        let saved = if page.Events.IsEmpty then applied else persistOffline applied
+                        let saved = rulesCurrent (not page.Events.IsEmpty) (if page.Events.IsEmpty then applied else persistOffline applied)
 
                         if page.SnapshotRequired then snapshot saved
                         elif page.Events.IsEmpty then saved

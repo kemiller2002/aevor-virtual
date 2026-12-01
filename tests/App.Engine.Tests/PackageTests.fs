@@ -1,0 +1,90 @@
+module App.Engine.Tests.PackageTests
+
+// The room's pinned rules package at a real table (AV-008, WI-0060): read from
+// the host after taking a seat, it names the cards, gives the package name and
+// version shown in play, and is read again when the table names a card it
+// did not hold.
+
+open System
+open Xunit
+open Aevor.Contracts
+open Aevor.Engine
+open Aevor.Engine.Protocol
+open Aevor.Engine.ServerWire
+
+let private page = { Origin = "https://example.org"; Path = "/app/"; Query = ""; Hash = "" }
+let private initialize hash = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Hash = hash }, None))
+let private event (model: Model) name value = Update.step (Some model) (Event(name, None, Some value, None))
+let private https (requests: Request list) = requests |> List.choose (function | Http(id, m, url, _, body) -> Some(id, m, url, body) | _ -> None)
+let private answer (model: Model) id status body = Update.step (Some model) (HttpResult(id, HttpSucceeded(status, body)))
+let private text (model: Model) name = Project.view model |> List.pick (fun (k, v) -> match v with | View.Value(View.Text t) when k = name -> Some t | _ -> None)
+let private ack = { CommandId = CommandId Guid.Empty; First = Sequence 1L; Last = Sequence 1L }
+
+let private card id name : CardDefinition =
+    { Id = CardDefinitionId id; Name = name; CardType = "universal"; Effect = $"{name} effect."; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
+
+let private package: RulesPackage =
+    { Revision = { Package = PackageId "pinned-pack"; Revision = 7 }
+      Name = "Pinned pack"
+      BasedOn = None
+      Resources = [ { Id = "nerve"; Label = "Nerve"; Minimum = 0; Maximum = 5; Starting = 2 } ]
+      DicePresets = []
+      Cards = [ card "p-1" "Lantern" ]
+      Decks = []
+      DrawRules = []
+      Occupations = []
+      Advancements = []
+      Attributions = []
+      Capabilities = []
+      Settings =
+        { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
+          HandLimit = None
+          PublicHandCounts = true
+          PublicDiscardFaces = true
+          ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
+          Turns = { Order = Initiative; TimerSeconds = None; NarrativePrompt = None } } }
+
+let private line n event : ProjectedEvent =
+    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Event = Some event; Audience = Some Table; Issuer = Some(SeatId "seat-9") }
+
+/// Joined as seat-9; returns the model and the requests the join answer made.
+let private joined () =
+    let model, _ = initialize "#/join/r1?invite=abc"
+    let model, _ = event model "joinName" "Bo"
+    let model, requests = event model "claimSeat" ""
+    let id, _, _, _ = https requests |> List.exactlyOne
+    let body = Codec.encode ({ Room = RoomId "r1"; Seat = Some(SeatId "seat-9"); Credential = Some "secret"; Outcome = CommandOutcome.Accepted ack }: JoinedBody)
+    answer model id 200 body
+
+[<Fact>]
+let ``AV-008 after taking a seat the client reads the room's pinned rules and shows their name and version`` () =
+    let model, requests = joined ()
+    let rulesId, method, url, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
+    Assert.Equal("GET", method)
+    Assert.EndsWith("/api/rooms/r1/rules", url)
+    Assert.Equal("", text model "packageLabel")
+    let model, _ = answer model rulesId 200 (Codec.encode ({ Package = package; Complete = false }: RoomRules))
+    Assert.Equal("Rules: Pinned pack (pinned-pack, revision 7)", text model "packageLabel")
+    Assert.Equal(Some "Lantern", Package.card model (CardDefinitionId "p-1") |> Option.map _.Name)
+    // The package's own turn policy and resources, not the practice table's.
+    Assert.Equal(Some Initiative, Package.turns model |> Option.map _.Order)
+    Assert.Equal<(string * string) list>([ "nerve", "Nerve" ], Package.resources model)
+
+[<Fact>]
+let ``AV-008 a card the served rules do not hold is asked for once, and its name follows`` () =
+    let model, requests = joined ()
+    let rulesId, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
+    let model, _ = answer model rulesId 200 (Codec.encode ({ Package = package; Complete = false }: RoomRules))
+    let read, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
+    let revealed = { Id = CardCopyId "e-copy"; Definition = CardDefinitionId "p-2" }
+    let page = { Events = [ line 1L (EncounterStarted(EncounterId "e", "Ambush")); line 2L (EncounterCardRevealed(revealed, PileId "encounter")) ]; Next = { Room = RoomId "r1"; After = Sequence 2L }; SnapshotRequired = false }
+    let model, requests = answer model read 200 (Codec.encode page)
+    Assert.Contains(model.Facts.History, fun l -> l.Text.EndsWith "revealed the encounter card a card.")
+    let again, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
+    let next, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
+    let wider = { package with Cards = package.Cards @ [ card "p-2" "Collapsing stair" ] }
+    let model, _ = answer model again 200 (Codec.encode ({ Package = wider; Complete = false }: RoomRules))
+    Assert.Contains(model.Facts.History, fun l -> l.Text.EndsWith "revealed the encounter card Collapsing stair.")
+    // Asked once per unknown card: a later empty page asks nothing more.
+    let _, requests = answer model next 200 (Codec.encode { page with Events = [] })
+    Assert.DoesNotContain(https requests, fun (_, _, u, _) -> u.EndsWith "/rules")

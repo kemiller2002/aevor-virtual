@@ -95,7 +95,8 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
                 stores.Database
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
             Family = stores.Database |> Option.map (fun d -> Family.port d.Source (Some d.Purger))
-            Available = TestRules.catalog >> Option.isSome }
+            Available = TestRules.catalog >> Option.isSome
+            Packages = TestRules.catalog }
 
     let app = Application.build builder host
     do app.StartAsync().Wait()

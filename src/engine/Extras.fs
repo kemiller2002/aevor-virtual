@@ -18,8 +18,8 @@ module Extras =
           "audienceCode", Text(Catalogue.audienceCode kind)
           "audienceMark", Text(Catalogue.audienceMark kind) ]
 
-    let private cardLine (copy: CardCopy) =
-        Catalogue.tryFind copy.Definition |> Option.map _.Name |> Option.defaultValue "a card"
+    let private cardLine (model: Model) (copy: CardCopy) =
+        Package.card model copy.Definition |> Option.map _.Name |> Option.defaultValue "a card"
 
     let private windows (model: Model) =
         let facts = model.Facts
@@ -40,7 +40,7 @@ module Extras =
                     |> List.map (fun (seat, intent) ->
                         let what =
                             match intent with
-                            | PlayCardReaction card -> "played " + (facts.InPlay |> List.tryFind (fun c -> c.Id = card) |> Option.map cardLine |> Option.defaultValue "a card")
+                            | PlayCardReaction card -> "played " + (facts.InPlay |> List.tryFind (fun c -> c.Id = card) |> Option.map (cardLine model) |> Option.defaultValue "a card")
                             | SpendResource(_, resource, amount) -> $"spent {amount} {Catalogue.resourceLabel resource}"
                             | Pass -> "passed"
 
@@ -90,7 +90,7 @@ module Extras =
             |> Option.map (fun o ->
                 o.Cards
                 |> List.map (fun c ->
-                    let def = Catalogue.tryFind c.Definition
+                    let def = Package.card model c.Definition
                     let (CardCopyId key) = c.Id
                     let picked = model.Draft.OfferPick |> List.contains c.Id
 

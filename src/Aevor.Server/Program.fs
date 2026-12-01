@@ -56,6 +56,7 @@ module Application =
         FamilyEndpoints.map host app
         CampaignEndpoints.map host app
         Privacy.map host app
+        RoomRules.map host app
         app
 
     /// `Aevor:Database` (environment AEVOR__DATABASE) is the PostgreSQL

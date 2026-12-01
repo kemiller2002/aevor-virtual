@@ -2,10 +2,10 @@ namespace Aevor.Engine
 
 open Aevor.Contracts
 
-/// The rules content the rehearsal table plays with, and the words the client
-/// uses for it. The client never decides what a card does (AV-075); it shows
-/// the definition the pinned package supplies. Until the server serves the
-/// package, these definitions stand in for it.
+/// The rules content the practice table plays with (its scripted reference
+/// package), and the words the client uses. The client never decides what a
+/// card does (AV-075); a real table's cards come from its pinned package as the
+/// host serves it (Package.fs, AV-008, WI-0060).
 [<RequireQualifiedAccess>]
 module Catalogue =
     /// The id of Resolve in the pinned package (Aevor.Rules.Presets.starter),
@@ -54,19 +54,14 @@ module Catalogue =
               (Some "Luck is a loan, and the lender keeps the books.")
           card "second-wind" "Second Wind" "Personal" "Gain 1 Resolve." (Some "On your turn") None None
           card "cold-reading" "Cold Reading" "Personal" "Ask the game master one yes-or-no question about the encounter card." (Some "Before you roll") (Some "1 Resolve") None
+          // A universal card no deck deals yet: the reference package's third category (AV-106).
+          card "second-look" "Second Look" "Universal" "Look at the top card of your deck, then put it back." (Some "Before you draw") None None
           card "collapsing-gallery" "The Collapsing Gallery" "Encounter" "Every seat rolls 1d6 at the start of each exchange. On a 1 or 2 the seat loses 1 Resolve." (Some "Each exchange") None (Some "Plaster dust, and a long way to the door.") ]
 
-    /// The starter package's cards (Aevor.Rules.Presets.starter), by id, until the
-    /// server serves the pinned package to clients: a real table's hands name
-    /// these. The engine may not reference the rules project (AV-075), so the
-    /// names are held here and the end-to-end spec shows them.
-    let private starter: CardDefinition list =
-        [ for n in 1..6 -> card $"universal-{n}" $"Provisional card {n}" "universal" $"Placeholder effect {n}: replace with Aevor card text." None None None ]
-        @ [ for n in 1..4 -> card $"encounter-{n}" $"Provisional encounter {n}" "encounter" $"Placeholder encounter effect {n}." None None None ]
-
-    /// Every card the package defines: what a game master may print (AV-059).
-    /// A player prints only the cards they may see.
-    let all: CardDefinition list = definitions @ starter
+    /// Every card the practice table's reference package defines: what a game
+    /// master at a practice table may print (AV-059). A real table reads its
+    /// pinned package from the host instead (Package.fs, WI-0060).
+    let all: CardDefinition list = definitions
 
     let private index = all |> List.map (fun d -> d.Id, d) |> Map.ofList
 

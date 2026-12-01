@@ -37,6 +37,9 @@ type SessionHost =
       Family: RoomFamilyPort option
       /// The rules revisions this host can play (forks and imports check it).
       Available: PackageRevision -> bool
+      /// The packages themselves, as the decider reads them: what a room's
+      /// seats are served at GET /api/rooms/{room}/rules (AV-008, WI-0060).
+      Packages: PackageRevision -> RulesPackage option
       Monitor: Monitor
       Access: AccessStore
       Limits: Limits
@@ -101,6 +104,7 @@ module Composition =
           Recovery = None
           Family = None
           Available = Aevor.Rules.Presets.find >> Option.isSome
+          Packages = Aevor.Rules.Presets.find
           Monitor = Monitor()
           Access = access
           Limits = limits

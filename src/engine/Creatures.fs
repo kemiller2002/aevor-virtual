@@ -18,14 +18,11 @@ module Creatures =
     [<Literal>]
     let private Slots = 8
 
-    /// The capabilities the pinned package lets a creature have, where the
-    /// client knows them: the rehearsal package at a practice table. A real
-    /// table's package is not served yet (WI-0060), so creatures added there
-    /// have none.
-    let offered (model: Model) = if model.Practice then Scripted.capabilities else []
+    /// The capabilities the pinned package lets a creature have.
+    let offered (model: Model) = Package.capabilities model
 
-    /// Resources a group may pool: Resolve, the one resource both packages define.
-    let poolable (_: Model) = [ Catalogue.resolveResource ]
+    /// The resources a group may pool: the package's, as (id, label).
+    let poolable (model: Model) = Package.resources model
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
@@ -122,4 +119,4 @@ module Creatures =
           text "groupNameValue" d.GroupName
           "memberChoices",
           Items(facts.Characters |> List.map (fun c -> let (EntityId k) = c.Id in choice k c.Name (List.contains c.Id d.GroupMembers)))
-          "pooledChoices", Items(poolable model |> List.map (fun r -> choice r $"Share {Catalogue.resourceLabel r}" (List.contains r d.GroupPooled))) ]
+          "pooledChoices", Items(poolable model |> List.map (fun (r, label) -> choice r $"Share {label}" (List.contains r d.GroupPooled))) ]

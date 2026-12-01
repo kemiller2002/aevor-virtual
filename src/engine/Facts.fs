@@ -189,8 +189,8 @@ module Facts =
         | Pressure -> "the pressure"
         | EstablishedFact key -> $"the fact {key}"
 
-    let private cardName (copy: CardCopy) =
-        Catalogue.tryFind copy.Definition |> Option.map _.Name |> Option.defaultValue "a card"
+    let private cardName (cards: CardDefinitionId -> CardDefinition option) (copy: CardCopy) =
+        cards copy.Definition |> Option.map _.Name |> Option.defaultValue "a card"
 
     let describeFaces (result: DiceResult) =
         let faces = result.Faces |> List.map (fun f -> string f.Face) |> String.concat ", "
@@ -200,7 +200,7 @@ module Facts =
     let private adjustCount (seat: SeatId) (delta: int) (counts: Map<SeatId, int>) =
         counts.Add(seat, max 0 ((counts.TryFind seat |> Option.defaultValue 0) + delta))
 
-    let private describe (facts: Facts) (issuer: SeatId option) (event: RoomEvent) : string option =
+    let private describe (cards: CardDefinitionId -> CardDefinition option) (facts: Facts) (issuer: SeatId option) (event: RoomEvent) : string option =
         let who = issuer |> Option.map (seatName facts) |> Option.defaultValue "The table"
 
         match event with
@@ -222,11 +222,11 @@ module Facts =
 
             Some $"{who} {label}: {describeFaces r}."
         | RollRevealed(_, _) -> Some $"{who} revealed a roll to a wider audience."
-        | CardMoved(copy, _, InHand seat) -> Some $"{seatName facts seat} drew {cardName copy}."
-        | CardMoved(copy, InHand seat, InPlay) -> Some $"{seatName facts seat} played {cardName copy}."
-        | CardMoved(copy, InHand seat, _) -> Some $"{seatName facts seat} discarded {cardName copy}."
+        | CardMoved(copy, _, InHand seat) -> Some $"{seatName facts seat} drew {cardName cards copy}."
+        | CardMoved(copy, InHand seat, InPlay) -> Some $"{seatName facts seat} played {cardName cards copy}."
+        | CardMoved(copy, InHand seat, _) -> Some $"{seatName facts seat} discarded {cardName cards copy}."
         | DrawShort(seat, requested, granted, _) -> Some $"{seatName facts seat} drew {granted} of {requested} cards: the deck ran short."
-        | EncounterCardRevealed(copy, _) -> Some $"{who} revealed the encounter card {cardName copy}."
+        | EncounterCardRevealed(copy, _) -> Some $"{who} revealed the encounter card {cardName cards copy}."
         | EncounterStarted(_, name) -> Some $"{who} started the encounter {name}."
         | ExchangeAdvanced(_, _) -> Some $"{who} advanced the exchange."
         | EncounterEnded(_, outcome) -> Some $"The encounter ended: {outcome}."
@@ -271,7 +271,7 @@ module Facts =
         | TurnEnded(_, entity, None, _) -> Some $"{ownerLabel facts entity}'s turn ended."
         | _ -> None
 
-    let private apply (facts: Facts) (viewer: SeatId) (line: ProjectedEvent) (event: RoomEvent) =
+    let private apply (cards: CardDefinitionId -> CardDefinition option) (facts: Facts) (viewer: SeatId) (line: ProjectedEvent) (event: RoomEvent) =
         let sequence = Sequence.value line.Sequence
 
         let facts =
@@ -405,16 +405,27 @@ module Facts =
                 { facts with Scene = (facts.Scene |> List.filter (fun (f, _) -> f <> field)) @ [ field, text ] }
             | _ -> facts
 
-        match describe facts line.Issuer event with
+        match describe cards facts line.Issuer event with
         | Some text -> { facts with History = { Sequence = sequence; Text = text; Audience = line.Audience } :: facts.History }
         | None -> facts
 
-    /// Folds the events the viewer was sent, in sequence order.
-    let ofEvents (viewer: SeatId) (events: ProjectedEvent list) =
+    /// Folds the events the viewer was sent, in sequence order; card names
+    /// come from `cards`, the pinned package's definitions (AV-008).
+    let ofEventsWith (cards: CardDefinitionId -> CardDefinition option) (viewer: SeatId) (events: ProjectedEvent list) =
         events
         |> List.fold
             (fun facts line ->
                 match line.Event with
-                | Some event -> apply facts viewer line event
+                | Some event -> apply cards facts viewer line event
                 | None -> { facts with Hidden = facts.Hidden + 1 })
             empty
+
+    /// The same, naming cards from the practice table's reference package.
+    let ofEvents (viewer: SeatId) (events: ProjectedEvent list) = ofEventsWith Catalogue.tryFind viewer events
+
+    /// Every card definition the viewer's facts name.
+    let definitions (facts: Facts) =
+        let copies =
+            facts.Hand @ facts.InPlay @ (facts.Encounter |> Option.bind _.Card |> Option.toList) @ (facts.Offers |> List.collect _.Cards)
+
+        copies |> List.map _.Definition |> Set.ofList

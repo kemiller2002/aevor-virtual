@@ -40,6 +40,11 @@ module ServerWire =
 
     type ProblemBody = { Code: string; Message: string }
 
+    /// The room's pinned rules package as this seat may read it
+    /// (GET /api/rooms/{room}/rules, AV-008, WI-0060). `Complete` is true for a
+    /// game master; for other seats GM-held decks and unshown cards are left out.
+    type RoomRules = { Package: RulesPackage; Complete: bool }
+
     /// The participant statement the host serves at GET /api/privacy
     /// (Aevor.Server.Privacy, AV-064): what is saved, who sees it, how long
     /// it is kept and how deletion works. The client shows it as sent.
