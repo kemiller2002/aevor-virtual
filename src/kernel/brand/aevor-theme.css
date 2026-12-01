@@ -1,4 +1,4 @@
-/* Generated from aevor.css by brand/compile.sh. Do not edit directly. */
+/* Generated from the compiled brands by brand/compile.sh. Do not edit directly. */
 [data-aevor-theme="light"][data-forma-brand="aevor"] {
   --forma-color-text-primary: #25221e;
   --forma-color-text-heading: #25221e;
@@ -48,6 +48,114 @@
   --forma-color-surface-elevated: #2d2a27;
   --forma-color-text-muted: #c2baa9;
   --forma-color-accent-hover: #e8bf82;
+  --forma-color-status-success: #8cc58a;
+  --forma-color-status-warning: #e0b04e;
+  --forma-color-status-danger: #f0a094;
+  --forma-color-status-info: #8ec1f1;
+}
+[data-aevor-theme="light"][data-forma-brand="lanternlit"] {
+  --forma-color-text-primary: #1f2a2e;
+  --forma-color-text-heading: #1f2a2e;
+  --forma-color-text-secondary: #3f5256;
+  --forma-color-text-on-secondary-surface: #1f2a2e;
+  --forma-color-text-inverse: #eef3f2;
+  --forma-color-surface-primary: #eef3f2;
+  --forma-color-surface-secondary: #e0e9e7;
+  --forma-color-surface-inverse: #1f2a2e;
+  --forma-color-surface-inverse-secondary: #2f3d42;
+  --forma-color-accent-primary: #1d5b63;
+  --forma-color-accent-secondary: #44505a;
+  --forma-color-border-subtle: #b9c8c5;
+  --forma-color-border-functional: #55696b;
+  --forma-color-focus-ring: #0b5cad;
+  --forma-color-focus-gap: #eef3f2;
+  --forma-color-control-track: #55696b;
+  --forma-color-control-thumb: #f8fbfa;
+  --forma-color-control-active: #1d5b63;
+  --forma-color-surface-elevated: #f8fbfa;
+  --forma-color-text-muted: #3f5256;
+  --forma-color-accent-hover: #164a51;
+  --forma-color-status-success: #2b6a2f;
+  --forma-color-status-warning: #7a4b00;
+  --forma-color-status-danger: #9a2b1f;
+  --forma-color-status-info: #1d4f86;
+}
+[data-aevor-theme="dark"][data-forma-brand="lanternlit"] {
+  --forma-color-text-primary: #e6efed;
+  --forma-color-text-heading: #e6efed;
+  --forma-color-text-secondary: #b8cac7;
+  --forma-color-text-on-secondary-surface: #e6efed;
+  --forma-color-text-inverse: #14201f;
+  --forma-color-surface-primary: #14201f;
+  --forma-color-surface-secondary: #1c2b2a;
+  --forma-color-surface-inverse: #e6efed;
+  --forma-color-surface-inverse-secondary: #cfdcd9;
+  --forma-color-accent-primary: #7fcfc4;
+  --forma-color-accent-secondary: #9db5bd;
+  --forma-color-border-subtle: #3a4f4d;
+  --forma-color-border-functional: #8fa6a3;
+  --forma-color-focus-ring: #7fb8f2;
+  --forma-color-focus-gap: #14201f;
+  --forma-color-control-track: #8fa6a3;
+  --forma-color-control-thumb: #14201f;
+  --forma-color-control-active: #7fcfc4;
+  --forma-color-surface-elevated: #223534;
+  --forma-color-text-muted: #b8cac7;
+  --forma-color-accent-hover: #a3e0d7;
+  --forma-color-status-success: #8cc58a;
+  --forma-color-status-warning: #e0b04e;
+  --forma-color-status-danger: #f0a094;
+  --forma-color-status-info: #8ec1f1;
+}
+[data-aevor-theme="light"][data-forma-brand="slate-hall"] {
+  --forma-color-text-primary: #1c1f26;
+  --forma-color-text-heading: #1c1f26;
+  --forma-color-text-secondary: #454a58;
+  --forma-color-text-on-secondary-surface: #1c1f26;
+  --forma-color-text-inverse: #f1f2f5;
+  --forma-color-surface-primary: #f1f2f5;
+  --forma-color-surface-secondary: #e3e6ec;
+  --forma-color-surface-inverse: #1c1f26;
+  --forma-color-surface-inverse-secondary: #2d313b;
+  --forma-color-accent-primary: #3b4a8a;
+  --forma-color-accent-secondary: #4a4f58;
+  --forma-color-border-subtle: #c5c9d3;
+  --forma-color-border-functional: #5c6272;
+  --forma-color-focus-ring: #0b5cad;
+  --forma-color-focus-gap: #f1f2f5;
+  --forma-color-control-track: #5c6272;
+  --forma-color-control-thumb: #fafbfc;
+  --forma-color-control-active: #3b4a8a;
+  --forma-color-surface-elevated: #fafbfc;
+  --forma-color-text-muted: #454a58;
+  --forma-color-accent-hover: #2f3c75;
+  --forma-color-status-success: #2b6a2f;
+  --forma-color-status-warning: #7a4b00;
+  --forma-color-status-danger: #9a2b1f;
+  --forma-color-status-info: #1d4f86;
+}
+[data-aevor-theme="dark"][data-forma-brand="slate-hall"] {
+  --forma-color-text-primary: #e8eaf0;
+  --forma-color-text-heading: #e8eaf0;
+  --forma-color-text-secondary: #b7bdcc;
+  --forma-color-text-on-secondary-surface: #e8eaf0;
+  --forma-color-text-inverse: #16181d;
+  --forma-color-surface-primary: #16181d;
+  --forma-color-surface-secondary: #1f222a;
+  --forma-color-surface-inverse: #e8eaf0;
+  --forma-color-surface-inverse-secondary: #cfd3de;
+  --forma-color-accent-primary: #a9b8ff;
+  --forma-color-accent-secondary: #a7adbb;
+  --forma-color-border-subtle: #3b4050;
+  --forma-color-border-functional: #9097aa;
+  --forma-color-focus-ring: #7fb8f2;
+  --forma-color-focus-gap: #16181d;
+  --forma-color-control-track: #9097aa;
+  --forma-color-control-thumb: #16181d;
+  --forma-color-control-active: #a9b8ff;
+  --forma-color-surface-elevated: #262a33;
+  --forma-color-text-muted: #b7bdcc;
+  --forma-color-accent-hover: #c4cfff;
   --forma-color-status-success: #8cc58a;
   --forma-color-status-warning: #e0b04e;
   --forma-color-status-danger: #f0a094;
