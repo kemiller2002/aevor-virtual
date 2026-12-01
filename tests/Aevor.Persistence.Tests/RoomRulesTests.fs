@@ -110,7 +110,7 @@ let ``AV-148 a player reads the advancement options of her own character, with d
     let rule: DeckChangeRule =
         { Additions = [ entry "own-1" 1; entry "gm-secret" 1 ]; Removals = []; Swaps = [ { Out = personalCard; In = secret; Copies = 1 } ]
           RequiresCards = []; RequiresAdvancements = []; MinSize = None; MaxSize = None; Timing = NextSession }
-    let advancement id requires : Advancement = { Id = id; Label = id; Requires = requires; Grants = []; ResourceChanges = []; Deck = Some rule }
+    let advancement id requires : Advancement = { Id = id; Label = id; Requires = requires; Grants = []; ResourceChanges = []; Deck = Some rule; Unlocks = []; Approval = NoApproval }
     let package =
         { TestRules.initiativePackage with
             Cards = [ card personalCard; card secret ]

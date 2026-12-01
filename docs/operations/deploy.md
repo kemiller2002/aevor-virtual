@@ -58,6 +58,7 @@ any script or by the host.
 | `Aevor:Research:Export` | `AEVOR__RESEARCH__EXPORT` | no | `on` switches research export on. Setting a salt also means on. |
 | `Aevor:Limits:<Name>` | `AEVOR__LIMITS__<NAME>` | no | `DisplayName`, `RoomName`, `SeatsPerRoom`, `RequestBytes`, `RecoveryFileBytes`, `PageSize`; positive whole numbers. |
 | `Aevor:Operations:MetricsToken` | `AEVOR__OPERATIONS__METRICSTOKEN` | no | Operator bearer token for `/api/metrics`, at least 32 characters. Unset: the endpoint answers 404 (off). See [Operations endpoints](#operations-endpoints-and-the-fault-log). |
+| `Aevor:Operations:CorrelationKey` | `AEVOR__OPERATIONS__CORRELATIONKEY` | no | Host-only key (32+ characters) of the room correlation id in the fault log. Unset: no room correlation is recorded. A shorter key is refused. |
 | `Aevor:Site:Root` | `AEVOR__SITE__ROOT` | no | Directory of the built client. `start.sh` defaults it to `deploy/out/site`. |
 | `ASPNETCORE_URLS` | same | no | Listen address; `start.sh` defaults to `http://127.0.0.1:5088`. |
 
@@ -196,8 +197,8 @@ one). The token is never logged or echoed; a token shorter than 32 characters
 stops the host from starting and the message names the key, never the value.
 Generate one with, for example, `openssl rand -hex 24`. `/health` and
 `/health/ready` stay public. Whoever scrapes the counters (a monitor, a
-person with `curl`) holds the token; there is one token and no rotation
-mechanism beyond restarting the host with a new value.
+person with `curl`) holds the token. One read-only token is enough for the
+pilot; see [Rotating the metrics token](#rotating-the-metrics-token).
 
 **The fault log** is a table, `aevor.fault_log`, declared by
 `db/schema/aevor/tables/fault_log.sql`. When the host runs on PostgreSQL
@@ -207,26 +208,66 @@ local practice mode stores nothing. A row holds only: `occurred_at`,
 `route` (the route **template**, for example `/api/rooms/{room}/commands`,
 never the raw path), `http_status` (what the request was finally answered with),
 `correlation_id` (Aegis's id for the fault, or the request's trace id for an
-unhandled one) and `room_id`. Exception messages, stack traces, request bodies,
-credentials and gameplay content are never stored (AV-061, AV-078); the
-`FaultLogTests` seed an exception message with a marker string and assert it is
-nowhere in the table. `room_id` is included because the host already logs the
-raw request path, room id included, for an unhandled error; it is a random
-identifier, not a credential, and lets an operator find the room that was
-affected. A fault outside any request has no route, status or room. Purging a room (AV-065) also deletes its fault-log rows, and the purge report counts them as `fault_log` (`routines/purge_room.sql`, `room_scope.sql`).
+unhandled one) and `room_correlation`. Exception messages, stack traces,
+request bodies, credentials, card contents and free text are never stored
+(AV-061, AV-078): the table has no column for them, the stored text is a type
+name, a code, a route template and ids, each matched against a pattern and
+bounded by a `CHECK`. `FaultLogTests` and `CorrelationTests` seed exceptions
+whose messages carry a credential, a card name and free text, send a request
+whose path is free text, and assert none of it is in the table.
 
-The table is **bounded by row count**: after every insert,
-`aevor.fault_log_cap()` keeps the newest 10000 rows and deletes the rest. To
-change the number, edit the declared function `routines/fault_log_cap.sql`. A fault write
-that fails (database down, timeout of 3 s) is swallowed, never fails a request,
-and is counted in `/api/metrics` as `fault log write failed`. The application
-role may `INSERT` into the table and do nothing else with it (`deploy/sql/grants.sql`);
-read it with an operator login:
+**Room correlation** (DF-AEVOR-2026-0030). `room_correlation` is an opaque id:
+the first 16 bytes, in hex, of HMAC-SHA256 under `Aevor:Operations:CorrelationKey`
+over the room id. It is not the room id, it grants no access, nothing in the
+database turns it back into a room, and it is never in research exports,
+metric names, seat responses or logs. To find a room's faults, an operator who
+holds the key computes it from the room id and queries by it:
+
+```sh
+AEVOR__OPERATIONS__CORRELATIONKEY=<the host's key> deploy/room-correlation.sh <room id>
+```
+
+```sql
+SELECT occurred_at, error_code, route, http_status FROM aevor.fault_log
+ WHERE room_correlation = '<id from the script>' AND occurred_at > now() - interval '14 days';
+```
+
+Without a key the host records no room correlation (`NULL`). Changing the key
+severs correlation with earlier rows, which expire within 14 days anyway.
+Purging a room (AV-065) deletes its fault-log rows in the same statement and the
+purge report counts them as `fault_log`. The old `room_id` column is retired:
+never written, cleared by the data step `db/migrations/0001_clear_fault_room_ids.sql`,
+kept only because Strata never drops a column.
+
+### Cap and expiry
+
+A fault-log row is removed at **14 days** or when **10000 newer rows** exist
+(counted among rows still within 14 days), whichever removes it first.
+`aevor.fault_log_expire()` applies both; the insert trigger runs it after every
+fault and the host runs it hourly, so the limit holds even when no fault arrives.
+An operator can also run `SELECT aevor.fault_log_expire();` (it returns the rows
+removed). To change either number, edit `db/schema/aevor/routines/fault_log_expire.sql`
+and apply it with `deploy/migrate.sh` (the plan is a routine replacement). A fault
+write that fails (database down, timeout of 3 s) is swallowed, never fails a
+request, and is counted in `/api/metrics` as `fault log write failed`. The
+application role may `INSERT` into the table, call `fault_log_expire()` and the
+scope count; it cannot read or delete (`deploy/sql/grants.sql`). Read the log
+with an operator login:
 
 ```sql
 SELECT occurred_at, error_code, fault_type, route, http_status, correlation_id
-  FROM aevor.fault_log ORDER BY fault_id DESC LIMIT 50;
+  FROM aevor.fault_log WHERE occurred_at > now() - interval '14 days' ORDER BY fault_id DESC LIMIT 50;
 ```
+
+### Rotating the metrics token
+
+One read-only token (`Aevor:Operations:MetricsToken`) is enough for the pilot.
+To rotate it:
+
+1. Generate a new secret (`openssl rand -hex 24`) and store it where the host reads its settings.
+2. Restart the host with the new value. Nothing else changes; there is no overlap window and no second token, and `/api/metrics` is unavailable for the seconds of the restart.
+3. Give the new token to whoever scrapes the counters. The old token now gets `401` and the new one `200`; `CorrelationTests` proves both.
+4. A token that leaks is rotated the same way. Never put the token in a URL, a log or this repository.
 
 ## What remains for the owner
 

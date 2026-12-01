@@ -104,3 +104,29 @@ let ``a scheduled and an applied deck change reach the owner and the GM and no o
         Assert.True(other.Event.IsNone)
         Assert.Equal(None, other.Audience)
         Assert.DoesNotContain("secret-lantern", Codec.encode other)
+
+[<Fact>]
+let ``an advancement request, decision and override reach the owner and the GM and no other player (AV-148, AV-061)`` () =
+    let owner = SeatsAndGameMasters(set [ ada ])
+    let choice = { Add = [ { Card = CardDefinitionId "secret-lantern"; Copies = 1 } ]; Remove = []; Swap = [] }
+
+    let stored (event: RoomEvent) =
+        { Room = room
+          Sequence = Sequence 9L
+          EventId = EventId(System.Guid.NewGuid())
+          CausedBy = CommandId(System.Guid.NewGuid())
+          Issuer = ada
+          RecordedAt = System.DateTimeOffset.UnixEpoch
+          Audience = owner
+          Event = event }
+
+    for event in
+        [ AdvancementRequested(AdvancementRequestId "r1", EntityId "c1", "sharpen", choice, ada)
+          AdvancementDecided(AdvancementRequestId "r1", false, Some "secret-lantern is not yours", gm)
+          AdvancementOverridden(EntityId "c1", "sharpen", "secret-lantern", [], gm) ] do
+        let e = stored event
+        Assert.True((Projection.project (viewer ada [ Player ]) e).Event.IsSome)
+        Assert.True((Projection.project (viewer gm [ GameMaster ]) e).Event.IsSome)
+        let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
+        Assert.True(other.Event.IsNone)
+        Assert.DoesNotContain("secret-lantern", Codec.encode other)

@@ -41,6 +41,10 @@ type RoomEvent =
     /// reached, copied from the first roll's own table (AV-023, AV-024,
     /// DF-AEVOR-2026-0015). Delivered to the audience both rolls share.
     | OpposedResolved of OpposedResult
+    /// A roll settled against a fixed difficulty, with the degree it reached
+    /// (decision 15). Delivered to the audience the roll and the game
+    /// master's reveal choice share.
+    | TargetResolved of TargetResult
     | PileShuffled of PileId
     /// The piles of the pinned package with their copies in order, created
     /// when the session starts. `ServerOnly` (AV-025, AV-026).
@@ -120,6 +124,17 @@ type RoomEvent =
     /// session or the package's explicit in-session rule (AV-148). Owner and
     /// game masters.
     | DeckChangeApplied of EntityId * advancement: string * session: int * timing: DeckChangeTiming * created: DeckCopyCreated list * retired: DeckCopyRetired list * outstanding: DeckEntry list * PackageRevision
+    /// A player chose an advancement the package makes wait for a game master
+    /// (AV-148, DF-AEVOR-2026-0016 v2). Nothing about the character changes
+    /// yet. Owner and game masters.
+    | AdvancementRequested of AdvancementRequestId * EntityId * advancement: string * DeckChoice * requestedBy: SeatId
+    /// A game master's decision on a waiting advancement, with the reason on
+    /// a rejection. Owner and game masters.
+    | AdvancementDecided of AdvancementRequestId * approved: bool * reason: string option * decidedBy: SeatId
+    /// A game master advanced a character past the package's eligibility or
+    /// approval rules: the reason and what was unmet (AV-148). Owner and
+    /// game masters.
+    | AdvancementOverridden of EntityId * advancement: string * reason: string * unmet: string list * decidedBy: SeatId
     /// A character gains or loses a possession (AV-042). Owner and game
     /// masters.
     | PossessionChanged of EntityId * item: CardDefinitionId * held: bool
@@ -169,6 +184,14 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// An author revised a passage of their own free text; the revision is a
+    /// new version and replaces the text everywhere the room reads it
+    /// (DF-AEVOR-2026-0019 item 3). Seat and game masters.
+    | TextRevised of TextRef * seat: SeatId * text: string
+    /// The designated reviewer's decision about one version of an author's
+    /// text, bound to that version, the reviewer, the time and the export
+    /// scope (DF-AEVOR-2026-0019 item 3). The author and game masters.
+    | TextReviewed of TextReview
     /// A seat's research consent as of now; the latest one per seat counts
     /// (AV-068). Visible to the seat and game masters.
     | ConsentRecorded of SeatId * ResearchConsent
