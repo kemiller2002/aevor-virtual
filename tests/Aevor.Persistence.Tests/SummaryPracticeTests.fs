@@ -54,7 +54,7 @@ let private practiceStores (durable: Stores) =
         Access = PracticeRouting.access (InMemoryAccessStore.create ()) durable.Access }
 
 let private newPractice (gm: Device) =
-    let reply = gm.Send(HttpMethod.Post, "/api/practice", Codec.encode ({ Name = "Try it"; Rules = rules; DisplayName = None }: Wire.CreateRoom))
+    let reply = gm.Send(HttpMethod.Post, "/api/practice", Codec.encode ({ Name = "Try it"; Rules = Some rules; DisplayName = None }: Wire.CreateRoom))
     let created = decode<Wire.RoomCreated> reply
     gm.Room <- created.Room
     gm.Seat <- created.Seat
