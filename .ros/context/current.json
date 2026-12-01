@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T03:46:43Z",
+  "updatedAt": "2026-12-01T04:06:30.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1471,6 +1471,47 @@
         }
       },
       "completedAt": "2026-12-01T03:46:43Z"
+    },
+    {
+      "id": "WI-0105",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/postgres-store.yml"
+        },
+        {
+          "type": "tests",
+          "path": ".github/workflows/postgres-store.yml"
+        }
+      ],
+      "updatedAt": "2026-12-01T04:06:30Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T040627619Z-1d0ca78c"
+      ],
+      "latestCheckpoint": {
+        "id": "ab84cb8ccd6a53fa7edfb4dc",
+        "recordedAt": "2026-12-01T04:06:29Z",
+        "executionId": "EXE-20261201T040627619Z-1d0ca78c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ci-pg-output",
+        "commit": "2d6d67d9e4138a6cc985f3e413098bf78c01fffc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ci-pg-output",
+        "remoteCommit": "2d6d67d9e4138a6cc985f3e413098bf78c01fffc",
+        "summary": "status captured; output always printed",
+        "nextAction": "Complete WI-0105",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T04:06:30Z"
     }
   ]
 }
