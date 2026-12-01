@@ -20,6 +20,7 @@
     <Compile Include="SummaryTests.fs" />
     <Compile Include="PossessionTests.fs" />
     <Compile Include="HandoffClientTests.fs" />
+    <Compile Include="DropTests.fs" />
     <Compile Include="PackageTests.fs" />
   </ItemGroup>
   <ItemGroup>

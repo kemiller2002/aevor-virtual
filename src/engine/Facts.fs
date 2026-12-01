@@ -148,7 +148,6 @@ type Facts =
       Conditions: Map<EntityId, Set<string>>
       /// What each character holds, from PossessionChanged: the game master's and the owner's to know (AV-042).
       Possessions: Map<EntityId, CardDefinitionId list>
-      /// Every item this seat has been told about, with its units by holder (AV-042).
       Items: Map<ItemId, ItemRecord>
       Handoffs: Map<HandoffId, CommittedHandoff>
       Research: ResearchFacts }
@@ -272,6 +271,7 @@ module Facts =
             let name = cards item |> Option.map _.Name |> Option.defaultValue "an item"
             let verb = if held then "now has" else "no longer has"
             Some $"{ownerLabel facts entity} {verb} {name}."
+        | e when ItemFacts.handles e -> ItemFacts.describe cards (ownerLabel facts) event
         | DeckListSnapshotted(entity, advancement, session, _, after, revision) ->
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package

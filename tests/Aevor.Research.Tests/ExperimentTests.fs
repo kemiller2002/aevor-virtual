@@ -58,6 +58,7 @@ let ``consent is per seat, the latest counts, and a decline leaves gameplay alon
 [<Fact>]
 let ``a withdrawn consent removes the seat's flags and debrief from the summary (AV-068)`` () =
     let events = run (table ()) ada (FlagFriction Confusion)
+    let events = run events gm EndSession
     let events = run events ada (SubmitDebrief "Fine.")
     let before = SessionSummary.build (viewerOfGm events) events |> Result.defaultWith (fun _ -> failwith "refused")
     Assert.Equal(1, before.Flags.Length)
@@ -136,6 +137,7 @@ let ``a seat that did not agree to timing contributes no gaps and no decisions (
 [<Fact>]
 let ``the export is versioned, pseudonymous, limited to consenting seats and has a dictionary (AV-069)`` () =
     let events = run (played ()) ada (FlagFriction RuleLookup)
+    let events = run events gm EndSession
     let events = run events ada (SubmitDebrief "Reactions were hard to find.")
     let export = Export.build "salt-1" (viewerOfGm events) events |> Result.defaultWith (fun r -> failwith r.Explanation)
     Assert.Equal(1, export.SchemaVersion)
@@ -163,6 +165,7 @@ let ``text appears only under its own scope and only a GM exports a recorded roo
     let events = run (started r1 [ ada ]) gm (RecordConsent all)
     let events = run events ada (RecordConsent { Scopes = [ ShareInExport ]; Experience = None })
     let events = run events ada (RecordConsent { Scopes = [ ShareInExport; ShareDebrief ]; Experience = None })
+    let events = run events gm EndSession
     let events = run events ada (SubmitDebrief "Secret thoughts.")
     let events = run events ada (RecordConsent { Scopes = [ ShareInExport ]; Experience = None })
     let export = Export.build "s" (viewerOfGm events) events |> Result.defaultWith (fun r -> failwith r.Explanation)
@@ -179,7 +182,7 @@ let ``a practice room cannot be exported (AV-069, AV-138)`` () =
 
 [<Fact>]
 let ``sessions compare by group size, package and experience with sample sizes and denominators (AV-072)`` () =
-    let small = run (played ()) ada (SubmitDebrief "Clear after the first exchange.")
+    let small = run (run (played ()) gm EndSession) ada (SubmitDebrief "Clear after the first exchange.")
     let big =
         let events = started (RoomId "r2") [ ada; ben; SeatId "cy" ]
         let events = step (RoomId "r2") events ada (RecordConsent { all with Experience = Some Veteran })

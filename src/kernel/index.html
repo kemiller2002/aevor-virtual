@@ -346,6 +346,27 @@
         </section>
       </template>
 
+      <!-- 1e. Drop a possession (AV-042): a player's own items go into the current scene; the host decides. -->
+      <template data-if="showDrop">
+        <section class="aevor-section" id="section-drop" aria-labelledby="h-drop">
+          <header><h2 id="h-drop">Drop a possession</h2></header>
+          <div class="aevor-field" id="drop-form" role="group" aria-labelledby="h-drop">
+            <label for="drop-item">What to drop</label>
+            <select class="aevor-input" id="drop-item" data-event="pickDropItem"><option value="">Choose an item</option><template data-each="dropItems" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+            <label for="drop-quantity">How many</label>
+            <input class="aevor-input" id="drop-quantity" type="text" inputmode="numeric" autocomplete="off" data-on="input" data-event="dropQuantity" data-bind-value="dropQuantityValue">
+            <p class="aevor-hint" id="drop-summary" role="status" data-text="dropSummary"></p>
+            <div class="aevor-actions"><button type="button" class="aevor-button" id="drop-possession" data-event="dropPossession" data-bind-aria-disabled="dropBlocked">Drop</button></div>
+          </div>
+        </section>
+      </template>
+      <template data-if="showSceneItems">
+        <section class="aevor-section" id="section-scene-items" aria-labelledby="h-scene-items">
+          <header><h2 id="h-scene-items">Lying in the scene</h2></header>
+          <ul class="aevor-list" id="scene-item-list" aria-label="Items lying in the scene"><template data-each="sceneItemRows" data-key="key"><li class="aevor-window" data-text="text"></li></template></ul>
+        </section>
+      </template>
+
       <!-- 1a. Launching the scenario: the game master's, once, before play (AV-137). -->
       <template data-if="canLaunch">
         <section class="aevor-section" id="section-scenario" aria-labelledby="h-scenario">
