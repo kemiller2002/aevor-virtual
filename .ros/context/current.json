@@ -2574,6 +2574,47 @@
       "completedAt": "2026-12-01T11:54:02Z"
     },
     {
+      "id": "WI-0203",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/HandoffDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/HandoffTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:54:36Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T132355889Z-fa06e730"
+      ],
+      "latestCheckpoint": {
+        "id": "abf9f86d19e5baed79852915",
+        "recordedAt": "2026-12-01T18:54:32Z",
+        "executionId": "EXE-20261201T132355889Z-fa06e730",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-handoff",
+        "commit": "416556b39008d793b52e241bf4907051d75fc8d8",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-handoff",
+        "remoteCommit": "416556b39008d793b52e241bf4907051d75fc8d8",
+        "summary": "Campaign handoff: commit, claim once, initialize once, host-only commands, withheld items and rulings, GM handoff control, host and browser tests",
+        "nextAction": "Item 17 (WI-0233) contract PR after this merges",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:54:36Z"
+    },
+    {
       "id": "WI-0201",
       "type": "task",
       "state": "complete",
@@ -3006,35 +3047,45 @@
       "completedAt": "2026-12-01T15:07:03Z"
     },
     {
-      "id": "WI-0203",
+      "id": "WI-0235",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:23:54Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/dev/rehearse-upgrade.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/dev/rehearse-upgrade.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:37:12Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T132355889Z-fa06e730"
+        "EXE-20261201T183036112Z-ebbc9271"
       ],
       "latestCheckpoint": {
-        "id": "1da26f7b331f363b0b01d188",
-        "recordedAt": "2026-12-01T13:45:20Z",
-        "executionId": "EXE-20261201T132355889Z-fa06e730",
+        "id": "157badb18079f689651c81f7",
+        "recordedAt": "2026-12-01T18:37:08Z",
+        "executionId": "EXE-20261201T183036112Z-ebbc9271",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r9-item-contract",
-        "commit": "f67c97a6cea6aa094a95b12f59b476844a559077",
+        "branch": "claude/aevor-r11-strata-upstream",
+        "commit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r9-item-contract",
-        "remoteCommit": "f67c97a6cea6aa094a95b12f59b476844a559077",
-        "summary": "Contract: item instances, ItemLedger fold, handoff and drop shapes, package item rules, DF-AEVOR-2026-0017; all tests green",
-        "nextAction": "Handoff feature PR after the contract merges",
+        "remoteBranch": "claude/aevor-r11-strata-upstream",
+        "remoteCommit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
+        "summary": "Upstream reports #39 #40 filed; rehearsal linked",
+        "nextAction": "merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T18:37:12Z"
     },
     {
       "id": "WI-0204",

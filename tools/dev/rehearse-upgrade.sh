@@ -190,13 +190,18 @@ set +e; AEVOR_DB_DIR="$work/evo-db" dev_db "$db3" apply >"$work/fail.log" 2>&1; 
 grep -q '23502' "$work/fail.log" && grep -q 'rolled back' "$work/fail.log" && pass "diagnostic names the PostgreSQL error (23502, null values) and says it rolled back" || { cat "$work/fail.log" >&2; fail "diagnostic"; }
 [ "$fp" = "$(fingerprint "$db3")" ] && [ "$(rows "$db3")" = 1 ] && pass "database state after the failure: unchanged (schema dump identical, saved room still there)" || fail "failure changed the database"
 grep -q 'Password=' "$work/fail.log" && fail "a password-like string reached the log" || pass "the failure log holds no connection string or password"
+# Observed, not asserted: Strata 0.1.1 classes the failed change above as ALLOW (upstream report
+# kemiller2002/strata#40). If a later pin changes the verdict, this line records it for the reviewer.
+verdict="$(AEVOR_DB_DIR="$work/evo-db" in_db "$db3" bash -c 'source "$0"; STRATA_PG="$(strata_connection)" strata plan --project "$DB_DIR" --json --brief 2>/dev/null' "$DEPLOY_DIR/lib.sh" | jq -r .verdict || true)"
+echo "NOTE  plan verdict for NOT NULL without a default on a populated table (before staging): ${verdict:-none}; upstream kemiller2002/strata#40" >&2
 echo "CREATE TABLE aevor.broken (id int PRIMARY KEY, x nosuchtype);" > "$work/evo-db/schema/aevor/tables/broken.sql"
 cp "$room_sql" "$work/room.sql.notnull"; cp "$work/room.sql.orig" "$room_sql"
 sed -i 's#"schema/aevor/tables/command_receipt.sql",#"schema/aevor/tables/broken.sql",\n    "schema/aevor/tables/command_receipt.sql",#' "$work/evo-db/strata.json"
 set +e; AEVOR_DB_DIR="$work/evo-db" dev_db "$db3" apply >"$work/fail2.log" 2>&1; status=$?; set -e
 [ "$status" -ne 0 ] && grep -q '42704' "$work/fail2.log" && [ "$fp" = "$(fingerprint "$db3")" ] && pass "a broken declaration (unknown type): exit $status, 42704 reported, database unchanged" || { cat "$work/fail2.log" >&2; fail "broken declaration"; }
 rm "$work/evo-db/schema/aevor/tables/broken.sql"; cp "$REPO_DIR/db/strata.json" "$work/evo-db/strata.json"
-# The supported retry: stage the change. 1) nullable column, 2) a retry-safe backfill, 3) tighten.
+# The supported staged change (traceable to kemiller2002/strata#40): 1) nullable column (Strata),
+# 2) a retry-safe backfill data step, validate every row, 3) enforce the requirement (Strata).
 sed -i 's/last_sequence bigint NOT NULL DEFAULT 0,/last_sequence bigint NOT NULL DEFAULT 0,\n    rehearsal_note text,/' "$room_sql"
 AEVOR_DB_DIR="$work/evo-db" dev_db "$db3" apply >"$work/stage1.log" 2>&1 || { cat "$work/stage1.log" >&2; fail "stage 1"; }
 [ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor.room WHERE rehearsal_note IS NULL")" = 1 ] && pass "stage 1 (Strata): nullable column added; existing row kept, value NULL" || fail "stage 1"
@@ -217,6 +222,7 @@ in_db "$db3" sql -c "INSERT INTO aevor.room (room_id,name,rules_package,rules_re
 dev_db "$db3" apply >/dev/null 2>&1 && fail "the gate let an unreviewed constraint through" || pass "stage 3: adding a constraint existing rows may violate requires approval (Strata: verify no row violates it, then approve)"
 dev_db "$db3" apply --approve "$(plan_id "$db3")" >"$work/stage3a.log" 2>&1 && fail "constraint added while a row violates it" || { grep -q '23514' "$work/stage3a.log" && pass "stage 3 early: a row still NULL makes Strata's CHECK fail (23514), rolled back; nothing tightened"; } || { tail -15 "$work/stage3a.log" >&2; fail "stage 3 early"; }
 in_db "$db3" sql -c "UPDATE aevor.room SET rehearsal_note = 'late' WHERE rehearsal_note IS NULL"
+[ "$(in_db "$db3" sql -c "SELECT count(*) FROM aevor.room WHERE rehearsal_note IS NULL")" = 0 ] && pass "stage 3 validation: 0 existing rows violate the requirement, so enforcing it is safe" || fail "validation before enforcement"
 dev_db "$db3" apply --approve "$(plan_id "$db3")" >"$work/stage3.log" 2>&1 && pass "stage 3 (Strata): the constraint is added once no row violates it" || { tail -25 "$work/stage3.log" >&2; fail "stage 3"; }
 dev_db "$db3" plan >"$work/conv.log" 2>&1; grep -q "0 change(s)" "$work/conv.log" && pass "converged: plan proposes 0 changes" || { grep -v "^  " "$work/conv.log" | head -12 >&2; sed -n "/proposes\\|differs/p" "$work/conv.log" >&2; fail "evo convergence"; }
 refuse "the constraint now rejects a NULL" in_db "$db3" sql -c "INSERT INTO aevor.room (room_id,name,rules_package,rules_revision,created_at) VALUES ('bad','x','p',1,now())"
