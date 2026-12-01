@@ -1127,15 +1127,15 @@
       "sourceReference": null
     },
     {
-      "id": "WI-0113",
-      "title": "Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038)",
+      "id": "WI-0105",
+      "title": "CI: postgres-store prints test output when tests fail",
       "description": null,
       "tags": [],
       "priority": "medium",
       "status": "complete",
       "attachments": [],
-      "createdAt": "2026-12-01T03:56:17Z",
-      "updatedAt": "2026-12-01T04:09:50Z",
+      "createdAt": "2026-12-01T04:06:26Z",
+      "updatedAt": "2026-12-01T04:06:30Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1148,15 +1148,15 @@
       "sourceReference": null
     },
     {
-      "id": "WI-0105",
-      "title": "CI: postgres-store prints test output when tests fail",
+      "id": "WI-0113",
+      "title": "Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038)",
       "description": null,
       "tags": [],
       "priority": "medium",
       "status": "complete",
       "attachments": [],
-      "createdAt": "2026-12-01T04:06:26Z",
-      "updatedAt": "2026-12-01T04:06:30Z",
+      "createdAt": "2026-12-01T03:56:17Z",
+      "updatedAt": "2026-12-01T04:09:50Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
