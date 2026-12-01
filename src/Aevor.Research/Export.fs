@@ -33,7 +33,11 @@ type ResearchExport =
       Json: string
       ParticipantsCsv: string
       SessionCsv: string
-      Dictionary: DictionaryEntry list }
+      Dictionary: DictionaryEntry list
+      /// The register id the host gave this export; empty until it is registered.
+      ExportId: string
+      /// When this copy and every copy derived from it must be deleted.
+      ExpiresAt: string }
 
 /// Versioned JSON event data and CSV summaries with pseudonymous participant
 /// identifiers (AV-069). Only seats that agreed to `ShareInExport` appear; a
@@ -254,7 +258,9 @@ module Export =
                     csv
                         [ "session"; "table_size"; "contributing_participants"; "cards_observed"; "cards_missing_coverage"; "cards_never_drawn"; "cards_held_unused"; "resolve_spent"; "injuries"; "rulings"; "corrections"; "assisted" ]
                         session
-                  Dictionary = dictionary }
+                  Dictionary = dictionary
+                  ExportId = ""
+                  ExpiresAt = "" }
 
     /// The export of a room that is its own family, from its own events alone.
     let buildWith (freeText: bool) (salt: string) (viewer: Viewer) (events: EventEnvelope list) =

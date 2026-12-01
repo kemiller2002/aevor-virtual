@@ -874,6 +874,21 @@
           ],
           "reason": "WI-0220..WI-0225 owner decisions 3-9 recorded"
         },
+        "EXE-20261201T183036112Z-ebbc9271": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T22:04:26Z",
+          "last": "2026-12-01T22:04:39Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "item 5 queued-export model stated as built; items 5-9 evidence"
+        },
         "EXE-20261201T185320078Z-f1e7b520": {
           "actor": {
             "id": "anthropic/claude-code",

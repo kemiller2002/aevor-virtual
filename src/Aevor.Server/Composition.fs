@@ -37,6 +37,16 @@ type RoomFamilyPort =
 /// endpoints need. The reviewer is never a seat.
 type ReviewerConfig = { Name: string; Token: string }
 
+/// What the export custodian has recorded about where exports are kept
+/// (DF-AEVOR-2026-0019 item 8). Real participant export stays off until the
+/// storage destination, the backup lifecycle and the register file are all
+/// recorded; `Token` is the custodian's bearer token for the register.
+type CustodyConfig =
+    { Destination: string option
+      BackupLifecycle: string option
+      RegisterPath: string option
+      Token: string option }
+
 /// Everything the HTTP layer needs, composed once at startup.
 type SessionHost =
     { Pipeline: Pipeline.Dependencies
@@ -61,6 +71,9 @@ type SessionHost =
       /// `Aevor:Research:ReviewerToken`. None: no passage can be reviewed, so no
       /// free text can leave in an export.
       Reviewer: ReviewerConfig option
+      /// Where the custodian keeps exports and for how long backups last; None
+      /// until recorded, which keeps real export disabled.
+      Custody: CustodyConfig option
       /// The host-only key of the operational correlation id, from
       /// `Aevor:Operations:CorrelationKey`. None: no room correlation is recorded.
       CorrelationKey: CorrelationKey option
@@ -135,6 +148,7 @@ module Composition =
           ResearchSalt = None
           MetricsToken = None
           Reviewer = None
+          Custody = None
           CorrelationKey = None
           FaultLog = None
           NewId = newId }
@@ -163,6 +177,22 @@ module Composition =
             None
         else
             Some { Name = name.Trim(); Token = token.Trim() }
+
+    /// The custodian's recorded details; None when nothing was recorded.
+    let custodyFrom (destination: string) (lifecycle: string) (registerPath: string) (token: string) : CustodyConfig option =
+        let some (v: string) = if String.IsNullOrWhiteSpace v then None else Some(v.Trim())
+
+        match some destination, some lifecycle, some registerPath, metricsTokenFrom token with
+        | None, None, None, None -> None
+        | d, l, r, t -> Some { Destination = d; BackupLifecycle = l; RegisterPath = r; Token = t }
+
+    /// What is still unrecorded before real export may run, named by setting.
+    let custodyMissing (custody: CustodyConfig option) : string list =
+        let c = custody |> Option.defaultValue { Destination = None; BackupLifecycle = None; RegisterPath = None; Token = None }
+
+        [ if c.Destination.IsNone then "Aevor:Research:ExportDestination"
+          if c.BackupLifecycle.IsNone then "Aevor:Research:BackupLifecycle"
+          if c.RegisterPath.IsNone then "Aevor:Research:RegisterPath" ]
 
     let production store checkpoints access aegis =
         host store checkpoints access Decider.decide (context (fun () -> DateTimeOffset.UtcNow)) aegis

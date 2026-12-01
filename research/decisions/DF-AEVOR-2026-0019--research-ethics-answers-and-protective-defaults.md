@@ -52,6 +52,17 @@ provenance:
         model: unknown
         runtime: claude-code
       reason: "item 3: a host without a reviewer starts; structured-only exports"
+    EXE-20261201T183036112Z-ebbc9271:
+      operations: [modified]
+      at: 2026-12-01T22:04:26Z
+      last: 2026-12-01T22:04:39Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "item 5 queued-export model stated as built; items 5-9 evidence"
 ---
 # DF-AEVOR-2026-0019 — Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner
 
@@ -185,9 +196,9 @@ Decision and design. Both the participant statement and the recruitment procedur
 
 Decision and design. A *family* is the root room and every descendant reached through lineage (DF-AEVOR-2026-0011), found at the moment of use, so a fork made later is covered. The family's consent events are gathered from every member, de-duplicated by event id (an inherited event keeps its id), and ordered by the time the host recorded them. For each participant and each purpose (flags, debrief, timing, export) the effective choice is the latest record; records with the same time that disagree, or an unreadable record, resolve to the more restrictive choice (no consent). A later grant after a withdrawal is an opt-in: it covers events recorded after it, never the earlier ones. Effective consent is computed when a report or export is produced, never stored, so an export recorded for later production and an export built from an old checkpoint both use the consent that stands when they are produced. The participant identity used to apply this is the **family-scoped participant id**: a salted hash of the family root, and the seat id the fork inherited (a seat id is the same in every room that shares the history).
 
-Today's export is synchronous: a game master requests it and the host builds it in that request, so nothing waits in a queue. The honest model of "queued" is therefore an **export request recorded and produced later**: the export register (item 8) records a requested export and the host produces the file at the custodian's call. Consent is recomputed at production in both paths, and the test below withdraws between the request and the production.
+Today's export is synchronous: a game master requests it and the host builds it in that request, so nothing waits in a queue and consent is read at production by construction. The pure model of a queued export is an `ExportRequest` that carries no consent, and `Export.produce`, which reads the family's consent when it runs; the test withdraws between the request and the production. A request that waits on the host (a stored request produced at the custodian's call) is not built; it would need no new consent rule, only storage.
 
-- **Enforced (feature PR for WI-0222):** the effective-consent rules above, evaluated across the family on every summary, timing, comparison and export read; the family-scoped id used for enforcement and de-duplication. Tests: `a withdrawal in a child after a sibling requested an export excludes that participant when the export is produced`, `the latest withdrawal in any family member wins and a conflicting record is the more restrictive`, `an opt-in is prospective`, `a fork made after the withdrawal inherits it`.
+- **Enforced (WI-0222, PR for family consent):** the effective-consent rules above, evaluated across the family on every summary, timing and export read (the research comparison record uses the room's own consent); the family-scoped identity is the seat id inherited by a fork. Tests (`FamilyTests`, `FamilyResearchTests`): `a withdrawal in a child after a sibling's export was requested excludes that participant when the export is produced (item 5)`, `the latest withdrawal in any family member wins, a conflict is the more restrictive, an opt-in is prospective (item 5)`, `a fork made after a withdrawal inherits it, and an inherited consent event counts once (item 5)`, `a withdrawal recorded in a fork removes the participant from the parent's export, and each export names its lineage with opaque codes (items 5, 9)`. **Limit, for the owner:** a person who takes a new seat in a fork is a new participant, and the host has no path yet for a person to act as an inherited seat in a fork, so a withdrawal made in a child reaches the parent for seats the child inherited; the aggregate counts use each seat's standing choice, not a per-event one.
 - **Recorded policy:** the participant statement says the choice applies to the whole family of rooms.
 
 ### Item 6 (E1) — no longitudinal study
@@ -196,7 +207,7 @@ Today's export is synchronous: a game master requests it and the host builds it 
 
 Decision and design. No identifier links independent rooms: two rooms that share no history share no code under one salt (already so, kept and tested). The family-scoped id is internal to consent enforcement and de-duplication and is not a field of the general export; the export's lineage fields (item 9) are room-family and event identifiers, not participant identifiers. A documented analysis that needs the family id must be added to this record and the dictionary first. Campaign identity (DF-AEVOR-2026-0017) is a gameplay record; it is not read by research code.
 
-- **Enforced (feature PR for WI-0222):** `the family-scoped participant id never appears in the general export`, `two independent rooms of one campaign carry unrelated research codes` (extends the E1 tests).
+- **Enforced (WI-0222):** `the family-scoped participant identity is the inherited seat and never appears in an export (item 6)` (FamilyTests), with the existing `two rooms' exports share no participant code for the same seat (E1)`.
 - **Recorded policy:** no longitudinal analysis in the pilot.
 
 ### Item 7 (E3) — mixed-consent sessions
@@ -205,7 +216,7 @@ Decision and design. No identifier links independent rooms: two rooms that share
 
 Decision and design. The export and the summary carry `table_size` (seats that played) and `contributing_participants` (seats whose observations are included). The consent text says these two numbers can reveal that someone declined. Each metric in the data dictionary gains a unit and a denominator. A metric that depends on a decliner's private action (a draw from their deck, a card in their hand, an unplayed card they held) is computed from eligible inputs only; the observations it cannot use are omitted and counted as `missing_coverage` for that metric, and the metric's value is null where nothing eligible remains, never zero.
 
-- **Enforced (feature PR for WI-0223):** `a three-player table with two contributors reports table size 3, contributors 2, the metric denominators, and missing coverage, never zero`.
+- **Enforced (WI-0223):** `a three-player table with two contributors reports table size 3 and 2 contributors, the coverage, and never zero for what it could not see (item 7)` and `when nothing could be observed a card metric is missing, not zero (item 7)` (FamilyTests); every metric has a unit and a denominator in the dictionary.
 - **Recorded policy:** the disclosure in the consent text; analysts treat the two counts as sensitive.
 
 ### Item 8 (E7) — bounded pilot export policy
@@ -214,7 +225,7 @@ Decision and design. The export and the summary carry `table_size` (seats that p
 
 Decision and design. The host keeps an **export register** (`docs/research/export-register.md`): one entry per export with its id, custodian (Kevin Miller; no other detail is recorded), authorised holders each with a purpose, creation time, expiry (creation plus 90 days), storage location, deletion confirmation and derived copies (each expiring with the original). Real participant export is **disabled** with `503 AEVOR.RESEARCH.EXPORT_DESTINATION_UNRECORDED` until the host is given the custodian's recorded storage destination and backup lifecycle (`Aevor:Research:ExportDestination`, `Aevor:Research:BackupLifecycle`). A withdrawal looks up the register for entries that included the participant and marks each one `withdrawal-pending` until the custodian records `deleted` or `regenerated`. A CI guard fails the build if a file shaped like a research export is committed. All fixtures are synthetic.
 
-- **Enforced (feature PR for WI-0224):** the 503 gate; the register's fields, the 90-day expiry and derived-copy expiry; withdrawal marking affected entries; the CI guard. Tests: `real export is refused until the custodian has recorded the destination and the backup lifecycle`, `the register records the export with its expiry 90 days after creation`, `a withdrawal marks the affected exports and records the outcome`, `the repository guard fails on an export-shaped file`.
+- **Enforced (WI-0224):** the 503 gate; the register's fields, the 90-day expiry and derived-copy expiry; withdrawal marking affected entries; the repository guard. Tests: `real export is refused with a clear code until the custodian records the destination, the backup lifecycle and the register (item 8)`, `an export is registered with its custodian and an expiry 90 days after creation, and the register is the custodian's only (item 8)`, `a withdrawal marks the exports that hold the participant and the outcome is recorded (item 8)` (CustodyTests); RegisterTests; `no tracked file in the repository is shaped like participant data (item 8)` (ExportGuardTests).
 - **Recorded policy (cannot be checked by code):** the encrypted, access-controlled location; that no participant data goes to GitHub, issue attachments, email or ordinary CI artifacts; deletion by the custodian within 90 days; disclosure of any additional holder in the consent materials before access. **Limits, stated plainly:** a backup of the storage location is deleted on that location's own schedule, which the custodian records; a result already shared (a table in a report, a screenshot) cannot be recalled by this system. The 90 days is a project decision, not a legal requirement.
 - **Still open (blocker):** the actual storage destination and backup lifecycle are not known to the repository. Until the custodian records them the real export stays disabled; synthetic fixtures run with test values.
 
@@ -224,7 +235,7 @@ Decision and design. The host keeps an **export register** (`docs/research/expor
 
 Decision and design. Export `schemaVersion` becomes 2. Each export carries a `lineage` object: `family` (hash of salt and the family root), `branch` (this room), `parent` (its parent room, or null for a root), `boundary` (the sequence the fork shares, or null) and, per exported event, `origin` (an opaque hash of the salt, the family and the event's id, which an inherited event keeps in every descendant) and `inherited` (true when the event lies at or before the boundary). Pooled analysis counts one record per `origin`; an independent post-fork event has its own `origin`, so identical outcomes after a fork count separately. A nested fork's `parent` is its immediate parent and the family is the same root, so provenance survives any depth. No room id, seat id, credential or private payload appears in these fields. A version 1 export, or an export of a room whose lineage cannot be read, is marked `lineage: "unknown"`.
 
-- **Enforced (feature PR for WI-0225):** `a parent, two siblings and a grandchild export with one family code, correct branch and parent codes, shared origins for the inherited prefix and separate origins afterwards`, `lineage fields hold no room id, seat id or credential`, `a version 1 export is marked unknown lineage`.
+- **Enforced (WI-0225):** `a parent, two siblings and a grandchild: one family, opaque branch codes, inherited events counted once, independent events separately (item 9)` and `an export whose lineage cannot be read, and a version 1 export, say unknown lineage explicitly (item 9)` (FamilyTests).
 - **Recorded policy:** analysts de-duplicate by `origin` in pooled analysis.
 
 ## Status at the contract PR
