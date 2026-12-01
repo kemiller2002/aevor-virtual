@@ -15,7 +15,9 @@ module Catalogue =
           Effect = effect
           Timing = timing
           Cost = cost
-          Flavor = flavor }
+          Flavor = flavor
+          Art = None
+          TextOnly = false }
 
     let definitions: CardDefinition list =
         [ card "ember-strike" "Ember Strike" "Personal" "Add 2 to the total of a roll you made this exchange." (Some "After one of your rolls") (Some "1 Resolve") (Some "A single bright spark, and then the whole gallery was lit.")

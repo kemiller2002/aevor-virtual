@@ -103,6 +103,27 @@ module Decider =
         | RevealHandoutPortion(id, portion, audience) -> ScenarioDecisions.reveal state envelope.Issuer id portion audience
         | ShareHandoutPortion(id, portion, audience) -> ScenarioDecisions.share state envelope.Issuer id portion audience
         | UpdateScene(field, text) -> ScenarioDecisions.updateScene state envelope.Issuer field text
+        | RaiseChoice _
+        | ResolveChoice _
+        | TransitionRules _
+        | PlayCardFaceDown _
+        | TurnCardUp _
+        | RemoveCard _
+        | RetrieveCard _
+        | TransferCard _
+        | MoveToPile _
+        | SetCondition _
+        | RecordObjective _
+        | AddNotebookEntry _
+        | ShareNotebookEntry _
+        | UpdateRecap _
+        | SetReminder _
+        | SaveCarryOver _
+        | BuildCharacter _
+        | AdvanceCharacter _ ->
+            Error
+                { Code = "AEVOR.NOT_IMPLEMENTED"
+                  Explanation = "That command is not implemented yet." }
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith

@@ -236,6 +236,19 @@ module Evolve =
                             | None -> audience
                         )) }
         | SceneChanged(field, text) -> { state with Scene = state.Scene.Add(field, text) }
+        | ChoiceRaised _
+        | ChoiceResolved _
+        | RulesTransitioned _
+        | CardFaceChanged _
+        | ConditionChanged _
+        | ObjectiveRecorded _
+        | NotebookEntryAdded _
+        | NotebookEntryShared _
+        | RecapUpdated _
+        | ReminderSet _
+        | CarryOverSaved _
+        | CharacterBuilt _
+        | CharacterAdvanced _ -> state
 
     let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
         let next = apply state envelope
