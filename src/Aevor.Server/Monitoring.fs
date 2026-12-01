@@ -16,6 +16,9 @@ type Monitor() =
     /// How many recent commit times each room keeps for measuring lag.
     static let window = 512L
 
+    /// How many recent command durations are kept for the timing report.
+    static let latencyWindow = 1024
+
     let counts = ConcurrentDictionary<string, int64>()
     let meter = new Meter("Aevor.Session")
     let counter = meter.CreateCounter<int64>("aevor.events", description = "Aevor operational events by kind")
@@ -26,6 +29,13 @@ type Monitor() =
     /// Commit time by sequence for each room's recent events. It is held in
     /// memory only and never published: it exists to time deliveries.
     let committed = ConcurrentDictionary<RoomId, ConcurrentDictionary<int64, DateTimeOffset>>()
+
+    let latencyHistogram =
+        meter.CreateHistogram<float>("aevor.command.latency", unit = "ms", description = "Command receipt to commit")
+
+    /// Recent command durations in milliseconds, only numbers: no room, seat
+    /// or content is attached to one.
+    let recentLatencies = System.Collections.Generic.Queue<float>()
 
     member _.Count(name: string) =
         counts.AddOrUpdate(name, 1L, fun _ n -> n + 1L) |> ignore
@@ -64,6 +74,24 @@ type Monitor() =
                     )
 
                     counts.AddOrUpdate("delivery lag worst ms", int64 lag, fun _ worst -> max worst (int64 lag)) |> ignore
+
+    /// Records how long one command took from receipt to commit (AV-071).
+    /// Only the duration is kept.
+    member this.CommandTimed(elapsedMs: float) =
+        let ms = max 0.0 elapsedMs
+        latencyHistogram.Record ms
+        this.Count "command timed"
+        counts.AddOrUpdate("command latency worst ms", int64 ms, fun _ worst -> max worst (int64 ms)) |> ignore
+
+        lock recentLatencies (fun () ->
+            recentLatencies.Enqueue ms
+
+            while recentLatencies.Count > latencyWindow do
+                recentLatencies.Dequeue() |> ignore)
+
+    /// The recent command durations in milliseconds, oldest first.
+    member _.CommandLatencies() : float list =
+        lock recentLatencies (fun () -> List.ofSeq recentLatencies)
 
     member _.Snapshot() : Map<string, int64> =
         counts |> Seq.map (fun kv -> kv.Key, kv.Value) |> Map.ofSeq
