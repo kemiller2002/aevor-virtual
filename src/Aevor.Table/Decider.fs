@@ -84,6 +84,7 @@ module Decider =
         | RevokeRole(seat, role) -> SeatDecisions.revoke state envelope.Issuer seat role
         | RollDice request -> DiceDecisions.roll catalog context state envelope.Issuer request
         // Comparing two rolls arrives with its feature PR (DF-AEVOR-2026-0015).
+        | ResolveAgainstTarget _ -> Error(Guards.invalid "Settling a roll against a target is not available in this build.")
         | ResolveOpposed _ -> Error(Guards.invalid "Comparing two rolls is not available in this build.")
         | Reroll(original, request) -> DiceDecisions.reroll catalog context state envelope.Issuer original request
         | RevealRoll(roll, audience) -> DiceDecisions.reveal state envelope.Issuer roll audience

@@ -3234,6 +3234,68 @@
       "completedAt": "2026-12-01T20:40:19Z"
     },
     {
+      "id": "WI-0229",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T18:53:16Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T185317352Z-7a3af491"
+      ],
+      "latestCheckpoint": {
+        "id": "5e820e8fa88f4f598eb5c53e",
+        "recordedAt": "2026-12-01T18:53:53Z",
+        "executionId": "EXE-20261201T185317352Z-7a3af491",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-degree-scenario-contract",
+        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
+        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "summary": "Contract shapes pushed",
+        "nextAction": "Feature PR after merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0231",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T18:53:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T185320078Z-f1e7b520"
+      ],
+      "latestCheckpoint": {
+        "id": "f9411054e9acce62ebc1f992",
+        "recordedAt": "2026-12-01T18:53:56Z",
+        "executionId": "EXE-20261201T185320078Z-f1e7b520",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-degree-scenario-contract",
+        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
+        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "summary": "Contract shapes pushed",
+        "nextAction": "Feature PR after merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
       "id": "WI-0221",
       "type": "task",
       "state": "complete",
