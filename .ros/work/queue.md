@@ -73,7 +73,7 @@
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
-| WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | active |  | medium |
+| WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | complete |  | medium |
 | WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
 | WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
 | WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
@@ -81,7 +81,7 @@
 | WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | complete |  | medium |
 | WI-0205 | Decision 6: accept final debriefs only after the session ends | complete |  | medium |
 | WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | complete |  | medium |
-| WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
+| WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | complete |  | medium |
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0211 | Strata-supported database update path and upgrade rehearsal | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |

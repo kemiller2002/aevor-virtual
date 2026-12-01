@@ -158,19 +158,19 @@ module Decider =
         | RecoverPossession(item, quantity, target) -> ItemDecisions.recover catalog state envelope.Issuer item quantity target
         | TransferPossession(item, from, target, quantity) -> ItemDecisions.transfer catalog state envelope.Issuer item from target quantity
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
-        | CommitHandoff _
-        | ClaimHandoff _
-        | InitializeFromHandoff _
-        | RuleOnHeldPossession _ -> Error(Refusal.illegal "That handoff command" "the host does not decide it yet")
+        | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
+        | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
+        | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
+        | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
+        | RevealCapability(entity, capability) -> EntityDecisions.revealCapability state envelope.Issuer entity capability
+        | DisbandGroup group -> EntityDecisions.disbandGroup state envelope.Issuer group
+        | RemoveFromGroup(group, removed) -> EntityDecisions.removeFromGroup state envelope.Issuer group removed
         | RevealCapabilityTo _
-        | LeaveGroup _
-        | RevealCapability _
-        | DisbandGroup _
-        | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")
+        | LeaveGroup _ -> Error(Refusal.illegal "Showing selected seats a capability and leaving a group" "they are not available in this build yet")
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->
