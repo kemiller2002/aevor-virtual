@@ -25,10 +25,29 @@ type ScenarioCharacter =
       Name: string
       Resources: (string * int) list }
 
+/// What a scenario needs from the rules package it plays under: the
+/// definitions it refers to and the behaviour it depends on (decision 13,
+/// DF-AEVOR-2026-0014). Launch checks every one against the room's pinned
+/// package, so a revision that removed a card, a deck, a trigger or a
+/// capability is refused even when it declares the scenario compatible.
+type ScenarioRequirements =
+    { Resources: string list
+      Decks: string list
+      /// Draw rules the scenario's play relies on (its triggers).
+      DrawRules: string list
+      Cards: CardDefinitionId list
+      Capabilities: string list }
+
 type Scenario =
     { Ref: ScenarioRef
       Name: string
+      /// The revision the scenario was written for.
       Rules: PackageRevision
+      /// Further revisions that declare themselves able to run it. Ancestry
+      /// alone never suffices: a revision plays the scenario only if it is
+      /// listed here (or is `Rules`) and passes `Requires`.
+      Compatible: PackageRevision list
+      Requires: ScenarioRequirements
       Characters: ScenarioCharacter list
       /// Names of prepared encounters, shown to the game master.
       Encounters: string list

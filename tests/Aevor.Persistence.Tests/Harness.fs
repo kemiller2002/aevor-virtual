@@ -182,6 +182,16 @@ type Device(server: Server) =
         }
         |> fun t -> t.Result
 
+    /// The Cache-Control header of a GET (research reads must not be cached).
+    member this.CacheControlOf(path: string) =
+        task {
+            use request = new HttpRequestMessage(HttpMethod.Get, path)
+            request.Headers.Authorization <- AuthenticationHeaderValue("Bearer", this.Credential)
+            use! response = client.SendAsync request
+            return string response.Headers.CacheControl
+        }
+        |> fun t -> t.Result
+
     /// GET /api/metrics with the operator's token (not a seat credential).
     member this.Metrics() =
         this.Send(HttpMethod.Get, "/api/metrics", bearer = TestMetricsToken)

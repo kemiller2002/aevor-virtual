@@ -22,7 +22,7 @@ module Privacy =
           Sections: Section list }
 
     let statement: Statement =
-        { Version = 2
+        { Version = 3
           Title = "What this table keeps, and who sees it"
           Sections =
             [ { Id = "saved"
@@ -61,7 +61,7 @@ module Privacy =
                 Title = "Research is optional"
                 Points =
                   [ "Playing never requires flagging confusion, writing a debrief or anything else for research."
-                    "Flags, debriefs and observed timings are recorded only for a seat that has agreed to share them, and only the scopes it agreed to. You can change or withdraw consent at any time; the latest choice counts for every report and export, and it never affects play."
+                    "Flags, debriefs and observed timings are recorded only for a seat that has agreed to share them, and only the scopes it agreed to. You can change or withdraw consent at any time; the latest choice counts for every report and export, and it never affects play. Withdrawing hides what you shared from reports and exports; it does not erase it from the table's record, which the game masters of the room can still read there, and only deleting the room removes it. Your choice belongs to one room: a copy of a room starts with the choices made up to the copy, and a change in one room does not change the other."
                     "A game master can export research data of the seats that agreed to share in exports. It uses pseudonymous participant codes, never display names, and includes your own words only if you agreed to share that kind of text. Practice rooms are never counted or exported."
                     "Research data from participants is not published to public repositories." ] } ] }
 

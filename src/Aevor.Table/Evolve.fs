@@ -136,6 +136,7 @@ module Evolve =
         | RoleGranted(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Add role })
         | RoleRevoked(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Remove role })
         | OpposedResolved result -> { state with Opposed = state.Opposed.Add(result.First, result) }
+        | TargetResolved _ -> state
         | DiceRolled result ->
             { state with
                 Rolls = state.Rolls.Add(result.Roll, result)
