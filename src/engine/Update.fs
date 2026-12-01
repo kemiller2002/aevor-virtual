@@ -404,6 +404,7 @@ module Update =
         // The rehearsal table's controls.
         | rehearsal when rehearsal.StartsWith "rehearse" -> Rehearse.update model rehearsal
         | research when Research.handles.Contains research -> Research.update model research key value isChecked
+        | summary when Summary.handles.Contains summary -> Summary.update model summary
         | turn when Turns.handles.Contains turn -> Turns.update model turn key value
         | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value
         | _ -> invalidOp $"Unknown event name: {name}"

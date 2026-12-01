@@ -8,6 +8,9 @@ test("a practice table shows no research controls to a game master or a player",
   await expect(page.locator("#section-history")).toBeVisible();
   await expect(page.locator("#section-research")).toHaveCount(0);
   await expect(page.locator("#section-research-gm")).toHaveCount(0);
+  // A practice table is not recorded: it has no session summary either (AV-067, AV-138).
+  await expect(page.locator("#section-summary")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /session summary/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Record my choices|Withdraw all consent|I had to look up a rule/ })).toHaveCount(0);
   await open(page, "#/");
 });

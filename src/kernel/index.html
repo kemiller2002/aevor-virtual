@@ -621,6 +621,46 @@
         </section>
       </template>
 
+      <!-- 8. Session summary (AV-067): a game master only, at a real table; read from the host on request. -->
+      <template data-if="showSummary">
+        <section class="aevor-section" id="section-summary" aria-labelledby="h-summary">
+          <header><h2 id="h-summary">Session summary</h2></header>
+          <p class="aevor-hint">Exchanges, outcomes, flags, rulings and debriefs, read from the table's record. Only you, as game master, can open it.</p>
+          <div class="aevor-actions"><button type="button" class="aevor-button" id="open-summary" data-event="openSummary">Show the session summary</button></div>
+          <p class="aevor-status" id="summary-note" role="status" data-text="summaryNote"></p>
+        </section>
+      </template>
+      <template data-if="summaryLoaded">
+        <section class="aevor-section" id="section-summary-body" aria-labelledby="h-summary-body">
+          <header><h2 id="h-summary-body" data-text="summaryTitle"></h2></header>
+          <p id="summary-times" data-text="summaryTimes"></p>
+          <p id="summary-exchanges" data-text="summaryExchanges"></p>
+          <h3 id="h-summary-rules">Rules revisions</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-rules"><template data-each="summaryRules" data-key="key"><li data-text="text"></li></template></ul>
+          <h3 id="h-summary-encounters">Encounters and outcomes</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-encounters"><template data-each="summaryEncounters" data-key="key"><li data-text="text"></li></template></ul>
+          <template data-if="summaryNoEncounters"><p class="aevor-hint">No encounter took place.</p></template>
+          <h3 id="h-summary-flags">Flags</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-flags"><template data-each="summaryFlags" data-key="key"><li><span data-text="text"></span> <strong data-text="note"></strong></li></template></ul>
+          <template data-if="summaryNoFlags"><p class="aevor-hint">No flags were shared with you.</p></template>
+          <h3 id="h-summary-uncertainties">Uncertain passages</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-uncertainties"><template data-each="summaryUncertainties" data-key="key"><li><span data-text="text"></span> <strong data-text="note"></strong></li></template></ul>
+          <template data-if="summaryNoUncertainties"><p class="aevor-hint">No uncertain passage was flagged.</p></template>
+          <h3 id="h-summary-blind">Blind playtest</h3>
+          <p id="summary-blind" data-text="summaryBlind"></p>
+          <ul class="aevor-list" aria-label="Author assistance recorded"><template data-each="summaryAssistance" data-key="key"><li data-text="text"></li></template></ul>
+          <h3 id="h-summary-rulings">Rulings and corrections</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-rulings"><template data-each="summaryRulings" data-key="key"><li><span data-text="text"></span> <strong data-text="note"></strong></li></template></ul>
+          <template data-if="summaryNoRulings"><p class="aevor-hint">No ruling was recorded.</p></template>
+          <h3 id="h-summary-corrections">Corrections to the record</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-corrections"><template data-each="summaryCorrections" data-key="key"><li data-text="text"></li></template></ul>
+          <h3 id="h-summary-debriefs">Debriefs</h3>
+          <ul class="aevor-list" aria-labelledby="h-summary-debriefs"><template data-each="summaryDebriefs" data-key="key"><li data-text="text"></li></template></ul>
+          <template data-if="summaryNoDebriefs"><p class="aevor-hint">No debrief was shared with you.</p></template>
+          <div class="aevor-actions"><button type="button" class="aevor-button" id="close-summary" data-event="closeSummary">Hide the summary</button></div>
+        </section>
+      </template>
+
       <!-- Game master groups, kept apart from the encounter: seats, then the session (AV-089). -->
       <template data-if="isGm">
         <div class="aevor-groups">
