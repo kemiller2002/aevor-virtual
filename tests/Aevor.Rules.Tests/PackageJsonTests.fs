@@ -62,7 +62,8 @@ let ``every optional field round-trips`` () =
                 HandLimit = None
                 PublicHandCounts = false
                 PublicDiscardFaces = false
-                ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] } } }
+                ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] }
+                Turns = TurnPolicy.conversational } }
 
     Assert.Equal(package, parsed (PackageJson.write package))
 

@@ -95,6 +95,21 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// An encounter's initiative order (AV-037). Table audience.
+    | TurnOrderSet of EncounterId * order: EntityId list
+    /// A turn begins, with its deadline when the package times turns and the
+    /// prompt it must answer when the package has one (AV-037). Table.
+    | TurnStarted of EncounterId * EntityId * deadline: DateTimeOffset option * prompt: string option
+    /// A turn ends with its narration, if any; `timedOut` when a game master
+    /// ended it after its deadline (AV-037). Table.
+    | TurnEnded of EncounterId * EntityId * narration: string option * timedOut: bool
+    /// A nonplayer creature and its capabilities, resolved from the pinned
+    /// package so a client can show the compact reference without it
+    /// (AV-038). Table, like `CharacterAdded`.
+    | CreatureAdded of EntityId * name: string * capabilities: CapabilityDefinition list
+    /// A group entity whose members share the `pooled` resources and the
+    /// group's conditions (AV-038). Table.
+    | GroupFormed of group: EntityId * name: string * members: EntityId list * pooled: string list
 
 /// The stored and delivered form of an event. `Audience` is decided by the
 /// rules when the event is produced and enforced by the session host on every

@@ -34,3 +34,35 @@ let ``an undecodable document is an error that names no content`` () =
     match Codec.decode<RoomEvent> """{"kind":"CardMoved","fields":{"secret":"Ace of Knives"}}""" with
     | Ok _ -> failwith "decoded"
     | Error problem -> Assert.DoesNotContain("Ace of Knives", problem)
+
+[<Fact>]
+let ``turn, creature and group commands and events have a stable wire shape (AV-037, AV-038)`` () =
+    let encounter = EncounterId "e1"
+    let mara, wolf = EntityId "mara", EntityId "wolf"
+    let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }
+    Assert.Equal("""{"kind":"SetTurnOrder","fields":{"Item1":"e1","order":["wolf","mara"]}}""", Codec.encode (SetTurnOrder(encounter, [ wolf; mara ])))
+    Assert.Equal("""{"kind":"EndTurn","fields":{"Item1":"e1","narration":"I bar the door."}}""", Codec.encode (EndTurn(encounter, Some "I bar the door.")))
+    Assert.Equal("""{"kind":"AddCreature","fields":{"name":"Wolf","capabilities":["bite"]}}""", Codec.encode (AddCreature("Wolf", [ "bite" ])))
+    Assert.Equal("""{"kind":"FormGroup","fields":{"name":"Pack","members":["wolf"],"pooled":["resolve"]}}""", Codec.encode (FormGroup("Pack", [ wolf ], [ "resolve" ])))
+
+    for event in
+        [ TurnOrderSet(encounter, [ wolf; mara ])
+          TurnStarted(encounter, wolf, Some(System.DateTimeOffset(2026, 12, 1, 20, 0, 30, System.TimeSpan.Zero)), Some "What does it want?")
+          TurnEnded(encounter, wolf, None, true)
+          CreatureAdded(wolf, "Wolf", [ bite ])
+          GroupFormed(EntityId "pack", "Pack", [ wolf ], [ "resolve" ]) ] do
+        roundTrip event
+
+    Assert.Equal(
+        """{"kind":"CreatureAdded","fields":{"Item1":"wolf","name":"Wolf","capabilities":[{"Id":"bite","Label":"Bite","Summary":"2 harm","SuppressedBy":["muzzled"]}]}}""",
+        Codec.encode (CreatureAdded(wolf, "Wolf", [ bite ]))
+    )
+
+[<Fact>]
+let ``a capability is active unless an active condition suppresses it; packages default to conversational order (AV-037, AV-038)`` () =
+    let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }
+    Assert.True(Capability.isActive Set.empty bite)
+    Assert.True(Capability.isActive (set [ "prone" ]) bite)
+    Assert.False(Capability.isActive (set [ "muzzled" ]) bite)
+    Assert.Equal(TurnPolicy.conversational, Aevor.Rules.Presets.starter.Settings.Turns)
+    Assert.Equal(Conversational, TurnPolicy.conversational.Order)
