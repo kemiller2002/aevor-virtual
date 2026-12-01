@@ -164,15 +164,9 @@ module Counts =
           HeldUnused = count HeldUnused
           PlayedCards = count PlayedOnce }
 
-    /// The counts for the seats that share in the export (AV-068, DF-AEVOR-2026-0019 E3).
-    /// A seat that did not agree contributes nothing seat-attributed: its draws,
-    /// plays, reaction opportunities, and the status of every card from its
-    /// personal deck or that ever passed through its hand. Table-wide public
-    /// facts (Resolve, injuries, rulings, corrections) are counted for all, since
-    /// they happen openly at the table and say nothing about any seat's consent.
-    /// Without this, a session total less the shared per-seat rows would give
-    /// the declining seat's own numbers.
-    let buildFor (defs: CountDefinitions) (sharing: Set<SeatId>) (events: EventEnvelope list) : SessionCounts =
+    /// The cards whose status depends on a seat that did not agree: cards from its
+    /// personal deck, and any card that ever passed through its hand.
+    let private hiddenCards (sharing: Set<SeatId>) (events: EventEnvelope list) : Set<CardCopyId> =
         let declined seat = not (sharing.Contains seat)
 
         let ownedByDeclined =
@@ -199,7 +193,30 @@ module Counts =
                     if touches then Some copy.Id else None
                 | _ -> None)
 
-        let hidden = Set.ofList (ownedByDeclined @ touchedDeclined)
+        Set.ofList (ownedByDeclined @ touchedDeclined)
+
+
+    /// How much of the player decks the counts could use: cards observed through
+    /// seats that agreed, and cards omitted because they depend on a seat that did
+    /// not. An omitted card is missing coverage, never a zero (DF-AEVOR-2026-0019
+    /// item 7).
+    type Coverage = { Observed: int; Missing: int }
+
+    let coverage (sharing: Set<SeatId>) (events: EventEnvelope list) : Coverage =
+        let tracked = statusOf events |> Map.keys |> Set.ofSeq
+        let hidden = hiddenCards sharing events |> Set.intersect tracked
+        { Observed = tracked.Count - hidden.Count; Missing = hidden.Count }
+
+    /// The counts for the seats that share in the export (AV-068, DF-AEVOR-2026-0019 E3).
+    /// A seat that did not agree contributes nothing seat-attributed: its draws,
+    /// plays, reaction opportunities, and the status of every card from its
+    /// personal deck or that ever passed through its hand. Table-wide public
+    /// facts (Resolve, injuries, rulings, corrections) are counted for all, since
+    /// they happen openly at the table and say nothing about any seat's consent.
+    /// Without this, a session total less the shared per-seat rows would give
+    /// the declining seat's own numbers.
+    let buildFor (defs: CountDefinitions) (sharing: Set<SeatId>) (events: EventEnvelope list) : SessionCounts =
+        let hidden = hiddenCards sharing events
 
         let kept =
             events

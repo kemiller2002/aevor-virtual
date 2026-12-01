@@ -90,7 +90,9 @@ module SessionSummary =
     /// The summary of `events` for `viewer`. Only a game master may ask, a
     /// practice room has none, and events outside the viewer's audience never
     /// contribute (AV-060). Pure: the same events give the same summary.
-    let build (viewer: Viewer) (events: EventEnvelope list) : Result<SessionSummary, Refusal> =
+    /// The summary with the consent that stands across the room's family, when the
+    /// host knows it (DF-AEVOR-2026-0019 item 5); otherwise this room's own.
+    let buildFor (family: Map<SeatId, ResearchConsent> option) (viewer: Viewer) (events: EventEnvelope list) : Result<SessionSummary, Refusal> =
         match events with
         | first :: _ when Practice.isPractice first.Room -> Error practiceRoom
         | _ when not (Role.isGameMaster viewer.Roles) ->
@@ -149,7 +151,7 @@ module SessionSummary =
                     | _ -> None)
                 |> Map.ofList
 
-            let consents = Consent.latest seen
+            let consents = family |> Option.defaultWith (fun () -> Consent.latest seen)
             let shares scope seat = Consent.allows consents scope seat
 
             let linked =
@@ -286,3 +288,5 @@ module SessionSummary =
                                   Name = seatName names seat
                                   Text = text }
                         | _ -> None) }
+
+    let build (viewer: Viewer) (events: EventEnvelope list) = buildFor None viewer events

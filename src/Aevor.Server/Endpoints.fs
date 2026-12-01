@@ -350,7 +350,9 @@ module Endpoints =
                 | Some viewer ->
                     let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                    match SessionSummary.build viewer events with
+                    let! family = run (ResearchFamily.load host access.Room events)
+
+                    match SessionSummary.buildFor (Some(FamilyConsent.current family.Consent)) viewer events with
                     | Ok built -> do! Http.respond ctx 200 built
                     | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                         do! Http.problem ctx 403 refusal.Code refusal.Explanation
@@ -373,7 +375,9 @@ module Endpoints =
                 | Some viewer ->
                     let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                    match Timing.report (host.Monitor.CommandLatencies()) viewer events with
+                    let! family = run (ResearchFamily.load host access.Room events)
+
+                    match Timing.reportFor (Some(FamilyConsent.current family.Consent)) (host.Monitor.CommandLatencies()) viewer events with
                     | Ok built -> do! Http.respond ctx 200 built
                     | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                         do! Http.problem ctx 403 refusal.Code refusal.Explanation
@@ -406,7 +410,10 @@ module Endpoints =
                     | Some salt ->
                         let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                        match Export.buildWith host.Reviewer.IsSome salt viewer events with
+                        let! family = run (ResearchFamily.load host access.Room events)
+                        let context: Export.FamilyContext = { Consent = family.Consent; Lineage = family.Lineage }
+
+                        match Export.buildFamily host.Reviewer.IsSome context salt viewer events with
                         | Ok built -> do! Http.respond ctx 200 built
                         | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                             do! Http.problem ctx 403 refusal.Code refusal.Explanation

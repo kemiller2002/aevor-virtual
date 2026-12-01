@@ -51,12 +51,12 @@ module Compare =
         | ByExperience -> "experience"
         | ByGroupSize -> "group size"
 
-    let record (salt: string) (events: EventEnvelope list) : SessionRecord option =
+    let recordFor (family: Map<SeatId, ResearchConsent> option) (salt: string) (events: EventEnvelope list) : SessionRecord option =
         match events with
         | [] -> None
         | first :: _ when Practice.isPractice first.Room -> None
         | first :: _ ->
-            let consents = Consent.latest events
+            let consents = family |> Option.defaultWith (fun () -> Consent.latest events)
             let sharing = Consent.seatsFor consents ShareInExport
 
             if sharing.IsEmpty then
@@ -95,6 +95,8 @@ module Compare =
         | ByPackage -> r.Package
         | ByExperience -> r.Experience
         | ByGroupSize -> string r.GroupSize
+
+    let record (salt: string) (events: EventEnvelope list) = recordFor None salt events
 
     let by (dim: Dimension) (records: SessionRecord list) : ComparisonRow list =
         records
