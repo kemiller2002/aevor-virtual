@@ -132,12 +132,11 @@ const exchange = async ({ gm, a: ann, b: bo, names }) => {
 
   const seen = {};
   for (const [name, who] of Object.entries({ gm, first: ann, second: bo })) {
-    // Card numbers come from a shuffle; the order seats are dealt in comes from seat ids. Neither is the application's meaning.
+    // Card numbers come from a shuffle and are not the application's meaning; the order of the lines is.
     const lines = (await who.page.locator("#section-history").innerText())
       .split("\n")
       .map((l) => l.trim().replaceAll(names[0], "First").replaceAll(names[1], "Second").replace(/(Provisional (?:card|encounter) )\d+/g, "$1N").replace(/(Placeholder (?:encounter )?effect )\d+/g, "$1N"))
-      .filter((l) => l !== "" && !l.startsWith("Room "))
-      .sort();
+      .filter((l) => l !== "" && !l.startsWith("Room "));
     const sequences = new Map();
     for (const d of who.deliveries.filter((x) => /\/events\?/.test(x.url) && x.status === 200)) {
       for (const e of JSON.parse(d.body).Events) sequences.set(e.Sequence, e.Event?.kind ?? "(withheld)");
