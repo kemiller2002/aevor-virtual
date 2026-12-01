@@ -26,8 +26,10 @@ test("a rejection changes nothing; a lost acknowledgement commits once and the c
   // 2. The next one commits but its acknowledgement is lost.
   await play(ann);
   await expect.poll(async () => (await faults(request)).Applied.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+  // The fault is recorded when it is met, before the command runs to its commit, so wait for the
+  // commit rather than reading the sequence at that instant (under load the read came first).
+  await expect.poll(async () => (await truth(request, "faults")).Sequence, { timeout: 15_000 }).toBe(start.Sequence + 1);
   const committed = await truth(request, "faults");
-  expect(committed.Sequence).toBe(start.Sequence + 1);
   // The page asks for the outcome by the same id, finds it committed, and never sends it again.
   await expect(hand(ann)).toHaveCount(2, { timeout: 30_000 });
   await expect(bo.page.locator("#section-history")).toContainText("Ann played", { timeout: 15_000 });
