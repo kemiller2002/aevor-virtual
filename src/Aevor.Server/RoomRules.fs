@@ -25,14 +25,15 @@ module RoomRules =
     /// the player decks, the cards in them and every card its own projection
     /// has already shown it (an encounter card once revealed), the draw rules
     /// on those decks, and the package's other rules. Creature capabilities
-    /// are left out: each reaches the table with its creature (CreatureAdded).
+    /// are the game master's until revealed (DF-AEVOR-2026-0020): a seat reads
+    /// only those its projection has shown it (`CapabilityRevealed`).
     ///
     /// Advancements: a player reads only those her own characters can take or
     /// have taken (every prerequisite among `abilities`, the abilities her own
     /// characters hold, or an id in `taken`), with each deck rule stripped of
     /// cards that sit only in a game master's deck. Their cards are served so
     /// her client can name them (AV-148).
-    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) (abilities: Set<string>) (taken: Set<string>) : RulesPackage =
+    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) (revealed: Set<string>) (abilities: Set<string>) (taken: Set<string>) : RulesPackage =
         if gameMaster then
             package
         else
@@ -69,15 +70,21 @@ module RoomRules =
                 Advancements = advancements
                 Cards = package.Cards |> List.filter (fun c -> inDecks.Contains c.Id || seen.Contains c.Id || named.Contains c.Id)
                 DrawRules = package.DrawRules |> List.filter (fun r -> ids.Contains r.Source)
-                Capabilities = [] }
+                Capabilities = package.Capabilities |> List.filter (fun c -> revealed.Contains c.Id) }
 
-    /// The card definitions a seat's projected events name.
+    /// The capabilities a seat's projected events revealed.
+    let revealedTo (events: ProjectedEvent list) =
+        events |> List.choose (fun e -> match e.Event with | Some(CapabilityRevealed(_, c)) -> Some c.Id | _ -> None) |> Set.ofList
+
+    /// The card definitions a seat's projected events name: cards moved to it
+    /// or revealed, possessions its character holds, and deck changes.
     let seenBy (events: ProjectedEvent list) =
         events
         |> List.map (fun e ->
             match e.Event with
             | Some(CardMoved(copy, _, _))
             | Some(EncounterCardRevealed(copy, _)) -> [ copy.Definition ]
+            | Some(PossessionChanged(_, item, true)) -> [ item ]
             // The owner's and the game masters' deck events name cards that may
             // be in no deck the package lists (AV-148).
             | Some(DeckChangeScheduled(_, _, _, additions, removals, _)) -> (additions @ removals) |> List.map _.Card
@@ -104,18 +111,18 @@ module RoomRules =
                     let abilities = own |> List.collect _.Abilities |> Set.ofList
                     let taken = own |> List.collect _.Advancements |> Set.ofList
 
-                    let! seen =
+                    let! seen, revealed =
                         if gm then
-                            Task.FromResult Set.empty
+                            Task.FromResult(Set.empty, Set.empty)
                         else
                             task {
                                 match! Endpoints.run (Reads.snapshot host.Pipeline.Checkpoints host.Pipeline.Store access) with
-                                | Ok snapshot -> return seenBy snapshot.View
-                                | Error _ -> return Set.empty
+                                | Ok snapshot -> return seenBy snapshot.View, revealedTo snapshot.View
+                                | Error _ -> return Set.empty, Set.empty
                             }
 
                     host.Monitor.Count "read rules"
-                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen abilities taken; Complete = gm }: Wire.RoomRules)
+                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen revealed abilities taken; Complete = gm }: Wire.RoomRules)
         }
 
     let map (host: SessionHost) (app: WebApplication) =
