@@ -1,7 +1,7 @@
 {
   "schemaVersion": 4,
   "project": "aevor-virtual",
-  "manifestSha256": "259c1019fc3074d5998537d27bab3ada3072e19860604f785240ebbeb2467bfb",
+  "manifestSha256": "e4e34b25ef263b2f239f76c6671dff7d68a87495c0113a9b7b4bbb6760623c3e",
   "manifest": {
     "schemaVersion": 1,
     "name": "aevor-virtual",
@@ -44,6 +44,11 @@
       {
         "id": "forma",
         "version": "1.0.1",
+        "required": true
+      },
+      {
+        "id": "folio",
+        "version": "0.4.1",
         "required": true
       },
       {
@@ -133,6 +138,15 @@
       "descriptorSha256": "8f57f88e60ee9e5284c60304a91e3c45c967f059c7123cb646e15f74062212bd",
       "authority": "embedded-component-descriptor",
       "sourceReference": "npm:@echelon-foundry/design-system@1.0.1"
+    },
+    {
+      "id": "folio",
+      "version": "0.4.1",
+      "distribution": "npm",
+      "package": "@echelon-foundry/print-components",
+      "descriptorSha256": "d56d30819e76bac24b0716238f937ccfc11a29643994a1233a734f5292836085",
+      "authority": "embedded-component-descriptor",
+      "sourceReference": "npm:@echelon-foundry/print-components@0.4.1"
     },
     {
       "id": "echelon-theme",
