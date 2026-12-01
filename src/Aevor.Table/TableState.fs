@@ -76,6 +76,15 @@ type DrawEntry =
       Encounter: EncounterId option
       Exchange: ExchangeId option }
 
+/// A flag of confusion or friction and its later explanation (AV-066).
+type Flag =
+    { Id: FlagId
+      Seat: SeatId
+      Kind: FrictionKind
+      Place: FlagPlace
+      Rules: PackageRevision
+      Explanation: string option }
+
 /// The authoritative state of one room, rebuilt by folding its events
 /// (checkpoint + subsequent events reconstruct the same state, AV-121).
 /// Server-side only: it holds hidden information (deck order, private hands)
@@ -116,6 +125,8 @@ type TableState =
       /// them (AV-135).
       UnknownOrder: Set<PileId>
       Scenario: ScenarioRef option
+      /// The launched scenario's prepared encounter names (game masters).
+      ScenarioEncounters: string list
       /// Full handouts, server-side only; players see revealed portions.
       Handouts: Map<HandoutId, Handout>
       HandoutReveals: Map<HandoutId * string, Audience>
@@ -127,6 +138,9 @@ type TableState =
       Recap: string
       Reminders: Map<SeatId, string list>
       CarryOvers: CarryOver list
+      Flags: Map<FlagId, Flag>
+      /// Each seat's debrief (AV-067).
+      Debriefs: Map<SeatId, string>
       Sequence: Sequence }
 
 [<RequireQualifiedAccess>]
@@ -156,6 +170,7 @@ module TableState =
           DrawLog = []
           UnknownOrder = Set.empty
           Scenario = None
+          ScenarioEncounters = []
           Handouts = Map.empty
           HandoutReveals = Map.empty
           Scene = Map.empty
@@ -165,6 +180,8 @@ module TableState =
           Recap = ""
           Reminders = Map.empty
           CarryOvers = []
+          Flags = Map.empty
+          Debriefs = Map.empty
           Sequence = Sequence.zero }
 
     /// Convention: each draw pile's discards go to its own discard pile.

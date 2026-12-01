@@ -7,7 +7,8 @@ module Schema =
     [<Literal>]
     let Name = "aevor"
 
-    let tables = [ "room"; "room_event"; "command_receipt"; "room_checkpoint" ]
+    let tables =
+        [ "room"; "room_event"; "command_receipt"; "room_checkpoint"; "room_lineage"; "room_purge" ]
 
     /// The current version of the stored event payload (AV-080). A change to
     /// an event's meaning adds a version and an upcaster; it never rewrites

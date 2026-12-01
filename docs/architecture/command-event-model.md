@@ -49,6 +49,11 @@ a new `EventCorrected` event linked to the original event id; when the original 
 disclosed the correction says so and cannot undo it (AV-050). The payload is versioned JSON
 (`schema_version`); older versions are upcast on read, never rewritten (AV-080).
 
+Playtest evidence (WI-0010) is ordinary events: `FrictionFlagged` (a flag linked to the
+exchange and the pinned rules revision, AV-066), `FlagExplained` (the flagging seat's later
+explanation) and `DebriefSubmitted` (AV-067). Each is delivered to the author's seat and game
+masters only; none reaches the table. Research consent and export are `Aevor.Research`.
+
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
 `catchUp viewer cursor limit events` returns the viewer's projection of every event with a

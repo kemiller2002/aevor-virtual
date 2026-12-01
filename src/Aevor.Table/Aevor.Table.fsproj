@@ -26,6 +26,7 @@
     <Compile Include="RulesTransition.fs" />
     <Compile Include="CharacterDecisions.fs" />
     <Compile Include="TableExtrasDecisions.fs" />
+    <Compile Include="ResearchDecisions.fs" />
     <Compile Include="EncounterDecisions.fs" />
     <Compile Include="ReactionDecisions.fs" />
     <Compile Include="Decider.fs" />

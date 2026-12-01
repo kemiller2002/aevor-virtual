@@ -21,6 +21,8 @@
     <Compile Include="CompatibilityTests.fs" />
     <Compile Include="RecoveryFileTests.fs" />
     <Compile Include="LatencyTests.fs" />
+    <Compile Include="FamilyTests.fs" />
+    <Compile Include="CapacityTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
