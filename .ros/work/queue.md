@@ -73,4 +73,4 @@
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
-| WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | ready |  | medium |
+| WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |

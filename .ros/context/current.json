@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T13:13:40Z",
+  "updatedAt": "2026-12-01T13:40:10Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2576,13 +2576,43 @@
     {
       "id": "WI-0190",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:13:40Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Session/FaultLog.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/FaultLogTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T13:40:10Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131341461Z-ce3c58b4"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "1216a7dc34bd912837ef4e59",
+        "recordedAt": "2026-12-01T13:40:07Z",
+        "executionId": "EXE-20261201T131341461Z-ce3c58b4",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r8-operations",
+        "commit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r8-operations",
+        "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "nextAction": "open draft PR, wait for CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T13:40:10Z"
     }
   ]
 }
