@@ -355,6 +355,27 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
+        if not package.Items.IsEmpty then
+            w.WriteStartArray "items"
+
+            for i in package.Items do
+                w.WriteStartObject()
+                text w "card" (let (CardDefinitionId id) = i.Card in id)
+
+                strings
+                    w
+                    "restrictions"
+                    (i.Restrictions
+                     |> List.map (function
+                         | Undroppable -> "undroppable"
+                         | Untransferable -> "untransferable"
+                         | RecoverByGameMasterOnly -> "recoverByGameMasterOnly"))
+
+                strings w "conditions" i.Conditions
+                w.WriteEndObject()
+
+            w.WriteEndArray()
+
         if not package.DegreeTables.IsEmpty then
             w.WriteStartArray "degreeTables"
 
@@ -362,7 +383,7 @@ module PackageJsonWrite =
                 w.WriteStartObject()
                 text w "id" t.Id
                 text w "label" t.Label
-                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin")
+                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin" | TargetMargin -> "targetMargin")
                 w.WriteStartArray "degrees"
 
                 for d in t.Degrees do

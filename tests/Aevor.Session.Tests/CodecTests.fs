@@ -169,6 +169,7 @@ let ``degrees, deck-list snapshots and possessions survive the codec; a roll sto
     // The same holds for the event that carries it.
     let event = Codec.encode (DiceRolled plain)
     Assert.DoesNotContain("Degree", event)
+    roundTrip (DiceRolled { roll with Degree = None })
     Assert.DoesNotContain("Preset", event)
     roundTrip (DiceRolled plain)
 
@@ -183,6 +184,51 @@ let ``degrees, deck-list snapshots and possessions survive the codec; a roll sto
 
     roundTrip { request with Preset = Some "check" }
 
+[<Fact>]
+let ``item and handoff events and commands, and a state holding items, survive the codec (AV-042, AV-080)`` () =
+    let entity = EntityId "c1"
+    let fact = { Item = ItemId "i1"; Definition = CardDefinitionId "lantern"; Quantity = 2; Condition = Some "worn" }
+    let carried = { Fact = fact; Visibility = GameMastersOnly }
+    let character = { Character = entity; Name = "Mara"; Owner = Some ada; OwnerName = Some "Ada"; Items = [ carried ] }
+    let handoff = { Id = HandoffId "h1"; Campaign = CampaignId "r0"; Source = room; Rules = { Package = PackageId "p"; Revision = 1 }; Characters = [ character ] }
+    let ruling = SubstituteHeldItem(CardDefinitionId "rope", "closest card")
+
+    for event in
+        [ PossessionGranted(fact, entity)
+          PossessionDropped(fact, entity, ada, Some "The ferry")
+          PossessionRecovered(fact, entity, gm)
+          PossessionTransferred(fact, entity, EntityId "c2", ada)
+          HeldPossessionRuled(fact.Item, ruling, RulingId "r1")
+          PossessionsDisclosed(entity, [ fact ])
+          HandoffCommitted handoff
+          HandoffClaimed(handoff.Id, RoomId "r1")
+          RoomInitializedFromHandoff
+              { Handoff = handoff.Id; Campaign = handoff.Campaign; Source = room; Characters = [ character ]
+                Withheld = [ { Character = entity; Item = carried; Reason = "not in this package" } ] } ] do
+        roundTrip event
+
+    for command in
+        [ GrantPossession(entity, fact.Definition, 3, None)
+          DropPossession(fact.Item, entity, 2)
+          RecoverPossession(fact.Item, 1, entity)
+          TransferPossession(fact.Item, entity, EntityId "c2", 1)
+          CommitHandoff [ entity ]
+          ClaimHandoff(handoff.Id, RoomId "r1")
+          InitializeFromHandoff handoff
+          RuleOnHeldPossession(fact.Item, RetireHeldItem "withdrawn") ] do
+        roundTrip command
+
+    // A state with every kind of holder round-trips, as a checkpoint does.
+    let built = Aevor.Table.TableState.empty
+
+    let items =
+        [ PossessionGranted(fact, entity); PossessionDropped({ fact with Quantity = 1 }, entity, ada, None) ]
+        |> List.mapi (fun i e ->
+            { Room = room; Sequence = Sequence(int64 i + 1L); EventId = EventId(System.Guid.NewGuid()); CausedBy = CommandId(System.Guid.NewGuid())
+              Issuer = ada; RecordedAt = System.DateTimeOffset.UnixEpoch; Audience = Table; Event = e })
+        |> List.fold (fun items e -> ItemLedger.apply e items) Map.empty
+
+    roundTrip { built with Items = items; Campaign = Some(CampaignId "r0"); Handoffs = Map.ofList [ handoff.Id, { Handoff = handoff; ClaimedBy = Some(RoomId "r1") } ]; InitializedFrom = Some(handoff.Id, room) }
 
 [<Fact>]
 let ``a deck change survives the codec: the command, the scheduled and applied events (AV-148)`` () =
@@ -209,3 +255,16 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
                 rev
             )
         )
+
+[<Fact>]
+let ``settling a roll against a target survives the codec: the command and the outcome event (decision 15)`` () =
+    roundTrip (ResolveAgainstTarget(RollId "r1", 9, GameMasters))
+    roundTrip (ResolveAgainstTarget(RollId "r1", -2, Table))
+    roundTrip (TargetResolved { Roll = RollId "r1"; Target = 9; Margin = 2; Degree = Some { Id = "narrow"; Label = "Narrow" } })
+    roundTrip (TargetResolved { Roll = RollId "r1"; Target = 9; Margin = -4; Degree = None })
+
+[<Fact>]
+let ``a scenario with declared compatibility and requirements round-trips (decision 13)`` () =
+    let scenario = Aevor.Rules.Scenarios.starter
+    roundTrip scenario
+    Assert.NotEmpty scenario.Compatible

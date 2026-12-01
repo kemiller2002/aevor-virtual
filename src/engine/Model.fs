@@ -106,6 +106,14 @@ type Draft =
       PossessionCard: string
       AdvanceOwner: string
       AdvanceChoice: string
+      /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
+      AdvanceDeck: string
+      /// The roll (by its row key) the game master or roller is comparing, the roll chosen to compare it with, and the target form for a fixed difficulty ("" = none, decision 15).
+      Compare: string
+      CompareWith: string
+      Target: string
+      TargetValue: string
+      TargetAudience: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -218,6 +226,12 @@ module Model =
           PossessionCard = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
+          AdvanceDeck = ""
+          Compare = ""
+          CompareWith = ""
+          Target = ""
+          TargetValue = ""
+          TargetAudience = "gm"
           Research =
             { Scopes = None
               Experience = None

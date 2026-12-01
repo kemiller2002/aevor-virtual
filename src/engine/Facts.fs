@@ -256,6 +256,9 @@ module Facts =
             let degree = r.Degree |> Option.map (fun d -> $" Degree: {d.Label}.") |> Option.defaultValue ""
             let margin = sprintf "%+d" r.Margin
             Some $"{who} compared two rolls: margin {margin}.{degree}"
+        | TargetResolved r ->
+            let tail = r.Degree |> Option.map (fun d -> $" Degree: {d.Label}.") |> Option.defaultValue ""
+            Some $"{who} settled a roll against a target of {r.Target}: margin {r.Margin}.{tail}"
         | CardMoved(copy, _, InHand seat) -> Some $"{seatName facts seat} drew {cardName cards copy}."
         | CardMoved(copy, InHand seat, InPlay) -> Some $"{seatName facts seat} played {cardName cards copy}."
         | CardMoved(copy, InHand seat, _) -> Some $"{seatName facts seat} discarded {cardName cards copy}."
@@ -276,6 +279,9 @@ module Facts =
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package
             Some $"The deck list of {ownerLabel facts entity} was kept for {advancement}: {after.Length} cards, {copies} copies (session {session}, rules {package} revision {revision.Revision})."
+        | DeckChangeScheduled(entity, advancement, session, _, _, _) -> Some $"A deck change for {ownerLabel facts entity} ({advancement}) takes effect in session {session}."
+        | DeckChangeApplied(entity, advancement, session, _, created, retired, outstanding, _) ->
+            Some $"The deck of {ownerLabel facts entity} changed in session {session} ({advancement}): {created.Length} added, {retired.Length} retired, {outstanding.Length} still pending."
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
         | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."
@@ -386,6 +392,10 @@ module Facts =
                     | _ -> facts.Reserved
 
                 { facts with Hand = hand; HandCounts = counts; InPlay = played; Offers = offers; Reserved = reserved }
+            | DeckChangeApplied(_, _, _, _, _, retired, _, _) ->
+                // A retired copy leaves the hand and play it was in (AV-148).
+                let gone = retired |> List.map _.Copy.Id |> Set.ofList
+                { facts with Hand = facts.Hand |> List.filter (fun c -> not (gone.Contains c.Id)); InPlay = facts.InPlay |> List.filter (fun c -> not (gone.Contains c.Id)) }
             | EncounterStarted(id, name) -> { facts with Encounter = Some { Id = id; Name = name; Exchange = 1; Card = None } }
             | EncounterCardRevealed(copy, _) ->
                 { facts with Encounter = facts.Encounter |> Option.map (fun e -> { e with Card = Some copy }) }

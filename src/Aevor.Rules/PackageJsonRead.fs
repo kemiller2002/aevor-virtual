@@ -257,6 +257,14 @@ module PackageJsonRead =
                   Flavor = optStr c p "flavor"
                   Art = optStr c p "art"
                   TextOnly = (match c.TryGetProperty "textOnly" with | true, v -> v.ValueKind = JsonValueKind.True | _ -> false) })
+          Items =
+            optList root "$" "items" (fun p i ->
+                { Card = CardDefinitionId(str i p "card")
+                  Restrictions =
+                    strs i p "restrictions"
+                    |> List.map (fun r ->
+                        choice p "restrictions" r [ "undroppable", Undroppable; "untransferable", Untransferable; "recoverByGameMasterOnly", RecoverByGameMasterOnly ])
+                  Conditions = strs i p "conditions" })
           Occupations =
             optList root "$" "occupations" (fun p o ->
                 { Id = str o p "id"
@@ -287,7 +295,7 @@ module PackageJsonRead =
             optList root "$" "degreeTables" (fun p (t: JsonElement) ->
                 { Id = str t p "id"
                   Label = str t p "label"
-                  Basis = choice p "basis" (str t p "basis") [ "rollTotal", RollTotal; "opposedMargin", OpposedMargin ]
+                  Basis = choice p "basis" (str t p "basis") [ "rollTotal", RollTotal; "opposedMargin", OpposedMargin; "targetMargin", TargetMargin ]
                   Degrees =
                     list t p "degrees" (fun dp (d: JsonElement) ->
                         let bound (name: string) =

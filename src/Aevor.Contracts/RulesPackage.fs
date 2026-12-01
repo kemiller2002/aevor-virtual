@@ -226,6 +226,9 @@ type DegreeBasis =
     /// The total of the roll minus the total of the roll it is compared
     /// with: unknown until an opposed check names both rolls.
     | OpposedMargin
+    /// The roll's total minus a fixed target the game master selects: known
+    /// once a target is chosen (decision 15).
+    | TargetMargin
 
 /// A named table of degrees that dice presets reference (AV-024). A table
 /// must have at least one degree; its degrees must not overlap or be
@@ -297,6 +300,9 @@ type RulesPackage =
       Resources: ResourceDefinition list
       DicePresets: DicePreset list
       Cards: CardDefinition list
+      /// Restrictions and condition names for cards held as items; a card
+      /// without a rule is unrestricted (AV-042, DF-AEVOR-2026-0017).
+      Items: ItemRule list
       Decks: DeckDefinition list
       DrawRules: DrawRule list
       Occupations: Occupation list

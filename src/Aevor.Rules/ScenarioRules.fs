@@ -10,22 +10,49 @@ module ScenarioRules =
           Kind = kind
           Detail = detail }
 
-    /// A scenario written for a revision plays in a room pinned to that
-    /// revision or to one that declares it as its base (AV-014): the starter
-    /// scenario, written for revision 1, still launches in revision 2 rooms,
-    /// the default since DF-AEVOR-2026-0014.
-    let private plays (package: RulesPackage) (scenario: Scenario) =
-        scenario.Rules = package.Revision || package.BasedOn = Some scenario.Rules
+    /// A scenario plays under the revision it was written for and under the
+    /// revisions it declares compatible, and only those (decision 13).
+    /// Ancestry (`BasedOn`) proves nothing: a descendant can remove a card,
+    /// change a trigger or invalidate a starting deck.
+    let private declared (package: RulesPackage) (scenario: Scenario) =
+        scenario.Rules = package.Revision || List.contains package.Revision scenario.Compatible
 
-    /// Problems that stop a launch: the scenario's rules must be the room's
-    /// pinned revision (or its base), every slot assigned to a distinct known seat, every
-    /// resource defined and in range, and every image portion described
-    /// (AV-137, AV-143).
+    /// The definitions and behaviour the scenario needs that the package no
+    /// longer (or never) provides, each named (decision 13).
+    let private requirements (package: RulesPackage) (scenario: Scenario) =
+        let needs = scenario.Requires
+
+        [ for r in needs.Resources do
+              if not (package.Resources |> List.exists (fun d -> d.Id = r)) then
+                  yield problem "requires.resources" MissingReference $"The scenario needs the resource '{r}', which these rules do not define."
+
+          for d in needs.Decks do
+              if not (package.Decks |> List.exists (fun x -> x.Id = d)) then
+                  yield problem "requires.decks" MissingReference $"The scenario needs the deck '{d}', which these rules do not define."
+
+          for rule in needs.DrawRules do
+              match package.DrawRules |> List.tryFind (fun x -> x.Id = rule) with
+              | None -> yield problem "requires.drawRules" MissingReference $"The scenario needs the draw rule '{rule}', which these rules do not define."
+              | Some found when not (package.Decks |> List.exists (fun d -> d.Id = found.Source)) ->
+                  yield problem "requires.drawRules" MissingReference $"The draw rule '{rule}' these rules define draws from a deck that does not exist."
+              | Some _ -> ()
+
+          for c in needs.Cards do
+              if not (package.Cards |> List.exists (fun x -> x.Id = c)) then
+                  let (CardDefinitionId id) = c
+                  yield problem "requires.cards" MissingReference $"The scenario needs the card '{id}', which these rules do not define."
+
+          for cap in needs.Capabilities do
+              if not (package.Capabilities |> List.exists (fun x -> x.Id = cap)) then
+                  yield problem "requires.capabilities" MissingReference $"The scenario needs the capability '{cap}', which these rules do not define." ]
+
     let validate (package: RulesPackage) (seats: Set<SeatId>) (assignments: (string * SeatId) list) (scenario: Scenario) : PackageProblem list =
         let slots = scenario.Characters |> List.map _.Slot
 
-        [ if not (plays package scenario) then
-              yield problem "rules" IncompatibleVersion "The scenario needs a different rules package revision than the room's."
+        [ if not (declared package scenario) then
+              yield problem "rules" IncompatibleVersion "The scenario does not declare these rules revision as compatible."
+
+          yield! requirements package scenario
 
           for (slot, _) in assignments do
               if not (List.contains slot slots) then
@@ -80,6 +107,15 @@ module Scenarios =
         { Ref = { Id = "starter-scenario"; Revision = 1 }
           Name = "Starter scenario (provisional)"
           Rules = Presets.starterRevision
+          // Declared compatible with the revisions that carry its starter
+          // content forward; each must still pass `Requires` (decision 13).
+          Compatible = [ Presets.starterR2.Revision; Presets.starterR3.Revision; Presets.starterR4.Revision ]
+          Requires =
+            { Resources = [ "resolve" ]
+              Decks = [ "personal"; "encounter" ]
+              DrawRules = [ "opening-deal"; "encounter-reveal" ]
+              Cards = [ CardDefinitionId "universal-1"; CardDefinitionId "encounter-1" ]
+              Capabilities = [] }
           Characters =
             [ { Slot = "first"; Name = "First pregenerated character"; Resources = [ "resolve", 3 ] }
               { Slot = "second"; Name = "Second pregenerated character"; Resources = [ "resolve", 2 ] } ]

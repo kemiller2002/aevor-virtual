@@ -30,10 +30,16 @@ let private served (device: Device) = decode<Wire.RoomRules> (device.Send(HttpMe
 
 let private r1 = Presets.starterRevision
 
+/// The configured default, from packages/manifest.json (decision 14).
+let private defaultRevision =
+    match PackageConfiguration.defaultStarter () with
+    | Ok revision -> revision
+    | Error problem -> failwith problem
+
 [<Fact>]
 let ``the default is starter revision 2, from the one setting`` () =
-    Assert.Equal(Presets.starterR2.Revision, Presets.defaultStarter)
-    Assert.Equal(2, Presets.defaultStarter.Revision)
+    Assert.Equal(Presets.starterR2.Revision, defaultRevision)
+    Assert.Equal(2, defaultRevision.Revision)
 
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``AV-008 a direct request with no revision pins the starter default and persists it`` (backend: Backend) =
@@ -43,8 +49,8 @@ let ``AV-008 a direct request with no revision pins the starter default and pers
     for body in [ """{"Name":"Night one"}"""; """{"Name":"Night one","Rules":null,"DisplayName":null}"""; """{"Name":"Night one","DisplayName":"Mara"}""" ] do
         use gm = new Device(server)
         Assert.Equal(201, (create gm body).Status)
-        Assert.Equal(Presets.defaultStarter, pinned gm)
-        Assert.Equal(Presets.defaultStarter, (served gm).Package.Revision)
+        Assert.Equal(defaultRevision, pinned gm)
+        Assert.Equal(defaultRevision, (served gm).Package.Revision)
         Assert.True((served gm).Package.DegreeTables |> List.exists (fun t -> t.Id = "check"))
 
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
@@ -83,7 +89,7 @@ let ``AV-008 when the default cannot be loaded creation fails with an actionable
                     appends.Value <- appends.Value + 1
                     store.Append room expected command events }
 
-    use server = new Server(s, wrap = counting, available = (fun r -> r <> Presets.defaultStarter))
+    use server = new Server(s, wrap = counting, available = (fun r -> r <> defaultRevision))
     use gm = new Device(server)
     let reply = create gm """{"Name":"Night one"}"""
     Assert.Equal(503, reply.Status)
@@ -121,5 +127,19 @@ let ``AV-008 a revision 1 room resumed after a restart keeps revision 1 while ne
 
     use fresh = new Device(server)
     Assert.Equal(201, (create fresh """{"Name":"New table"}""").Status)
-    Assert.Equal(Presets.defaultStarter, pinned fresh)
+    Assert.Equal(defaultRevision, pinned fresh)
     Assert.Equal(r1, pinned gm)
+
+let private root =
+    let rec up (dir: System.IO.DirectoryInfo) =
+        if System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "App.slnx")) then dir.FullName else up dir.Parent
+
+    up (System.IO.DirectoryInfo(System.AppContext.BaseDirectory))
+
+[<Fact>]
+let ``the configuration the host ships is packages/manifest.json, and it validates (decision 14)`` () =
+    let file = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "packages", "manifest.json"))
+    Assert.Equal(PackageManifest.parse file, PackageConfiguration.embedded ())
+    Assert.Equal(Ok Presets.starterR2.Revision, PackageConfiguration.defaultStarter ())
+    // Start-up refuses nothing about it today; a manifest that drifted would be reported by name.
+    Assert.DoesNotContain(Settings.problems (fun _ -> ""), fun p -> p.Contains "packages/manifest.json")

@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T16:57:13.0000000+00:00",
+  "updatedAt": "2026-12-01T19:03:28Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2658,44 +2658,84 @@
     {
       "id": "WI-0202",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:18:38Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/DeckDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/DeckChangeTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:30:12Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131839109Z-f7d35e7f"
       ],
       "latestCheckpoint": {
-        "id": "29afcad8bebe8bad88ea4d83",
-        "recordedAt": "2026-12-01T13:33:46Z",
+        "id": "50acabed2a24283d5e2b8c73",
+        "recordedAt": "2026-12-01T14:30:03Z",
         "executionId": "EXE-20261201T131839109Z-f7d35e7f",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r9-deck-contract",
-        "commit": "dc36bd0e2dc3bbbdbbfa476223f595bba88d1930",
+        "branch": "claude/aevor-r9-deck-feature",
+        "commit": "0df6fb80dae20cd6bc535c545dcaf1ecbc4bd605",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r9-deck-contract",
-        "remoteCommit": "dc36bd0e2dc3bbbdbbfa476223f595bba88d1930",
-        "summary": "Contract PR pushed: deck-change shapes, DF-0016, codec and projection tests",
-        "nextAction": "Implement the feature on a branch from the contract",
+        "remoteBranch": "claude/aevor-r9-deck-feature",
+        "remoteCommit": "0df6fb80dae20cd6bc535c545dcaf1ecbc4bd605",
+        "summary": "Feature merged with main; full build and tests green",
+        "nextAction": "Open feature PR, complete WI-0202",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T14:30:12Z"
     },
     {
       "id": "WI-0205",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:21:11Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/ResearchDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/DebriefTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:27Z",
       "telemetryExecutionIds": [
         "EXE-20261201T132112290Z-be72e1aa"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "b31cd0ac66df35f1ed0a26c6",
+        "recordedAt": "2026-12-01T14:20:23Z",
+        "executionId": "EXE-20261201T132112290Z-be72e1aa",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-debrief-after-end",
+        "commit": "a8e26c21bb5601caa7d0574cafa7098e6260d212",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-debrief-after-end",
+        "remoteCommit": "a8e26c21bb5601caa7d0574cafa7098e6260d212",
+        "summary": "Decision 6 implemented and tested",
+        "nextAction": "Complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T14:20:27Z"
     },
     {
       "id": "WI-0206",
@@ -2934,6 +2974,191 @@
         }
       },
       "completedAt": "2026-12-01T15:07:03Z"
+    },
+    {
+      "id": "WI-0203",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:23:54Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T132355889Z-fa06e730"
+      ],
+      "latestCheckpoint": {
+        "id": "1da26f7b331f363b0b01d188",
+        "recordedAt": "2026-12-01T13:45:20Z",
+        "executionId": "EXE-20261201T132355889Z-fa06e730",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-item-contract",
+        "commit": "f67c97a6cea6aa094a95b12f59b476844a559077",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-item-contract",
+        "remoteCommit": "f67c97a6cea6aa094a95b12f59b476844a559077",
+        "summary": "Contract: item instances, ItemLedger fold, handoff and drop shapes, package item rules, DF-AEVOR-2026-0017; all tests green",
+        "nextAction": "Handoff feature PR after the contract merges",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0229",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/ScenarioRules.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests/ScenarioCompatibilityTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:03:28Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T185317352Z-7a3af491"
+      ],
+      "latestCheckpoint": {
+        "id": "c51c237fb86a06400f283a0b",
+        "recordedAt": "2026-12-01T19:03:25Z",
+        "executionId": "EXE-20261201T185317352Z-7a3af491",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-scenario-validation",
+        "commit": "422ed8633ed31d2d6ae9bf941bfa87f9d6110d4b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-scenario-validation",
+        "remoteCommit": "422ed8633ed31d2d6ae9bf941bfa87f9d6110d4b",
+        "summary": "Decision 13 implemented and tested",
+        "nextAction": "Open PR after #96 and #99 merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T19:03:28Z"
+    },
+    {
+      "id": "WI-0231",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T18:53:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T185320078Z-f1e7b520"
+      ],
+      "latestCheckpoint": {
+        "id": "f9411054e9acce62ebc1f992",
+        "recordedAt": "2026-12-01T18:53:56Z",
+        "executionId": "EXE-20261201T185320078Z-f1e7b520",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-degree-scenario-contract",
+        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
+        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "summary": "Contract shapes pushed",
+        "nextAction": "Feature PR after merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0228",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/PackageManifest.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests/PackageManifestTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:42:21Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T184205176Z-697049da"
+      ],
+      "latestCheckpoint": {
+        "id": "f7a1a14b94db5dc25671e73a",
+        "recordedAt": "2026-12-01T18:42:15Z",
+        "executionId": "EXE-20261201T184205176Z-697049da",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-package-immutability",
+        "commit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-package-immutability",
+        "remoteCommit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "summary": "Implemented and tested",
+        "nextAction": "Open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:42:21Z"
+    },
+    {
+      "id": "WI-0230",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/PackageConfiguration.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/DefaultRulesTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:42:26Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T184206781Z-e3a47edb"
+      ],
+      "latestCheckpoint": {
+        "id": "376ad7de4d69e02ce4253ac6",
+        "recordedAt": "2026-12-01T18:42:18Z",
+        "executionId": "EXE-20261201T184206781Z-e3a47edb",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-package-immutability",
+        "commit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-package-immutability",
+        "remoteCommit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "summary": "Implemented and tested",
+        "nextAction": "Open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:42:26Z"
     }
   ]
 }

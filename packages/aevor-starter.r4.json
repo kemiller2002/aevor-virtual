@@ -1,0 +1,458 @@
+{
+  "package": {
+    "id": "aevor-starter",
+    "revision": 4
+  },
+  "name": "Aevor starter (provisional)",
+  "basedOn": {
+    "id": "aevor-starter",
+    "revision": 2
+  },
+  "resources": [
+    {
+      "id": "resolve",
+      "label": "Resolve",
+      "minimum": 0,
+      "maximum": 5,
+      "starting": 3
+    }
+  ],
+  "dicePresets": [
+    {
+      "id": "d6",
+      "label": "One d6",
+      "groups": [
+        {
+          "count": 1,
+          "sides": 6
+        }
+      ],
+      "modifier": 0,
+      "operation": null
+    },
+    {
+      "id": "2d6",
+      "label": "Two d6",
+      "groups": [
+        {
+          "count": 2,
+          "sides": 6
+        }
+      ],
+      "modifier": 0,
+      "operation": null
+    },
+    {
+      "id": "d20",
+      "label": "One d20",
+      "groups": [
+        {
+          "count": 1,
+          "sides": 20
+        }
+      ],
+      "modifier": 0,
+      "operation": null
+    },
+    {
+      "id": "2d6-check",
+      "label": "Two d6 check, with degrees",
+      "groups": [
+        {
+          "count": 2,
+          "sides": 6
+        }
+      ],
+      "modifier": 0,
+      "operation": null,
+      "degreeTable": "check"
+    },
+    {
+      "id": "2d6-contest",
+      "label": "Two d6 contest, with degrees",
+      "groups": [
+        {
+          "count": 2,
+          "sides": 6
+        }
+      ],
+      "modifier": 0,
+      "operation": null,
+      "degreeTable": "contest"
+    },
+    {
+      "id": "2d6-versus-target",
+      "label": "Two d6 against a target",
+      "groups": [
+        {
+          "count": 2,
+          "sides": 6
+        }
+      ],
+      "modifier": 0,
+      "operation": null,
+      "degreeTable": "difficulty"
+    }
+  ],
+  "cards": [
+    {
+      "id": "universal-1",
+      "name": "Provisional card 1",
+      "cardType": "universal",
+      "effect": "Placeholder effect 1: replace with Aevor card text.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "universal-2",
+      "name": "Provisional card 2",
+      "cardType": "universal",
+      "effect": "Placeholder effect 2: replace with Aevor card text.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "universal-3",
+      "name": "Provisional card 3",
+      "cardType": "universal",
+      "effect": "Placeholder effect 3: replace with Aevor card text.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "universal-4",
+      "name": "Provisional card 4",
+      "cardType": "universal",
+      "effect": "Placeholder effect 4: replace with Aevor card text.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "universal-5",
+      "name": "Provisional card 5",
+      "cardType": "universal",
+      "effect": "Placeholder effect 5: replace with Aevor card text.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "universal-6",
+      "name": "Provisional card 6",
+      "cardType": "universal",
+      "effect": "Placeholder effect 6: replace with Aevor card text.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "encounter-1",
+      "name": "Provisional encounter 1",
+      "cardType": "encounter",
+      "effect": "Placeholder encounter effect 1.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "encounter-2",
+      "name": "Provisional encounter 2",
+      "cardType": "encounter",
+      "effect": "Placeholder encounter effect 2.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "encounter-3",
+      "name": "Provisional encounter 3",
+      "cardType": "encounter",
+      "effect": "Placeholder encounter effect 3.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    },
+    {
+      "id": "encounter-4",
+      "name": "Provisional encounter 4",
+      "cardType": "encounter",
+      "effect": "Placeholder encounter effect 4.",
+      "timing": null,
+      "cost": null,
+      "flavor": null
+    }
+  ],
+  "decks": [
+    {
+      "id": "personal",
+      "label": "Personal deck",
+      "kind": {
+        "type": "personal"
+      },
+      "custody": "digital",
+      "entries": [
+        {
+          "card": "universal-1",
+          "copies": 2
+        },
+        {
+          "card": "universal-2",
+          "copies": 2
+        },
+        {
+          "card": "universal-3",
+          "copies": 2
+        },
+        {
+          "card": "universal-4",
+          "copies": 2
+        },
+        {
+          "card": "universal-5",
+          "copies": 2
+        },
+        {
+          "card": "universal-6",
+          "copies": 2
+        }
+      ]
+    },
+    {
+      "id": "encounter",
+      "label": "Encounter deck",
+      "kind": {
+        "type": "encounter"
+      },
+      "custody": "digital",
+      "entries": [
+        {
+          "card": "encounter-1",
+          "copies": 1
+        },
+        {
+          "card": "encounter-2",
+          "copies": 1
+        },
+        {
+          "card": "encounter-3",
+          "copies": 1
+        },
+        {
+          "card": "encounter-4",
+          "copies": 1
+        }
+      ]
+    }
+  ],
+  "drawRules": [
+    {
+      "id": "opening-deal",
+      "occasion": "openingDeal",
+      "source": "personal",
+      "quantity": {
+        "type": "fixed",
+        "value": 3
+      },
+      "mandatory": true,
+      "shortage": "partial",
+      "handLimit": "drawToCapacity",
+      "dealOrder": "oneCardPerRound",
+      "uses": null,
+      "offer": null,
+      "visibility": {
+        "type": "seatsAndGameMasters",
+        "seats": []
+      }
+    },
+    {
+      "id": "exchange-refill",
+      "occasion": "startOfExchange",
+      "source": "personal",
+      "quantity": {
+        "type": "refillTo",
+        "value": 3
+      },
+      "mandatory": true,
+      "shortage": "recycleDiscards",
+      "handLimit": "drawToCapacity",
+      "dealOrder": "oneCardPerRound",
+      "uses": null,
+      "offer": null,
+      "visibility": {
+        "type": "seatsAndGameMasters",
+        "seats": []
+      }
+    },
+    {
+      "id": "player-draw",
+      "occasion": "playerRequested",
+      "source": "personal",
+      "quantity": {
+        "type": "fixed",
+        "value": 1
+      },
+      "mandatory": false,
+      "shortage": "partial",
+      "handLimit": "declineWholeDraw",
+      "dealOrder": "completeEachHand",
+      "uses": null,
+      "offer": null,
+      "visibility": {
+        "type": "seatsAndGameMasters",
+        "seats": []
+      }
+    },
+    {
+      "id": "encounter-reveal",
+      "occasion": "startOfEncounter",
+      "source": "encounter",
+      "quantity": {
+        "type": "fixed",
+        "value": 1
+      },
+      "mandatory": true,
+      "shortage": "recycleDiscards",
+      "handLimit": "drawToCapacity",
+      "dealOrder": "completeEachHand",
+      "uses": null,
+      "offer": null,
+      "visibility": {
+        "type": "table"
+      }
+    },
+    {
+      "id": "offer",
+      "occasion": "gameMasterAward",
+      "source": "personal",
+      "quantity": {
+        "type": "fixed",
+        "value": 3
+      },
+      "mandatory": false,
+      "shortage": "partial",
+      "handLimit": "drawToCapacity",
+      "dealOrder": "completeEachHand",
+      "uses": null,
+      "offer": {
+        "keep": 1,
+        "remainder": "bottomOfSource"
+      },
+      "visibility": {
+        "type": "seatsAndGameMasters",
+        "seats": []
+      }
+    }
+  ],
+  "degreeTables": [
+    {
+      "id": "check",
+      "label": "Check",
+      "basis": "rollTotal",
+      "degrees": [
+        {
+          "id": "setback",
+          "label": "Setback",
+          "summary": "It goes wrong; the game master says what it costs.",
+          "atMost": 6
+        },
+        {
+          "id": "partial",
+          "label": "Success at a cost",
+          "summary": "It works, with a complication.",
+          "atLeast": 7,
+          "atMost": 9
+        },
+        {
+          "id": "full",
+          "label": "Full success",
+          "summary": "It works.",
+          "atLeast": 10
+        }
+      ]
+    },
+    {
+      "id": "contest",
+      "label": "Contest",
+      "basis": "opposedMargin",
+      "degrees": [
+        {
+          "id": "lost",
+          "label": "Lost",
+          "summary": "The other side prevails.",
+          "atMost": -1
+        },
+        {
+          "id": "even",
+          "label": "Stalemate",
+          "summary": "Neither side prevails.",
+          "atLeast": 0,
+          "atMost": 0
+        },
+        {
+          "id": "narrow",
+          "label": "Narrow win",
+          "summary": "It works, barely.",
+          "atLeast": 1,
+          "atMost": 3
+        },
+        {
+          "id": "clear",
+          "label": "Clear win",
+          "summary": "It works well.",
+          "atLeast": 4
+        }
+      ]
+    },
+    {
+      "id": "difficulty",
+      "label": "Difficulty",
+      "basis": "targetMargin",
+      "degrees": [
+        {
+          "id": "missed",
+          "label": "Missed",
+          "summary": "Short of the target.",
+          "atMost": -1
+        },
+        {
+          "id": "made",
+          "label": "Just made it",
+          "summary": "Exactly the target.",
+          "atLeast": 0,
+          "atMost": 0
+        },
+        {
+          "id": "cleared",
+          "label": "Made it",
+          "summary": "Beat the target.",
+          "atLeast": 1,
+          "atMost": 3
+        },
+        {
+          "id": "easily",
+          "label": "Made it easily",
+          "summary": "Beat the target by a wide margin.",
+          "atLeast": 4
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "seats": {
+      "lateJoin": "dealOpeningOnJoin",
+      "reclaim": "retainHand"
+    },
+    "handLimit": 5,
+    "publicHandCounts": true,
+    "publicDiscardFaces": true,
+    "reactionPolicy": {
+      "whoMayReact": "any-seat",
+      "priority": [],
+      "priorityDeclared": false
+    }
+  }
+}

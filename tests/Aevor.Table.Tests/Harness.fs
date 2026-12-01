@@ -146,10 +146,10 @@ let tighter =
         BasedOn = Some Presets.starterRevision
         Resources = Presets.starter.Resources |> List.map (fun r -> { r with Maximum = 2; Starting = 2 }) }
 
-/// Revision 3 of the starter without the cards the table already holds.
+/// Revision 8 of the starter without the cards the table already holds (3 is the shipped offer-rule revision).
 let withoutCards =
     { Presets.starter with
-        Revision = nextRevision "aevor-starter" 3
+        Revision = nextRevision "aevor-starter" 8
         BasedOn = Some Presets.starterRevision
         Cards = Presets.starter.Cards |> List.filter (fun c -> c.CardType <> "universal")
         Decks = Presets.starter.Decks |> List.filter (fun d -> d.Id = "encounter")
@@ -180,6 +180,31 @@ let builds =
                   Bonuses = [ { Id = "low"; Condition = HandAtMost 0; Extra = 2; Priority = 1 } ]
                   Cost = Some { Resource = "resolve"; Amount = 1 } }
               { rule "fallback" PlayerRequested "encounter" (Fixed 1) PartialFulfilment DrawToCapacity with Id = "fallback" } ] }
+
+let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
+let private deckRule timing : DeckChangeRule =
+    { Additions = [ entry "universal-5" 1 ]
+      Removals = [ entry "universal-4" 1; entry "universal-6" 3 ]
+      Swaps = [ { Out = CardDefinitionId "universal-1"; In = CardDefinitionId "universal-3"; Copies = 1 } ]
+      RequiresCards = [ entry "universal-1" 1 ]
+      RequiresAdvancements = []
+      MinSize = Some 10
+      MaxSize = Some 14
+      Timing = timing }
+
+/// `builds` with deck changes (AV-148, DF-AEVOR-2026-0016): "trade" waits for
+/// the next session, "trade-now" is the explicit in-session rule, "veteran"
+/// needs "trade" taken first. The personal deck is universal-1..6, two each.
+let deckBuilds =
+    { builds with
+        Revision = revision "deck-builds"
+        Advancements =
+          builds.Advancements
+          @ [ { Id = "trade"; Label = "Trade a card"; Requires = []; Grants = [ "tradecraft" ]; ResourceChanges = []; Deck = Some(deckRule NextSession) }
+              { Id = "trade-now"; Label = "Trade a card now"; Requires = []; Grants = [ "haste" ]; ResourceChanges = []; Deck = Some(deckRule ApplyImmediately) }
+              { Id = "veteran"; Label = "Veteran"; Requires = []; Grants = []; ResourceChanges = []
+                Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] } } ] }
 
 /// A seat that takes over a character is redealt its opening hand (AV-109).
 let redealController =
@@ -218,7 +243,18 @@ let initiative =
           { Presets.starter.Settings with
               Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" } } }
 
-let private known = [ initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// Item rules as package data (DF-AEVOR-2026-0017): the lantern cannot be
+/// dropped, the rope cannot be given away and has named conditions, the other
+/// universal card can be recovered from the scene by a game master only.
+let itemful =
+    { Presets.starter with
+        Revision = revision "itemful"
+        Items =
+          [ { Card = CardDefinitionId "universal-1"; Restrictions = [ Undroppable ]; Conditions = [] }
+            { Card = CardDefinitionId "universal-2"; Restrictions = [ Untransferable ]; Conditions = [ "new"; "worn" ] }
+            { Card = CardDefinitionId "universal-3"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
+
+let private known = [ itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
@@ -275,3 +311,19 @@ let consenting (seats: SeatId list) (events: EventEnvelope list) =
 let runEnvelope (events: EventEnvelope list) (env: CommandEnvelope) : Result<EventEnvelope list, Refusal> =
     Decider.decideWith catalog (contextAt at events) (Decider.fold events) env
     |> Result.map (append events env.Issuer env.CommandId)
+
+/// Appends events a command would have decided, as the host stores them. For
+/// tests that need a state a decider cannot reach yet.
+let appendEvents (events: EventEnvelope list) (issuer: SeatId) (decided: (Audience * RoomEvent) list) =
+    append events issuer (CommandId(Guid.NewGuid())) (decided |> List.map (fun (audience, event) -> { Audience = audience; Event = event }))
+
+/// The conservation check every item test ends with (DF-AEVOR-2026-0017):
+/// the units of each item across characters, the scene, retired and awaiting
+/// a ruling equal the units issued, and each item's issued units equal the
+/// units the test brought in.
+let accounted (events: EventEnvelope list) (issued: (ItemId * int) list) =
+    let items = (state events).Items
+    Xunit.Assert.Empty(ItemLedger.audit items)
+
+    for (id, quantity) in issued do
+        Xunit.Assert.Equal(quantity, items[id].Issued)

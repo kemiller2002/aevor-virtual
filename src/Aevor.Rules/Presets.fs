@@ -29,6 +29,26 @@ module Presets =
     let private encounter =
         [ for n in 1..4 -> card $"encounter-{n}" $"Provisional encounter {n}" "encounter" $"Placeholder encounter effect {n}." ]
 
+    /// The game master's offer (AV-116): three cards from the recipient's
+    /// personal deck, keep one, the rest to the bottom. It was added to the
+    /// starter after revision 1 was in use; it now lives in revision 3
+    /// (DF-AEVOR-2026-0014, decision 12), and revision 1 is as first published.
+    let private offerRule: DrawRule =
+        { Id = "offer"
+          Occasion = GameMasterAward
+          Source = "personal"
+          Quantity = Fixed 3
+          Mandatory = false
+          Shortage = PartialFulfilment
+          HandLimit = DrawToCapacity
+          DealOrder = CompleteEachHand
+          Uses = None
+          Offer = Some { Keep = 1; Remainder = BottomOfSource }
+          Bonuses = []
+          Cost = None
+          Replacement = None
+          Visibility = SeatsAndGameMasters Set.empty }
+
     let starter: RulesPackage =
         { Revision = starterRevision
           Name = "Aevor starter (provisional)"
@@ -68,6 +88,7 @@ module Presets =
                 Entries = encounter |> List.map (fun c -> { Card = c.Id; Copies = 1 }) } ]
           Occupations = []
           Advancements = []
+          Items = []
           DegreeTables = []
           Attributions = []
           Capabilities = []
@@ -127,23 +148,7 @@ module Presets =
                 Bonuses = []
                 Cost = None
                 Replacement = None
-                Visibility = Table }
-              // The game master's offer (AV-116): three cards from the
-              // recipient's personal deck, keep one, the rest to the bottom.
-              { Id = "offer"
-                Occasion = GameMasterAward
-                Source = "personal"
-                Quantity = Fixed 3
-                Mandatory = false
-                Shortage = PartialFulfilment
-                HandLimit = DrawToCapacity
-                DealOrder = CompleteEachHand
-                Uses = None
-                Offer = Some { Keep = 1; Remainder = BottomOfSource }
-                Bonuses = []
-                Cost = None
-                Replacement = None
-                Visibility = SeatsAndGameMasters Set.empty } ]
+                Visibility = Table } ]
           Settings =
             { Seats =
                 { LateJoin = DealOpeningOnJoin
@@ -157,6 +162,15 @@ module Presets =
                   Priority = None }
               Turns = TurnPolicy.conversational } }
 
+    /// Revision 3 is revision 1 plus the game master's offer rule: the
+    /// package revision 1 became when the rule was added to it in place
+    /// (commit 6efd17e). Revision 1 is as first published (decision 12).
+    let starterR3: RulesPackage =
+        { starter with
+            Revision = { starterRevision with Revision = 3 }
+            BasedOn = Some starterRevision
+            DrawRules = starter.DrawRules @ [ offerRule ] }
+
     /// Revision 2 adds provisional degrees of success (AV-024) as two named
     /// tables that two new presets reference; the three presets it inherits
     /// are plain rolls and stay so (DF-AEVOR-2026-0015). Revision 1 is
@@ -166,6 +180,7 @@ module Presets =
     /// deployed, so its data was reshaped in place (DF-AEVOR-2026-0015).
     let starterR2: RulesPackage =
         { starter with
+            DrawRules = starter.DrawRules @ [ offerRule ]
             Revision = { starterRevision with Revision = 2 }
             BasedOn = Some starterRevision
             DicePresets =
@@ -223,15 +238,33 @@ module Presets =
                         AtLeast = Some 4
                         AtMost = None } ] } ] }
 
-    /// The revision a new room gets when its creator does not choose one
-    /// (DF-AEVOR-2026-0014). The one authoritative starter-package setting:
-    /// the server resolves it at creation and records the result in
-    /// `RoomCreated`, so changing it never touches an existing room. A new
-    /// default is a new revision, never an edit of a shipped one.
-    let defaultStarter: PackageRevision = starterR2.Revision
+    /// Revision 4 is revision 2 plus a preset that settles against a fixed
+    /// difficulty the game master selects (decision 15): its table is on the
+    /// target margin. Revision 2 is immutable, so the preset is a new
+    /// revision; the default for new rooms stays revision 2 (decision 14).
+    let starterR4: RulesPackage =
+        { starterR2 with
+            Revision = { starterRevision with Revision = 4 }
+            BasedOn = Some starterR2.Revision
+            DicePresets =
+              starterR2.DicePresets
+              @ [ { Id = "2d6-versus-target"
+                    Label = "Two d6 against a target"
+                    Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+                    DegreeTable = Some "difficulty" } ]
+            DegreeTables =
+              starterR2.DegreeTables
+              @ [ { Id = "difficulty"
+                    Label = "Difficulty"
+                    Basis = TargetMargin
+                    Degrees =
+                      [ { Id = "missed"; Label = "Missed"; Summary = "Short of the target."; AtLeast = None; AtMost = Some -1 }
+                        { Id = "made"; Label = "Just made it"; Summary = "Exactly the target."; AtLeast = Some 0; AtMost = Some 0 }
+                        { Id = "cleared"; Label = "Made it"; Summary = "Beat the target."; AtLeast = Some 1; AtMost = Some 3 }
+                        { Id = "easily"; Label = "Made it easily"; Summary = "Beat the target by a wide margin."; AtLeast = Some 4; AtMost = None } ] } ] }
 
     /// Every package this build ships, by revision.
-    let builtIn: RulesPackage list = [ starter; starterR2 ]
+    let builtIn: RulesPackage list = [ starter; starterR2; starterR3; starterR4 ]
 
     let find (revision: PackageRevision) : RulesPackage option =
         builtIn |> List.tryFind (fun p -> p.Revision = revision)

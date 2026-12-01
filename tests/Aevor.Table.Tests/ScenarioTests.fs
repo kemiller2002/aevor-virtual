@@ -156,3 +156,29 @@ let ``a launch carries the scenario's encounter references to the game masters o
     Assert.Equal(GameMasters, prepared.Audience)
     Assert.Equal<string list>([ "Opening encounter" ], (state after).ScenarioEncounters)
     Assert.Empty((state events).ScenarioEncounters)
+
+[<Fact>]
+let ``launching on a revision that removed a required definition is refused before anything is recorded; revision 2 launches the revision 1 scenario (decision 13)`` () =
+    // Revision 2 declares the scenario and passes: the revision 1 scenario launches, and both pins stay put.
+    let r2 = step (step (step [] gm (CreateRoom("n", Presets.starterR2.Revision, None))) ada (ClaimSeat "Ada")) ben (ClaimSeat "Ben")
+    let after = step r2 gm (LaunchScenario(scenario, both))
+    Assert.Equal(Some scenario, (state after).Scenario)
+    Assert.Equal(Some Presets.starterR2.Revision, (state after).Rules)
+    Assert.Equal(Some Scenarios.starter, Scenarios.find (state after).Scenario.Value)
+
+    // A descendant the scenario declares but that dropped a required card: refused, and nothing was appended.
+    let stripped =
+        { Presets.starterR2 with
+            Revision = { Presets.starterR2.Revision with Revision = 6 }
+            Cards = Presets.starterR2.Cards |> List.filter (fun c -> c.Id <> CardDefinitionId "universal-1") }
+
+    let scenarios (r: ScenarioRef) = Scenarios.find r |> Option.map (fun s -> { s with Compatible = stripped.Revision :: s.Compatible })
+    let catalog (r: PackageRevision) = if r = stripped.Revision then Some stripped else Presets.find r
+    let room = step (step (step [] gm (CreateRoom("n", stripped.Revision, None))) ada (ClaimSeat "Ada")) ben (ClaimSeat "Ben")
+    let env = envelope gm (LaunchScenario(scenario, both))
+
+    match Decider.decideIn catalog scenarios (contextFor room) (Decider.fold room) env with
+    | Error refusal ->
+        Assert.Equal(RejectionCode.invalidInput, refusal.Code)
+        Assert.Contains("universal-1", refusal.Explanation)
+    | Ok _ -> failwith "the launch should have been refused"

@@ -320,6 +320,8 @@
               <select class="aevor-input" id="advance-owner" data-event="pickAdvanceOwner"><option value="">Choose a character</option><template data-each="advancePeople" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
               <label for="advance-choice">Advancement</label>
               <select class="aevor-input" id="advance-choice" data-event="pickAdvancement"><option value="">Choose an advancement</option><template data-each="advancements" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <template data-if="hasDeckChanges"><div class="aevor-field" id="advance-deck-form"><label for="advance-deck">Deck change (applies from the next session unless the rules say otherwise)</label>
+              <select class="aevor-input" id="advance-deck" data-event="pickAdvanceDeck"><option value="">No deck change</option><template data-each="deckChanges" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select></div></template>
               <div class="aevor-actions"><button type="button" class="aevor-button" id="advance-character" data-event="advanceCharacter" data-bind-aria-disabled="rollBlocked">Advance</button></div>
             </div>
           </template>
@@ -527,6 +529,9 @@
               </div>
               <p class="aevor-roll__faces" data-text="faces"></p>
               <template data-if="hasDegree"><p class="aevor-roll__note" data-text="degree"></p></template>
+              <template data-if="hasSettlement"><p class="aevor-roll__note" data-text="settlement"></p></template>
+              <template data-if="canCompare"><button type="button" class="aevor-button" data-event="startCompare" data-bind-aria-disabled="blocked">Compare with another roll</button></template>
+              <template data-if="canTarget"><button type="button" class="aevor-button" data-event="startTarget" data-bind-aria-disabled="blocked">Settle against a target</button></template>
               <p class="aevor-hint" data-text="modifier"></p>
               <template data-if="isReroll"><p class="aevor-roll__note">Reroll</p></template>
               <p class="aevor-roll__note" data-text="supersededLabel"></p>
@@ -535,6 +540,34 @@
           </template>
         </ul>
       </section>
+
+      <template data-if="comparing">
+        <section class="aevor-section" id="section-compare" aria-labelledby="h-compare">
+          <header><h2 id="h-compare">Compare rolls</h2></header>
+          <fieldset class="aevor-choices"><legend data-text="compareTitle"></legend>
+            <template data-each="compareChoices" data-key="key">
+              <label class="aevor-choice"><input type="radio" name="compare" data-event="compareWith" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+            </template>
+          </fieldset>
+          <button type="button" class="aevor-button aevor-button--primary" id="compare-confirm" data-event="confirmCompare" data-bind-aria-disabled="rollBlocked">Compare</button>
+          <button type="button" class="aevor-button" data-event="cancelCompare">Cancel</button>
+        </section>
+      </template>
+      <template data-if="targeting">
+        <section class="aevor-section" id="section-target" aria-labelledby="h-target">
+          <header><h2 id="h-target">Settle against a target</h2></header>
+          <div class="aevor-field">
+            <label for="target-value" data-text="targetTitle"></label>
+            <input class="aevor-input" id="target-value" type="text" inputmode="numeric" autocomplete="off" data-on="input" data-event="targetValue" data-bind-value="targetValue">
+          </div>
+          <fieldset class="aevor-choices"><legend>Who sees the target</legend>
+            <label class="aevor-choice"><input type="radio" name="target-audience" value="gm" data-event="targetAudience" data-bind-checked="targetAudGm"><span><span aria-hidden="true">■</span> GM only</span></label>
+            <label class="aevor-choice"><input type="radio" name="target-audience" value="table" data-event="targetAudience" data-bind-checked="targetAudTable"><span><span aria-hidden="true">●</span> Public: everyone who can read the roll</span></label>
+          </fieldset>
+          <button type="button" class="aevor-button aevor-button--primary" id="target-confirm" data-event="confirmTarget" data-bind-aria-disabled="rollBlocked">Settle the roll</button>
+          <button type="button" class="aevor-button" data-event="cancelTarget">Cancel</button>
+        </section>
+      </template>
 
       <!-- 5b. Handouts: only what was revealed to you, and who else can see it (AV-142, AV-143). -->
       <template data-if="hasHandouts">

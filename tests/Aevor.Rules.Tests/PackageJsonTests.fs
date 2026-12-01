@@ -116,10 +116,21 @@ let private table basis =
           { Id = "success"; Label = "Success"; Summary = "Clean."; AtLeast = Some 10; AtMost = None } ] }
 
 [<Fact>]
+let ``item rules round-trip; a package without them writes nothing new (AV-042)`` () =
+    let package =
+        { Presets.starter with
+            Items =
+                [ { Card = CardDefinitionId "universal-1"; Restrictions = [ Undroppable; Untransferable ]; Conditions = [ "new"; "worn" ] }
+                  { Card = CardDefinitionId "universal-2"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
+
+    Assert.Equal(package, parsed (PackageJson.write package))
+    Assert.DoesNotContain("items", PackageJson.write Presets.starter)
+
+[<Fact>]
 let ``degree tables and the presets that reference them round-trip; a package without them writes nothing new (AV-024)`` () =
     let preset = { (Presets.starter.DicePresets.Head) with DegreeTable = Some "t" }
 
-    for basis in [ RollTotal; OpposedMargin ] do
+    for basis in [ RollTotal; OpposedMargin; TargetMargin ] do
         let package = { Presets.starter with DicePresets = [ preset ]; DegreeTables = [ table basis ] }
         Assert.Equal(package, parsed (PackageJson.write package))
 
