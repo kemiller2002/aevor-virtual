@@ -163,6 +163,8 @@ module Decider =
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
+        | RevealCapabilityTo _
+        | LeaveGroup _
         | RevealCapability _
         | DisbandGroup _
         | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")

@@ -2997,6 +2997,28 @@
       "completedAt": "2026-12-01T15:07:03Z"
     },
     {
+      "id": "WI-0226",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T18:22:08Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T182208872Z-d68f9ae9"
+      ]
+    },
+    {
+      "id": "WI-0227",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T18:22:13Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T182213857Z-8ee054ff"
+      ]
+    },
+    {
       "id": "WI-0232",
       "type": "task",
       "state": "active",

@@ -87,4 +87,6 @@
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
+| WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
+| WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
 | WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |

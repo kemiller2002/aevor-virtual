@@ -164,6 +164,14 @@ type RoomCommand =
     | DisbandGroup of group: EntityId
     /// A game master takes a member out of a group (AV-038).
     | RemoveFromGroup of group: EntityId * removed: EntityId
+    /// A game master shows selected seats one capability of a creature; the
+    /// event is `CapabilityRevealed` with those seats and the game masters as
+    /// its audience (DF-AEVOR-2026-0020, owner decision 10).
+    | RevealCapabilityTo of entity: EntityId * capability: string * seats: Set<SeatId>
+    /// A player takes their own character out of its group, when the pinned
+    /// package permits it (DF-AEVOR-2026-0020, owner decision 11). A game
+    /// master's removal stays `RemoveFromGroup`.
+    | LeaveGroup of group: EntityId * entity: EntityId
     // Experiments and campaign (WI-0003, WI-0005)
     | RaiseChoice of ChoiceKind * text: string * subject: RollId option * decider: SeatId option
     | ResolveChoice of ChoiceId * ChoiceResolution
