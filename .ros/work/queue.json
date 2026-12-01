@@ -1787,6 +1787,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0213",
+      "title": "CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T16:04:13Z",
+      "updatedAt": "2026-12-01T16:11:09Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0210",
       "title": "Local developer entry point and mock mode for the real UI",
       "description": null,

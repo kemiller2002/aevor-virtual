@@ -177,17 +177,26 @@ jobs:
         if: steps.browser-cache.outputs.cache-hit != 'true'
         timeout-minutes: 5
         run: npx playwright install ${{ matrix.browser }}
-      # Firefox and WebKit need OS libraries the runner image may lack. apt
-      # runs with per-request timeouts, retries and an overall deadline, so a
-      # stalled mirror fails this step by name instead of hanging the job
-      # (the reason the Chromium job avoids --with-deps).
-      - name: Install ${{ matrix.browser }}'s OS dependencies (bounded)
-        timeout-minutes: 8
-        run: |
-          printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
-            | sudo tee /etc/apt/apt.conf.d/99-bounded-network > /dev/null
-          timeout 420 npx playwright install-deps ${{ matrix.browser }} \
-            || { echo "::error::Installing ${{ matrix.browser }}'s OS dependencies failed or took longer than seven minutes."; exit 1; }
+      # Firefox and WebKit need OS libraries the runner image may lack. The
+      # downloaded .deb files are cached per Playwright version and runner
+      # image, so most runs install without the network; otherwise the install
+      # is retried in bounded attempts with apt retries, never a longer timeout
+      # (tools/ci/install-browser-deps.sh). Every attempt failing fails the job.
+      - name: Identify the runner image
+        id: image
+        run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+      - name: Restore ${{ matrix.browser }}'s OS dependency packages
+        uses: actions/cache@v4
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: "2"
+        with:
+          path: ~/.cache/aevor-apt-archives
+          key: apt-debs-${{ matrix.browser }}-${{ steps.image.outputs.image }}-${{ steps.playwright.outputs.version }}
+          restore-keys: |
+            apt-debs-${{ matrix.browser }}-${{ steps.image.outputs.image }}-
+      - name: Install ${{ matrix.browser }}'s OS dependencies (cached, bounded retries)
+        timeout-minutes: 16
+        run: tools/ci/install-browser-deps.sh ${{ matrix.browser }}
       - name: Verify the pages in ${{ matrix.browser }}
         env:
           AEVOR_BROWSERS: ${{ matrix.browser }}
