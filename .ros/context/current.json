@@ -3097,45 +3097,45 @@
       "completedAt": "2026-12-01T15:07:03Z"
     },
     {
-      "id": "WI-0232",
+      "id": "WI-0235",
       "type": "task",
       "state": "complete",
       "semanticState": "complete",
       "evidence": [
         {
           "type": "implementation",
-          "path": "src/Aevor.Table/AdvancementDecisions.fs"
+          "path": "tools/dev/rehearse-upgrade.sh"
         },
         {
           "type": "tests",
-          "path": "tests/Aevor.Table.Tests/AdvancementChoiceTests.fs"
+          "path": "tools/dev/rehearse-upgrade.sh"
         }
       ],
-      "updatedAt": "2026-12-01T19:04:21Z",
+      "updatedAt": "2026-12-01T18:37:12Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T182239335Z-d27422a7"
+        "EXE-20261201T183036112Z-ebbc9271"
       ],
       "latestCheckpoint": {
-        "id": "fa47ae4545200307dab5b975",
-        "recordedAt": "2026-12-01T19:04:15Z",
-        "executionId": "EXE-20261201T182239335Z-d27422a7",
+        "id": "157badb18079f689651c81f7",
+        "recordedAt": "2026-12-01T18:37:08Z",
+        "executionId": "EXE-20261201T183036112Z-ebbc9271",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-advancement-feature",
-        "commit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "branch": "claude/aevor-r11-strata-upstream",
+        "commit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-advancement-feature",
-        "remoteCommit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
-        "summary": "Feature merged with main; full build and tests green",
-        "nextAction": "Open feature PR, complete WI-0232",
+        "remoteBranch": "claude/aevor-r11-strata-upstream",
+        "remoteCommit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
+        "summary": "Upstream reports #39 #40 filed; rehearsal linked",
+        "nextAction": "merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
       },
-      "completedAt": "2026-12-01T19:04:21Z"
+      "completedAt": "2026-12-01T18:37:12Z"
     },
     {
       "id": "WI-0204",
@@ -3177,47 +3177,6 @@
         }
       },
       "completedAt": "2026-12-01T18:13:31Z"
-    },
-    {
-      "id": "WI-0235",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "tools/dev/rehearse-upgrade.sh"
-        },
-        {
-          "type": "tests",
-          "path": "tools/dev/rehearse-upgrade.sh"
-        }
-      ],
-      "updatedAt": "2026-12-01T18:37:12Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T183036112Z-ebbc9271"
-      ],
-      "latestCheckpoint": {
-        "id": "157badb18079f689651c81f7",
-        "recordedAt": "2026-12-01T18:37:08Z",
-        "executionId": "EXE-20261201T183036112Z-ebbc9271",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-strata-upstream",
-        "commit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-r11-strata-upstream",
-        "remoteCommit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
-        "summary": "Upstream reports #39 #40 filed; rehearsal linked",
-        "nextAction": "merge",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T18:37:12Z"
     },
     {
       "id": "WI-0240",
@@ -3281,6 +3240,47 @@
       "telemetryExecutionIds": [
         "EXE-20261201T182213857Z-8ee054ff"
       ]
+    },
+    {
+      "id": "WI-0232",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/AdvancementDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/AdvancementChoiceTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:04:21Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T182239335Z-d27422a7"
+      ],
+      "latestCheckpoint": {
+        "id": "fa47ae4545200307dab5b975",
+        "recordedAt": "2026-12-01T19:04:15Z",
+        "executionId": "EXE-20261201T182239335Z-d27422a7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-advancement-feature",
+        "commit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-advancement-feature",
+        "remoteCommit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "summary": "Feature merged with main; full build and tests green",
+        "nextAction": "Open feature PR, complete WI-0232",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T19:04:21Z"
     },
     {
       "id": "WI-0234",
@@ -3436,6 +3436,17 @@
           "mechanism": "git-remote-observation"
         }
       }
+    },
+    {
+      "id": "WI-0243",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T22:22:49Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T222250106Z-3543c990"
+      ]
     },
     {
       "id": "WI-0228",
