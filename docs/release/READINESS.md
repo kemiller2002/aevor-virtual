@@ -55,7 +55,7 @@ Statuses:
 
 | ID | Stage | Package | Status | Evidence (tests naming it) | Note |
 |---|---|---|---|---|---|
-| AV-001 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs`, `browser/journeys.spec.js` | GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061). |
+| AV-001 | P | A EQ-086 WI-0004 | tested | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `browser/journeys.spec.js` | GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061). |
 | AV-002 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `browser/journeys.spec.js` |  |
 | AV-003 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
 | AV-004 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
