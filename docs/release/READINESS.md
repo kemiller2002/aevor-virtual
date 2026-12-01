@@ -38,8 +38,8 @@ Statuses:
 | ID | Package | Status | Evidence | What remains |
 |---|---|---|---|---|
 | AV-008 | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
-| AV-037 | A EQ-086 WI-0004 | open | — | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
-| AV-038 | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
+| AV-037 | A EQ-086 WI-0004 | open | `Aevor.Session.Tests/CodecTests.fs` | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
+| AV-038 | A EQ-086 WI-0004 | open | `Aevor.Session.Tests/CodecTests.fs` | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
 | AV-058 | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
 | AV-064 | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
@@ -55,7 +55,7 @@ Statuses:
 
 | ID | Stage | Package | Status | Evidence (tests naming it) | Note |
 |---|---|---|---|---|---|
-| AV-001 | P | A EQ-086 WI-0004 | tested | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `browser/journeys.spec.js` | GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061). |
+| AV-001 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/CreationTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `browser/journeys.spec.js` | The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it and shows it (C). |
 | AV-002 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `browser/journeys.spec.js` |  |
 | AV-003 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
 | AV-004 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
@@ -91,8 +91,8 @@ Statuses:
 | AV-034 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
 | AV-035 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/EncounterCharacterTests.fs`, `App.Engine.Tests/RemoteTests.fs` |  |
 | AV-036 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
-| AV-037 | P | A EQ-086 WI-0004 | open | — | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
-| AV-038 | P | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
+| AV-037 | P | A EQ-086 WI-0004 | open | `Aevor.Session.Tests/CodecTests.fs` | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
+| AV-038 | P | A EQ-086 WI-0004 | open | `Aevor.Session.Tests/CodecTests.fs` | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
 | AV-039 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs` |  |
 | AV-040 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-041 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
