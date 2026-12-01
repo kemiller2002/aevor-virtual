@@ -101,11 +101,17 @@ type Draft =
       GroupName: string
       GroupMembers: EntityId list
       GroupPooled: string list
+      /// The characters a game master would hand on to the next session, and its name, not yet sent (AV-042).
+      HandoffPick: EntityId list
+      NextSession: string
       /// The game master's choices for a possession and an advancement, not yet sent (AV-042, AV-148): character, card, advancement ("" = none).
       PossessionOwner: string
       PossessionCard: string
       AdvanceOwner: string
       AdvanceChoice: string
+      /// A player's drop, not yet sent (AV-042): the item, and how many ("" = none).
+      DropItem: string
+      DropQuantity: string
       /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
       AdvanceDeck: string
       Research: ResearchDraft }
@@ -120,6 +126,7 @@ type Rehearsal =
 /// What an in-flight Http request is for.
 type Purpose =
     | PCreate
+    | PHandoffRoom
     | PJoin
     | PSend of CommandId
     | PRead
@@ -216,10 +223,14 @@ module Model =
           GroupName = ""
           GroupMembers = []
           GroupPooled = []
+          HandoffPick = []
+          NextSession = ""
           PossessionOwner = ""
           PossessionCard = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
+          DropItem = ""
+          DropQuantity = ""
           AdvanceDeck = ""
           Research =
             { Scopes = None

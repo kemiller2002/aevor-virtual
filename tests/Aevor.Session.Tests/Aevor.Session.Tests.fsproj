@@ -9,7 +9,9 @@
     <Compile Include="TestRules.fs" />
     <Compile Include="Fixture.fs" />
     <Compile Include="PipelineTests.fs" />
+    <Compile Include="ItemPipelineTests.fs" />
     <Compile Include="ProjectionTests.fs" />
+    <Compile Include="HandoffProjectionTests.fs" />
     <Compile Include="DebriefTests.fs" />
     <Compile Include="MultiClientTests.fs" />
     <Compile Include="FaultTests.fs" />

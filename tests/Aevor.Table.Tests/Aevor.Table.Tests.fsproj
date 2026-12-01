@@ -23,6 +23,8 @@
     <Compile Include="BuildBonusTests.fs" />
     <Compile Include="PossessionTests.fs" />
     <Compile Include="ItemLedgerTests.fs" />
+    <Compile Include="HandoffTests.fs" />
+    <Compile Include="ItemDropTests.fs" />
     <Compile Include="DeckChangeTests.fs" />
     <Compile Include="DegreeTests.fs" />
     <Compile Include="ResearchDecisionTests.fs" />

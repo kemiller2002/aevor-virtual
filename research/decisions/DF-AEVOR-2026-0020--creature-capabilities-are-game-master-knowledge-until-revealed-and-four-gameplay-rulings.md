@@ -26,6 +26,16 @@ provenance:
         provider: anthropic
         model: unknown
         runtime: claude-code
+    EXE-20261201T182213857Z-8ee054ff:
+      operations: [modified]
+      at: 2026-12-01T19:07:57.443Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Version 1.1.0 records owner decisions 10 and 11 (WI-0226, WI-0227)"
 ---
 # DF-AEVOR-2026-0020 — Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master
 

@@ -239,6 +239,22 @@ let ``item and handoff events and commands, and a state holding items, survive t
     roundTrip { built with Items = items; Campaign = Some(CampaignId "r0"); Handoffs = Map.ofList [ handoff.Id, { Handoff = handoff; ClaimedBy = Some(RoomId "r1") } ]; InitializedFrom = Some(handoff.Id, room) }
 
 [<Fact>]
+let ``text review commands and events survive the codec (DF-AEVOR-2026-0019 item 3)`` () =
+    let review =
+        { Text = FlagExplanationText(FlagId "f1")
+          Version = "ab12"
+          Reviewer = "reviewer-1"
+          Scope = ResearchExportText ShareFlags
+          Outcome = RevisionRequested
+          At = System.DateTimeOffset.UnixEpoch }
+
+    for text in [ FlagExplanationText(FlagId "f1"); DebriefText ada; ObservationText(EventId(System.Guid.NewGuid())) ] do
+        roundTrip (ReviseText(text, "revised"))
+        roundTrip (TextRevised(text, ada, "revised"))
+        roundTrip (ReviewText { review with Text = text })
+        roundTrip (TextReviewed { review with Text = text; Outcome = Approved })
+
+[<Fact>]
 let ``a deck change survives the codec: the command, the scheduled and applied events (AV-148)`` () =
     let rev = { Package = PackageId "starter"; Revision = 3 }
     let entity = EntityId "c1"
@@ -263,3 +279,27 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
                 rev
             )
         )
+
+[<Fact>]
+let ``settling a roll against a target survives the codec: the command and the outcome event (decision 15)`` () =
+    roundTrip (ResolveAgainstTarget(RollId "r1", 9, GameMasters))
+    roundTrip (ResolveAgainstTarget(RollId "r1", -2, Table))
+    roundTrip (TargetResolved { Roll = RollId "r1"; Target = 9; Margin = 2; Degree = Some { Id = "narrow"; Label = "Narrow" } })
+    roundTrip (TargetResolved { Roll = RollId "r1"; Target = 9; Margin = -4; Degree = None })
+
+[<Fact>]
+let ``a scenario with declared compatibility and requirements round-trips (decision 13)`` () =
+    let scenario = Aevor.Rules.Scenarios.starter
+    roundTrip scenario
+    Assert.NotEmpty scenario.Compatible
+
+let ``advancement requests, decisions and overrides survive the codec (AV-148, decision 16)`` () =
+    let request = AdvancementRequestId "req-1"
+    let choice = { Add = []; Remove = []; Swap = [] }
+    roundTrip (ApproveAdvancement request)
+    roundTrip (RejectAdvancement(request, "Not yet."))
+    roundTrip (OverrideAdvancement(EntityId "c1", "keen-eye", choice, "Earned off-screen."))
+    roundTrip (AdvancementRequested(request, EntityId "c1", "keen-eye", choice, SeatId "ada"))
+    roundTrip (AdvancementDecided(request, true, None, SeatId "gm"))
+    roundTrip (AdvancementDecided(request, false, Some "Not yet.", SeatId "gm"))
+    roundTrip (AdvancementOverridden(EntityId "c1", "keen-eye", "Earned off-screen.", [ "It needs tracking." ], SeatId "gm"))

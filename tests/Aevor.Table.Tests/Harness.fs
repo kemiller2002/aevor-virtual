@@ -172,8 +172,8 @@ let builds =
           [ { Id = "scout"; Label = "Scout"; Abilities = [ "tracking"; "stealth" ]; Allocations = [ "resolve", 4 ]
               Requires = [ "tracking" ]; Conflicts = [ "brawling" ]; StartingDeck = Some "personal" } ]
         Advancements =
-          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ]; Deck = None }
-            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = []; Deck = None } ]
+          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ]; Deck = None; Unlocks = []; Approval = NoApproval }
+            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval } ]
         DrawRules =
           Presets.starter.DrawRules
           @ [ { rule "bonus-draw" PlayerRequested "personal" (Fixed 1) PartialFulfilment DrawToCapacity with
@@ -201,10 +201,11 @@ let deckBuilds =
         Revision = revision "deck-builds"
         Advancements =
           builds.Advancements
-          @ [ { Id = "trade"; Label = "Trade a card"; Requires = []; Grants = [ "tradecraft" ]; ResourceChanges = []; Deck = Some(deckRule NextSession) }
-              { Id = "trade-now"; Label = "Trade a card now"; Requires = []; Grants = [ "haste" ]; ResourceChanges = []; Deck = Some(deckRule ApplyImmediately) }
+          @ [ { Id = "trade"; Label = "Trade a card"; Requires = []; Grants = [ "tradecraft" ]; ResourceChanges = []; Deck = Some(deckRule NextSession); Unlocks = []; Approval = NoApproval }
+              { Id = "trade-now"; Label = "Trade a card now"; Requires = []; Grants = [ "haste" ]; ResourceChanges = []; Deck = Some(deckRule ApplyImmediately); Unlocks = []; Approval = NoApproval }
               { Id = "veteran"; Label = "Veteran"; Requires = []; Grants = []; ResourceChanges = []
-                Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] } } ] }
+                Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] }
+                Unlocks = []; Approval = NoApproval } ] }
 
 /// A seat that takes over a character is redealt its opening hand (AV-109).
 let redealController =

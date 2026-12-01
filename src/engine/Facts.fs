@@ -128,6 +128,8 @@ type Facts =
       Conditions: Map<EntityId, Set<string>>
       /// What each character holds, from PossessionChanged: the game master's and the owner's to know (AV-042).
       Possessions: Map<EntityId, CardDefinitionId list>
+      Items: Map<ItemId, ItemRecord>
+      Handoffs: Map<HandoffId, CommittedHandoff>
       Research: ResearchFacts }
 
 [<RequireQualifiedAccess>]
@@ -161,7 +163,8 @@ module Facts =
           Groups = []
           Conditions = Map.empty
           Possessions = Map.empty
-          Research = noResearch }
+          Items = Map.empty
+          Research = noResearch; Handoffs = Map.empty }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -251,10 +254,12 @@ module Facts =
             let name = cards item |> Option.map _.Name |> Option.defaultValue "an item"
             let verb = if held then "now has" else "no longer has"
             Some $"{ownerLabel facts entity} {verb} {name}."
+        | e when ItemFacts.handles e -> ItemFacts.describe cards (ownerLabel facts) event
         | DeckListSnapshotted(entity, advancement, session, _, after, revision) ->
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package
             Some $"The deck list of {ownerLabel facts entity} was kept for {advancement}: {after.Length} cards, {copies} copies (session {session}, rules {package} revision {revision.Revision})."
+        | e when HandoffFacts.handles e -> HandoffFacts.describe event
         | DeckChangeScheduled(entity, advancement, session, _, _, _) -> Some $"A deck change for {ownerLabel facts entity} ({advancement}) takes effect in session {session}."
         | DeckChangeApplied(entity, advancement, session, _, created, retired, outstanding, _) ->
             Some $"The deck of {ownerLabel facts entity} changed in session {session} ({advancement}): {created.Length} added, {retired.Length} retired, {outstanding.Length} still pending."
@@ -455,6 +460,8 @@ module Facts =
                 { facts with Research = { facts.Research with Observed = facts.Research.Observed @ [ subject, seconds ] } }
             | UncertaintyFlagged _ -> { facts with Research = { facts.Research with Uncertainties = facts.Research.Uncertainties + 1 } }
             | _ -> facts
+
+        let facts = { facts with Items = ItemFacts.fold line event facts.Items; Handoffs = HandoffFacts.fold event facts.Handoffs }
 
         match describe cards facts line.Issuer event with
         | Some text -> { facts with History = { Sequence = sequence; Text = text; Audience = line.Audience } :: facts.History }

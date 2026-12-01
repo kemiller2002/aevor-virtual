@@ -388,8 +388,10 @@ module Project =
         @ controls model
         @ preview model
         @ Turns.view model
+        @ Handing.view model
         @ Creatures.view model
         @ Possessions.view model
+        @ Dropping.view model
         @ Research.view model
         @ Summary.view model
         @ Extras.view model
