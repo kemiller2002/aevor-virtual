@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "aevor-virtual",
-  "nextSeq": 16,
+  "nextSeq": 18,
   "items": [
     {
       "id": "WI-0001",
@@ -367,6 +367,48 @@
       "attachments": [],
       "createdAt": "2026-11-30T23:28:06Z",
       "updatedAt": "2026-11-30T23:28:50Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0016",
+      "title": "Aevor: carry a scenario's encounter references through launch (AV-137 residual)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:05:15.997Z",
+      "updatedAt": "2026-12-01T00:05:15.997Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0017",
+      "title": "Aevor: changing-controller opening-deal policy and command (AV-109 residual)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:05:16.317Z",
+      "updatedAt": "2026-12-01T00:05:16.317Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
