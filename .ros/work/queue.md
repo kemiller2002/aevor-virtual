@@ -69,3 +69,4 @@
 | WI-0163 | Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet) | abandoned | research | medium |
 | WI-0164 | Research export refuses until a secret salt is configured (no guessable default) | complete |  | medium |
 | WI-0170 | Consent screen: optional experience choice (AV-068, AV-072) | complete |  | medium |
+| WI-0171 | GM session summary screen (AV-067) | complete |  | medium |

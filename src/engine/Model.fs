@@ -118,6 +118,7 @@ type Purpose =
     | PSnapshot
     | PPrivacy
     | PRules
+    | PSummary
 
 /// The real session server (AV-154). Absent at a practice table, where the
 /// scripted table answers instead (AV-138).
@@ -172,6 +173,8 @@ type Model =
       /// The card definitions the rules were last asked for because the table
       /// named them and the package did not hold them; asked again only for new ones.
       RulesAskedFor: Set<CardDefinitionId>
+      /// The game master's session summary (AV-067): held only by a game master's own device.
+      Summary: SummaryState
       /// Requests the engine will ask of the browser with its next reply.
       Outbox: Request list }
 
@@ -248,6 +251,7 @@ module Model =
           PrivacyFailed = false
           Rules = None
           RulesAskedFor = Set.empty
+          Summary = NotAsked
           Outbox = [] }
 
     /// The next correlation id the engine mints (the one place one is made).
