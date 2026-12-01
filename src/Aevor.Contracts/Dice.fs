@@ -19,6 +19,11 @@ type RollSource =
 
 type DieFace = { Sides: int; Face: int }
 
+/// The named degree of success a package assigns to a roll's total (AV-024).
+/// The label is copied from the pinned package when the roll is made, so the
+/// stored roll replays as it was played whatever the package later says.
+type RolledDegree = { Id: string; Label: string }
+
 /// The stored outcome of a roll. Raw faces, modifier, total and the
 /// interpreted outcome are kept separately (AV-020). A retry of the same
 /// command returns this same value (AV-019).
@@ -29,6 +34,9 @@ type DiceResult =
       Modifier: int
       Total: int
       Interpretation: string option
+      /// The package-defined degree of success the total reached, if the
+      /// pinned package defines degrees (AV-024).
+      Degree: RolledDegree option
       Source: RollSource
       /// A reroll or correction links the roll it replaces; both remain
       /// visible (AV-022, AV-093).

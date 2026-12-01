@@ -314,6 +314,20 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
+        if not package.Degrees.IsEmpty then
+            w.WriteStartArray "degrees"
+
+            for d in package.Degrees do
+                w.WriteStartObject()
+                text w "id" d.Id
+                text w "label" d.Label
+                text w "summary" d.Summary
+                d.AtLeast |> Option.iter (fun n -> w.WriteNumber("atLeast", n))
+                d.AtMost |> Option.iter (fun n -> w.WriteNumber("atMost", n))
+                w.WriteEndObject()
+
+            w.WriteEndArray()
+
         if not package.Capabilities.IsEmpty then
             w.WriteStartArray "capabilities"
 

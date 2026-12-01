@@ -54,6 +54,14 @@ exchange and the pinned rules revision, AV-066), `FlagExplained` (the flagging s
 explanation) and `DebriefSubmitted` (AV-067). Each is delivered to the author's seat and game
 masters only; none reaches the table. Research consent and export are `Aevor.Research`.
 
+Campaign and advancement events (WI-0063, WI-0064, WI-0065): `DiceResult.Degree` names the
+package-defined degree of success a roll reached (AV-024; omitted from the stored JSON when
+absent, so rolls stored before it decode unchanged), `DeckListSnapshotted` keeps a character's
+deck list before and after an advancement with the session and rules revision (AV-148), and
+`PossessionChanged` records a possession gained or lost (AV-042). The last two reach the
+character's owner and game masters only. The contract PR adds the shapes; the table refuses
+`ChangePossession` until the feature PR decides it.
+
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
 `catchUp viewer cursor limit events` returns the viewer's projection of every event with a

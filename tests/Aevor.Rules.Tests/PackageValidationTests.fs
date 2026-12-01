@@ -23,6 +23,7 @@ let private sample =
       Advancements = []
       Attributions = []
       Capabilities = []
+      Degrees = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None } } ]
       Cards = [ card "steady"; card "push" ]

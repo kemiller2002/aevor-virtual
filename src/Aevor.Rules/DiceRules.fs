@@ -193,5 +193,6 @@ module DiceRules =
                   Modifier = expression.Modifier
                   Total = sum
                   Interpretation = interpretation
+                  Degree = None
                   Source = source
                   Replaces = None }))
