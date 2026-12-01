@@ -594,6 +594,20 @@
             "modified"
           ],
           "reason": "Record the defects the decision uncovered"
+        },
+        "EXE-20261201T185320078Z-f1e7b520": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:53:20Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Record owner decisions 12 to 15"
         }
       }
     },
@@ -613,7 +627,7 @@
     ],
     "title": "New rooms default to starter rules revision 2; the server resolves the default, the client omits the revision, and every existing room keeps its pinned rules",
     "updated": "2026-12-01",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -637,6 +651,20 @@
             "created"
           ],
           "reason": "Owner decision 2026-12-01"
+        },
+        "EXE-20261201T185320078Z-f1e7b520": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:53:21Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Record owner decisions 12 to 15"
         }
       }
     },
@@ -657,7 +685,7 @@
     ],
     "title": "Degrees of success are opt-in per dice preset through named degree tables of the pinned rules package; a stored roll never re-interprets",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -825,8 +853,10 @@
             "runtime": "claude-code"
           },
           "at": "2026-12-01T13:24:17Z",
+          "last": "2026-12-01T14:01:09Z",
           "operations": [
-            "created"
+            "created",
+            "modified"
           ],
           "reason": "WI-0206 research ethics"
         },

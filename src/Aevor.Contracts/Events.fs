@@ -41,6 +41,10 @@ type RoomEvent =
     /// reached, copied from the first roll's own table (AV-023, AV-024,
     /// DF-AEVOR-2026-0015). Delivered to the audience both rolls share.
     | OpposedResolved of OpposedResult
+    /// A roll settled against a fixed difficulty, with the degree it reached
+    /// (decision 15). Delivered to the audience the roll and the game
+    /// master's reveal choice share.
+    | TargetResolved of TargetResult
     | PileShuffled of PileId
     /// The piles of the pinned package with their copies in order, created
     /// when the session starts. `ServerOnly` (AV-025, AV-026).

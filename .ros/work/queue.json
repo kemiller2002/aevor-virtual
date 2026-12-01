@@ -1771,10 +1771,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:21:02Z",
-      "updatedAt": "2026-12-01T13:21:13Z",
+      "updatedAt": "2026-12-01T14:00:07Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1913,6 +1913,48 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0235",
+      "title": "Report Strata compile variability and NOT NULL classification upstream; staged-change rehearsal linked to the reports",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:30:31Z",
+      "updatedAt": "2026-12-01T18:37:12Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0240",
+      "title": "contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:50:58Z",
+      "updatedAt": "2026-12-01T19:03:00Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0226",
       "title": "Item 10: creature capabilities stay GM-only until revealed; verify every read path",
       "description": null,
@@ -1964,48 +2006,6 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:22:35Z",
       "updatedAt": "2026-12-01T18:22:37Z",
-      "createdBy": "unknown",
-      "createdByActor": {
-        "kind": "agent",
-        "id": "anthropic/claude-code",
-        "provider": "anthropic",
-        "model": "unknown",
-        "runtime": "claude-code"
-      },
-      "source": "manual",
-      "sourceReference": null
-    },
-    {
-      "id": "WI-0231",
-      "title": "Opposed comparisons and fixed difficulties (decision 15)",
-      "description": null,
-      "tags": [],
-      "priority": "medium",
-      "status": "ready",
-      "attachments": [],
-      "createdAt": "2026-12-01T19:32:53Z",
-      "updatedAt": "2026-12-01T19:32:55Z",
-      "createdBy": "unknown",
-      "createdByActor": {
-        "kind": "agent",
-        "id": "anthropic/claude-code",
-        "provider": "anthropic",
-        "model": "unknown",
-        "runtime": "claude-code"
-      },
-      "source": "manual",
-      "sourceReference": null
-    },
-    {
-      "id": "WI-0240",
-      "title": "contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030)",
-      "description": null,
-      "tags": [],
-      "priority": "medium",
-      "status": "complete",
-      "attachments": [],
-      "createdAt": "2026-12-01T18:50:58Z",
-      "updatedAt": "2026-12-01T19:03:00Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -2153,6 +2153,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:24:17Z",
       "updatedAt": "2026-12-01T18:24:19Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0231",
+      "title": "Opposed comparisons and fixed difficulties (decision 15)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T19:32:53Z",
+      "updatedAt": "2026-12-01T19:32:55Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
