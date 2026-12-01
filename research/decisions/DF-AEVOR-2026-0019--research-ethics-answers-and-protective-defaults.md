@@ -55,7 +55,7 @@ provenance:
     EXE-20261201T183036112Z-ebbc9271:
       operations: [modified]
       at: 2026-12-01T22:04:26Z
-      last: 2026-12-01T22:04:39Z
+      last: 2026-12-01T22:13:43Z
       actor:
         kind: agent
         id: anthropic/claude-code
@@ -198,7 +198,7 @@ Decision and design. A *family* is the root room and every descendant reached th
 
 Today's export is synchronous: a game master requests it and the host builds it in that request, so nothing waits in a queue and consent is read at production by construction. The pure model of a queued export is an `ExportRequest` that carries no consent, and `Export.produce`, which reads the family's consent when it runs; the test withdraws between the request and the production. A request that waits on the host (a stored request produced at the custodian's call) is not built; it would need no new consent rule, only storage.
 
-- **Enforced (WI-0222, PR for family consent):** the effective-consent rules above, evaluated across the family on every summary, timing and export read (the research comparison record uses the room's own consent); the family-scoped identity is the seat id inherited by a fork. Tests (`FamilyTests`, `FamilyResearchTests`): `a withdrawal in a child after a sibling's export was requested excludes that participant when the export is produced (item 5)`, `the latest withdrawal in any family member wins, a conflict is the more restrictive, an opt-in is prospective (item 5)`, `a fork made after a withdrawal inherits it, and an inherited consent event counts once (item 5)`, `a withdrawal recorded in a fork removes the participant from the parent's export, and each export names its lineage with opaque codes (items 5, 9)`. **Limit, for the owner:** a person who takes a new seat in a fork is a new participant, and the host has no path yet for a person to act as an inherited seat in a fork, so a withdrawal made in a child reaches the parent for seats the child inherited; the aggregate counts use each seat's standing choice, not a per-event one.
+- **Enforced (WI-0222, PR for family consent):** the effective-consent rules above, evaluated across the family on every summary, timing and export read (the research comparison record uses the room's own consent); the family-scoped identity is the seat id inherited by a fork. Tests (`FamilyTests`, `FamilyResearchTests`): `a withdrawal in a child after a sibling's export was requested excludes that participant when the export is produced (item 5)`, `the latest withdrawal in any family member wins, a conflict is the more restrictive, an opt-in is prospective (item 5)`, `a fork made after a withdrawal inherits it, and an inherited consent event counts once (item 5)`, `a withdrawal recorded in a fork removes the participant from the parent's export, and each export names its lineage with opaque codes (items 5, 9)`. **Design limit, accepted by the owner's review:** the identity is the inherited seat only. A person who takes a new seat in a fork is a new participant, and the host has no path yet for a person to act as an inherited seat in a fork, so a withdrawal made in a child reaches the parent for seats the child inherited. Card counts, the comparison record, text eligibility and the export rows all use the family's consent per event.
 - **Recorded policy:** the participant statement says the choice applies to the whole family of rooms.
 
 ### Item 6 (E1) — no longitudinal study

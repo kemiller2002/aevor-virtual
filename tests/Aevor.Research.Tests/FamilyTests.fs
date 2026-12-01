@@ -241,3 +241,51 @@ let ``an export whose lineage cannot be read, and a version 1 export, say unknow
     let legacy = """{"schemaVersion":1,"missing":"x","participants":2,"events":[]}"""
     Assert.Equal("unknown", Export.lineageOfJson legacy)
     Assert.NotEqual<string>("unknown", Export.lineageOfJson (e.Json.Replace("\"lineage\":\"unknown\"", "\"lineage\":{\"family\":\"fam-1\"}")))
+
+// ---- items 5 and 7: counts and comparison follow the family, per event --------------
+
+let private eligibility (events: EventEnvelope list) =
+    let records = FamilyConsent.records [ events ]
+    fun scope seat at -> FamilyConsent.eligible records scope seat at
+
+[<Fact>]
+let ``aggregate card counts use per-event eligibility: a late opt-in does not reach back, a later withdrawal does (items 5, 7)`` () =
+    // Ada is dealt cards BEFORE she agrees: those cards are not hers to count yet.
+    let dealt = step root (started root [ ada ]) gm (TriggerDraws(OpeningDeal, "o"))
+    let late = step root dealt ada (RecordConsent all)
+    let missingLate = (Counts.coverageEligible (fun seat at -> eligibility late ShareInExport seat at) late).Missing
+    Assert.True(missingLate > 0, "cards dealt before the opt-in are missing coverage")
+    // The same table, with ada agreeing first: her cards are observed.
+    let early = step root (started root [ ada ]) ada (RecordConsent all)
+    let early = step root early gm (TriggerDraws(OpeningDeal, "o"))
+    let before = Counts.coverageEligible (fun seat at -> eligibility early ShareInExport seat at) early
+    Assert.Equal(0, before.Missing)
+    Assert.True(before.Observed > 0)
+    // A later withdrawal removes them from the count, whenever they were dealt.
+    let withdrawn = step root early ada (RecordConsent none)
+    let after = Counts.coverageEligible (fun seat at -> eligibility withdrawn ShareInExport seat at) withdrawn
+    Assert.Equal(0, after.Observed)
+    Assert.Equal(before.Observed, after.Missing)
+    // The counts agree with the coverage, per event.
+    let counts = Counts.buildEligible Counts.defaults Set.empty (fun seat at -> eligibility withdrawn ShareInExport seat at) withdrawn
+    Assert.Equal(0, counts.Drawn)
+    Assert.Equal(0, counts.NeverDrawn + counts.HeldUnused + counts.PlayedCards)
+
+[<Fact>]
+let ``the comparison record follows the family's consent: a withdrawal in a sibling changes it (item 5)`` () =
+    let events = started root [ ada ]
+    let events = step root events gm (RecordConsent none)
+    let events = step root events ada (RecordConsent all)
+    let p = step root events gm (TriggerDraws(OpeningDeal, "o"))
+    let s1 = step sib1 (fork sib1 p p.Length) gm (RecordRuling "sibling one")
+    let s2 = fork sib2 p p.Length
+    // Before the withdrawal, the sibling's comparison record has ada's counts.
+    let family = FamilyConsent.records [ p; s1; s2 ]
+    let before = Compare.recordFor (Some family) salt s1
+    Assert.True(before.IsSome)
+    Assert.True(before.Value.Counts.Drawn > 0)
+    // Ada withdraws in the OTHER sibling. The room's own consent is unchanged, the family's is not.
+    let s2' = step sib2 s2 ada (RecordConsent none)
+    let after = FamilyConsent.records [ p; s1; s2' ]
+    Assert.True((Compare.record salt s1).IsSome, "the sibling's own events still show consent")
+    Assert.True((Compare.recordFor (Some after) salt s1).IsNone, "the family withdrawal removes the only contributor")
