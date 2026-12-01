@@ -42,7 +42,7 @@ let ``ownership passes to another seat, recorded, and the room is never left wit
     let roles =
         history s created.Room
         |> List.choose (fun e -> match e.Event with RoleGranted(x, r) -> Some("grant", x, r) | RoleRevoked(x, r) -> Some("revoke", x, r) | _ -> None)
-    Assert.Equal<(string * SeatId * Role) list>([ "grant", ada.Seat, GameMaster; "revoke", gm.Seat, GameMaster; "grant", gm.Seat, CoGameMaster ], roles)
+    Assert.Equal<(string * SeatId * Role) list>([ "grant", ada.Seat, GameMaster; "grant", gm.Seat, CoGameMaster; "revoke", gm.Seat, GameMaster ], roles)
     // The new owner holds the keys; the former owner is a co-GM and cannot hand it on or take it back.
     Assert.Equal(201, ada.Send(HttpMethod.Post, ada.RoomPath "/invites").Status)
     Assert.Equal(403, (transfer gm bo.Seat false).Status)

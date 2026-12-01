@@ -25,7 +25,7 @@ module CampaignEndpoints =
 
     /// The owner hands the room to another seat: the new owner is granted
     /// first, so the room is never without a game master, then the former
-    /// owner steps down (to co-GM if asked). Every step is an event.
+    /// owner becomes a co-GM if asked and steps down. Every step is an event.
     let transfer (host: SessionHost) (ctx: HttpContext) : Task =
         Endpoints.gameMaster host ctx (fun access ->
             task {
@@ -42,8 +42,9 @@ module CampaignEndpoints =
                         do! Http.invalid ctx "Choose another seat to take over."
                     else
                         let steps =
-                            [ GrantRole(request.To, GameMaster); RevokeRole(access.Seat, GameMaster) ]
+                            [ GrantRole(request.To, GameMaster) ]
                             @ (if request.KeepAsCoGm then [ GrantRole(access.Seat, CoGameMaster) ] else [])
+                            @ [ RevokeRole(access.Seat, GameMaster) ]
 
                         let mutable outcomes = []
                         let mutable stopped = false
