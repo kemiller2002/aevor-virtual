@@ -800,10 +800,10 @@
         "integration-limit"
       ],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T00:53:05Z",
-      "updatedAt": "2026-12-01T09:55:39Z",
+      "updatedAt": "2026-12-01T10:22:37Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
