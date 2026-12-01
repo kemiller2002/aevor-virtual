@@ -9,9 +9,10 @@ open Aevor.Contracts
 module ServerWire =
     /// `DisplayName` is the creating GM's name for their seat; None keeps the
     /// server's label "Game master" (AV-001, WI-0061).
+    /// It names no rules revision: the server resolves its starter default
+    /// and records it in the room (DF-AEVOR-2026-0014).
     type CreateRoomBody =
         { Name: string
-          Rules: PackageRevision
           DisplayName: string option }
 
     type RoomCreatedBody =
@@ -61,10 +62,6 @@ module ServerWire =
     /// What the client reads of GET /api/version: only whether the host is the
     /// mock table (WI-0210). The other versions are the host's business.
     type HostVersion = { Mock: string option }
-
-    /// The package revision a new room pins: the starter package the server
-    /// ships (Aevor.Rules.Presets.starterRevision).
-    let starter: PackageRevision = { Package = PackageId "aevor-starter"; Revision = 1 }
 
     let api = "/api"
 

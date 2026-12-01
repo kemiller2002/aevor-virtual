@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T16:11:09.0000000+00:00",
+  "updatedAt": "2026-12-01T16:57:13.0000000+00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2831,6 +2831,129 @@
         }
       },
       "completedAt": "2026-12-01T16:11:09Z"
+    },
+    {
+      "id": "WI-0214",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/ci/install-browser-deps.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/ci/test-install-browser-deps.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T16:57:13Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T164825092Z-5f543915"
+      ],
+      "latestCheckpoint": {
+        "id": "d3761e0b6c34766092f7d4bc",
+        "recordedAt": "2026-12-01T16:48:29Z",
+        "executionId": "EXE-20261201T164825092Z-5f543915",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ci-deps-lock",
+        "commit": "48a119ffe552750bc87fc8957f72323365717bcf",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ci-deps-lock",
+        "remoteCommit": "48a119ffe552750bc87fc8957f72323365717bcf",
+        "summary": "install-browser-deps.sh: setsid+kill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
+        "nextAction": "open PR, CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T16:57:13Z"
+    },
+    {
+      "id": "WI-0200",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/Creation.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/DefaultRulesTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T13:57:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T134257413Z-04951a2c"
+      ],
+      "latestCheckpoint": {
+        "id": "d4451ecb85036a9855fb70b9",
+        "recordedAt": "2026-12-01T13:57:10Z",
+        "executionId": "EXE-20261201T134257413Z-04951a2c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-default-r2",
+        "commit": "a538d4eb1f4794590293a1a3fb1ffab61580b2b2",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-default-r2",
+        "remoteCommit": "a538d4eb1f4794590293a1a3fb1ffab61580b2b2",
+        "summary": "Decision 1 implemented and tested locally",
+        "nextAction": "Open PR after contract #77 merges",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T13:57:19Z"
+    },
+    {
+      "id": "WI-0212",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/release/db-target.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/release/selftest.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T15:07:03Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T145604955Z-70a18130"
+      ],
+      "latestCheckpoint": {
+        "id": "ccb07e2934f02184ad31622e",
+        "recordedAt": "2026-12-01T15:07:01Z",
+        "executionId": "EXE-20261201T145604955Z-70a18130",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-release",
+        "commit": "91f004ebcc21fb11fcf42b4bacef9b3c4ccef6e9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-release",
+        "remoteCommit": "91f004ebcc21fb11fcf42b4bacef9b3c4ccef6e9",
+        "summary": "Release workflow, CI artifact build, self-test, docs implemented; pushed",
+        "nextAction": "Open draft PR, watch CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T15:07:03Z"
     }
   ]
 }

@@ -1,22 +1,30 @@
 name: Install the pinned Strata
-description: >
-  Installs the host tools of the resolved release set with Conditor (the same
-  reviewed plan digest as conditor-verify.yml) and proves the installed strata
-  is exactly the release this repository pins (DF-AEVOR-2026-0022).
+description: >-
+  Installs the Echelon host tools exactly as conditor-verify.yml does (Conditor
+  at the version and reviewed workstation-plan digest pinned THERE, so there is
+  one pin to move), then checks that the strata on PATH is the release
+  conditor.json names (strata verify --root). The identity check is repeated by
+  tools/release/db-artifact.sh before any artifact is compiled.
+
 runs:
   using: composite
   steps:
-    - name: Retry transient downloads in every curl call
+    - name: Retry transient downloads in every curl call (HTTP 618)
       shell: bash
       run: printf 'retry = 5\nretry-delay = 3\nretry-all-errors\n' >> "$HOME/.curlrc"
+
     - name: Install Conditor and the pinned host tools
       shell: bash
-      env:
-        CONDITOR_VERSION: "0.10.32"
-        WORKSTATION_PLAN: "sha256:ef1f224ed4bb65e1829db96571f85eea77acd3812f88d63e630c56b1e9c35dd5"
       run: |
         set -euo pipefail
-        curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://raw.githubusercontent.com/kemiller2002/conditor/v${CONDITOR_VERSION}/scripts/install.sh" -o "$RUNNER_TEMP/install-conditor.sh"
+        # The pins live in conditor-verify.yml only.
+        pins=.github/workflows/conditor-verify.yml
+        conditor_version="$(sed -n 's/^ *CONDITOR_VERSION: *"\(.*\)"/\1/p' "$pins")"
+        plan="$(sed -n 's/^ *WORKSTATION_PLAN: *"\(.*\)"/\1/p' "$pins")"
+        [ -n "$conditor_version" ] && [ -n "$plan" ] || { echo "::error::Could not read the Conditor pins from $pins"; exit 1; }
+        tools/ci/retry.sh curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 \
+          "https://raw.githubusercontent.com/kemiller2002/conditor/v${conditor_version}/scripts/install.sh" \
+          -o "$RUNNER_TEMP/install-conditor.sh"
         CONDITOR_INSTALL_DIR="$HOME/.local/bin" sh "$RUNNER_TEMP/install-conditor.sh"
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
         export PATH="$HOME/.local/bin:$PATH"
@@ -24,14 +32,15 @@ runs:
         sha256="$(jq -r .registryAuthority.sha256 conditor.json)"
         echo "$sha256  $set_file" | sha256sum -c -
         planned="$(conditor workstation plan --resolved-set "$set_file" --resolved-set-sha256 "$sha256" --json | jq -r .digest)"
-        if [ "$planned" != "$WORKSTATION_PLAN" ]; then
-          echo "::error::The workstation plan is $planned, not the reviewed $WORKSTATION_PLAN (also pinned in conditor-verify.yml)."
+        if [ "$planned" != "$plan" ]; then
+          echo "::error::The workstation plan is $planned, not the reviewed $plan (conditor-verify.yml). Review the plan and update the pin there."
           exit 1
         fi
-        conditor workstation apply --authorize "$WORKSTATION_PLAN" --resolved-set "$set_file" --resolved-set-sha256 "$sha256"
-    - name: The installed strata is the pinned release
+        tools/ci/retry.sh conditor workstation apply --authorize "$plan" --resolved-set "$set_file" --resolved-set-sha256 "$sha256"
+
+    - name: Check the strata on PATH is the pinned release
       shell: bash
       run: |
         set -euo pipefail
-        strata verify --root .
+        tools/release/db-artifact.sh identity
         strata version | jq -r '"strata \(.releaseVersion) \(.sourceCommit)"'

@@ -194,6 +194,9 @@ jobs:
           key: apt-debs-${{ matrix.browser }}-${{ steps.image.outputs.image }}-${{ steps.playwright.outputs.version }}
           restore-keys: |
             apt-debs-${{ matrix.browser }}-${{ steps.image.outputs.image }}-
+      - name: Self-test the installer's recovery from a surviving apt process
+        timeout-minutes: 2
+        run: tools/ci/test-install-browser-deps.sh
       - name: Install ${{ matrix.browser }}'s OS dependencies (cached, bounded retries)
         timeout-minutes: 16
         run: tools/ci/install-browser-deps.sh ${{ matrix.browser }}

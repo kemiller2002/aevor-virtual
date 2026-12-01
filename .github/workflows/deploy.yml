@@ -124,7 +124,7 @@ jobs:
           echo "$output"
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           passed=$(echo "$output" | grep -c '^PASS ' || true)
-          if [ "$passed" -lt 39 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
+          if [ "$passed" -lt 44 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
             echo "::error::Only $passed checks passed, or the run did not finish."; exit 1
           fi
           if echo "$output" | grep -q '^SKIP '; then
