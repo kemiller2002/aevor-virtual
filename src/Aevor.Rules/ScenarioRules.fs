@@ -10,14 +10,21 @@ module ScenarioRules =
           Kind = kind
           Detail = detail }
 
+    /// A scenario written for a revision plays in a room pinned to that
+    /// revision or to one that declares it as its base (AV-014): the starter
+    /// scenario, written for revision 1, still launches in revision 2 rooms,
+    /// the default since DF-AEVOR-2026-0014.
+    let private plays (package: RulesPackage) (scenario: Scenario) =
+        scenario.Rules = package.Revision || package.BasedOn = Some scenario.Rules
+
     /// Problems that stop a launch: the scenario's rules must be the room's
-    /// pinned revision, every slot assigned to a distinct known seat, every
+    /// pinned revision (or its base), every slot assigned to a distinct known seat, every
     /// resource defined and in range, and every image portion described
     /// (AV-137, AV-143).
     let validate (package: RulesPackage) (seats: Set<SeatId>) (assignments: (string * SeatId) list) (scenario: Scenario) : PackageProblem list =
         let slots = scenario.Characters |> List.map _.Slot
 
-        [ if scenario.Rules <> package.Revision then
+        [ if not (plays package scenario) then
               yield problem "rules" IncompatibleVersion "The scenario needs a different rules package revision than the room's."
 
           for (slot, _) in assignments do
