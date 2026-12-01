@@ -35,7 +35,7 @@ module Remote =
     /// The GM's display name travels with the room; an empty one is left out
     /// and the server labels the seat "Game master" (AV-001).
     let createRoom (name: string) (gmName: string) (model: Model) =
-        let body: CreateRoomBody = { Name = name; Rules = starter; DisplayName = (if gmName = "" then None else Some gmName) }
+        let body: CreateRoomBody = { Name = name; DisplayName = (if gmName = "" then None else Some gmName) }
         ask PCreate "POST" "/rooms" (Some(Codec.encode body)) model
 
     /// The next room of the campaign, started from a handoff this room confirmed

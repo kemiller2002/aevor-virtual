@@ -5,10 +5,12 @@
     "schema/aevor/indexes/room_lineage_parent.sql",
     "schema/aevor/indexes/seat_credential_room_seat.sql",
     "schema/aevor/indexes/seat_recovery_room.sql",
+    "schema/aevor/routines/fault_log_cap.sql",
     "schema/aevor/routines/forbid_event_mutation.sql",
     "schema/aevor/routines/purge_room.sql",
     "schema/aevor/routines/room_scope.sql",
     "schema/aevor/tables/command_receipt.sql",
+    "schema/aevor/tables/fault_log.sql",
     "schema/aevor/tables/room.sql",
     "schema/aevor/tables/room_checkpoint.sql",
     "schema/aevor/tables/room_event.sql",
@@ -17,6 +19,7 @@
     "schema/aevor/tables/room_purge.sql",
     "schema/aevor/tables/seat_credential.sql",
     "schema/aevor/tables/seat_recovery.sql",
+    "schema/aevor/triggers/fault_log_cap.sql",
     "schema/aevor/triggers/room_event_append_only.sql"
   ],
   "invariants": [

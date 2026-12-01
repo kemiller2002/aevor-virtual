@@ -9,23 +9,39 @@ open Aevor.Session
 module Wire =
     /// `DisplayName` is the creating GM's name for their seat; omitted or
     /// null, the seat keeps the label "Game master" (AV-001, WI-0061).
+    /// `Rules` is the revision the GM chose; omitted or null, the server
+    /// resolves its default and records the result in the room
+    /// (DF-AEVOR-2026-0014).
     type CreateRoom =
         { Name: string
-          Rules: PackageRevision
+          Rules: PackageRevision option
           DisplayName: string option }
 
-    /// The body clients sent before WI-0061, without `DisplayName`.
-    type private CreateRoomWithoutName = { Name: string; Rules: PackageRevision }
-
-    /// Reads either body: the codec requires every record field, so an older
-    /// client's body decodes as a room with no chosen name.
+    /// Reads the body of a create-room request. The codec requires every
+    /// record field, so each optional property is read when present: a body
+    /// that names its revision (every client before DF-AEVOR-2026-0014) and a
+    /// body without `DisplayName` (before WI-0061) both decode as before.
     let decodeCreateRoom (text: string) : Result<CreateRoom, string> =
-        match Codec.decode<CreateRoom> text with
-        | Ok request -> Ok request
-        | Error problem ->
-            Codec.decode<CreateRoomWithoutName> text
-            |> Result.map (fun r -> { Name = r.Name; Rules = r.Rules; DisplayName = None })
-            |> Result.mapError (fun _ -> problem)
+        try
+            use document = System.Text.Json.JsonDocument.Parse text
+            let root = document.RootElement
+
+            let optional (name: string) (read: string -> Result<'T, string>) : Result<'T option, string> =
+                match root.TryGetProperty name with
+                | true, v when v.ValueKind <> System.Text.Json.JsonValueKind.Null -> read (v.GetRawText()) |> Result.map Some
+                | _ -> Ok None
+
+            if root.ValueKind <> System.Text.Json.JsonValueKind.Object then
+                Error "The document does not match CreateRoom at $."
+            else
+                match optional "Name" Codec.decode<string>, optional "Rules" Codec.decode<PackageRevision>, optional "DisplayName" Codec.decode<string> with
+                | Ok(Some name), Ok rules, Ok display -> Ok { Name = name; Rules = rules; DisplayName = display }
+                | Ok None, _, _ -> Error "The document does not match CreateRoom at $.Name."
+                | Error problem, _, _
+                | _, Error problem, _
+                | _, _, Error problem -> Error problem
+        with :? System.Text.Json.JsonException as ex ->
+            Error $"The document does not match CreateRoom at {ex.Path}."
 
     type RoomCreated =
         { Room: RoomId
