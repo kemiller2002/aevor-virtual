@@ -1,0 +1,75 @@
+name: Database artifact
+
+# Build the database release artifact ONCE (WI-0212, DF-AEVOR-2026-0022).
+# The pinned Strata is installed with Conditor and verified against
+# conditor.json; db/ is compiled with `strata compile` against a fresh
+# PostgreSQL 16 service into aevor.strata; the sha256 is recorded and both are
+# uploaded. The release workflow signs and promotes THESE bytes: it never
+# compiles again, because compile's output depends on the database it renders
+# against (see docs/operations/release.md), so a rebuild is not a proof.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aevor
+          POSTGRES_PASSWORD: aevor
+          POSTGRES_DB: aevor_compile
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aevor"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # An empty database the login owns: the only state compile is reproducible against.
+      AEVOR_COMPILE_PG: Host=localhost;Port=5432;Username=aevor;Password=aevor;Database=aevor_compile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned Strata (Conditor) and verify its identity
+        uses: ./.github/actions/install-strata
+      - name: Compile db/ into aevor.strata
+        id: build
+        run: |
+          set -euo pipefail
+          digest="$(tools/release/db-artifact.sh build --out artifact)"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Database artifact"
+            echo
+            echo "| | |"; echo "|---|---|"
+            echo "| commit | \`$(git rev-parse HEAD)\` |"
+            echo "| sha256 | \`$digest\` |"
+            echo
+            echo "Give this sha256 to the release workflow as \`artifact_sha256\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: The recorded digest checks out
+        run: cd artifact && sha256sum -c aevor.strata.sha256
+      - name: Upload the artifact once
+        uses: actions/upload-artifact@v4
+        with:
+          # A pull request's run is keyed by its head commit, not the merge commit.
+          name: aevor-strata-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            artifact/aevor.strata
+            artifact/aevor.strata.sha256
+            artifact/build.json
+          if-no-files-found: error
+          retention-days: 90

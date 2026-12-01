@@ -1,0 +1,264 @@
+name: Release database
+
+# Sign the database artifact that CI built for a commit, deploy those exact
+# bytes to staging, then promote them to production (WI-0212,
+# DF-AEVOR-2026-0022). Operator steps: docs/operations/release.md.
+#
+# Manual only. Nothing here runs without a person dispatching it, and the first
+# live production deployment is an owner decision. The job chain is
+#   sign -> deploy-staging -> deploy-production
+# and a failure anywhere leaves every later job unstarted: deploy-production has
+# `needs: deploy-staging` and no `if:`, so GitHub skips it when staging fails.
+# The `staging` and `production` environments (production with required
+# reviewers) are configured by the owner in repository settings.
+#
+# Approval is never the default. If Strata's gate asks a person to decide, the
+# job stops and prints a plan id; the release is dispatched again with that id
+# in approve_staging_plan / approve_production_plan. `--allow-drops` is never
+# passed by anything.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full 40-character commit sha on main whose Database artifact run succeeded
+        required: true
+        type: string
+      artifact_sha256:
+        description: sha256 of the unsigned aevor.strata, from that CI run's summary (the bytes you approve)
+        required: true
+        type: string
+      approve_staging_plan:
+        description: Plan id that Strata's gate printed for staging, to accept its findings. Leave empty by default.
+        required: false
+        default: ""
+        type: string
+      approve_production_plan:
+        description: Plan id that Strata's gate printed for production, to accept its findings. Leave empty by default.
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-database
+  cancel-in-progress: false
+
+env:
+  TRUSTED_PUBLIC_KEY: deploy/release/strata-release.pub
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: release-signing        # holds AEVOR_STRATA_SIGNING_KEY
+    permissions:
+      contents: read
+      actions: read                     # find and download the CI artifact
+    outputs:
+      unsigned_sha256: ${{ steps.verify.outputs.unsigned }}
+      signed_sha256: ${{ steps.sign.outputs.signed }}
+    steps:
+      - name: Check the inputs
+        env:
+          COMMIT: ${{ inputs.commit }}
+          WANT: ${{ inputs.artifact_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be a full 40-character sha."; exit 1; }
+          [[ "$WANT" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::artifact_sha256 must be 64 hex characters."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+      - name: The commit is on main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git merge-base --is-ancestor "${{ inputs.commit }}" origin/main \
+            || { echo "::error::${{ inputs.commit }} is not on main; only reviewed commits are released."; exit 1; }
+      - name: The trusted public key is committed
+        run: |
+          set -euo pipefail
+          [ -f "$TRUSTED_PUBLIC_KEY" ] || { echo "::error::$TRUSTED_PUBLIC_KEY is missing. The owner generates the key pair offline and commits the PUBLIC key (docs/operations/release.md)."; exit 1; }
+          openssl pkey -pubin -in "$TRUSTED_PUBLIC_KEY" -noout || { echo "::error::$TRUSTED_PUBLIC_KEY is not a PEM public key."; exit 1; }
+      - name: Install the pinned Strata (Conditor) and verify its identity
+        uses: ./.github/actions/install-strata
+      - name: Fetch the artifact CI built for this commit (never rebuilt)
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          run_id="$(tools/ci/retry.sh gh api "repos/$GITHUB_REPOSITORY/actions/workflows/database-artifact.yml/runs?head_sha=$COMMIT&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')"
+          [ -n "$run_id" ] || { echo "::error::No successful 'Database artifact' run for $COMMIT. Let CI run on it first."; exit 1; }
+          art_id="$(tools/ci/retry.sh gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" --jq ".artifacts[] | select(.name == \"aevor-strata-$COMMIT\" and .expired == false) | .id" | head -1)"
+          [ -n "$art_id" ] || { echo "::error::The CI artifact for $COMMIT has expired or is missing. Re-run the Database artifact workflow."; exit 1; }
+          mkdir -p ci-artifact
+          tools/ci/retry.sh gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$art_id/zip" > ci-artifact.zip
+          unzip -q -o ci-artifact.zip -d ci-artifact
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+      - name: Verify the digest you approved
+        id: verify
+        env:
+          WANT: ${{ inputs.artifact_sha256 }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          cd ci-artifact
+          sha256sum -c aevor.strata.sha256
+          have="$(sha256sum aevor.strata | cut -d' ' -f1)"
+          [ "$have" = "$WANT" ] || { echo "::error::The CI artifact is sha256:$have, not the sha256:$WANT you named."; exit 1; }
+          [ "$(jq -r .commit build.json)" = "$COMMIT" ] || { echo "::error::build.json names a different commit."; exit 1; }
+          echo "unsigned=$have" >> "$GITHUB_OUTPUT"
+      - name: Sign with the release key
+        id: sign
+        env:
+          SIGNING_KEY: ${{ secrets.AEVOR_STRATA_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$SIGNING_KEY" ] || { echo "::error::Secret AEVOR_STRATA_SIGNING_KEY is not configured (docs/operations/release.md)."; exit 1; }
+          umask 077
+          key="$RUNNER_TEMP/release-signing.pem"
+          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          # The private key must belong to the committed public key, or every deploy would refuse.
+          want="$(openssl pkey -pubin -in "$TRUSTED_PUBLIC_KEY" -pubout | sha256sum)"
+          have="$(openssl pkey -in "$key" -pubout | sha256sum)"
+          [ "$want" = "$have" ] || { echo "::error::AEVOR_STRATA_SIGNING_KEY does not match $TRUSTED_PUBLIC_KEY."; exit 1; }
+          mkdir -p signed
+          cp ci-artifact/aevor.strata signed/aevor.strata
+          strata sign --artifact signed/aevor.strata --key "$key"
+          signed="$(sha256sum signed/aevor.strata | cut -d' ' -f1)"
+          printf '%s  aevor.strata\n' "$signed" > signed/aevor.strata.sha256
+          jq -n --arg commit "${{ inputs.commit }}" --arg unsigned "${{ steps.verify.outputs.unsigned }}" --arg signed "$signed" \
+                --arg ci "${{ steps.fetch.outputs.run_id }}" --arg run "$GITHUB_RUN_ID" \
+                '{commit:$commit, unsignedSha256:$unsigned, signedSha256:$signed, ciRunId:$ci, releaseRunId:$run}' > signed/release.json
+          echo "signed=$signed" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Signed database artifact"
+            echo "| | |"; echo "|---|---|"
+            echo "| commit | \`${{ inputs.commit }}\` |"
+            echo "| unsigned sha256 (built by CI) | \`${{ steps.verify.outputs.unsigned }}\` |"
+            echo "| signed sha256 (what is deployed) | \`$signed\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aevor-strata-signed
+          path: |
+            signed/aevor.strata
+            signed/aevor.strata.sha256
+            signed/release.json
+          if-no-files-found: error
+
+  deploy-staging:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging                # holds AEVOR_STAGING_STRATA_PG
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+      - name: Install the pinned Strata (Conditor) and verify its identity
+        uses: ./.github/actions/install-strata
+      - uses: actions/download-artifact@v4
+        with:
+          name: aevor-strata-signed
+          path: signed
+      - name: Deploy the signed bytes to staging, then check drift
+        id: deploy
+        env:
+          AEVOR_TARGET_PG: ${{ secrets.AEVOR_STAGING_STRATA_PG }}
+          APPROVE_PLAN: ${{ inputs.approve_staging_plan }}
+          SIGNED_SHA256: ${{ needs.sign.outputs.signed_sha256 }}
+        run: |
+          set -uo pipefail
+          [ -n "$AEVOR_TARGET_PG" ] || { echo "::error::Secret AEVOR_STAGING_STRATA_PG is not configured on the staging environment."; exit 1; }
+          args=()
+          if [ -n "$APPROVE_PLAN" ]; then args+=(--approve-plan "$APPROVE_PLAN"); fi
+          status=0
+          tools/release/db-target.sh deploy --env staging --artifact signed/aevor.strata \
+            --public-key "$TRUSTED_PUBLIC_KEY" --expect-sha256 "$SIGNED_SHA256" --out report/staging "${args[@]}" || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          case "$status" in
+            0) ;;
+            1) echo "::error::Strata BLOCKED the plan for staging. Nothing was changed. See the diagnostics artifact." ;;
+            2) echo "::error::Strata's gate REQUIRES APPROVAL for staging. Nothing was changed. See the plan id in the job summary; docs/operations/release.md says how to approve it." ;;
+            3) echo "::error::Staging REFUSED before any change (digest, signature, target or version)." ;;
+            4) echo "::error::The staging apply FAILED and ROLLED BACK. The database is unchanged." ;;
+            5) echo "::error::DRIFT: staging differs from the artifact after deployment." ;;
+            6) echo "::error::DRIFT INDETERMINATE: Strata could not tell whether staging matches." ;;
+            *) echo "::error::Unexpected status $status." ;;
+          esac
+          exit "$status"
+      - name: Keep the diagnostics and the deployment record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-staging
+          path: report/staging
+          if-no-files-found: warn
+
+  deploy-production:
+    needs: [sign, deploy-staging]       # no `if:`: a failed staging never reaches here
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production             # required reviewers: owner-configured; holds AEVOR_PRODUCTION_STRATA_PG
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+      - name: Install the pinned Strata (Conditor) and verify its identity
+        uses: ./.github/actions/install-strata
+      - uses: actions/download-artifact@v4
+        with:
+          name: aevor-strata-signed
+          path: signed
+      - uses: actions/download-artifact@v4
+        with:
+          name: deployment-staging
+          path: staging-report
+      - name: Staging received exactly these bytes
+        env:
+          SIGNED_SHA256: ${{ needs.sign.outputs.signed_sha256 }}
+        run: |
+          set -euo pipefail
+          [ "$(jq -r .artifactSha256 staging-report/deployment.json)" = "$SIGNED_SHA256" ] \
+            || { echo "::error::Staging's recorded digest is not the signed digest."; exit 1; }
+          [ "$(jq -r .scriptExit staging-report/deployment.json)" = 0 ] \
+            || { echo "::error::Staging did not complete cleanly."; exit 1; }
+      - name: Deploy the same signed bytes to production, then check drift
+        env:
+          AEVOR_TARGET_PG: ${{ secrets.AEVOR_PRODUCTION_STRATA_PG }}
+          APPROVE_PLAN: ${{ inputs.approve_production_plan }}
+          SIGNED_SHA256: ${{ needs.sign.outputs.signed_sha256 }}
+        run: |
+          set -uo pipefail
+          [ -n "$AEVOR_TARGET_PG" ] || { echo "::error::Secret AEVOR_PRODUCTION_STRATA_PG is not configured on the production environment."; exit 1; }
+          args=()
+          if [ -n "$APPROVE_PLAN" ]; then args+=(--approve-plan "$APPROVE_PLAN"); fi
+          status=0
+          tools/release/db-target.sh deploy --env production --artifact signed/aevor.strata \
+            --public-key "$TRUSTED_PUBLIC_KEY" --expect-sha256 "$SIGNED_SHA256" --out report/production "${args[@]}" || status=$?
+          case "$status" in
+            0) ;;
+            1) echo "::error::Strata BLOCKED the plan for production. Nothing was changed. See the diagnostics artifact." ;;
+            2) echo "::error::Strata's gate REQUIRES APPROVAL for production. Nothing was changed. See the plan id in the job summary; docs/operations/release.md says how to approve it." ;;
+            3) echo "::error::Production REFUSED before any change (digest, signature, target or version)." ;;
+            4) echo "::error::The production apply FAILED and ROLLED BACK. The database is unchanged." ;;
+            5) echo "::error::DRIFT: production differs from the artifact after deployment." ;;
+            6) echo "::error::DRIFT INDETERMINATE: Strata could not tell whether production matches." ;;
+            *) echo "::error::Unexpected status $status." ;;
+          esac
+          exit "$status"
+      - name: Keep the diagnostics and the deployment record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-production
+          path: report/production
+          if-no-files-found: warn
