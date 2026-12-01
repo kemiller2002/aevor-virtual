@@ -24,6 +24,9 @@ type RoomCommand =
     | PauseSession
     | ResumeSession
     | EndSession
+    /// The GM reopens an ended (archived) session; it returns paused, at a
+    /// durable boundary, with every earlier event and value unchanged (AV-081).
+    | ReopenSession
     | RequestBreak
     // Seats and admission (Ordo model `seat`)
     | ClaimSeat of displayName: string

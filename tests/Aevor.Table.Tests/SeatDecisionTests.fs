@@ -87,3 +87,14 @@ let ``seat changes are refused once the session has ended`` () =
     let ended = step (started [ ada ]) gm EndSession
     Assert.Equal(RejectionCode.illegalTransition, refusalCode (run ended gm (RecoverSeat ada)))
     Assert.Equal(RejectionCode.illegalTransition, refusalCode (run ended gm CloseAdmission))
+
+[<Fact>]
+let ``an ended session reopens paused for a GM only and keeps every earlier value (AV-081)`` () =
+    let events = started [ ada; ben ]
+    let ended = step events gm EndSession
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run ended ada ReopenSession))
+    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run events gm ReopenSession))
+    let reopened = step ended gm ReopenSession
+    Assert.Equal(Paused, (state reopened).State)
+    Assert.Equal<Map<SeatId, Seat>>((state ended).Seats, (state reopened).Seats)
+    Assert.Equal(Active, (state (step reopened gm ResumeSession)).State)

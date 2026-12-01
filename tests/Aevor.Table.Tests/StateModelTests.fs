@@ -67,7 +67,7 @@ let private fixtures: Map<string, obj list * obj list * (obj -> obj -> Result<ob
     Map.ofList
         [ "room",
           ([ box Open; box Active; box Paused; box Ended ],
-           [ box RoomLifecycle.Start; box RoomLifecycle.Pause; box RoomLifecycle.Break; box RoomLifecycle.Resume; box RoomLifecycle.End ],
+           [ box RoomLifecycle.Start; box RoomLifecycle.Pause; box RoomLifecycle.Break; box RoomLifecycle.Resume; box RoomLifecycle.End; box RoomLifecycle.Reopen ],
            wrap RoomLifecycle.transition)
           "seat",
           ([ box Invited; box Occupied; box Disconnected; box Removed ],
