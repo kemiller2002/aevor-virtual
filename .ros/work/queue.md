@@ -25,4 +25,4 @@
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
 | WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
-| WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | ready |  | medium |
+| WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | complete |  | medium |
