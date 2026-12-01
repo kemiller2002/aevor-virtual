@@ -31,3 +31,16 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 DB_DIR="${AEVOR_DB_DIR:-$REPO_DIR/db}"
 
 schema_present() { [ "$(sql -c "SELECT to_regclass('aevor.room') IS NOT NULL")" = "t" ]; }
+
+# pg_dump and pg_restore must be the server's major version: a newer client
+# writes statements an older server rejects (seen in CI: "transaction_timeout").
+# Prefer the matching Debian/Ubuntu client when several are installed, and
+# refuse a mismatch rather than produce a backup that cannot be restored.
+use_matching_pg_client() {
+  local major bin
+  major="$(sql -c "SHOW server_version_num")"; major="${major%????}"
+  bin="/usr/lib/postgresql/$major/bin"
+  [ ! -x "$bin/pg_dump" ] || PATH="$bin:$PATH"
+  local client; client="$(pg_dump --version | sed -n 's/^pg_dump (PostgreSQL) \([0-9]*\).*/\1/p')"
+  [ "$client" = "$major" ] || die "pg_dump is version $client but the server is version $major; install the matching PostgreSQL client"
+}

@@ -16,6 +16,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 need_database
+use_matching_pg_client
 need AEVOR_BACKUP_DIR AEVOR_BACKUP_RETAIN_DAYS
 [[ "$AEVOR_BACKUP_RETAIN_DAYS" =~ ^[1-9][0-9]*$ ]] || die "AEVOR_BACKUP_RETAIN_DAYS must be a whole number of days, 1 or more"
 label="${1:-manual}"

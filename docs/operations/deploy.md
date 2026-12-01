@@ -29,7 +29,7 @@ seat access); no other backend is introduced.
 
 Requirements on the machine that builds: the .NET SDK in `global.json`, Node 22
 with npm. On the machine that runs: the .NET 10 runtime, and for the scripts
-`psql`, `pg_dump`, `pg_restore` (version 16 or newer), `curl`. PostgreSQL 16.
+`psql`, `curl`, and `pg_dump`/`pg_restore` of **exactly the server's major version** (16): a newer client writes statements an older server rejects (`SET transaction_timeout` from 17), so `backup.sh` and `restore.sh` select `/usr/lib/postgresql/<major>/bin` when installed and otherwise refuse, naming both versions. PostgreSQL 16.
 
 ## Build (reproducible)
 

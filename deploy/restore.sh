@@ -21,6 +21,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 backup="${1:-}"
 [ -n "$backup" ] || die "usage: restore.sh <backup.dump>"
 need_database
+use_matching_pg_client
 [ -f "$backup" ] || die "backup file not found"
 [ -f "$backup.sha256" ] || die "the backup has no .sha256 sidecar; refusing to restore an unverified file"
 [ "$(cut -d' ' -f1 < "$backup.sha256")" = "$(sha "$backup")" ] || die "the backup does not match its .sha256; it is damaged or altered"

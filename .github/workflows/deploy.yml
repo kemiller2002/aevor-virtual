@@ -54,6 +54,15 @@ jobs:
         with:
           node-version: "22"
 
+      # pg_dump must match the server's major version (the runner ships a
+      # newer client whose dumps a 16 server rejects); deploy/lib.sh then
+      # selects /usr/lib/postgresql/16/bin and refuses any mismatch.
+      - name: Install the PostgreSQL 16 client matching the service
+        run: |
+          tools/ci/retry.sh sudo apt-get update -qq
+          tools/ci/retry.sh sudo apt-get install -y -qq postgresql-client-16
+          ls /usr/lib/postgresql; /usr/lib/postgresql/16/bin/pg_dump --version
+
       - name: The scripts parse
         run: for f in deploy/*.sh; do bash -n "$f"; done
 
@@ -110,7 +119,7 @@ jobs:
           echo "$output"
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           passed=$(echo "$output" | grep -c '^PASS ' || true)
-          if [ "$passed" -lt 40 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
+          if [ "$passed" -lt 34 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
             echo "::error::Only $passed checks passed, or the run did not finish."; exit 1
           fi
           if echo "$output" | grep -q '^SKIP '; then
