@@ -127,3 +127,12 @@ let ``research export is refused until the host sets a secret salt (AV-069)`` (b
     let exported = get gm "/research-export"
     Assert.Equal(503, exported.Status)
     Assert.Contains("AEVOR.RESEARCH.EXPORT_UNCONFIGURED", exported.Body)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``research reads are not cacheable (DF-AEVOR-2026-0019 E7)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, players, _ = table server [ "Ada" ]
+    players[0].Command(RecordConsent { Scopes = [ ShareFlags; ShareInExport ]; Experience = None }) |> accepted |> ignore
+    for path in [ "/research-export"; "/summary"; "/timing" ] do
+        Assert.Equal("no-store", gm.CacheControlOf(gm.RoomPath path))

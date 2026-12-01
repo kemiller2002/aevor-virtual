@@ -155,6 +155,16 @@ type Device(server: Server) =
         }
         |> fun t -> t.Result
 
+    /// The Cache-Control header of a GET (research reads must not be cached).
+    member this.CacheControlOf(path: string) =
+        task {
+            use request = new HttpRequestMessage(HttpMethod.Get, path)
+            request.Headers.Authorization <- AuthenticationHeaderValue("Bearer", this.Credential)
+            use! response = client.SendAsync request
+            return string response.Headers.CacheControl
+        }
+        |> fun t -> t.Result
+
     member this.RoomPath(suffix: string) =
         let (RoomId room) = this.Room
         $"/api/rooms/{room}{suffix}"

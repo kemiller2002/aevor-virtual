@@ -191,7 +191,8 @@ let ``sessions compare by group size, package and experience with sample sizes a
     Assert.Equal<string list>([ "2"; "3" ], rows |> List.map _.Key)
     let two = rows |> List.find (fun r -> r.Key = "2")
     Assert.Equal(1, two.Sessions)
-    Assert.Equal({ Numerator = 1; Denominator = 2 }, two.PlayedPerOpportunity)
+    // Ben declined: his reaction opportunity is not counted (DF-AEVOR-2026-0019 E3).
+    Assert.Equal({ Numerator = 1; Denominator = 1 }, two.PlayedPerOpportunity)
     Assert.Contains("Clear after the first exchange.", two.Notes)
     let three = rows |> List.find (fun r -> r.Key = "3")
     Assert.Equal(0, three.PlayedPerOpportunity.Denominator)

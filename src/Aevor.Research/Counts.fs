@@ -158,3 +158,59 @@ module Counts =
           NeverDrawn = count NeverDrawn
           HeldUnused = count HeldUnused
           PlayedCards = count PlayedOnce }
+
+    /// The counts for the seats that share in the export (AV-068, DF-AEVOR-2026-0019 E3).
+    /// A seat that did not agree contributes nothing seat-attributed: its draws,
+    /// plays, reaction opportunities, and the status of every card from its
+    /// personal deck or that ever passed through its hand. Table-wide public
+    /// facts (Resolve, injuries, rulings, corrections) are counted for all, since
+    /// they happen openly at the table and say nothing about any seat's consent.
+    /// Without this, a session total less the shared per-seat rows would give
+    /// the declining seat's own numbers.
+    let buildFor (defs: CountDefinitions) (sharing: Set<SeatId>) (events: EventEnvelope list) : SessionCounts =
+        let declined seat = not (sharing.Contains seat)
+
+        let ownedByDeclined =
+            events
+            |> List.collect (fun e ->
+                match e.Event with
+                | DecksPrepared setups ->
+                    setups
+                    |> List.filter (fun setup -> match setup.Pile.Kind with PersonalDeck owner -> declined owner | _ -> false)
+                    |> List.collect (fun setup -> setup.Order |> List.map _.Id)
+                | _ -> [])
+
+        let touchedDeclined =
+            events
+            |> List.choose (fun e ->
+                match e.Event with
+                | CardMoved(copy, from, toZone) ->
+                    let touches =
+                        match from, toZone with
+                        | InHand a, _ when declined a -> true
+                        | _, InHand b when declined b -> true
+                        | _ -> false
+
+                    if touches then Some copy.Id else None
+                | _ -> None)
+
+        let hidden = Set.ofList (ownedByDeclined @ touchedDeclined)
+
+        let kept =
+            events
+            |> List.map (fun e ->
+                match e.Event with
+                | DecksPrepared setups ->
+                    { e with
+                        Event =
+                            DecksPrepared(
+                                setups |> List.map (fun setup -> { setup with Order = setup.Order |> List.filter (fun c -> not (hidden.Contains c.Id)) })
+                            ) }
+                | _ -> e)
+            |> List.filter (fun e ->
+                match e.Event with
+                | CardMoved(copy, _, _) -> not (hidden.Contains copy.Id)
+                | _ -> true)
+
+        let counts = build defs kept
+        { counts with Seats = counts.Seats |> List.filter (fun s -> sharing.Contains s.Seat) }

@@ -339,6 +339,7 @@ module Endpoints =
     /// audience admits, and a practice room has none.
     let summary (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            ctx.Response.Headers["Cache-Control"] <- "no-store"
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
@@ -361,6 +362,7 @@ module Endpoints =
     /// recent per-command latency. Latency is host-wide and names no room.
     let timing (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            ctx.Response.Headers["Cache-Control"] <- "no-store"
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
@@ -384,6 +386,7 @@ module Endpoints =
     /// leaves it, and a practice room has none.
     let researchExport (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            ctx.Response.Headers["Cache-Control"] <- "no-store"
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
