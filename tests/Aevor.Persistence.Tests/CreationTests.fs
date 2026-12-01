@@ -28,7 +28,7 @@ let ``the GM's chosen name reaches every seat and the seat stays the game master
     use s = stores backend
     use server = new Server(s)
     use gm = new Device(server)
-    let body = Codec.encode ({ Name = "Night one"; Rules = rules; DisplayName = Some "  Mara  " }: Wire.CreateRoom)
+    let body = Codec.encode ({ Name = "Night one"; Rules = Some rules; DisplayName = Some "  Mara  " }: Wire.CreateRoom)
     Assert.Equal(201, (create gm body).Status)
     let invite = decode<Wire.InviteIssued> (gm.Send(HttpMethod.Post, gm.RoomPath "/invites"))
     use ada = new Device(server)
@@ -61,6 +61,6 @@ let ``an unusable display name is refused and no room is created (AV-001)`` (bac
 
     for name in [ ""; "   "; String.replicate 41 "x"; "Ma\u0007ra" ] do
         use gm = new Device(server)
-        let reply = create gm (Codec.encode ({ Name = "Night one"; Rules = rules; DisplayName = Some name }: Wire.CreateRoom))
+        let reply = create gm (Codec.encode ({ Name = "Night one"; Rules = Some rules; DisplayName = Some name }: Wire.CreateRoom))
         Assert.Equal(400, reply.Status)
         Assert.Contains(RejectionCode.invalidInput, reply.Body)

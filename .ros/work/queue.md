@@ -74,9 +74,14 @@
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
 | WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
-| WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | captured |  | medium |
+| WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
 | WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |
 | WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | active |  | medium |
 | WI-0205 | Decision 6: accept final debriefs only after the session ends | complete |  | medium |
 | WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
+| WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
+| WI-0211 | Strata-supported database update path and upgrade rehearsal | complete |  | medium |
+| WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
+| WI-0210 | Local developer entry point and mock mode for the real UI | active |  | medium |
+| WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
