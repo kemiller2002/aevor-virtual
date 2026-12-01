@@ -297,6 +297,9 @@ type RulesPackage =
       Resources: ResourceDefinition list
       DicePresets: DicePreset list
       Cards: CardDefinition list
+      /// Restrictions and condition names for cards held as items; a card
+      /// without a rule is unrestricted (AV-042, DF-AEVOR-2026-0017).
+      Items: ItemRule list
       Decks: DeckDefinition list
       DrawRules: DrawRule list
       Occupations: Occupation list

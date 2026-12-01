@@ -375,14 +375,16 @@ module Evolve =
         | ControllerChanged(entity, _, seat) ->
             { state with
                 Characters = state.Characters |> Map.change entity (Option.map (fun c -> { c with Owner = Some seat })) }
-        | PossessionChanged(id, item, held) ->
-            let change (c: Character) =
-                { c with
-                    Possessions =
-                        if held then c.Possessions @ (if List.contains item c.Possessions then [] else [ item ])
-                        else c.Possessions |> List.filter ((<>) item) }
-
-            { state with Characters = state.Characters |> Map.change id (Option.map change) }
+        | PossessionChanged _
+        | PossessionGranted _
+        | PossessionDropped _
+        | PossessionRecovered _
+        | PossessionTransferred _
+        | HeldPossessionRuled _
+        | PossessionsDisclosed _
+        | HandoffCommitted _
+        | HandoffClaimed _
+        | RoomInitializedFromHandoff _ -> ItemEvolve.apply state envelope
         | CharacterBuilt(id, occupation, abilities) ->
             { state with
                 Characters =

@@ -40,6 +40,7 @@ let private package (advancements: Advancement list) : RulesPackage =
       Advancements = advancements
       Attributions = []
       Capabilities = []
+      Items = []
       DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
