@@ -21,20 +21,40 @@ module Play =
     let private anyUnknown (sync: ClientSync) =
         sync.Submissions |> Map.exists (fun _ s -> s = SubmissionStatus.Unknown)
 
-    /// Why a shared action cannot be sent now, in words a person can act on
-    /// (AV-095); None when it can.
-    let blocked (model: Model) : string option =
+    /// Why nothing can be sent now: not seated, offline, or waiting on an
+    /// earlier action. Research actions are held only by this, not by the
+    /// session's state (AV-066: a pause is something a seat may flag).
+    let unavailable (model: Model) : string option =
         if model.Seat.IsNone then Some "You are not seated at this table."
         elif not model.Sync.Connected then Some "You are disconnected. Actions return when the table reconnects."
         elif anyUnknown model.Sync then Some "Waiting to learn what happened to your last action."
         elif anyPending model.Sync then Some "Waiting for the table to confirm your last action."
         elif not (ClientSync.canSubmitSharedAction model.Sync) then Some "Catching up with the table. Actions return in a moment."
-        else
+        else None
+
+    /// Why a shared action cannot be sent now, in words a person can act on
+    /// (AV-095); None when it can.
+    let blocked (model: Model) : string option =
+        match unavailable model with
+        | Some reason -> Some reason
+        | None ->
             match model.Facts.RoomState with
             | Open -> Some "The session has not started yet. The game master starts it."
             | Paused -> Some "The session is paused. Play resumes when the game master resumes it."
             | Ended -> Some "The session has ended."
             | Active -> None
+
+    /// A research action carries this label prefix (AV-068).
+    [<Literal>]
+    let researchPrefix = "Research: "
+
+    /// A research action the table declined is told plainly that nothing was
+    /// recorded and that play is unaffected; any other refusal keeps its words.
+    let private declinedWords (label: string) (r: Rejection) =
+        if label.StartsWith researchPrefix && r.Explanation.StartsWith "Research recording" then
+            "That research action was not recorded: this seat has not agreed to share it. Play carries on. You can choose what to share under Research."
+        else
+            r.Explanation
 
     let private standingOf (model: Model) =
         match model.LastCommand with
@@ -43,7 +63,7 @@ module Play =
             match model.Sync.Submissions.TryFind id with
             | Some Pending -> Sending label
             | Some(Confirmed _) -> Settled label
-            | Some(SubmissionStatus.Refused r) -> Declined r.Explanation
+            | Some(SubmissionStatus.Refused r) -> Declined(declinedWords label r)
             | Some SubmissionStatus.Unknown
             | Some SubmissionStatus.Disconnected -> NoAnswer label
             | None -> Quiet
@@ -57,6 +77,27 @@ module Play =
             let shown = lines |> List.truncate 3 |> List.map _.Text |> String.concat " "
             let more = lines.Length - 3
             if more > 0 then $"{shown} And {more} more." else shown
+
+    /// Typed research text is cleared only once the table confirmed what it
+    /// was for: a declined action keeps the words so nothing is retyped.
+    let private settleResearchDraft (model: Model) =
+        let r = model.Draft.Research
+
+        match r.Clearing |> Option.bind (fun (id, group) -> model.Sync.Submissions.TryFind id |> Option.map (fun s -> s, group)) with
+        | Some(Confirmed _, group) ->
+            let cleared =
+                match group with
+                | "scopes" -> { r with Scopes = None }
+                | "note" -> { r with Note = "" }
+                | "passage" -> { r with PassageRef = ""; PassageText = ""; Interpretation = "" }
+                | "packet" -> { r with Packet = "" }
+                | "assistance" -> { r with Assistance = "" }
+                | "decision" -> { r with DecisionSubject = ""; DecisionSeconds = "" }
+                | _ -> r
+
+            { model with Draft = { model.Draft with Research = { cleared with Clearing = None } } }
+        | Some(SubmissionStatus.Refused _, _) -> { model with Draft = { model.Draft with Research = { r with Clearing = None } } }
+        | _ -> model
 
     /// Recomputes facts and what follows from them after the sync state moved.
     let refresh (model: Model) =
@@ -81,7 +122,7 @@ module Play =
                 Held = held
                 Announcement = if announcement = "" && not inspecting then model.Announcement else announcement }
 
-        { withHeld with Standing = standingOf withHeld }
+        settleResearchDraft { withHeld with Standing = standingOf withHeld }
 
     /// Closing an inspection says, once, what happened meanwhile.
     let releaseHeld (model: Model) =

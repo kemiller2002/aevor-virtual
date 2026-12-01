@@ -28,6 +28,10 @@ module Project =
         | Declined why -> "rejected", why
         | NoAnswer label -> "unknown", $"{label}: no answer yet. It will be checked again when the connection returns."
 
+    /// A research action's outcome is told in the research section, not twice.
+    let private isResearch (model: Model) =
+        model.LastCommand |> Option.exists (fun (_, label) -> label.StartsWith Play.researchPrefix)
+
     let private names (facts: Facts) = Facts.seatName facts
 
     let private cardRows (model: Model) =
@@ -279,7 +283,7 @@ module Project =
           flag "mutedAnnounce" model.Prefs.Muted
           flag "hasProblem" (model.Problem <> "")
           text "problem" model.Problem
-          flag "hasStanding" (state <> "idle")
+          flag "hasStanding" (state <> "idle" && not (isResearch model))
           text "standingState" state
           text "standingText" standingText
           flag "disconnected" disconnected
@@ -381,6 +385,7 @@ module Project =
         @ preview model
         @ Turns.view model
         @ Creatures.view model
+        @ Research.view model
         @ Extras.view model
         @ Printing.view model
         @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)

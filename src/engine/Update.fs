@@ -403,6 +403,7 @@ module Update =
             persist { model with Prefs = { model.Prefs with Muted = muted }; Announcement = "" }
         // The rehearsal table's controls.
         | rehearsal when rehearsal.StartsWith "rehearse" -> Rehearse.update model rehearsal
+        | research when Research.handles.Contains research -> Research.update model research key value isChecked
         | turn when Turns.handles.Contains turn -> Turns.update model turn key value
         | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value
         | _ -> invalidOp $"Unknown event name: {name}"

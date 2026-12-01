@@ -16,6 +16,7 @@
     <Compile Include="RemoteTests.fs" />
     <Compile Include="TurnTests.fs" />
     <Compile Include="CreatureTests.fs" />
+    <Compile Include="ResearchTests.fs" />
     <Compile Include="PackageTests.fs" />
   </ItemGroup>
   <ItemGroup>

@@ -533,6 +533,94 @@
         </ol>
       </section>
 
+      <!-- 7. Research (AV-068, AV-066, AV-151): optional, never needed to play; a practice table has none. -->
+      <template data-if="showResearch">
+        <section class="aevor-section" id="section-research" aria-labelledby="h-research">
+          <header><h2 id="h-research">Research</h2></header>
+          <p class="aevor-hint" id="research-statement" data-text="consentStatement"></p>
+          <p id="consent-summary" data-text="consentSummary"></p>
+          <fieldset class="aevor-choices" id="consent-choices"><legend>I agree to share</legend>
+            <template data-each="consentScopes" data-key="key">
+              <label class="aevor-choice"><input type="checkbox" data-event="consentScope" data-bind-checked="checked"><span data-text="label"></span></label>
+            </template>
+          </fieldset>
+          <div class="aevor-actions">
+            <button type="button" class="aevor-button aevor-button--primary" id="record-consent" data-event="recordConsent" data-bind-aria-disabled="researchBlocked">Record my choices</button>
+            <button type="button" class="aevor-button" id="withdraw-consent" data-event="withdrawConsent" data-bind-aria-disabled="researchBlocked">Withdraw all consent</button>
+          </div>
+          <h3 id="h-flags">Flag something</h3>
+          <p class="aevor-hint" id="flags-hint">One press records a flag against what the table was doing and the rules in force, and play carries on. Explain it later if you like.</p>
+          <ul class="aevor-list" id="flag-kinds" aria-labelledby="h-flags" aria-describedby="flags-hint">
+            <template data-each="flagKinds" data-key="key">
+              <li><button type="button" class="aevor-button" data-event="flagKind" data-bind-aria-disabled="blocked" data-text="label"></button></li>
+            </template>
+          </ul>
+          <ul class="aevor-list" id="my-flags" aria-label="Flags you raised">
+            <template data-each="myFlags" data-key="key"><li><strong data-text="kind"></strong> <span data-text="note"></span></li></template>
+          </ul>
+          <template data-if="canNoteFlag">
+            <form class="aevor-field" id="flag-note-form" data-event="explainFlag" novalidate>
+              <label for="flag-note">Add a note to your latest flag</label>
+              <input class="aevor-input" id="flag-note" type="text" autocomplete="off" data-on="input" data-event="flagNote" data-bind-value="flagNoteValue">
+              <button type="submit" class="aevor-button" data-bind-aria-disabled="researchBlocked">Add the note</button>
+            </form>
+          </template>
+          <template data-if="hasResearchStanding"><p class="aevor-status" id="research-standing" role="status" data-bind-data-state="researchStandingState" data-text="researchStandingText"></p></template>
+        </section>
+      </template>
+      <template data-if="showGmResearch">
+        <section class="aevor-section" id="section-research-gm" aria-labelledby="h-research-gm">
+          <header><h2 id="h-research-gm">Research notes for the game master</h2></header>
+          <p class="aevor-hint" data-text="uncertaintyCount"></p>
+          <form class="aevor-field" id="uncertainty-form" data-event="flagUncertainty" novalidate>
+            <fieldset class="aevor-choices"><legend>Flag a passage you were unsure of</legend>
+              <template data-each="passageKinds" data-key="key">
+                <label class="aevor-choice"><input type="radio" name="passage-kind" data-event="passageKind" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+              </template>
+            </fieldset>
+            <label for="passage-ref">Which one</label>
+            <input class="aevor-input" id="passage-ref" type="text" autocomplete="off" data-on="input" data-event="passageRef" data-bind-value="passageRefValue">
+            <label for="passage-text">Its exact text</label>
+            <input class="aevor-input" id="passage-text" type="text" autocomplete="off" data-on="input" data-event="passageText" data-bind-value="passageTextValue">
+            <label for="interpretation">How you read it, and played on</label>
+            <input class="aevor-input" id="interpretation" type="text" autocomplete="off" data-on="input" data-event="interpretation" data-bind-value="interpretationValue">
+            <button type="submit" class="aevor-button" data-bind-aria-disabled="researchBlocked">Flag it and keep playing</button>
+          </form>
+          <form class="aevor-field" id="decision-form" data-event="observeDecision" novalidate>
+            <label for="decision-subject">A decision you observed</label>
+            <input class="aevor-input" id="decision-subject" type="text" autocomplete="off" data-on="input" data-event="decisionSubject" data-bind-value="decisionSubjectValue">
+            <label for="decision-seconds">Seconds it took (optional)</label>
+            <input class="aevor-input" id="decision-seconds" type="text" inputmode="numeric" autocomplete="off" data-on="input" data-event="decisionSeconds" data-bind-value="decisionSecondsValue">
+            <div class="aevor-actions">
+              <button type="submit" class="aevor-button" data-bind-aria-disabled="researchBlocked">Record the decision</button>
+              <button type="button" class="aevor-button" data-event="observeUnseen" data-bind-aria-disabled="researchBlocked">Not observed</button>
+            </div>
+          </form>
+          <ul class="aevor-list" id="observed-decisions" aria-label="Decisions you observed">
+            <template data-each="observed" data-key="key"><li><span data-text="subject"></span>: <strong data-text="seconds"></strong></li></template>
+          </ul>
+          <p id="blind-text" data-text="blindText"></p>
+          <template data-if="canDeclareBlind">
+            <form class="aevor-field" id="blind-form" data-event="declareBlind" novalidate>
+              <label for="packet">Declare a blind playtest of packet version</label>
+              <input class="aevor-input" id="packet" type="text" autocomplete="off" data-on="input" data-event="packet" data-bind-value="packetValue">
+              <button type="submit" class="aevor-button" data-bind-aria-disabled="researchBlocked">Declare it</button>
+            </form>
+          </template>
+          <template data-if="canRecordAssistance">
+            <form class="aevor-field" id="assist-form" data-event="recordAssistance" novalidate>
+              <label for="assistance">Author assistance given</label>
+              <input class="aevor-input" id="assistance" type="text" autocomplete="off" aria-describedby="assist-hint" data-on="input" data-event="assistance" data-bind-value="assistanceValue">
+              <p class="aevor-hint" id="assist-hint" data-text="assistanceHint"></p>
+              <button type="submit" class="aevor-button" data-bind-aria-disabled="researchBlocked">Record the assistance</button>
+            </form>
+          </template>
+          <ul class="aevor-list" id="assistance-list" aria-label="Author assistance recorded">
+            <template data-each="assistance" data-key="key"><li data-text="note"></li></template>
+          </ul>
+        </section>
+      </template>
+
       <!-- Game master groups, kept apart from the encounter: seats, then the session (AV-089). -->
       <template data-if="isGm">
         <div class="aevor-groups">

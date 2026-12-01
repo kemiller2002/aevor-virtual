@@ -88,6 +88,26 @@ type GroupFact =
       Members: EntityId list
       Pooled: string list }
 
+/// A flag this seat raised, and the note it added later, if any (AV-066, AV-151).
+type FlagFact =
+    { Id: FlagId
+      Kind: FrictionKind
+      Note: string option }
+
+/// What the viewer's research projections add up to (AV-068, AV-140, AV-141,
+/// AV-071). Each event reaches only the seats the server admits it to, so a
+/// player holds their own consent and flags and nothing of a game master's.
+type ResearchFacts =
+    { /// This seat's latest consent; None before it ever chose.
+      Consent: ResearchConsent option
+      Flags: FlagFact list
+      /// The packet version of a declared blind playtest (game masters).
+      Blind: string option
+      Assistance: string list
+      /// Observed decisions: subject and seconds, None when not observed (game masters).
+      Observed: (string * int option) list
+      Uncertainties: int }
+
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
 type Facts =
@@ -123,10 +143,14 @@ type Facts =
       Creatures: CreatureFact list
       Groups: GroupFact list
       /// Each entity's own active conditions (AV-038, AV-039).
-      Conditions: Map<EntityId, Set<string>> }
+      Conditions: Map<EntityId, Set<string>>
+      Research: ResearchFacts }
 
 [<RequireQualifiedAccess>]
 module Facts =
+    let noResearch =
+        { Consent = None; Flags = []; Blind = None; Assistance = []; Observed = []; Uncertainties = 0 }
+
     let empty =
         { RoomName = None
           RoomState = Open
@@ -151,7 +175,8 @@ module Facts =
           Turn = None
           Creatures = []
           Groups = []
-          Conditions = Map.empty }
+          Conditions = Map.empty
+          Research = noResearch }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -403,6 +428,17 @@ module Facts =
             | ScenarioLaunched(scenario, _) -> { facts with Launched = Some scenario }
             | SceneChanged(field, text) ->
                 { facts with Scene = (facts.Scene |> List.filter (fun (f, _) -> f <> field)) @ [ field, text ] }
+            | ConsentRecorded(seat, consent) when seat = viewer -> { facts with Research = { facts.Research with Consent = Some consent } }
+            | FrictionFlagged(id, kind, seat, _, _) when seat = viewer ->
+                { facts with Research = { facts.Research with Flags = facts.Research.Flags @ [ { Id = id; Kind = kind; Note = None } ] } }
+            | FlagExplained(id, seat, note) when seat = viewer ->
+                let flags = facts.Research.Flags |> List.map (fun f -> if f.Id = id then { f with Note = Some note } else f)
+                { facts with Research = { facts.Research with Flags = flags } }
+            | BlindPlaytestDeclared packet -> { facts with Research = { facts.Research with Blind = Some packet } }
+            | AuthorAssisted(_, note) -> { facts with Research = { facts.Research with Assistance = facts.Research.Assistance @ [ note ] } }
+            | DecisionObserved(_, subject, seconds) ->
+                { facts with Research = { facts.Research with Observed = facts.Research.Observed @ [ subject, seconds ] } }
+            | UncertaintyFlagged _ -> { facts with Research = { facts.Research with Uncertainties = facts.Research.Uncertainties + 1 } }
             | _ -> facts
 
         match describe cards facts line.Issuer event with
