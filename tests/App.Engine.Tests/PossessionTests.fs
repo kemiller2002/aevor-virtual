@@ -224,3 +224,15 @@ let ``a waiting advancement is shown to its player and a game master approves or
     // Once decided, it is no longer waiting.
     let decided = happened master (asked @ [ AdvancementDecided(request, true, None, seat) ])
     Assert.False(flag decided "canDecideAdvancements")
+
+[<Fact>]
+let ``a player whose package serves her no option and who has nothing waiting sees no advancement section (AV-148, decision 16)`` () =
+    let model = happened (seated (set [ Player ]) []) [ CharacterAdded(ann, "Ann", Some seat) ]
+    Assert.False(flag model "showAdvancement")
+    Assert.False(flag model "hasAdvancements")
+    // A waiting request of her own brings the section back so she can see it.
+    let asked = happened model [ CharacterAdded(ann, "Ann", Some seat); AdvancementRequested(AdvancementRequestId "r1", ann, "scout", { Add = []; Remove = []; Swap = [] }, seat) ]
+    Assert.True(flag asked "showAdvancement")
+    // The same player with an option served to her sees it.
+    let served = happened (seated (set [ Player ]) [ advancement "scout" "Scout" ]) [ CharacterAdded(ann, "Ann", Some seat) ]
+    Assert.True(flag served "showAdvancement")

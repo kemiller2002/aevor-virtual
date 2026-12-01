@@ -34,7 +34,12 @@ module Possessions =
         else characters model.Facts |> List.filter (fun c -> c.Owner = model.Seat)
 
     /// A game master, or a player with a character of her own, at a real table.
-    let private canAdvance (model: Model) = not model.Practice && model.Seat.IsSome && not (advanceable model).IsEmpty
+    /// A player sees the control only when the package serves her at least one option or one of her requests is waiting.
+    let private canAdvance (model: Model) =
+        not model.Practice
+        && model.Seat.IsSome
+        && not (advanceable model).IsEmpty
+        && (isGm model || not (Package.advancements model).IsEmpty || not model.Facts.AdvanceRequests.IsEmpty)
 
     let private decline (model: Model) (why: string) = { model with Standing = Declined why }, []
 
