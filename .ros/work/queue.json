@@ -384,10 +384,10 @@
       "description": null,
       "tags": [],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T00:03:37Z",
-      "updatedAt": "2026-12-01T00:03:37Z",
+      "updatedAt": "2026-12-01T00:04:41Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

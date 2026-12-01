@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:03:37Z",
+  "updatedAt": "2026-12-01T00:04:41Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -284,13 +284,43 @@
     {
       "id": "WI-0040",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:03:37Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/conditor-verify.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:04:41Z",
       "telemetryExecutionIds": [
         "EXE-20261201T000338850Z-9fc63861"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "b31c75ca521d73b1da753470",
+        "recordedAt": "2026-12-01T00:04:41Z",
+        "executionId": "EXE-20261201T000338850Z-9fc63861",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-conditor-0.10.31",
+        "commit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-conditor-0.10.31",
+        "remoteCommit": "bb31ac4c1dc2a75155d7efacbcd39d8b1b5904d9",
+        "summary": "Conditor pin bumped to 0.10.31 in CI and the capability inventory",
+        "nextAction": "Merge after CI green",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:04:41Z"
     }
   ]
 }

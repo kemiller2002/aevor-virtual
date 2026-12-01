@@ -18,4 +18,4 @@
 | WI-0013 | EQ-090 Integration, quality, operations and Echelon conformance: experiments and campaign (E, C) requirements | captured | eq-090, package-e, stage-ec, implementation-package | medium |
 | WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | complete |  | medium |
 | WI-0015 | contract: session host, codec, rejection receipts and receipt issuer (needed by WI-0006) | complete |  | high |
-| WI-0040 | Pin Conditor 0.10.31 in CI (download retry for transient 618 release-asset errors) | ready |  | high |
+| WI-0040 | Pin Conditor 0.10.31 in CI (download retry for transient 618 release-asset errors) | complete |  | high |
