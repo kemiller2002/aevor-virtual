@@ -18,6 +18,8 @@ module ItemEvolve =
         | PossessionTransferred _
         | HeldPossessionRuled _
         | PossessionsDisclosed _
+        | HandoffEffectsRecorded _
+        | HandoffEffectsApplied _
         | HandoffCommitted _
         | HandoffClaimed _
         | RoomInitializedFromHandoff _ -> true
@@ -44,6 +46,14 @@ module ItemEvolve =
             | HandoffCommitted handoff ->
                 { withItems with
                     Handoffs = withItems.Handoffs.Add(handoff.Id, { Handoff = handoff; ClaimedBy = None }) }
+            | HandoffEffectsRecorded effects -> { withItems with HandoffEffects = withItems.HandoffEffects.Add(effects.Handoff, effects) }
+            | HandoffEffectsApplied effects ->
+                { withItems with
+                    EffectsApplied = Some effects.Handoff
+                    CarriedInjuries =
+                        effects.Characters
+                        |> List.collect (fun c -> c.Injuries |> List.choose (fun i -> i.Becomes |> Option.map (fun name -> i.Injury.Id, (c.Character, name))))
+                        |> List.fold (fun m (k, v) -> Map.add k v m) withItems.CarriedInjuries }
             | HandoffClaimed(id, target) ->
                 { withItems with
                     Handoffs = withItems.Handoffs |> Map.change id (Option.map (fun h -> { h with ClaimedBy = Some target })) }

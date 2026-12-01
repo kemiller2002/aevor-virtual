@@ -99,3 +99,4 @@
 | WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
 | WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
 | WI-0225 | Decision 9: versioned export with fork lineage | ready |  | medium |
+| WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | active |  | medium |
