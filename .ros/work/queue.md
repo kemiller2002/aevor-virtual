@@ -48,5 +48,5 @@
 | WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |
 | WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
 | WI-0110 | Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133) | complete |  | medium |
-| WI-0114 | Participant statement: what is saved, who sees it, retention and deletion (AV-064) | ready |  | medium |
+| WI-0114 | Participant statement: what is saved, who sees it, retention and deletion (AV-064) | complete |  | medium |
 | WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
