@@ -53,3 +53,6 @@ playwright-report/
 
 # Published WebAssembly engine (npm run build:wasm)
 build/
+
+# Deployment build output (deploy/build.sh)
+deploy/out/

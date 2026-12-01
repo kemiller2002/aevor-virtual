@@ -136,10 +136,10 @@ let physical =
 
 let private nextRevision name n = { Package = PackageId name; Revision = n }
 
-/// Revision 2 of the starter: Resolve's ceiling drops to 2 (clamps live values).
+/// Revision 9 of the starter (2 is the shipped degrees revision): Resolve's ceiling drops to 2 (clamps live values).
 let tighter =
     { Presets.starter with
-        Revision = nextRevision "aevor-starter" 2
+        Revision = nextRevision "aevor-starter" 9
         BasedOn = Some Presets.starterRevision
         Resources = Presets.starter.Resources |> List.map (fun r -> { r with Maximum = 2; Starting = 2 }) }
 

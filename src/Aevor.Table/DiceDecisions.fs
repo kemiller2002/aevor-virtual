@@ -20,27 +20,33 @@ module DiceDecisions =
         | SeatsAndGameMasters seats when seats.Contains roller -> Ok audience
         | _ -> Error(Guards.invalid "A player's roll must be visible to the player who made it.")
 
-    let private sample (context: DecisionContext) (state: TableState) (roller: SeatId) (request: RollRequest) =
+    /// The degrees of the room's pinned package; none when it has none or
+    /// is not available (AV-024).
+    let private degrees (catalog: PackageRevision -> RulesPackage option) (state: TableState) =
+        state.Rules |> Option.bind catalog |> Option.map _.Degrees |> Option.defaultValue []
+
+    let private sample (catalog: PackageRevision -> RulesPackage option) (context: DecisionContext) (state: TableState) (roller: SeatId) (request: RollRequest) =
         audienceAllowed state roller request.Audience
         |> Result.bind (fun _ ->
             DiceRules.roll context.DiceLimits context.Random roller (RollId(context.NewId ())) request
+            |> Result.map (DiceRules.withDegree (degrees catalog state))
             |> Result.mapError (fun problem -> Guards.invalid problem))
 
-    let roll (context: DecisionContext) (state: TableState) (roller: SeatId) (request: RollRequest) =
+    let roll (catalog: PackageRevision -> RulesPackage option) (context: DecisionContext) (state: TableState) (roller: SeatId) (request: RollRequest) =
         Guards.notPaused state
-        |> Result.bind (fun () -> sample context state roller request)
+        |> Result.bind (fun () -> sample catalog context state roller request)
         |> Result.map (fun result -> [ Guards.decided request.Audience (DiceRolled result) ])
 
     /// A reroll is a new roll linked to the original; both stay visible
     /// (AV-022). Only the original roller or a game master may reroll.
-    let reroll (context: DecisionContext) (state: TableState) (issuer: SeatId) (original: RollId) (request: RollRequest) =
+    let reroll (catalog: PackageRevision -> RulesPackage option) (context: DecisionContext) (state: TableState) (issuer: SeatId) (original: RollId) (request: RollRequest) =
         Guards.notPaused state
         |> Result.bind (fun () ->
             match state.RollOwners |> Map.tryFind original with
             | None -> Error(Guards.invalid "That roll does not exist.")
             | Some owner when owner <> issuer && not (Guards.isGameMaster state issuer) ->
                 Error(Guards.refuse RejectionCode.notAuthorized "Only the roller or a game master can reroll.")
-            | Some _ -> sample context state issuer request)
+            | Some _ -> sample catalog context state issuer request)
         |> Result.map (fun result ->
             [ Guards.decided request.Audience (DiceRolled(DiceRules.linkTo original result)) ])
 

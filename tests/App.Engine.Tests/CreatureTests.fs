@@ -78,3 +78,18 @@ let ``AV-148 the history says a deck list was kept, with its session and rules r
     // A seat the host withheld it from receives a bare sequence: no event, no line.
     let withheld = facts [ { line 2L (DeckListSnapshotted(EntityId "c1", "keen-eye", 1, deck, deck, rev)) with Event = None; Audience = None; Issuer = None } ]
     Assert.DoesNotContain(withheld.History, fun l -> l.Text.Contains "deck list")
+
+[<Fact>]
+let ``AV-024 a roll row shows the package's degree label only when the roll has one`` () =
+    let result degree : DiceResult =
+        { Roll = RollId "r1"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+          Faces = [ { Sides = 6; Face = 4 }; { Sides = 6; Face = 5 } ]; Modifier = 0; Total = 9; Interpretation = None
+          Degree = degree; Source = ServerSampled; Replaces = None }
+    let row degree =
+        let m = Model.initial (match Routes.define () with Ok r -> r | Error e -> failwithf "%A" e) page
+        let facts = Facts.ofEvents (SeatId "gm") [ line 1L (DiceRolled(result degree)) ]
+        rows { m with Facts = facts } "rolls" |> List.exactlyOne
+    let flag (r: (string * View.Scalar) list) name = List.find (fst >> (=) name) r |> snd
+    Assert.Equal(View.Flag true, flag (row (Some { Id = "partial"; Label = "Success at a cost" })) "hasDegree")
+    Assert.Equal("Degree: Success at a cost", field (row (Some { Id = "partial"; Label = "Success at a cost" })) "degree")
+    Assert.Equal(View.Flag false, flag (row None) "hasDegree")

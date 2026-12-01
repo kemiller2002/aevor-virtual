@@ -244,6 +244,28 @@ module PackageValidation =
                   let (CardDefinitionId id) = c.Id
                   yield problem $"cards[{id}]" InvalidRange "A text-only card has no art." ]
 
+    /// Degrees of success (AV-024): each needs a label and a sensible range,
+    /// and no two may cover the same total, so a roll reaches at most one.
+    let private degrees (package: RulesPackage) =
+        let low (d: DegreeDefinition) = d.AtLeast |> Option.defaultValue System.Int32.MinValue
+        let high (d: DegreeDefinition) = d.AtMost |> Option.defaultValue System.Int32.MaxValue
+
+        [ for d in package.Degrees do
+              let field = $"degrees[{d.Id}]"
+
+              if System.String.IsNullOrWhiteSpace d.Label then
+                  yield problem field InvalidRange "A degree needs a label."
+
+              if low d > high d then
+                  yield problem field InvalidRange $"At least {low d} is above at most {high d}."
+
+          for (a, b) in List.allPairs package.Degrees package.Degrees |> List.filter (fun (a, b) -> a.Id < b.Id) do
+              if low a <= high b && low b <= high a then
+                  yield problem "degrees" InvalidRange $"'{a.Id}' and '{b.Id}' cover the same totals."
+
+          if not package.Degrees.IsEmpty && package.Degrees |> List.forall (fun d -> d.AtLeast.IsNone && d.AtMost.IsNone) && package.Degrees.Length > 1 then
+              yield problem "degrees" InvalidRange "Only one degree may have no threshold." ]
+
     /// Every problem found; an empty list means the package may be activated.
     let validate (package: RulesPackage) : PackageProblem list =
         [ yield! duplicates "cards" (package.Cards |> List.map (fun c -> let (CardDefinitionId id) = c.Id in id))
@@ -260,6 +282,8 @@ module PackageValidation =
           yield! drawRules package
           yield! reactions package
           yield! duplicates "capabilities" (package.Capabilities |> List.map _.Id)
+          yield! duplicates "degrees" (package.Degrees |> List.map _.Id)
+          yield! degrees package
           match package.Settings.Turns.TimerSeconds with
           | Some s when s < 1 -> yield problem "settings.turns.timerSeconds" InvalidRange "A turn timer must be at least 1 second."
           | _ -> ()
