@@ -25,3 +25,4 @@
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
 | WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
+| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | ready |  | medium |
