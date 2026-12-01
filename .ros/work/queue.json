@@ -217,10 +217,10 @@
         "implementation-package"
       ],
       "priority": "medium",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:04.165Z",
-      "updatedAt": "2026-11-30T22:51:04.165Z",
+      "updatedAt": "2026-12-01T00:45:49Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

@@ -104,6 +104,23 @@
       "owningPackage": "EQ-088"
     },
     {
+      "system": "folio",
+      "status": "pinned",
+      "version": "0.4.1",
+      "conditorManaged": true,
+      "canonicalSource": "kemiller2002/folio v0.4.1 @ a94cea73 (GitHub release asset)",
+      "surface": "Print components and print CSS: rules references, card and handout print presentation",
+      "contract": "@echelon-foundry/print-components 0.x (ef-print-* elements, print.css)",
+      "consumingEntryPoint": "package.json; src/kernel/index.html (print view)",
+      "verification": "Installed by npm in CI; the print view (AV-059, AV-106, AV-156) is EQ-088's WI-0009",
+      "requirements": [
+        "AV-059",
+        "AV-106",
+        "AV-156"
+      ],
+      "owningPackage": "EQ-088"
+    },
+    {
       "system": "echelon-theme",
       "status": "pinned",
       "version": "1.1.0",
@@ -201,18 +218,6 @@
       "requirements": [
         "AV-155",
         "AV-161"
-      ],
-      "owningPackage": "EQ-088"
-    },
-    {
-      "system": "folio",
-      "status": "deferred",
-      "registryOffer": "0.4.1 in echelon-current 1.43.0",
-      "reason": "Printable cards, sheets, packets and reports are experiments-stage (AV-059, AV-106, AV-156).",
-      "revisitWhen": "Printable output enters scope (EQ-088 WI-0009 or EQ-089 WI-0011).",
-      "requirements": [
-        "AV-106",
-        "AV-156"
       ],
       "owningPackage": "EQ-088"
     },
