@@ -877,6 +877,20 @@
           "operations": [
             "created"
           ]
+        },
+        "EXE-20261201T182213857Z-8ee054ff": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T19:07:57.443Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Version 1.1.0 records owner decisions 10 and 11 (WI-0226, WI-0227)"
         }
       }
     },
