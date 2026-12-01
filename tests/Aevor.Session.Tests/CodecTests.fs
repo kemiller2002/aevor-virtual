@@ -281,6 +281,27 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
         )
 
 [<Fact>]
+let ``handoff effects, their events and the host-only command survive the codec (AV-042, AV-080)`` () =
+    let entity = EntityId "c1"
+    let policy = { Injuries = Transform "scar"; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry }
+
+    let effects =
+        { Handoff = HandoffId "h1"
+          Policy = policy
+          Characters =
+            [ { Character = entity
+                Injuries = [ { Injury = { Id = "inj:c1:wounded"; Condition = "wounded" }; Action = Transform "scar"; Becomes = Some "scar" } ]
+                Resources = [ { Resource = "resolve"; Before = 1; After = 3; Action = Reset } ] } ]
+          Consequences =
+            [ { Id = ChoiceId "k1"; Text = "The ferryman remembers."; Scope = ScopeOwnersOf [ entity ]; Action = Carry; Becomes = Some "The ferryman remembers." }
+              { Id = ChoiceId "k2"; Text = "A debt."; Scope = ScopeTable; Action = Expire; Becomes = None } ] }
+
+    roundTrip (HandoffEffectsRecorded effects)
+    roundTrip (HandoffEffectsApplied effects)
+    roundTrip (ApplyHandoffEffects effects)
+    roundTrip ({ Handoff = { Id = HandoffId "h1"; Campaign = CampaignId "r0"; Source = room; Rules = { Package = PackageId "p"; Revision = 1 }; Characters = [] }; Effects = Some effects }: HandoffPreview)
+    roundTrip { Aevor.Table.TableState.empty with HandoffEffects = Map.ofList [ effects.Handoff, effects ]; CarriedInjuries = Map.ofList [ "inj:c1:wounded", (entity, "scar") ]; EffectsApplied = Some effects.Handoff }
+
 let ``settling a roll against a target survives the codec: the command and the outcome event (decision 15)`` () =
     roundTrip (ResolveAgainstTarget(RollId "r1", 9, GameMasters))
     roundTrip (ResolveAgainstTarget(RollId "r1", -2, Table))

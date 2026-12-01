@@ -37,6 +37,7 @@ let private package: RulesPackage =
       DicePresets = []
       Cards = [ card "coin" "Coin"; card "lantern" "Lantern" ]
       Items = [ { Card = lantern; Restrictions = [ Undroppable ]; Conditions = [] } ]
+      Handoff = None
       Decks = []
       DrawRules = []
       Occupations = []
