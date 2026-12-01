@@ -16,7 +16,7 @@ let private privateRoll =
     RollDice
         { Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 37; Operation = None }
           Audience = GameMasters
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``another seat's traffic, snapshot and history carry no private content (AV-061)`` (backend: Backend) =
