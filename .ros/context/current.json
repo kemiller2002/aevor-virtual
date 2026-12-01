@@ -3007,20 +3007,20 @@
         "EXE-20261201T185317352Z-7a3af491"
       ],
       "latestCheckpoint": {
-        "id": "38835abbb12928deb4633c85",
-        "recordedAt": "2026-12-01T18:53:24Z",
+        "id": "5e820e8fa88f4f598eb5c53e",
+        "recordedAt": "2026-12-01T18:53:53Z",
         "executionId": "EXE-20261201T185317352Z-7a3af491",
         "repository": "aevor-virtual",
         "branch": "claude/aevor-r11-degree-scenario-contract",
-        "commit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
         "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
-        "remoteCommit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
         "summary": "Contract shapes pushed",
-        "nextAction": "Feature PRs after merge",
+        "nextAction": "Feature PR after merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
@@ -3038,20 +3038,20 @@
         "EXE-20261201T185320078Z-f1e7b520"
       ],
       "latestCheckpoint": {
-        "id": "ced21a90c2519f45d0fb82bf",
-        "recordedAt": "2026-12-01T18:53:28Z",
+        "id": "f9411054e9acce62ebc1f992",
+        "recordedAt": "2026-12-01T18:53:56Z",
         "executionId": "EXE-20261201T185320078Z-f1e7b520",
         "repository": "aevor-virtual",
         "branch": "claude/aevor-r11-degree-scenario-contract",
-        "commit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
         "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
-        "remoteCommit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
         "summary": "Contract shapes pushed",
-        "nextAction": "Feature PR after #91 and this merge",
+        "nextAction": "Feature PR after merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
