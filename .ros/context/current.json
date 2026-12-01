@@ -2894,13 +2894,43 @@
     {
       "id": "WI-0210",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:47:09Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "dev"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/parity.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T15:28:52Z",
       "telemetryExecutionIds": [
         "EXE-20261201T134710871Z-91d430d6"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "76b992df12436f8460397869",
+        "recordedAt": "2026-12-01T15:28:46Z",
+        "executionId": "EXE-20261201T134710871Z-91d430d6",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-dev-entry",
+        "commit": "3635fd8e3b2510d5b4c77e8e73b644dc6037d3ce",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-dev-entry",
+        "remoteCommit": "3635fd8e3b2510d5b4c77e8e73b644dc6037d3ce",
+        "summary": "Full ./dev test and parity spec pass in a clean tree",
+        "nextAction": "Complete WI-0210",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T15:28:52Z"
     },
     {
       "id": "WI-0213",

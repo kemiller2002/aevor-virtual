@@ -68,6 +68,10 @@ module Remote =
     /// The participant statement (AV-064): read once, before anyone joins.
     let fetchPrivacy (model: Model) = ask PPrivacy "GET" "/privacy" None model
 
+    /// Whether this host is the mock table (WI-0210): read once at start; a
+    /// host that does not say, or cannot be read, is simply not a mock.
+    let fetchHost (model: Model) = ask PHost "GET" "/version" None model
+
     let private asking (purpose: Purpose) (model: Model) = model.Remote.InFlight |> Map.exists (fun _ p -> p = purpose)
 
     /// The room's pinned rules package as this seat may read it (AV-008).
@@ -239,6 +243,12 @@ module Remote =
                 | Ok statement -> { model with Privacy = Some statement; PrivacyFailed = false }
                 | Error _ -> { model with PrivacyFailed = true }
             | _, PPrivacy -> { model with PrivacyFailed = true }
+            | HttpSucceeded(200, body), PHost ->
+                match Codec.decode<HostVersion> body with
+                | Ok host -> { model with Mock = host.Mock }
+                | Error _ -> model
+            // Nothing about the host is lost when this read is: the table's own reads say so.
+            | _, PHost -> model
             | HttpSucceeded(200, body), PRules ->
                 match Codec.decode<RoomRules> body with
                 | Ok rules -> Play.refresh { model with Rules = Some rules }

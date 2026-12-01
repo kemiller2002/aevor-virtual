@@ -17,6 +17,9 @@ open Aevor.Engine
 open Aevor.Session
 open Aevor.Persistence.Tests.Harness
 
+/// Timing measurements share one collection with the mock-table tests, which start hosts and
+/// build scenarios: xUnit runs a collection's tests one at a time, so neither starves the other.
+[<Collection("host timing")>]
 type Latency(output: ITestOutputHelper) =
     [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
     member _.``public actions reach every polling player within 2 s at p95 (AV-044)``(backend: Backend) =
