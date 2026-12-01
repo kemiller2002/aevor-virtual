@@ -18,7 +18,16 @@ let ``the statement says what is saved, who sees it, how long and how deletion w
     use server = new Server(s)
     use stranger = new Device(server)
     let served = statement stranger
-    Assert.Equal(Privacy.statement, served)
+    // The host adds one line to the research section: the designated reviewer it is configured with.
+    let research = served.Sections |> List.find (fun x -> x.Id = "research")
+    Assert.Equal($"The designated reviewer on this host is {TestReviewerName}.", List.last research.Points)
+
+    Assert.Equal(
+        Privacy.statement,
+        { served with
+            Sections = served.Sections |> List.map (fun x -> if x.Id = "research" then { x with Points = List.take (x.Points.Length - 1) x.Points } else x) }
+    )
+
     Assert.Equal<string list>([ "saved"; "who-sees"; "retention"; "deletion"; "research" ], served.Sections |> List.map _.Id)
     Assert.All(served.Sections, fun section -> Assert.NotEmpty(section.Points))
 
@@ -80,6 +89,14 @@ let ``the statement says what withdrawal and deletion do, and the host does exac
     ada.Command(SubmitDebrief "withdrawal debrief text") |> accepted |> ignore
     let get (device: Device) path = (device.Send(HttpMethod.Get, device.RoomPath path)).Body
     Assert.Contains("withdrawal debrief text", get gm "/summary")
+    // Free text reaches an export only after the designated reviewer approved that version.
+    Assert.DoesNotContain("withdrawal debrief text", get gm "/research-export")
+    let item =
+        decode<ReviewEndpoints.Item list> (gm.Send(HttpMethod.Get, gm.RoomPath "/research-review", bearer = TestReviewerToken)) |> List.exactlyOne
+
+    gm.Send(HttpMethod.Post, gm.RoomPath "/research-review", Codec.encode ({ Text = item.Text; Version = item.Version; Outcome = Approved }: ReviewEndpoints.Decision), bearer = TestReviewerToken)
+    |> fun reply -> Assert.Equal(200, reply.Status)
+
     Assert.Contains("withdrawal debrief text", get gm "/research-export")
     ada.Command(RecordConsent { Scopes = []; Experience = None }) |> accepted |> ignore
     // Reports and exports no longer carry it...
@@ -90,3 +107,14 @@ let ``the statement says what withdrawal and deletion do, and the host does exac
     Assert.Contains("withdrawal debrief text", (gm.Events Sequence.zero).Body)
     Assert.Contains("withdrawal debrief text", (ada.Events Sequence.zero).Body)
     Assert.DoesNotContain("withdrawal debrief text", (bo.Events Sequence.zero).Body)
+
+[<Fact>]
+let ``the consent text and the recruitment procedure both say 18 or older, and collect no age (DF-AEVOR-2026-0019 item 4)`` () =
+    let research = String.concat " " (Privacy.statement.Sections |> List.find (fun x -> x.Id = "research")).Points
+    Assert.Contains("18 or older", research)
+    Assert.Contains("separate choice", research)
+    let root = Postgres.repository.Value
+    let recruitment = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "docs", "research", "recruitment.md"))
+    Assert.Contains("18 or older", recruitment)
+    Assert.Contains("before the invitation", recruitment)
+    Assert.Contains("No birth date, age, age range, ID image", recruitment)

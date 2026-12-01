@@ -128,7 +128,7 @@ let ``a session enters comparison on one sharing seat, without the decliner's co
 // ---- E4 ----------------------------------------------------------------------
 
 [<Fact>]
-let ``free text that names a declining seat's private card DOES reach the export verbatim if a person writes it; the export adds nothing else (E4, owner judgment)`` () =
+let ``free text that names a declining seat's private card does not reach the default export; only an approved version does (E4, item 3)`` () =
     let events = mixed ()
     let benCards = handOf events ben
     let named =
@@ -145,20 +145,16 @@ let ``free text that names a declining seat's private card DOES reach the export
     Assert.ThrowsAny<exn>(fun () -> run events ben (FlagFriction Friction) |> ignore) |> ignore
     let export = exportOf events
     let text = everything export
-    // Residual risk, stated plainly: the author's words are carried verbatim, including the
-    // other player's private card, because the author consented to share them. Only a review
-    // step (DF-AEVOR-2026-0019 E4, owner judgment) could hold that back; nothing here guesses.
-    Assert.Contains(words, text)
-    Assert.Contains(definition, text)
+    // The default export is structured data: the author's words are not in it.
+    Assert.DoesNotContain(words, text)
+    Assert.DoesNotContain(definition, text)
     Assert.Contains(Export.pseudonym salt r1 ada, text)
-    // Everything else in the export, once those words are set aside, says nothing of Ben or his hand.
-    let rest = text.Replace(words, "").Replace(System.Text.Json.JsonEncodedText.Encode(words).ToString(), "")
 
     for copy in benCards do
-        Assert.DoesNotContain(string copy, rest)
+        Assert.DoesNotContain(string copy, text)
 
-    Assert.DoesNotContain(Export.pseudonym salt r1 ben, rest)
-    Assert.DoesNotContain("\"ben\"", rest)
+    Assert.DoesNotContain(Export.pseudonym salt r1 ben, text)
+    Assert.DoesNotContain("\"ben\"", text)
     // The words reach no other seat: author and game masters only.
     let debrief = events |> List.find (fun e -> match e.Event with DebriefSubmitted _ -> true | _ -> false)
     Assert.Equal(SeatsAndGameMasters(set [ ada ]), debrief.Audience)
@@ -177,6 +173,45 @@ let ``the consent record and the export hold no age, birth date or guardian fiel
         for word in [ "age"; "birth"; "guardian"; "minor"; "dob" ] do
             Assert.DoesNotContain(word, entry.Name.ToLowerInvariant().Replace("message", "").Replace("usage", ""))
 
+[<Fact>]
+let ``no contract type, command, event or export field is named for age, birth or guardianship (item 4)`` () =
+    let forbidden = set [ "age"; "birth"; "birthday"; "birthdate"; "dob"; "guardian"; "minor"; "born"; "years"; "adult" ]
+
+    let tokens (name: string) =
+        System.Text.RegularExpressions.Regex.Matches(name, "[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
+        |> Seq.map (fun m -> m.Value.ToLowerInvariant())
+
+    let visited = System.Collections.Generic.HashSet<System.Type>()
+    let names = System.Collections.Generic.List<string * string>()
+
+    let rec walk (t: System.Type) =
+        if t.Assembly.GetName().Name.StartsWith "Aevor" && visited.Add t then
+            if FSharpType.IsUnion(t, true) then
+                for case in FSharpType.GetUnionCases(t, true) do
+                    names.Add((t.Name, case.Name))
+                    for f in case.GetFields() do
+                        names.Add((t.Name + "." + case.Name, f.Name))
+                        walk f.PropertyType
+            elif FSharpType.IsRecord(t, true) then
+                for f in FSharpType.GetRecordFields(t, true) do
+                    names.Add((t.Name, f.Name))
+                    walk f.PropertyType
+
+            if t.IsGenericType then
+                for a in t.GetGenericArguments() do walk a
+
+    for root in [ typeof<RoomCommand>; typeof<RoomEvent>; typeof<EventEnvelope>; typeof<ResearchConsent>; typeof<TextReview>; typeof<ResearchExport>; typeof<ExportedEvent> ] do
+        walk root
+
+    Assert.True(names.Count > 100)
+
+    for (owner, name) in names do
+        for token in tokens name do
+            Assert.False(forbidden.Contains token, $"{owner} has a field or case named {name}")
+
+    for entry in Export.dictionary do
+        for token in tokens entry.Name do Assert.False(forbidden.Contains token, entry.Name)
+
 // ---- E6 ----------------------------------------------------------------------
 
 let private withDebrief () =
@@ -185,7 +220,8 @@ let private withDebrief () =
     let events = run events ada (ExplainFlag(flag, "Explained words."))
     let events = run events gm (ObserveDecision("choose", Some 12))
     let events = run events gm EndSession
-    run events ada (SubmitDebrief "Debrief words.")
+    // The reviewer has approved both passages, so the text is in the export until consent changes.
+    approveAll r1 (run events ada (SubmitDebrief "Debrief words."))
 
 [<Fact>]
 let ``withdrawal hides a seat from summary, timing, export and comparison (E6, AV-068)`` () =
