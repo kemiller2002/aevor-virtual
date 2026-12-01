@@ -56,7 +56,8 @@ let private sample =
           PublicHandCounts = true
           PublicDiscardFaces = true
           ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
-          Turns = TurnPolicy.conversational } }
+          Turns = TurnPolicy.conversational
+          Groups = GroupPolicy.established } } 
 
 [<Fact>]
 let ``a well-formed package has no problems`` () =

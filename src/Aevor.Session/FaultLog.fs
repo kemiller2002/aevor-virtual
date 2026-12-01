@@ -21,8 +21,9 @@ type FaultRecord =
       Route: string option
       Status: int option
       CorrelationId: string
-      /// The room the request addressed: a random identifier, not a credential.
-      Room: string option }
+      /// The operational correlation id of the room the request addressed (see
+      /// OperationalCorrelation): opaque, and None when the host has no key.
+      RoomCorrelation: string option }
 
 /// Stores one record. An implementation must not throw: the fault log never
 /// fails a request.
@@ -137,14 +138,14 @@ module FaultLog =
         with _ ->
             None
 
-    let record (route: string option) (room: string option) (status: int option) (draft: FaultDraft) : FaultRecord =
+    let record (route: string option) (roomCorrelation: string option) (status: int option) (draft: FaultDraft) : FaultRecord =
         { OccurredAt = draft.OccurredAt
           FaultType = draft.FaultType
           ErrorCode = draft.ErrorCode
           Route = route
           Status = status
           CorrelationId = draft.CorrelationId
-          Room = room }
+          RoomCorrelation = roomCorrelation }
 
     /// The Aegis sink. On a request's flow a fault waits for `flush`, which
     /// knows the route and status; elsewhere it is written at once.
@@ -160,9 +161,9 @@ module FaultLog =
                         | Some draft, Some faults -> faults.Add draft
                         | Some draft, None -> do! write (record None None None draft) } }
 
-    /// Writes the faults a request recorded, with its route template, room and
-    /// final status.
-    let flush (write: FaultWriter) (faults: RequestFaults) (route: string option) (room: string option) (status: int) : Async<unit> =
+    /// Writes the faults a request recorded, with its route template, the room's
+    /// operational correlation id and the final status.
+    let flush (write: FaultWriter) (faults: RequestFaults) (route: string option) (roomCorrelation: string option) (status: int) : Async<unit> =
         async {
             // Bounded: a report that never arrives must not hold the request open.
             let deadline = DateTime.UtcNow.AddSeconds 2.0
@@ -171,5 +172,5 @@ module FaultLog =
                 do! Async.Sleep 10
 
             for draft in faults.Drain() do
-                do! write (record route room (Some status) draft)
+                do! write (record route roomCorrelation (Some status) draft)
         }

@@ -180,7 +180,9 @@ module Project =
           text "encCardEffect" (cfield (fun d -> Some d.Effect))
           text "encCardTiming" (cfield (fun d -> d.Timing |> Option.map (fun t -> $"Timing: {t}")))
           flag "canStartEncounter" e.IsNone
+          // A card in play can be replaced by a further reveal (AV-029, DF-AEVOR-2026-0020).
           flag "canRevealCard" ((Package.encounterPile model).IsSome && e |> Option.exists (fun x -> x.Card.IsNone))
+          flag "canRevealAnother" ((Package.encounterPile model).IsSome && e |> Option.exists (fun x -> x.Card.IsSome))
           flag "canAdvance" e.IsSome
           flag "canEndEncounter" e.IsSome ]
 

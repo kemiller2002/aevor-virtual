@@ -64,7 +64,8 @@ let initiativePackage: RulesPackage =
         Capabilities = [ { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] } ]
         Settings =
             { package.Settings with
-                Turns = { Order = Initiative; TimerSeconds = Some 60; NarrativePrompt = Some "What do you do?" } } }
+                Turns = { Order = Initiative; TimerSeconds = Some 60; NarrativePrompt = Some "What do you do?" }
+                Groups = GroupPolicy.established } } 
 
 /// A package whose handoff policy carries injuries and consequences and
 /// refreshes every resource (DF-AEVOR-2026-0017 v1.1.0).

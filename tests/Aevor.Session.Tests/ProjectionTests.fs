@@ -78,6 +78,24 @@ let ``a deck-list snapshot and a possession reach the owner and the GM and no ot
         Assert.DoesNotContain("lantern", Codec.encode other)
 
 [<Fact>]
+let ``a creature stored with its capabilities reaches a player without them and a game master with them (DF-AEVOR-2026-0020)`` () =
+    let h = started ()
+    let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [] }
+    let stored = { (events h |> List.head) with Audience = Table; Event = CreatureAdded(EntityId "wolf", "Wolf", [ bite ]) }
+    let capabilities (p: ProjectedEvent) = match p.Event with Some(CreatureAdded(_, _, c)) -> c | _ -> failwith "no creature"
+    Assert.Equal<CapabilityDefinition list>([ bite ], capabilities (Projection.project (viewer gm [ GameMaster ]) stored))
+    Assert.Empty(capabilities (Projection.project (viewer ada [ Player ]) stored))
+
+[<Fact>]
+let ``a creature's capabilities are for game masters until revealed (AV-061, DF-AEVOR-2026-0020)`` () =
+    let h = started ()
+    let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [] }
+    let at audience event = { (events h |> List.head) with Audience = audience; Event = event }
+    let hidden = at GameMasters (CreatureCapabilitiesSet(EntityId "wolf", [ bite ]))
+    Assert.True((Projection.project (viewer gm [ GameMaster ]) hidden).Event.IsSome)
+    Assert.True((Projection.project (viewer ada [ Player ]) hidden).Event.IsNone)
+    Assert.True((Projection.project (viewer ada [ Player ]) (at Table (CapabilityRevealed(EntityId "wolf", bite)))).Event.IsSome)
+
 let ``a scheduled and an applied deck change reach the owner and the GM and no other player (AV-148, AV-061)`` () =
     let rev = { Package = PackageId "p"; Revision = 1 }
     let owner = SeatsAndGameMasters(set [ ada ])
@@ -103,4 +121,30 @@ let ``a scheduled and an applied deck change reach the owner and the GM and no o
         let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
         Assert.True(other.Event.IsNone)
         Assert.Equal(None, other.Audience)
+        Assert.DoesNotContain("secret-lantern", Codec.encode other)
+
+[<Fact>]
+let ``an advancement request, decision and override reach the owner and the GM and no other player (AV-148, AV-061)`` () =
+    let owner = SeatsAndGameMasters(set [ ada ])
+    let choice = { Add = [ { Card = CardDefinitionId "secret-lantern"; Copies = 1 } ]; Remove = []; Swap = [] }
+
+    let stored (event: RoomEvent) =
+        { Room = room
+          Sequence = Sequence 9L
+          EventId = EventId(System.Guid.NewGuid())
+          CausedBy = CommandId(System.Guid.NewGuid())
+          Issuer = ada
+          RecordedAt = System.DateTimeOffset.UnixEpoch
+          Audience = owner
+          Event = event }
+
+    for event in
+        [ AdvancementRequested(AdvancementRequestId "r1", EntityId "c1", "sharpen", choice, ada)
+          AdvancementDecided(AdvancementRequestId "r1", false, Some "secret-lantern is not yours", gm)
+          AdvancementOverridden(EntityId "c1", "sharpen", "secret-lantern", [], gm) ] do
+        let e = stored event
+        Assert.True((Projection.project (viewer ada [ Player ]) e).Event.IsSome)
+        Assert.True((Projection.project (viewer gm [ GameMaster ]) e).Event.IsSome)
+        let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
+        Assert.True(other.Event.IsNone)
         Assert.DoesNotContain("secret-lantern", Codec.encode other)
