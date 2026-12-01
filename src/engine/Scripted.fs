@@ -118,7 +118,8 @@ module Scripted =
                 [ Table, RoomCreated(name, revision, gm)
                   Table, RoleGranted(gm, GameMaster)
                   Table, SeatClaimed(gm, gmName)
-                  Table, SessionStarted ]
+                  Table, SessionStarted
+                  GameMasters, HandoutPrepared Catalogue.handout ]
 
         s
 
@@ -190,6 +191,46 @@ module Scripted =
         | Ended -> s, refusal s RejectionCode.illegalTransition "The session has ended."
         | _ -> run ()
 
+    type private WindowState =
+        | WindowOpen
+        | WindowClosed
+        | WindowResolved
+
+    let private windowState (s: Scripted) (w: ReactionWindowId) =
+        events s
+        |> List.fold
+            (fun state e ->
+                match e with
+                | ReactionWindowOpened(x, _) when x = w -> Some WindowOpen
+                | ReactionWindowClosed(x, _) when x = w -> Some WindowClosed
+                | ReactionWindowReopened(x, _) when x = w -> Some WindowOpen
+                | ReactionWindowResolved x when x = w -> Some WindowResolved
+                | _ -> state)
+            None
+
+    let private offerFor (s: Scripted) (offer: OfferId) =
+        events s |> List.tryPick (function | OfferMade(x, seat, keep, cards, _, source) when x = offer -> Some(seat, keep, cards, source) | _ -> None)
+
+    let private offerResolved (s: Scripted) (offer: OfferId) =
+        events s |> List.exists (function | OfferResolved(x, _) -> x = offer | _ -> false)
+
+    let private copyById (s: Scripted) (id: CardCopyId) =
+        events s |> List.tryPick (function | CardMoved(c, _, _) when c.Id = id -> Some c | _ -> None)
+
+    /// Every portion a seat has been shown, with the audience it went to.
+    let private shownTo (s: Scripted) (viewer: Viewer) (handout: HandoutId) (portion: string) =
+        s.Log
+        |> List.exists (fun e ->
+            match e.Event with
+            | HandoutRevealed(h, p, _) -> h = handout && p.Id = portion && Audience.admits viewer e.Audience
+            | _ -> false)
+
+    let private portionOf (s: Scripted) (handout: HandoutId) (portion: string) =
+        events s
+        |> List.tryPick (function
+            | HandoutPrepared h when h.Id = handout -> h.Portions |> List.tryFind (fun p -> p.Id = portion)
+            | _ -> None)
+
     let private dispatch (s: Scripted) (envelope: CommandEnvelope) =
         let id, issuer = envelope.CommandId, envelope.Issuer
 
@@ -246,6 +287,87 @@ module Scripted =
             gmOnly s issuer (fun () ->
                 if seat = gm then s, refusal s RejectionCode.lastGameMaster "The last game master cannot be removed."
                 else emit s id issuer [ Table, SeatRemoved seat ])
+        | OpenReactionWindow subject ->
+            gmOnly s issuer (fun () ->
+                let n = events s |> List.filter (function | ReactionWindowOpened _ -> true | _ -> false) |> List.length
+                emit s id issuer [ Table, ReactionWindowOpened(ReactionWindowId $"window-{n + 1}", subject) ])
+        | SubmitReaction(window, intent) ->
+            play s id issuer (fun () ->
+                match windowState s window with
+                | Some WindowOpen ->
+                    let (SeatId me) = issuer
+
+                    match intent with
+                    | PlayCardReaction card ->
+                        match handOf s issuer |> List.tryFind (fun c -> c.Id = card) with
+                        | None -> s, refusal s RejectionCode.wrongSourceZone "That card is not in your hand."
+                        | Some copy -> emit s id issuer [ Table, ReactionSubmitted(window, issuer, intent); Table, CardMoved(copy, InHand issuer, InPlay) ]
+                    | SpendResource(entity, resource, amount) ->
+                        let before = balance s entity resource
+
+                        if amount < 1 || before < amount then s, refusal s RejectionCode.invalidInput $"You have {before} {resource}; that needs {amount}."
+                        else emit s id issuer [ Table, ReactionSubmitted(window, issuer, intent); Table, ResourceAdjusted(entity, resource, before, before - amount) ]
+                    | Pass -> ignore me; emit s id issuer [ Table, ReactionSubmitted(window, issuer, intent) ]
+                | _ -> s, refusal s RejectionCode.windowClosed "The reaction window is closed. The game master's decision stands.")
+        | CloseReactionWindow(window, ruling) -> gmOnly s issuer (fun () -> emit s id issuer [ Table, ReactionWindowClosed(window, ruling) ])
+        | ResolveReactionWindow window -> gmOnly s issuer (fun () -> emit s id issuer [ Table, ReactionWindowResolved window ])
+        | OfferCards(award, _, recipient) ->
+            gmOnly s issuer (fun () ->
+                let n = drawn s recipient
+                let available = Catalogue.deckOrder.Length - n
+                let (SeatId seat) = recipient
+                let source = pile recipient
+
+                if not (seatPresent s recipient) then s, refusal s RejectionCode.invalidInput "That seat is not at the table."
+                elif available < 2 then s, refusal s RejectionCode.invalidInput "Not enough cards left to make an offer."
+                else
+                    let take = min 3 available
+                    let offer = OfferId $"offer-{award}"
+
+                    let copies =
+                        [ 0 .. take - 1 ] |> List.map (fun i -> { Id = CardCopyId $"copy-{seat}-{n + i + 1}"; Definition = CardDefinitionId Catalogue.deckOrder[n + i] })
+
+                    let audience = SeatsAndGameMasters(Set.singleton recipient)
+
+                    emit
+                        s
+                        id
+                        issuer
+                        ((audience, OfferMade(offer, recipient, 1, copies |> List.map _.Id, BottomOfSource, source))
+                         :: (copies |> List.map (fun c -> audience, CardMoved(c, InPile source, Offered offer)))))
+        | KeepOffered(offer, keep) ->
+            play s id issuer (fun () ->
+                match offerFor s offer with
+                | None -> s, refusal s RejectionCode.invalidInput "There is no such offer."
+                | Some(seat, _, _, _) when seat <> issuer -> s, refusal s RejectionCode.wrongOwner "That offer is for another seat."
+                | Some _ when offerResolved s offer -> s, refusal s RejectionCode.illegalTransition "That offer was already answered."
+                | Some(_, count, cards, source) ->
+                    if keep.Length <> count || keep |> List.exists (fun k -> not (List.contains k cards)) then
+                        s, refusal s RejectionCode.invalidInput $"Choose exactly {count} of the offered cards."
+                    else
+                        let audience = SeatsAndGameMasters(Set.singleton issuer)
+
+                        let moves =
+                            cards
+                            |> List.choose (fun cid -> copyById s cid)
+                            |> List.map (fun c ->
+                                if List.contains c.Id keep then audience, CardMoved(c, Offered offer, InHand issuer)
+                                else audience, CardMoved(c, Offered offer, InPile source))
+
+                        emit s id issuer (moves @ [ audience, OfferResolved(offer, keep) ]))
+        | RevealHandoutPortion(handout, portion, audience) ->
+            gmOnly s issuer (fun () ->
+                match portionOf s handout portion with
+                | None -> s, refusal s RejectionCode.invalidInput "That handout portion does not exist."
+                | Some p -> emit s id issuer [ audience, HandoutRevealed(handout, p, audience) ])
+        | ShareHandoutPortion(handout, portion, audience) ->
+            if not (shownTo s { Seat = issuer; Roles = rolesOf s issuer } handout portion) then
+                s, refusal s RejectionCode.wrongOwner "You can share only what you were shown."
+            else
+                match portionOf s handout portion with
+                | None -> s, refusal s RejectionCode.invalidInput "That handout portion does not exist."
+                | Some p -> emit s id issuer [ audience, HandoutRevealed(handout, p, audience) ]
+        | UpdateScene(field, text) -> gmOnly s issuer (fun () -> emit s id issuer [ Table, SceneChanged(field, text) ])
         | _ -> s, refusal s RejectionCode.invalidInput "The rehearsal table does not run that command."
 
     /// A command: committed at most once per id, answered with its outcome

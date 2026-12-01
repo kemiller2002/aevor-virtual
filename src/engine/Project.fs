@@ -126,6 +126,7 @@ module Project =
               "role", Text(if Role.isGameMaster s.Roles then "Game master" else "Player")
               "cards", Text(count |> Option.map (fun c -> $"{c} cards in hand") |> Option.defaultValue "")
               "canRemove", Flag(not (Role.isGameMaster s.Roles) && Some id <> me)
+              "canOffer", Flag(not (Role.isGameMaster s.Roles) && Some id <> me)
               "blocked", Flag blocked ])
 
     let private inspection (model: Model) =
@@ -290,6 +291,7 @@ module Project =
         @ inspection model
         @ controls model
         @ preview model
+        @ Extras.view model
         @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)
             flag "emptyHand" model.Facts.Hand.IsEmpty
             items "hand" (cardRows model)
