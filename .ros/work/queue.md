@@ -72,4 +72,4 @@
 | WI-0171 | GM session summary screen (AV-067) | complete |  | medium |
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
-| WI-0181 | Split Scripted.fs under 500 lines | ready |  | medium |
+| WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |

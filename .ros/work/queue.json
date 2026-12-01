@@ -1603,10 +1603,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T11:53:27Z",
-      "updatedAt": "2026-12-01T11:53:28Z",
+      "updatedAt": "2026-12-01T11:54:02Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
