@@ -122,3 +122,12 @@ let ``scene updates are the GM's, non-blank and a real change`` () =
     let one = step events gm (UpdateScene(Pressure, "A storm is coming"))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run one gm (UpdateScene(Pressure, "A storm is coming"))))
     Assert.Equal(RejectionCode.roomPaused, refusalCode (run (step (step one gm StartSession) gm PauseSession) gm (UpdateScene(People, "x"))))
+
+[<Fact>]
+let ``a launch carries the scenario's encounter references to the game masters only (AV-137)`` () =
+    let events = room ()
+    let after = step events gm (LaunchScenario(scenario, both))
+    let prepared = added events after |> List.find (fun e -> match e.Event with ScenarioEncountersPrepared _ -> true | _ -> false)
+    Assert.Equal(GameMasters, prepared.Audience)
+    Assert.Equal<string list>([ "Opening encounter" ], (state after).ScenarioEncounters)
+    Assert.Empty((state events).ScenarioEncounters)

@@ -31,6 +31,14 @@
           "required": true,
           "type": "string",
           "values": null
+        },
+        {
+          "default": null,
+          "in": "query",
+          "name": "invite",
+          "required": false,
+          "type": "string",
+          "values": null
         }
       ],
       "pattern": "/join/{room:string}",

@@ -2,6 +2,12 @@ namespace Aevor.Contracts
 
 open System
 
+/// Where a flag was raised: the encounter and exchange in progress, if any
+/// (AV-066).
+type FlagPlace =
+    { Encounter: EncounterId option
+      Exchange: ExchangeId option }
+
 /// Durable, append-only facts about a room (AV-043, AV-121). An event is
 /// never edited or deleted; a correction is a new linked event (AV-050).
 /// Adding a case is a contract change; changing a case's meaning requires a
@@ -80,6 +86,14 @@ type RoomEvent =
     | CharacterBuilt of EntityId * occupation: string * abilities: string list
     | CharacterAdvanced of EntityId * advancement: string * grants: string list * before: (string * int) list * after: (string * int) list * PackageRevision
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
+    /// A participant's flag, linked to the exchange and the rules revision in
+    /// force when it was raised. Visible to the flagging seat and game masters
+    /// (AV-066).
+    | FrictionFlagged of FlagId * FrictionKind * seat: SeatId * FlagPlace * rules: PackageRevision
+    | FlagExplained of FlagId * seat: SeatId * text: string
+    /// An optional debrief by one participant, for them and game masters
+    /// (AV-067).
+    | DebriefSubmitted of seat: SeatId * text: string
 
 /// The stored and delivered form of an event. `Audience` is decided by the
 /// rules when the event is produced and enforced by the session host on every

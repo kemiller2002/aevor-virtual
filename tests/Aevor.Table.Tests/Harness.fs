@@ -178,7 +178,13 @@ let builds =
                   Cost = Some { Resource = "resolve"; Amount = 1 } }
               { rule "fallback" PlayerRequested "encounter" (Fixed 1) PartialFulfilment DrawToCapacity with Id = "fallback" } ] }
 
-let private known = [ builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// A seat that takes over a character is redealt its opening hand (AV-109).
+let redealController =
+    { Presets.starter with
+        Revision = revision "redeal-controller"
+        Settings = withSeats { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RedealOpening } }
+
+let private known = [ redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

@@ -12,7 +12,7 @@ open Aevor.Session
 /// handler authenticates the seat, then calls the pipeline or one read path;
 /// none decides anything about the game.
 module Endpoints =
-    let private run (work: Async<'T>) = Async.StartAsTask work
+    let run (work: Async<'T>) = Async.StartAsTask work
 
     let private envelope (access: SeatAccess) (id: CommandId) (basedOn: Sequence) (command: RoomCommand) =
         { CommandId = id
@@ -22,7 +22,7 @@ module Endpoints =
           BasedOn = basedOn
           Command = command }
 
-    let private load (host: SessionHost) room =
+    let load (host: SessionHost) room =
         Checkpoints.load host.Pipeline.Checkpoints host.Pipeline.Store room
 
     /// Credentials follow the seat lifecycle: removal revokes them, recovery
@@ -237,7 +237,7 @@ module Endpoints =
         | _ -> Http.invalid ctx "A command id is a GUID."
 
     /// GM-only operations outside the event log: invites (AV-004).
-    let private gameMaster (host: SessionHost) (ctx: HttpContext) (work: SeatAccess -> Task) : Task =
+    let gameMaster (host: SessionHost) (ctx: HttpContext) (work: SeatAccess -> Task) : Task =
         task {
             match! Http.seat host ctx with
             | None -> ()
