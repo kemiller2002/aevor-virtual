@@ -681,20 +681,20 @@
         "EXE-20261201T004141488Z-82584eec"
       ],
       "latestCheckpoint": {
-        "id": "5250030a86507eee40f26040",
-        "recordedAt": "2026-12-01T00:53:16Z",
+        "id": "710482f20a1c8ce54b501631",
+        "recordedAt": "2026-12-01T01:25:51Z",
         "executionId": "EXE-20261201T004141488Z-82584eec",
         "repository": "aevor-virtual",
         "branch": "claude/aevor-e-pilot",
-        "commit": "cfd795ea2a63da38db68fee130ea7aa714505ad1",
+        "commit": "3c5c9ee43b1c74ad34af33d9afc5b92415412bff",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
         "remoteBranch": "claude/aevor-e-pilot",
-        "remoteCommit": "cfd795ea2a63da38db68fee130ea7aa714505ad1",
-        "summary": "Delivery-lag monitoring, AV-077/164/165 conformance tests, inventory refresh, Dokimos revision binding; ten integration limits captured",
-        "nextAction": "Readiness checklist, then browser matrix and end-to-end spec stacked on PR #23",
+        "remoteCommit": "3c5c9ee43b1c74ad34af33d9afc5b92415412bff",
+        "summary": "All nine requirements verified; AV-044 and AV-161 residuals captured (WI-0074, WI-0075); readiness checklist current with main 247a614",
+        "nextAction": "Complete WI-0012",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
