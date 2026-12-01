@@ -406,7 +406,7 @@ module Endpoints =
                     | Some salt ->
                         let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                        match Export.build salt viewer events with
+                        match Export.buildWith host.Reviewer.IsSome salt viewer events with
                         | Ok built -> do! Http.respond ctx 200 built
                         | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                             do! Http.problem ctx 403 refusal.Code refusal.Explanation

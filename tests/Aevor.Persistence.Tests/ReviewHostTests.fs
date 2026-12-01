@@ -78,3 +78,42 @@ let ``free text leaves only after the reviewer approves its exact version; an ed
     match sneaky with
     | Rejected r -> Assert.Equal(RejectionCode.notAuthorized, r.Code)
     | Accepted _ -> failwith "a seat issued a review"
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``a host with no reviewer still exports structured data, refuses review with a stated reason, and says so in the statement (item 3)`` (backend: Backend) =
+    use s = stores backend
+    let words = "Bo held the lantern card face down."
+    let room, seat, credential =
+        use server = new Server(s)
+        let gm, players, _ = table server [ "Ada" ]
+        let ada = players[0]
+        ada.Command(RecordConsent { Scopes = [ ShareFlags; ShareInExport ]; Experience = None }) |> accepted |> ignore
+        ada.Command(FlagFriction Confusion) |> accepted |> ignore
+
+        let flag =
+            (decode<CatchUpResponse> (ada.Events Sequence.zero)).Events
+            |> List.pick (fun e -> match e.Event with Some(FrictionFlagged(id, _, _, _, _)) -> Some id | _ -> None)
+
+        ada.Command(ExplainFlag(flag, words)) |> accepted |> ignore
+        let item = decode<ReviewEndpoints.Item list> (review gm) |> List.exactlyOne
+        Assert.Equal(200, (decide gm item Approved).Status)
+        Assert.Contains(words, (get gm "/research-export").Body)
+        gm.Room, gm.Seat, gm.Credential
+
+    // The same room, now on a host that designates no reviewer (a restart without the setting).
+    use bare = new Server(s, reviewer = None)
+    use gm = new Device(bare)
+    gm.Room <- room
+    gm.Seat <- seat
+    gm.Credential <- credential
+    let exported = get gm "/research-export"
+    Assert.Equal(200, exported.Status)
+    Assert.DoesNotContain(words, exported.Body)
+    Assert.Contains("excluded: no reviewer is designated", exported.Body)
+    let refused = review gm
+    Assert.Equal(503, refused.Status)
+    Assert.Contains("AEVOR.RESEARCH.REVIEWER_UNCONFIGURED", refused.Body)
+    Assert.Equal(503, (decide gm { Text = DebriefText gm.Seat; Version = "x"; Participant = ""; Scope = ShareDebrief; Content = ""; Decided = None } Approved).Status)
+    let statement = decode<Privacy.Statement> (gm.Send(HttpMethod.Get, "/api/privacy"))
+    let research = statement.Sections |> List.find (fun x -> x.Id = "research")
+    Assert.Contains("No reviewer is designated on this host", List.last research.Points)

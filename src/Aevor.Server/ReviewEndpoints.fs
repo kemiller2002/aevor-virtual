@@ -37,9 +37,7 @@ module ReviewEndpoints =
         ctx.Response.Headers["Cache-Control"] <- "no-store"
 
         match host.Reviewer with
-        | None ->
-            ctx.Response.StatusCode <- 404
-            None
+        | None -> None
         | Some config ->
             match Http.bearer ctx with
             | Some presented when Http.sameSecret config.Token presented -> Some config
@@ -48,9 +46,19 @@ module ReviewEndpoints =
                 ctx.Response.Headers.WWWAuthenticate <- "Bearer"
                 None
 
+    /// No reviewer is designated: nothing can be reviewed, and no free text
+    /// leaves in an export. The reason is stated, as for the export gates.
+    let private unconfigured (ctx: HttpContext) =
+        Http.problem
+            ctx
+            503
+            "AEVOR.RESEARCH.REVIEWER_UNCONFIGURED"
+            "No reviewer is designated on this host, so free text is not reviewed and is not exported."
+
     let list (host: SessionHost) (ctx: HttpContext) : Task =
         task {
             match reviewer host ctx, host.ResearchSalt with
+            | None, _ when host.Reviewer.IsNone -> do! unconfigured ctx
             | None, _ -> ()
             | Some _, None ->
                 do! Http.problem ctx 503 "AEVOR.RESEARCH.EXPORT_UNCONFIGURED" "Research export is not configured on this host."
@@ -80,6 +88,7 @@ module ReviewEndpoints =
     let decide (host: SessionHost) (ctx: HttpContext) : Task =
         task {
             match reviewer host ctx with
+            | None when host.Reviewer.IsNone -> do! unconfigured ctx
             | None -> ()
             | Some config ->
                 match! Http.body<Decision> ctx host.Limits.RequestBytes with

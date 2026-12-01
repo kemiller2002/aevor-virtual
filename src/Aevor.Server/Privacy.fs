@@ -71,17 +71,16 @@ module Privacy =
     /// designated reviewer the host is configured with (item 3), so that the
     /// consent text names who may read the words.
     let statementFor (host: SessionHost) : Statement =
-        match host.Reviewer with
-        | None -> statement
-        | Some reviewer ->
+        let research (extra: string) =
             { statement with
                 Sections =
                     statement.Sections
                     |> List.map (fun section ->
-                        if section.Id = "research" then
-                            { section with Points = section.Points @ [ $"The designated reviewer on this host is {reviewer.Name}." ] }
-                        else
-                            section) }
+                        if section.Id = "research" then { section with Points = section.Points @ [ extra ] } else section) }
+
+        match host.Reviewer with
+        | None -> research "No reviewer is designated on this host, so exports hold structured data only and none of your own words."
+        | Some reviewer -> research $"The designated reviewer on this host is {reviewer.Name}."
 
     let read (host: SessionHost) (ctx: HttpContext) : Task = Http.respond ctx 200 (statementFor host)
 

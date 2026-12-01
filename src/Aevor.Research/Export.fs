@@ -109,7 +109,7 @@ module Export =
         | _ -> None
 
     /// The export of `events` for `viewer`: a game master, in a recorded room.
-    let build (salt: string) (viewer: Viewer) (events: EventEnvelope list) : Result<ResearchExport, Refusal> =
+    let buildWith (freeText: bool) (salt: string) (viewer: Viewer) (events: EventEnvelope list) : Result<ResearchExport, Refusal> =
         match events with
         | first :: _ when Practice.isPractice first.Room -> Error SessionSummary.practiceRoom
         | _ when not (Role.isGameMaster viewer.Roles) ->
@@ -120,7 +120,7 @@ module Export =
         | first :: _ ->
             let room = first.Room
             let consents = Consent.latest events
-            let approved = Review.approved consents (Review.passages events)
+            let approved = if freeText then Review.approved consents (Review.passages events) else Map.empty
             let included = Consent.seatsFor consents ShareInExport
             let state = Decider.fold events
             let pid = pseudonym salt room
@@ -144,6 +144,7 @@ module Export =
                 JsonSerializer.Serialize(
                     {| schemaVersion = schemaVersion
                        missing = missingConvention
+                       freeText = (if freeText then "reviewed-only" else "excluded: no reviewer is designated on this host")
                        participants = included.Count
                        events = exported |},
                     options
@@ -201,3 +202,6 @@ module Export =
                         [ "session"; "participants"; "cards_never_drawn"; "cards_held_unused"; "resolve_spent"; "injuries"; "rulings"; "corrections"; "assisted" ]
                         session
                   Dictionary = dictionary }
+
+    /// The export with reviewed free text (a host with a designated reviewer).
+    let build (salt: string) (viewer: Viewer) (events: EventEnvelope list) = buildWith true salt viewer events

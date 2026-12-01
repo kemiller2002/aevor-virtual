@@ -70,16 +70,16 @@ module Settings =
             else
                 []
 
-        // Free text leaves in an export only after the designated reviewer
-        // approved it, and the participant statement names that reviewer, so a
-        // host that exports must have one (DF-AEVOR-2026-0019 item 3).
+        // A host with no reviewer is valid: exports are then structured data
+        // only. A half-set reviewer is refused rather than silently ignored, so a
+        // deployment that meant to designate one does not lose it.
         let reviewer =
             let name, token = setting ReviewerKey, setting ReviewerTokenKey
 
-            if not (researchExportOn setting) && String.IsNullOrWhiteSpace name && String.IsNullOrWhiteSpace token then
+            if String.IsNullOrWhiteSpace name && String.IsNullOrWhiteSpace token then
                 []
             elif String.IsNullOrWhiteSpace name then
-                [ $"{named ReviewerKey} is missing: it names the designated reviewer of research free text in the participant statement" ]
+                [ $"{named ReviewerKey} is missing, but a reviewer token is set: the name is what the participant statement gives" ]
             elif (Composition.metricsTokenFrom token).IsNone then
                 [ $"{named ReviewerTokenKey} is missing or shorter than {Composition.MinimumMetricsTokenLength} characters" ]
             else

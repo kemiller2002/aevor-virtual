@@ -59,11 +59,14 @@ let ``research export off needs no salt, and a long salt is accepted (AV-079)`` 
     Assert.Empty(Settings.problems (from [ database; "Aevor:Research:ExportSalt", "a-salt-of-sufficient-length"; yield! reviewer ]))
 
 [<Fact>]
-let ``research export on needs a designated reviewer with a token, named but never printed (DF-AEVOR-2026-0019 item 3)`` () =
+let ``a host needs no reviewer, and a half-set one is named but never printed (DF-AEVOR-2026-0019 item 3)`` () =
     let salt = "a-salt-of-sufficient-length"
-    let missing = Settings.problems (from [ database; "Aevor:Research:ExportSalt", salt ]) |> String.concat "\n"
-    Assert.Contains("AEVOR__RESEARCH__REVIEWER", missing)
-    let shortToken = Settings.problems (from [ database; "Aevor:Research:ExportSalt", salt; "Aevor:Research:Reviewer", "Reviewer"; "Aevor:Research:ReviewerToken", "short-token-value" ]) |> String.concat "\n"
+    // No reviewer at all is a valid host, with export on or off: exports are then structured data only.
+    Assert.Empty(Settings.problems (from [ database; "Aevor:Research:ExportSalt", salt ]))
+    Assert.Empty(Settings.problems (from [ database ]))
+    let noName = Settings.problems (from [ database; "Aevor:Research:ReviewerToken", "test-only-reviewer-token-0123456789abcdef" ]) |> String.concat "\n"
+    Assert.Contains("AEVOR__RESEARCH__REVIEWER", noName)
+    let shortToken = Settings.problems (from [ database; "Aevor:Research:Reviewer", "Reviewer"; "Aevor:Research:ReviewerToken", "short-token-value" ]) |> String.concat "\n"
     Assert.Contains("AEVOR__RESEARCH__REVIEWERTOKEN", shortToken)
     Assert.DoesNotContain("short-token-value", shortToken)
     Assert.Empty(Settings.problems (from ([ database; "Aevor:Research:ExportSalt", salt ] @ reviewer)))
@@ -90,5 +93,4 @@ let ``a site root must exist (AV-079, WI-0062)`` () =
 [<Fact>]
 let ``several missing settings are all reported at once (AV-079)`` () =
     let problems = Settings.problems (from [ "Aevor:Research:Export", "on" ])
-    // The database, the salt and the designated reviewer.
-    Assert.Equal(3, problems.Length)
+    Assert.Equal(2, problems.Length)

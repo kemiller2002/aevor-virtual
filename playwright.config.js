@@ -53,7 +53,9 @@ export default defineConfig({
     {
       command: "dotnet run --project src/Aevor.Server/Aevor.Server.fsproj -c Release --no-launch-profile",
       url: `http://127.0.0.1:${hostPort}/health`,
-      env: { ASPNETCORE_URLS: `http://127.0.0.1:${hostPort}`, Aevor__Store: "memory", DOTNET_NOLOGO: "1" },
+      env: { ASPNETCORE_URLS: `http://127.0.0.1:${hostPort}`, Aevor__Store: "memory", DOTNET_NOLOGO: "1",
+        // Synthetic research settings for the specs only: a throwaway salt, and a designated reviewer with a throwaway token.
+        Aevor__Research__ExportSalt: "browser-spec-salt-0123456789", Aevor__Research__Reviewer: "Spec Reviewer", Aevor__Research__ReviewerToken: "browser-spec-reviewer-token-0123456789abcdef" },
       stdout: "ignore",
       stderr: "ignore",
       reuseExistingServer: !process.env.CI,

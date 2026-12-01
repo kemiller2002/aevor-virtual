@@ -93,6 +93,7 @@ type Server
         ?researchSalt: string,
         ?faults: FaultWriter,
         ?metricsToken: string option,
+        ?reviewer: ReviewerConfig option,
         ?available: PackageRevision -> bool,
         ?correlationKey: CorrelationKey option
     ) =
@@ -119,7 +120,7 @@ type Server
             FaultLog = faults
             CorrelationKey = correlationKey
             MetricsToken = defaultArg metricsToken (Some TestMetricsToken)
-            Reviewer = Composition.reviewerFrom TestReviewerName TestReviewerToken
+            Reviewer = defaultArg reviewer (Composition.reviewerFrom TestReviewerName TestReviewerToken)
             Recovery =
                 stores.Database
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
