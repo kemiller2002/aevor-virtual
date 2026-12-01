@@ -32,7 +32,15 @@ module Catalogue =
           card "cold-reading" "Cold Reading" "Personal" "Ask the game master one yes-or-no question about the encounter card." (Some "Before you roll") (Some "1 Resolve") None
           card "collapsing-gallery" "The Collapsing Gallery" "Encounter" "Every seat rolls 1d6 at the start of each exchange. On a 1 or 2 the seat loses 1 Resolve." (Some "Each exchange") None (Some "Plaster dust, and a long way to the door.") ]
 
-    let private index = definitions |> List.map (fun d -> d.Id, d) |> Map.ofList
+    /// The starter package's cards (Aevor.Rules.Presets.starter), by id, until the
+    /// server serves the pinned package to clients: a real table's hands name
+    /// these. The engine may not reference the rules project (AV-075), so the
+    /// names are held here and the end-to-end spec shows them.
+    let private starter: CardDefinition list =
+        [ for n in 1..6 -> card $"universal-{n}" $"Provisional card {n}" "universal" $"Placeholder effect {n}: replace with Aevor card text." None None None ]
+        @ [ for n in 1..4 -> card $"encounter-{n}" $"Provisional encounter {n}" "encounter" $"Placeholder encounter effect {n}." None None None ]
+
+    let private index = definitions @ starter |> List.map (fun d -> d.Id, d) |> Map.ofList
 
     let tryFind (id: CardDefinitionId) = index.TryFind id
 
