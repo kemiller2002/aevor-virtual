@@ -1,10 +1,10 @@
 {
-  "asOf": "main 247a614 (PR #23 merged) plus this branch (2026-12-01); open PRs #22 and #32 noted where they carry the evidence",
+  "asOf": "main 60a2c68 (PRs #22, #25, #32 and #38 merged), 2026-12-01",
   "conditions": [
-    "The real transport (PR #23) connects the WASM client to the session host; tests/browser/server.spec.js drives the first playable flow through it, and server-table.spec.js (PR #32) adds the scene and reaction windows.",
-    "The end-to-end spec against the real host (PR #32, WI-0073) found three client/host integration defects: handouts (WI-0070), offers (WI-0071) and the Resolve spend (WI-0072); the scene update defect is fixed in PR #32.",
+    "The real transport (PR #23) connects the WASM client to the session host; tests/browser/server.spec.js drives the first playable flow through it, and server-table.spec.js adds handouts, the scene, offers and reaction windows.",
+    "The end-to-end spec against the real host found three client/host integration defects (handouts WI-0070, offers WI-0071, the Resolve spend WI-0072); all three are fixed on main (PR #38) and covered by that spec.",
     "FIRST-PLAYABLE 'done' needs every scenario in CI against a real browser and PostgreSQL: the browser specs run against the in-memory host; PostgreSQL is exercised by the .NET store and multi-client suites (CI 'PostgreSQL store').",
-    "CI runs browser specs in Chromium only on main; Firefox and WebKit jobs are in PR #32 (183 specs pass locally in all three engines).",
+    "CI runs the browser specs in Chromium (required) and in Firefox and WebKit (the other-browsers job); the server specs run once, in Chromium.",
     "Dokimos has no accepted baseline: the owner dispatches the Dokimos workflow on main with accept-baseline=true and a reason.",
     "The AV-044 latency target is measured only in-process over loopback; a measurement on real devices and networks is still to be recorded.",
     "Release tags cannot be pushed from agent sessions; the owner tags the release commit."
@@ -69,16 +69,8 @@
       "status": "untested",
       "note": "No spec names card-kind treatments or identical face-down backs (C)."
     },
-    "AV-109": {
-      "status": "partial",
-      "note": "Changing-controller opening deal is WI-0042 (PR #22, open)."
-    },
     "AV-113": {
       "note": "Rounds and complete-each-hand in stable seat order, shortage allocation and resuming an unfinished occurrence (DealAndReactionTests)."
-    },
-    "AV-137": {
-      "status": "partial",
-      "note": "Scenario encounter references through launch are WI-0041 (PR #22, open)."
     },
     "AV-138": {
       "note": "Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice."
@@ -115,23 +107,25 @@
       "note": "followup.create resolves unavailable (no Vigila release); WI-0013."
     },
     "AV-116": {
-      "status": "partial",
-      "note": "Works on the practice table; against the real host the client asks for an 'offer' rule the starter preset lacks, so every offer is refused (WI-0071, found by server-table.spec.js)."
+      "status": "tested",
+      "evidence": "browser/server-table.spec.js drives the GM offer and the recipient's keep through the real host (WI-0071, PR #38)"
     },
     "AV-142": {
-      "status": "partial",
-      "note": "Players never receive unrevealed content (server-table.spec.js), but the GM never receives HandoutPrepared, so nothing can be revealed against the real host (WI-0070)."
+      "status": "tested",
+      "evidence": "browser/server-table.spec.js: the GM reveals a portion to Ann only; Bo and the other portions never reach a player (WI-0070, PR #38)"
     },
     "AV-143": {
-      "status": "partial",
-      "note": "Blocked against the real host by WI-0070; covered on the practice table."
+      "status": "tested",
+      "evidence": "browser/server-table.spec.js: staged reveal to one named seat against the real host (WI-0070, PR #38)"
     },
     "AV-132": {
-      "status": "partial",
-      "note": "Card reactions and passes survive through the real host (server-table.spec.js); a Resolve spend is refused there because the client names the wrong entity and resource (WI-0072)."
+      "status": "tested",
+      "evidence": "browser/server-table.spec.js: a card reaction, a pass and a Resolve spend survive through the real host (WI-0072, PR #38)",
+      "note": "The client cannot yet close a window with a GM ruling when intentions compete."
     },
     "AV-144": {
-      "note": "The scene update reached only the practice engine in server mode; fixed and covered end to end in PR #32 (WI-0073)."
+      "status": "tested",
+      "evidence": "browser/server-table.spec.js: the scene update reaches both players through the real host (PR #32, PR #38)"
     }
   }
 }
