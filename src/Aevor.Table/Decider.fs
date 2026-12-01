@@ -126,6 +126,12 @@ module Decider =
             |> Result.map (fun changed ->
                 let after = Evolve.speculate envelope.Issuer state changed
                 changed @ SeatPolicyDecisions.afterControllerChange catalog context after seat)
+        | FlagFriction _
+        | ExplainFlag _
+        | SubmitDebrief _ ->
+            Error
+                { Code = "AEVOR.NOT_IMPLEMENTED"
+                  Explanation = "That command is not implemented yet." }
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith

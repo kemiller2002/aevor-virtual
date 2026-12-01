@@ -24,3 +24,4 @@
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | complete |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | complete |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
+| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |

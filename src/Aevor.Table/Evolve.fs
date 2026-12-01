@@ -205,7 +205,10 @@ module Evolve =
                     Status = ReactionLifecycle.Open
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
-        | EventCorrected _ -> state
+        | EventCorrected _
+        | FrictionFlagged _
+        | FlagExplained _
+        | DebriefSubmitted _ -> state
         | OfferMade(id, seat, keep, offered, remainder, source) ->
             { state with
                 Offers =
