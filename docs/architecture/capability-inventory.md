@@ -23,6 +23,7 @@ Chrona and Summa pin). Decision: DF-AEVOR-2026-0009.
 | limen | 0.9.1 | browser effects | `src/kernel/bootstrap.ts`, `limen.config.json` | type-check and browser smoke in CI | planned |
 | limen-fsharp | 0.9.0 | typed routing, URL standard | `src/engine/Routes.fs`, `.echelon/routes.json` | RouteTests | verified |
 | forma | 1.0.1 | interactive components | `package.json`, `src/kernel/index.html` | installed in CI | pinned |
+| folio | 0.4.1 | printable rules references, cards and handouts (AV-059, AV-106, AV-156) | `package.json`, `src/kernel/index.html` (print view) | installed in CI | pinned |
 | echelon-theme | 1.1.0 | Echelon Design System; base for the Aevor theme | `package.json` | installed in CI | pinned |
 | aegis | 2.0.2 | operational fault boundaries | `src/Aevor.Session/Faults.fs`, `src/engine/Operational.fs` | FaultTests, EngineTests | verified |
 | strata | 0.1.1 | PostgreSQL schema, migration review | `db/strata.json` | local compile/plan/apply on PostgreSQL 16 (EV-AEVOR-2026-0001); SchemaTests | pinned |
@@ -35,7 +36,6 @@ Chrona and Summa pin). Decision: DF-AEVOR-2026-0009.
 |---|---|---|---|
 | communication-engineering | blocked | Its pinned source commit is fetched by git; the sandbox git proxy refused the fetch. Not faked. | A session with read access runs `conditor init` with it declared (EQ-090) |
 | percepta | deferred | No Aevor screen yet for experience checks | First Forma screen (EQ-088, WI-0008) |
-| folio | deferred | Printable output is experiments-stage (AV-106, AV-156) | Printable output enters scope |
 | arca | deferred | Authoring records are experiments-stage (AV-159) | Package authoring enters scope (WI-0003) |
 | fides | deferred | No staff/author sign-in in the pilot; guests use seat credentials (AV-160) | A staff or author workflow is scheduled |
 | vigila | deferred | Registered, no release in echelon-current | A release enters echelon-current |
