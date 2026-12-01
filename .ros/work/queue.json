@@ -1624,10 +1624,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:20:12Z",
-      "updatedAt": "2026-12-01T13:23:54Z",
+      "updatedAt": "2026-12-01T18:54:36Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
