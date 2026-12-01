@@ -1,7 +1,7 @@
 name: Conditor verify
 
 # A clean checkout verifies against its pinned Echelon capabilities (AV-153,
-# AV-164, AV-165): Conditor 0.10.30 (checksum-verified by its installer)
+# AV-164, AV-165): Conditor 0.10.31 (checksum-verified by its installer)
 # installs the host tools the integrity-bound resolved release set names
 # (.conditor/authority/resolved-release-set.json), then `conditor verify`
 # re-runs every component's own verify against this commit. The workstation
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CONDITOR_VERSION: "0.10.30"
+      CONDITOR_VERSION: "0.10.31"
       WORKSTATION_PLAN: "sha256:ef1f224ed4bb65e1829db96571f85eea77acd3812f88d63e630c56b1e9c35dd5"
     steps:
       - uses: actions/checkout@v4
