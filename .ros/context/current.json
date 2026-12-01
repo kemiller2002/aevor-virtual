@@ -671,6 +671,47 @@
       "completedAt": "2026-12-01T00:48:15Z"
     },
     {
+      "id": "WI-0091",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/PracticeRouting.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/SummaryPracticeTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T01:23:58Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T012010557Z-9288015b"
+      ],
+      "latestCheckpoint": {
+        "id": "c5a0bb6e719a9565f02a5a84",
+        "recordedAt": "2026-12-01T01:23:58Z",
+        "executionId": "EXE-20261201T012010557Z-9288015b",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-summary-practice",
+        "commit": "fc61203ab22f1e348bdd142e5a4df4c361209929",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-summary-practice",
+        "remoteCommit": "fc61203ab22f1e348bdd142e5a4df4c361209929",
+        "summary": "summary endpoint and practice routing implemented and tested",
+        "nextAction": "complete WI-0091 after review",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T01:23:58Z"
+    },
+    {
       "id": "WI-0009",
       "type": "task",
       "state": "complete",
