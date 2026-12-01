@@ -490,8 +490,10 @@
             "runtime": "claude-code"
           },
           "at": "2026-12-01T00:34:11.584Z",
+          "last": "2026-12-01T00:40:06.936Z",
           "operations": [
-            "created"
+            "created",
+            "modified"
           ],
           "reason": "EQ-087 WI-0007 decision"
         }
