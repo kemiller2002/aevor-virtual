@@ -64,7 +64,14 @@ strata_root() {
 # (.echelon/strata.json, from conditor.json); `strata verify` checks that.
 require_strata() {
   command -v strata >/dev/null || die "strata is not installed; install the pinned release with Conditor (docs/operations/database.md)"
-  strata verify --root "$(strata_root)" >/dev/null 2>&1 || die "the installed strata is not the release this repository pins (.echelon/strata.json); run: strata verify --root $(strata_root)"
+  local status=0
+  strata verify --root "$(strata_root)" >/dev/null 2>&1 || status=$?
+  # strata verify (Lifecycle.fs, v0.1.1): 0 healthy, 2 invalid invocation, 3 the release is not the pinned one.
+  case "$status" in
+    0) ;;
+    3) die "the installed strata is not the release this repository pins (.echelon/strata.json); run: strata verify --root $(strata_root)" ;;
+    *) die "strata verify could not run (exit $status); run: strata verify --root $(strata_root)" ;;
+  esac
 }
 
 strata_connection() {

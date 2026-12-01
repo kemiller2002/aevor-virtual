@@ -52,6 +52,18 @@ AEVOR_STRATA_APPROVE=<id> deploy/migrate.sh   # when the gate asked for approval
 `--allow-drops` is never passed. An object the database has and `db/` lacks is reported by
 Strata ("not proposed") and left alone; removing one is a manual owner decision.
 
+## Exit codes (who returns what)
+
+| Command | Code | Meaning |
+|---|---|---|
+| `strata plan` | 0 / 1 / 2 | allow or already matches / block / approval required, **or no plan produced** (cannot connect, unreadable project) |
+| `strata apply`, `deploy` | 0 / 1 / 2 | applied / a statement failed, rolled back / refused (gate, cannot be written as DDL, schema changed while planning) |
+| `strata drift` | 0 / 1 / 2 | matches / differs / could not tell |
+| `strata verify --root` | 0 / 2 / 3 | pinned release / invalid invocation / not the pinned release |
+| `deploy/migrate.sh --check`, `./dev db plan` | 0 / 3 / 1 | current / **3 = changes or data steps pending (these scripts' own code; Strata never returns 3 from plan)** / blocked, unusable, or no plan |
+
+The scripts treat a plan exit 2 as an approval only when Strata printed a JSON plan with verdict `requires-approval`; otherwise they report "could not plan" and exit 1. Evidence: the rehearsal's exit-code cases (missing database, unreadable project, wrong release).
+
 ## Failure and recovery
 
 A failed `strata apply` is one rolled-back transaction: exit non-zero, Strata prints

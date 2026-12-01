@@ -4,8 +4,8 @@
 # review gate, the backup, and the few one-shot data steps Strata cannot express.
 #
 #   deploy/migrate.sh --check    read-only: print Strata's plan and the pending
-#                                data steps. Exit 0 current, 3 changes pending,
-#                                1 Strata blocks the plan or is unusable.
+#                                data steps. THIS SCRIPT'S codes: 0 current, 3 changes
+#                                pending (not a Strata code), 1 blocked or unusable.
 #   deploy/migrate.sh            apply. Order: backup (if the database holds
 #                                data) -> prepare -> `strata apply` -> converged?
 #                                -> data steps -> grants.
@@ -57,6 +57,11 @@ done < <(steps)
 # The plan is read-only: Strata renders the declared side in a transaction it
 # always rolls back, and reads the target's catalog.
 plan_json=$(STRATA_PG="$(strata_connection)" strata plan --project "$DB_DIR" --json --brief 2>/dev/null) && plan_status=0 || plan_status=$?
+# strata plan (v0.1.1): 0 allow or already matches; 1 block; 2 requires approval, but ALSO any failure to
+# plan at all (it cannot connect, a file is unreadable). Only a JSON plan on stdout makes a 2 an approval.
+if [ "$plan_status" -eq 2 ] && ! grep -q '"verdict":"requires-approval"' <<<"$plan_json"; then
+  strata_run plan --project "$DB_DIR" >&2 || true; die "Strata could not plan (exit 2, no plan produced); nothing was changed"
+fi
 case "$plan_status" in 0|2) ;; 1) strata_run plan --project "$DB_DIR" >&2 || true; die "Strata blocks this plan; nothing was changed. Fix the declared schema or the data first" ;;
   *) strata_run plan --project "$DB_DIR" >&2 || true; die "Strata could not plan (exit $plan_status); nothing was changed" ;; esac
 changes=$(sed -n 's/.*"changeCount":\([0-9]*\).*/\1/p' <<<"$plan_json" | head -1)

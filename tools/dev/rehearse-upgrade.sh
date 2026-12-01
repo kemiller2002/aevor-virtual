@@ -103,6 +103,15 @@ out="$(dev_db "$db1" plan 2>&1)" ; [[ "$out" == *"0 change(s)"* ]] && pass "seco
 expect "verify passes" dev_db "$db1" verify
 before="$(fingerprint "$db1")"; dev_db "$db1" plan >/dev/null 2>&1 || true
 [ "$before" = "$(fingerprint "$db1")" ] && [ "$(in_db "$db1" sql -c "SELECT count(*) FROM pg_namespace WHERE nspname LIKE 'strata%'")" = 0 ] && pass "planning leaves the database untouched (schema dump identical, no scratch schema left)" || fail "plan touched the database"
+# Exit codes: strata plan 0/1/2 (2 = approval, or no plan at all); strata verify 3 = not the pinned release; this script's --check 3 = pending.
+set +e; AEVOR_DEV_DB="aevor_rehearsal_${run}_nosuch" "$REPO_DIR/tools/dev/db.sh" plan >/dev/null 2>&1; s=$?; set -e
+[ "$s" -eq 1 ] && pass "a target that does not exist: exit 1 (not mistaken for pending, exit 3)" || fail "missing database exit $s"
+cp -R "$REPO_DIR/db" "$work/missing-db"; sed -i 's#"schema/aevor/indexes/command_receipt_room.sql",#"schema/aevor/indexes/command_receipt_room.sql",\n    "schema/aevor/tables/not_there.sql",#' "$work/missing-db/strata.json"
+set +e; AEVOR_DB_DIR="$work/missing-db" dev_db "$db1" plan >"$work/noplan.log" 2>&1; s=$?; set -e
+[ "$s" -eq 1 ] && grep -q 'could not plan' "$work/noplan.log" && pass "strata plan exits 2 with no plan (unreadable project); migrate reports 'could not plan' and exits 1, not mistaken for approval" || { tail -5 "$work/noplan.log" >&2; fail "no plan (exit $s)"; }
+mkdir -p "$work/other-root/.echelon"; printf '{"schemaVersion":1,"tool":"strata","repository":"kemiller2002/strata","installedVersion":"0.0.1","sourceCommit":"0000000000000000000000000000000000000000"}' > "$work/other-root/.echelon/strata.json"
+set +e; AEVOR_STRATA_ROOT="$work/other-root" dev_db "$db1" plan >"$work/wrongrel.log" 2>&1; s=$?; set -e
+[ "$s" -eq 1 ] && grep -q 'not the release this repository pins' "$work/wrongrel.log" && pass "strata verify exit 3 (not the pinned release) stops every command" || { tail -5 "$work/wrongrel.log" >&2; fail "wrong release (exit $s)"; }
 refuse "a non-local or unlisted target is refused" env AEVOR_DEV_DB=postgres "$REPO_DIR/tools/dev/db.sh" plan
 refuse "a remote host is refused" env PGHOST=db.example.com "$REPO_DIR/tools/dev/db.sh" status
 
@@ -133,8 +142,13 @@ stop_server
 ev_before="$(event_digest "$db2")"; rooms_before="$(rows "$db2")"
 
 dev_db "$db2" plan >"$work/plan2.log" 2>&1 && fail "baseline database reported current" || [ $? -eq 3 ] || fail "plan exit"
-changes="$(grep -c -E '^  (create|add|replace)-' "$work/plan2.log" || true)"
-grep -q 'create-table       aevor.room_lineage' "$work/plan2.log" && pass "plan against the baseline database lists the real schema changes (room_lineage, room_purge, purge routines): $changes change(s)" || fail "plan content"
+plan_json="$(in_db "$db2" bash -c 'source "$0"; STRATA_PG="$(strata_connection)" strata plan --project "$DB_DIR" --json --brief 2>/dev/null' "$DEPLOY_DIR/lib.sh" || true)"
+changes="$(jq '.changeCount' <<<"$plan_json")"
+if jq -e '[.changes[]] as $c | all(["room_lineage","room_purge","fault_log"][]; . as $t | any($c[]; test("^create-table +aevor\\." + $t + "$"))) and (any($c[]; test("^(drop|remove)")) | not)' <<<"$plan_json" >/dev/null; then
+  pass "plan against the baseline database creates room_lineage, room_purge and fault_log, with no drops: $changes change(s)"
+else
+  echo "$plan_json" | head -c 1500 >&2; head -30 "$work/plan2.log" >&2; fail "plan content"
+fi
 id2="$(plan_id "$db2")"
 dev_db "$db2" apply --approve "$id2" >"$work/apply2.log" 2>&1 || { cat "$work/apply2.log" >&2; fail "upgrade apply"; }
 ls "$work/backups"/*pre-migrate.dump >/dev/null 2>&1 && pass "a backup was taken before the upgrade" || fail "no pre-migrate backup"
