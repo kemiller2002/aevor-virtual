@@ -275,3 +275,7 @@ let ``advancement requests, decisions and overrides survive the codec (AV-148, d
     roundTrip (AdvancementDecided(request, true, None, SeatId "gm"))
     roundTrip (AdvancementDecided(request, false, Some "Not yet.", SeatId "gm"))
     roundTrip (AdvancementOverridden(EntityId "c1", "keen-eye", "Earned off-screen.", [ "It needs tracking." ], SeatId "gm"))
+
+[<Fact>]
+let ``correcting a settlement survives the codec (decision 15)`` () =
+    roundTrip (CorrectSettlement(RollId "r1", "The target was 7, not 9."))
