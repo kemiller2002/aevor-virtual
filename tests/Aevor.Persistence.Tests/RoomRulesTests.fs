@@ -145,18 +145,19 @@ let ``item 10 an unrevealed capability is absent from every read path a player u
           "search", ada.Send(HttpMethod.Get, ada.RoomPath "/search?q=harm")
           "export", ada.Send(HttpMethod.Get, ada.RoomPath "/export")
           "rules", rulesOf ada ]
-    for (name, body) in bodies () do
+    for (name, reply: Reply) in bodies () do
+        let body = reply.Body
         for word in profile do
             Assert.False(body.Contains(word, System.StringComparison.OrdinalIgnoreCase), $"{name} leaked '{word}' to a player")
     // The research export is the game master's alone.
-    Assert.DoesNotContain("Bite", ada.Send(HttpMethod.Get, ada.RoomPath "/research-export"))
+    Assert.DoesNotContain("Bite", (ada.Send(HttpMethod.Get, ada.RoomPath "/research-export")).Body)
     // The game master's own view holds it.
-    Assert.Contains("Bite", gm.Send(HttpMethod.Get, gm.RoomPath "/events?after=0"))
+    Assert.Contains("Bite", (gm.Send(HttpMethod.Get, gm.RoomPath "/events?after=0")).Body)
 
     // One reveal, then a "reload": a fresh read from sequence 0 and a snapshot both carry it.
     gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
-    for body in [ ada.Send(HttpMethod.Get, ada.RoomPath "/events?after=0"); ada.Send(HttpMethod.Get, ada.RoomPath "/snapshot") ] do
-        Assert.Contains("Bite", body)
+    for reply in [ ada.Send(HttpMethod.Get, ada.RoomPath "/events?after=0"); ada.Send(HttpMethod.Get, ada.RoomPath "/snapshot") ] do
+        Assert.Contains("Bite", reply.Body)
 
 let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
 
@@ -178,7 +179,7 @@ let ``AV-148 a player reads the advancement options of her own character, with d
             DrawRules = []
             Advancements = [ advancement "mine" [ "tracking" ]; advancement "other" [ "brawling" ] ] }
 
-    let served = RoomRules.forSeat package false Set.empty (set [ "tracking" ]) Set.empty
+    let served = RoomRules.forSeat package false Set.empty Set.empty (set [ "tracking" ]) Set.empty
     Assert.Equal<string list>([ "mine" ], served.Advancements |> List.map _.Id)
     let rule' = served.Advancements.Head.Deck.Value
     Assert.Equal<DeckEntry list>([ entry "own-1" 1 ], rule'.Additions)
@@ -186,9 +187,9 @@ let ``AV-148 a player reads the advancement options of her own character, with d
     Assert.DoesNotContain(served.Cards, fun c -> c.Id = secret)
     Assert.Contains(served.Cards, fun c -> c.Id = personalCard)
     // A seat with no character sees none; an advancement already taken stays readable; a game master reads all.
-    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty Set.empty).Advancements
-    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty (set [ "other" ])).Advancements |> List.map _.Id)
-    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty Set.empty).Advancements)
+    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty Set.empty Set.empty).Advancements
+    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty Set.empty (set [ "other" ])).Advancements |> List.map _.Id)
+    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty Set.empty Set.empty).Advancements)
 
 [<Fact>]
 let ``AV-148 the deck cards a seat has seen are only those of events projected to it`` () =

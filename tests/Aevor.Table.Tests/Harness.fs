@@ -244,6 +244,12 @@ let initiative =
               Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" }
               Groups = GroupPolicy.established } } 
 
+/// As `initiative`, and players may leave their own group (owner decision 11).
+let leaving =
+    { initiative with
+        Revision = revision "leaving"
+        Settings = { initiative.Settings with Groups = { PlayersMayLeave = true } } }
+
 /// Item rules as package data (DF-AEVOR-2026-0017): the lantern cannot be
 /// dropped, the rope cannot be given away and has named conditions, the other
 /// universal card can be recovered from the scene by a game master only.
@@ -255,7 +261,7 @@ let itemful =
             { Card = CardDefinitionId "universal-2"; Restrictions = [ Untransferable ]; Conditions = [ "new"; "worn" ] }
             { Card = CardDefinitionId "universal-3"; Restrictions = [ RecoverByGameMasterOnly ]; Conditions = [] } ] }
 
-let private known = [ itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+let private known = [ leaving; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

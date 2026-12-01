@@ -141,3 +141,31 @@ let ``AV-029 the practice table keeps its reveal`` () =
     let model, _ = event model "createRoom" ""
     let model, _ = event model "startEncounter" ""
     Assert.True(flag model "canRevealCard")
+
+
+let private leaving (permitted: bool) =
+    let model, requests = joined ()
+    let rulesId, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
+    let served = { package with Settings = { package.Settings with Groups = { PlayersMayLeave = permitted } } }
+    let model, _ = answer model rulesId 200 (Codec.encode ({ Package = served; Complete = false }: RoomRules))
+    let mara, wolf, pack = EntityId "mara", EntityId "wolf", EntityId "pack"
+    let events = [ line 0L SessionStarted; line 1L (CharacterAdded(mara, "Mara", Some(SeatId "seat-9"))); line 2L (CreatureIntroduced(wolf, "Wolf")); line 3L (GroupFormed(pack, "Pack", [ mara; wolf ], [])) ]
+    { model with Facts = Facts.ofEvents (SeatId "seat-9") events; Sync = { model.Sync with Connected = true; Reconciled = true } }, pack
+
+[<Fact>]
+let ``owner decision 11 a player's own group offers Leave only when the pinned package permits it, and sends LeaveGroup for their own character`` () =
+    let rows (m: Model) =
+        match Project.view m |> List.pick (fun (k, v) -> if k = "groups" then Some v else None) with
+        | View.Items r -> r
+        | other -> failwithf "%A" other
+    let hidden (m: Model) = rows m |> List.exactlyOne |> List.find (fst >> (=) "noLeave") |> snd
+    let forbidden, _ = leaving false
+    Assert.Equal(View.Flag true, hidden forbidden)
+    let permitted, pack = leaving true
+    Assert.Equal(View.Flag false, hidden permitted)
+    let (EntityId key) = pack
+    let after, requests = Update.step (Some permitted) (Event("leaveGroup", Some key, None, None))
+    Assert.True(requests.Length > 0, $"{after.Standing}")
+    let _, _, _, body = https requests |> List.exactlyOne
+    Assert.Contains("LeaveGroup", Option.get body)
+    Assert.Contains("mara", Option.get body)

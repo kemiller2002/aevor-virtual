@@ -181,6 +181,9 @@ module Facts =
             let (EntityId id) = entity
             seatName facts (SeatId id)
 
+    let groupMembers (facts: Facts) (group: EntityId) =
+        facts.Groups |> List.tryFind (fun g -> g.Id = group) |> Option.map _.Members |> Option.defaultValue []
+
     let groupOf (facts: Facts) (entity: EntityId) =
         facts.Groups |> List.tryFind (fun g -> List.contains entity g.Members)
 
