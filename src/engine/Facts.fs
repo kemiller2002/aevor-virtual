@@ -231,6 +231,9 @@ module Facts =
             | SeatClaimed(seat, name) ->
                 let roles = facts.Seats.TryFind seat |> Option.map _.Roles |> Option.defaultValue (Set.singleton Player)
                 { facts with Seats = facts.Seats.Add(seat, { Id = seat; Name = name; Roles = roles; State = Occupied }) }
+            // The creating GM's chosen name replaces the default label; the seat keeps its roles (AV-001).
+            | GameMasterNamed(seat, displayName) ->
+                { facts with Seats = facts.Seats |> Map.change seat (Option.map (fun s -> { s with Name = displayName })) }
             | RoleGranted(seat, role) ->
                 { facts with Seats = facts.Seats |> Map.change seat (Option.map (fun s -> { s with Roles = s.Roles.Add role })) }
             | RoleRevoked(seat, role) ->

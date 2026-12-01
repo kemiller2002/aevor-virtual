@@ -7,7 +7,12 @@ open Aevor.Contracts
 /// contracts. The records mirror the server's field names; the end-to-end
 /// browser spec runs them against the real host.
 module ServerWire =
-    type CreateRoomBody = { Name: string; Rules: PackageRevision }
+    /// `DisplayName` is the creating GM's name for their seat; None keeps the
+    /// server's label "Game master" (AV-001, WI-0061).
+    type CreateRoomBody =
+        { Name: string
+          Rules: PackageRevision
+          DisplayName: string option }
 
     type RoomCreatedBody =
         { Room: RoomId

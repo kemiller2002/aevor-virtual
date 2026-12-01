@@ -11,7 +11,7 @@
   ],
   "requirements": {
     "AV-001": {
-      "note": "The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it and shows it (C)."
+      "note": "The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it from a labelled field and every seat shows it (WI-0140, browser/server-identity.spec.js)."
     },
     "AV-008": {
       "status": "partial",

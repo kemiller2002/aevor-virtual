@@ -302,6 +302,10 @@ module Project =
           flag "screenProblem" place.IsNone
           text "sessionNameValue" model.Draft.SessionName
           text "gmNameValue" model.Draft.GmName
+          text
+              "gmNameHint"
+              (if model.Practice then "The table sees this name beside your actions."
+               else "The table sees this name beside your actions. Left empty, it shows \"Game master\".")
           text "joinNameValue" model.Draft.JoinName
           text "joinCodeValue" model.Draft.JoinCode
           text "ruleText" model.Draft.Ruling

@@ -138,3 +138,26 @@ let ``spending Resolve names the character this seat controls and the package's 
     // A seat with no character of its own sends nothing, rather than someone else's.
     let without = { model with Facts = { model.Facts with Characters = [ theirs ] } }
     Assert.Empty(https (snd (spend without)))
+
+[<Fact>]
+let ``AV-001 the GM's chosen display name travels with the new room, and an empty one is left out`` () =
+    let create name =
+        let model, _ = initialize "#/create"
+        let model, _ = event model "sessionName" "Night"
+        let model, _ = event model "gmName" name
+        let _, requests = event model "createRoom" ""
+        let _, _, url, body = https requests |> List.exactlyOne
+        Assert.EndsWith("/api/rooms", url)
+        Codec.decode<CreateRoomBody> body.Value
+
+    Assert.Equal(Ok { Name = "Night"; Rules = starter; DisplayName = Some "Marlowe" }, create "  Marlowe ")
+    Assert.Equal(Ok { Name = "Night"; Rules = starter; DisplayName = None }, create "   ")
+
+[<Fact>]
+let ``AV-001 GameMasterNamed renames the creator's seat and keeps its game master role`` () =
+    let gm = SeatId "seat-gm"
+    let line n event : ProjectedEvent = { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some gm; Audience = Some Table; Event = Some event }
+    let facts =
+        Facts.ofEvents gm [ line 1L (RoomCreated("Night", starter, gm)); line 2L (GameMasterNamed(gm, "Marlowe")) ]
+    Assert.Equal("Marlowe", Facts.seatName facts gm)
+    Assert.True(Facts.isGameMaster facts gm)
