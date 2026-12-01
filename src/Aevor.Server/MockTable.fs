@@ -28,6 +28,15 @@ type MockRoom =
 /// in-memory stores, with deterministic randomness, ids and time while a
 /// scenario is built, and stores that can be discarded and rebuilt. Memory
 /// only: the host refuses `Aevor:Mock` beside a PostgreSQL store.
+/// The rules a mock room is created under: the configured default starter
+/// (packages/manifest.json, decision 14), or revision 2 where the dev
+/// entry point runs without a valid manifest.
+module private MockRules =
+    let defaultRules: PackageRevision =
+        match PackageConfiguration.defaultStarter () with
+        | Ok revision -> revision
+        | Error _ -> Presets.starterR2.Revision
+
 type MockTable(aegis: Aegis.AegisConfig) =
     let build = new SemaphoreSlim(1, 1)
     let epoch = DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero)
@@ -155,7 +164,7 @@ type MockTable(aegis: Aegis.AegisConfig) =
             let room = roomOf scenario
 
             try
-                let! created = send scenario 0 room Gm Sequence.zero (CreateRoom(scenario.Title, Presets.defaultStarter, Some(MockActor.name Gm)))
+                let! created = send scenario 0 room Gm Sequence.zero (CreateRoom(scenario.Title, MockRules.defaultRules, Some(MockActor.name Gm)))
                 let! first = send scenario 1 room P1 Sequence.zero (ClaimSeat(MockActor.name P1))
                 let! second = send scenario 2 room P2 Sequence.zero (ClaimSeat(MockActor.name P2))
 
