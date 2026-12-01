@@ -1256,6 +1256,133 @@
       "completedAt": "2026-12-01T01:29:49Z"
     },
     {
+      "id": "WI-0130",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "docs/release/readiness.json"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/ReadinessTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:23:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T032228486Z-c9473e2c"
+      ],
+      "latestCheckpoint": {
+        "id": "4d5ccda82af09d2b4c83ac47",
+        "recordedAt": "2026-12-01T03:23:37Z",
+        "executionId": "EXE-20261201T032228486Z-c9473e2c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-pilot-ui-readiness",
+        "commit": "48d31bb1b4d34974df87e43f80a4a77bc01b0362",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-pilot-ui-readiness",
+        "remoteCommit": "48d31bb1b4d34974df87e43f80a4a77bc01b0362",
+        "summary": "readiness refreshed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:23:41Z"
+    },
+    {
+      "id": "WI-0104",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/conditor-verify.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:21:01Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T032005751Z-f4623ab5"
+      ],
+      "latestCheckpoint": {
+        "id": "b949d847415836bdc90955ac",
+        "recordedAt": "2026-12-01T03:21:00Z",
+        "executionId": "EXE-20261201T032005751Z-f4623ab5",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-conditor-0.10.32",
+        "commit": "b99fbd12507969deb4f044f3608c795b27b2548e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-conditor-0.10.32",
+        "remoteCommit": "b99fbd12507969deb4f044f3608c795b27b2548e",
+        "summary": "Conditor 0.10.32 pinned; plan digest unchanged",
+        "nextAction": "Complete WI-0104",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:21:01Z"
+    },
+    {
+      "id": "WI-0110",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/DealAndReactionTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/ReactionHostTests.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "tests/Aevor.Table.Tests/ReactionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:30:14Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T032617160Z-004f4e3a"
+      ],
+      "latestCheckpoint": {
+        "id": "6bd03f2619762e7c7b8205b5",
+        "recordedAt": "2026-12-01T03:30:13Z",
+        "executionId": "EXE-20261201T032617160Z-004f4e3a",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-pilot-named-tests",
+        "commit": "a8308a8d136707e62739dc6ecea6aca229331aa6",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-pilot-named-tests",
+        "remoteCommit": "a8308a8d136707e62739dc6ecea6aca229331aa6",
+        "summary": "Named tests for AV-030/031/113 and close-with-ruling pushed",
+        "nextAction": "Complete WI-0110 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:30:14Z"
+    },
+    {
       "id": "WI-0061",
       "type": "task",
       "state": "complete",
@@ -1344,88 +1471,6 @@
         }
       },
       "completedAt": "2026-12-01T03:46:43Z"
-    },
-    {
-      "id": "WI-0130",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "docs/release/readiness.json"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Foundation.Tests/ReadinessTests.fs"
-        }
-      ],
-      "updatedAt": "2026-12-01T03:23:41Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T032228486Z-c9473e2c"
-      ],
-      "latestCheckpoint": {
-        "id": "4d5ccda82af09d2b4c83ac47",
-        "recordedAt": "2026-12-01T03:23:37Z",
-        "executionId": "EXE-20261201T032228486Z-c9473e2c",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-pilot-ui-readiness",
-        "commit": "48d31bb1b4d34974df87e43f80a4a77bc01b0362",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-pilot-ui-readiness",
-        "remoteCommit": "48d31bb1b4d34974df87e43f80a4a77bc01b0362",
-        "summary": "readiness refreshed",
-        "nextAction": "complete",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T03:23:41Z"
-    },
-    {
-      "id": "WI-0104",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": ".github/workflows/conditor-verify.yml"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Foundation.Tests/CapabilityInventoryTests.fs"
-        }
-      ],
-      "updatedAt": "2026-12-01T03:21:01Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T032005751Z-f4623ab5"
-      ],
-      "latestCheckpoint": {
-        "id": "b949d847415836bdc90955ac",
-        "recordedAt": "2026-12-01T03:21:00Z",
-        "executionId": "EXE-20261201T032005751Z-f4623ab5",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-conditor-0.10.32",
-        "commit": "b99fbd12507969deb4f044f3608c795b27b2548e",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-conditor-0.10.32",
-        "remoteCommit": "b99fbd12507969deb4f044f3608c795b27b2548e",
-        "summary": "Conditor 0.10.32 pinned; plan digest unchanged",
-        "nextAction": "Complete WI-0104",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T03:21:01Z"
     }
   ]
 }

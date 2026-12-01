@@ -1043,15 +1043,15 @@
       "sourceReference": null
     },
     {
-      "id": "WI-0111",
-      "title": "GM display name: host and domain record the name CreateRoom carries (AV-001)",
+      "id": "WI-0110",
+      "title": "Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133)",
       "description": null,
       "tags": [],
       "priority": "medium",
       "status": "complete",
       "attachments": [],
-      "createdAt": "2026-12-01T03:34:08Z",
-      "updatedAt": "2026-12-01T03:46:43Z",
+      "createdAt": "2026-12-01T03:26:16Z",
+      "updatedAt": "2026-12-01T03:30:14Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1094,6 +1094,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T03:20:04Z",
       "updatedAt": "2026-12-01T03:21:01Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0111",
+      "title": "GM display name: host and domain record the name CreateRoom carries (AV-001)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:34:08Z",
+      "updatedAt": "2026-12-01T03:46:43Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

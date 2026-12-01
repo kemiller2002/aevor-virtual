@@ -150,3 +150,31 @@ let ``resolving needs a closed window and a GM`` () =
     let closed = step events gm (CloseReactionWindow(window, None))
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run closed ada (ResolveReactionWindow window)))
     Assert.True((run closed gm (ResolveReactionWindow window)).IsOk)
+
+[<Fact>]
+let ``a competing card and spend settle in one window when the GM closes it with a ruling (AV-132, AV-133)`` () =
+    let events, window, character = setup Presets.starterRevision
+    let card = cardOf events ben
+    let events = step events ada (SubmitReaction(window, spend character))
+    let events = step events ben (SubmitReaction(window, PlayCardReaction card))
+    let ruled = step events gm (RecordRuling "Ben's card first, then Mara's spend.")
+    let ruling = (state ruled).Rulings.Keys |> Seq.head
+    // One close carries the ruling; no reopen is needed.
+    let closed = step ruled gm (CloseReactionWindow(window, Some ruling))
+    Assert.Equal<RoomEvent list>([ ReactionWindowClosed(window, Some ruling) ], added ruled closed |> List.map _.Event)
+    Assert.Equal(Table, (List.last closed).Audience)
+    Assert.Equal(Some ruling, (state closed).ReactionWindows[window].Ruling)
+    let resolved = step closed gm (ResolveReactionWindow window)
+    Assert.Equal<RoomEvent list>([ ReactionWindowResolved window ], added closed resolved |> List.map _.Event)
+    let w = (state resolved).ReactionWindows[window]
+    Assert.Equal(ReactionLifecycle.Resolved, w.Status)
+    Assert.Equal(Some ruling, w.Ruling)
+    // Both intentions stay on record; the ruling, not arrival, decides, and
+    // the GM applies it by hand, so nothing was spent or played automatically.
+    Assert.Equal<SeatId list>([ ada; ben ], w.Intentions |> List.map fst)
+    Assert.Equal(InHand ben, snd (state resolved).Cards[card])
+    Assert.Equal(3, TableState.balance Presets.starter (state resolved).Characters[character] "resolve")
+    // A late submission is told the ruling.
+    match run resolved ada (SubmitReaction(window, Pass)) with
+    | Error r -> Assert.Contains("Ben's card first", r.Explanation)
+    | Ok _ -> failwith "accepted"
