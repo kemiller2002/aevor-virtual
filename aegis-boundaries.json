@@ -29,7 +29,7 @@
         "AEVOR.PERSISTENCE.OUTCOME_UNKNOWN"
       ],
       "guarded": true,
-      "$comment": "Aevor.Session.Faults.capture wraps EventStore calls. A commit timeout is OUTCOME_UNKNOWN and is resolved by the original command id. Wired into the PostgreSQL adapter by EQ-087."
+      "$comment": "Aevor.Session.Faults.captureAsync wraps every pipeline and read-path store call (Pipeline.execute/admit, Endpoints reading). Aevor.Persistence.Database maps connection failures before COMMIT to UNAVAILABLE (IOException) and a lost COMMIT reply to OUTCOME_UNKNOWN (TimeoutException); the client resolves it by the original command id (MultiClientTests). A failed checkpoint save is captured and never undoes an acknowledgement."
     },
     {
       "name": "Session synchronization (notification and catch-up host)",
@@ -39,7 +39,7 @@
         "AEVOR.SESSION.UNEXPECTED"
       ],
       "guarded": true,
-      "$comment": "Notifier and catch-up host calls; wired by EQ-087."
+      "$comment": "Notifier and checkpoint calls after commit are captured separately (Pipeline.afterCommit). Programming defects stay fail-loud; the HTTP host answers 500 AEVOR.SESSION.UNEXPECTED and logs only the exception type (Application.build)."
     }
   ],
   "$comment": "Aevor Virtual operational fault boundaries (DF-AEVOR-2026-0006, docs/architecture/fault-boundaries.md). Expected game decisions are typed Refusal/Rejection outcomes, never Aegis faults. A fault records code, category and operation; exception messages are withheld because they can hold private gameplay content."

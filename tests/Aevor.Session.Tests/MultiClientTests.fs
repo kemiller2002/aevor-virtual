@@ -10,8 +10,10 @@ open Aevor.Session
 open Aevor.Session.Tests.Fixture
 
 let private sync (h: Harness) (who: Viewer) (client: ClientSync) =
-    let response = Projection.catchUp who client.Cursor 50 (events h)
-    ClientSync.applyCatchUp response { client with Connected = true }
+    let page (c: ClientSync) = Projection.catchUp who c.Cursor 50 (events h)
+    let caught = ClientSync.applyCatchUp (page client) (ClientSync.reconnected client)
+    // A second, empty page confirms the client is caught up.
+    ClientSync.applyCatchUp (page caught) caught
 
 [<Fact>]
 let ``every client sees the same public events in the same order (AV-043)`` () =

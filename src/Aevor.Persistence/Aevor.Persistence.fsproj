@@ -1,16 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The PostgreSQL adapter for the session host's EventStore port (EQ-087).
-       The schema is the Strata project in db/ (AV-158); this project names it
-       for the adapter. The database driver and the event payload codec are
-       EQ-087's to add (docs/architecture/command-event-model.md, open items). -->
+  <!-- The PostgreSQL adapter for the session host's ports (EQ-087,
+       DF-AEVOR-2026-0010): the event store, seat access and checkpoints over
+       the Strata project in db/ (AV-158), the stored-event codec with its
+       upcasters (AV-080), and per-room backup and restore (AV-079). -->
   <PropertyGroup>
     <AssemblyName>Aevor.Persistence</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Schema.fs" />
+    <Compile Include="Database.fs" />
+    <Compile Include="EventCodec.fs" />
+    <Compile Include="PostgresEventStore.fs" />
+    <Compile Include="PostgresAccessStore.fs" />
+    <Compile Include="PostgresCheckpoints.fs" />
+    <Compile Include="Backup.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
     <ProjectReference Include="../Aevor.Session/Aevor.Session.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
   </ItemGroup>
 </Project>

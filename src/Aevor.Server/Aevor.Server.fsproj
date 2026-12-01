@@ -7,11 +7,20 @@
     <AssemblyName>Aevor.Server</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Wire.fs" />
+    <Compile Include="Composition.fs" />
+    <Compile Include="Http.fs" />
+    <Compile Include="Endpoints.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Rules/Aevor.Rules.fsproj" />
+    <ProjectReference Include="../Aevor.Table/Aevor.Table.fsproj" />
     <ProjectReference Include="../Aevor.Session/Aevor.Session.fsproj" />
     <ProjectReference Include="../Aevor.Persistence/Aevor.Persistence.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="EchelonFoundry.Aegis.Core" />
   </ItemGroup>
 </Project>
