@@ -560,6 +560,143 @@
   },
   {
     "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0016",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0016--advancement-may-change-a-deck-and-takes-effect-next-session.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T131839109Z-f7d35e7f": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:33:21Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "WI-0202 owner decision 3"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "docs/architecture/authorization-and-visibility.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "advancement",
+      "decks",
+      "packages",
+      "replay"
+    ],
+    "title": "An advancement may change a character's deck; the change commits with the advancement and takes effect next session unless the package says otherwise",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0018",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0018--final-debrief-only-after-the-session-ends.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132112290Z-be72e1aa": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:24:16Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "WI-0205 decision 6"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/privacy/participant-statement.md",
+      "docs/playtest/README.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "research",
+      "debrief",
+      "consent",
+      "lifecycle"
+    ],
+    "title": "A final debrief is accepted only once the session has ended; a premature one is refused with a typed code and leaves nothing behind",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0019",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0019--research-ethics-answers-and-protective-defaults.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132116260Z-212b4df0": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:24:17Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "WI-0206 research ethics"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/privacy/participant-statement.md",
+      "docs/playtest/README.md",
+      "research/decisions/DF-AEVOR-2026-0004--authorization-and-per-seat-visibility-projection.md",
+      "research/decisions/DF-AEVOR-2026-0011--forked-rooms-share-parent-history-through-a-lineage-record.md",
+      "research/decisions/DF-AEVOR-2026-0012--room-deletion-by-a-privileged-purge-path.md",
+      "research/decisions/DF-AEVOR-2026-0018--final-debrief-only-after-the-session-ends.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "research",
+      "ethics",
+      "privacy",
+      "consent",
+      "export"
+    ],
+    "title": "Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
     "id": "DF-AEVOR-2026-0020",
     "owners": [
       "aevor-virtual"

@@ -33,7 +33,7 @@
       "note": "p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074."
     },
     "AV-064": {
-      "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client shows it in full on the landing and join pages and in a disclosure at the table (WI-0141, browser/server-privacy.spec.js); the backup retention period is set at deployment (WI-0062)."
+      "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client shows it in full on the landing and join pages and in a disclosure at the table (WI-0141, browser/server-privacy.spec.js); how long backups are kept, and whether copies exist off the server, is decided by the hosting platform's backup policy (OWNER-2026-12-01-01, WI-0190); the statement names no number of days, and no host has been chosen yet, so the real policy is not known."
     },
     "AV-074": {
       "status": "tested",
@@ -45,9 +45,12 @@
       "evidence": "LatencyTests (incremental polling on the event cursor, DF-AEVOR-2026-0003)",
       "note": "Push delivery is permitted, not built."
     },
+    "AV-078": {
+      "note": "Counters without gameplay content (OperationsTests, PrivacyTests). /api/metrics is restricted in the host: 404 unless Aevor:Operations:MetricsToken (32+ characters) is set, then a constant-time bearer check with an empty 401 (MetricsAccessTests, deploy/e2e.sh). Faults are stored in aevor.fault_log by Aegis's PostgreSQL sink with only time, exception type, code, route template, status, correlation id and room id, bounded to 10000 rows and INSERT-only for the application role; a seeded exception message appears nowhere in the table (FaultLogTests). WI-0190."
+    },
     "AV-079": {
       "status": "tested",
-      "note": "Per-room backup and restore resume (RecoveryTests); the repeatable deployment in deploy/ (reproducible build, ledgered migrations, backup before migrate, verified restore, health, config refusal: SettingsTests) is proven end to end against PostgreSQL 16 and Chromium by deploy/e2e.sh in CI job 'Deployment' (WI-0062). Owner steps (host, secrets, TLS/DNS, first real deployment) are in docs/operations/deploy.md."
+      "note": "Per-room backup and restore resume (RecoveryTests); the repeatable deployment in deploy/ (reproducible build, ledgered migrations, backup before migrate, verified restore, health, config refusal: SettingsTests) is proven end to end against PostgreSQL 16 and Chromium by deploy/e2e.sh in CI job 'Deployment' (WI-0062). Backup retention and off-site copies belong to the hosting platform (OWNER-2026-12-01-01, WI-0190); backup.sh/restore.sh stay for pre-migration backups and manual recovery, with retention optional (default 14 days). Owner steps (host, secrets, TLS/DNS, first real deployment) are in docs/operations/deploy.md."
     },
     "AV-085": {
       "status": "untested",

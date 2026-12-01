@@ -215,13 +215,47 @@ type DegreeDefinition =
       AtLeast: int option
       AtMost: int option }
 
+/// Trades `Copies` of one card definition for `Copies` of another (AV-148).
+type DeckSwap =
+    { Out: CardDefinitionId
+      In: CardDefinitionId
+      Copies: int }
+
+/// When an advancement's deck change takes effect (AV-148, DF-AEVOR-2026-0016).
+/// `NextSession` (the default) leaves every copy where it is and applies the
+/// change when the next session starts. `ApplyImmediately` is the package's
+/// explicit in-session rule: the change applies now, as a recorded action
+/// that names every copy moved.
+type DeckChangeTiming =
+    | NextSession
+    | ApplyImmediately
+
+/// What an advancement permits a character's deck to do, as data (AV-148). A
+/// player chooses within it; the table refuses anything outside it. Additions,
+/// removals and swaps name the most copies each may move. `RequiresCards` are
+/// cards the deck must already hold, `RequiresAdvancements` earlier
+/// advancements the character must have taken, and `MinSize`/`MaxSize` bound
+/// the deck's copies after the change.
+type DeckChangeRule =
+    { Additions: DeckEntry list
+      Removals: DeckEntry list
+      Swaps: DeckSwap list
+      RequiresCards: DeckEntry list
+      RequiresAdvancements: string list
+      MinSize: int option
+      MaxSize: int option
+      Timing: DeckChangeTiming }
+
 /// Package-defined advancement, including new horizontal options (AV-148).
+/// `Deck` is absent when the advancement cannot change a deck; a package
+/// without it keeps its stored JSON byte for byte.
 type Advancement =
     { Id: string
       Label: string
       Requires: string list
       Grants: string list
-      ResourceChanges: (string * int) list }
+      ResourceChanges: (string * int) list
+      Deck: DeckChangeRule option }
 
 type PublicationPermission =
     | Permitted
