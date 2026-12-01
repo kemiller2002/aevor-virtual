@@ -22,8 +22,9 @@ tags: [research, ethics, privacy, consent, export]
 provenance:
   contributions:
     EXE-20261201T132116260Z-212b4df0:
-      operations: [created]
+      operations: [created, modified]
       at: 2026-12-01T13:24:17Z
+      last: 2026-12-01T14:01:09Z
       actor:
         kind: agent
         id: anthropic/claude-code
@@ -89,11 +90,13 @@ Tests: `a declining seat's draws, plays and held cards stay out of the session a
 
 **Resolution: not decided by the existing decisions, so not implemented; flagged for the owner.** The statement says an export "includes your own words only if you agreed to share that kind of text". No decision creates a review step, and a review step would be new retained state (a review event) and a new disclosure path (a reviewer reading text). Nothing here redacts: auto-redaction by guessing would silently alter participants' words and would miss what it did not guess.
 
+**Answer to the owner's question, plainly: yes. If a consenting participant writes another player's private card (or a name, or a health detail) into a debrief or flag explanation, that text reaches the export verbatim.** Nothing in the host can stop a person writing it, and nothing in the export will hold it back or alter it. The test `free text that names a declining seat's private card DOES reach the export verbatim if a person writes it; the export adds nothing else` asserts exactly that residual risk, so it cannot be forgotten.
+
 What the code does guarantee, and now tests with a mixed-consent fixture (one seat shares everything; another declines; the sharing seat's debrief and flag explanation name a card from the decliner's private hand): the export **adds nothing** to the author's words. It carries the text verbatim under the author's code only; the decliner's code, rows, counts, card ids and card definitions are absent; the decliner's own flags and text stay out; and the text reaches no other seat (audience: author and game masters). The export dictionary now says in its definition of `detail` that free text is the participant's own unreviewed words and may contain names or personal details.
 
 **Owner judgment (open), with a recommendation:** hold free text out of the export until a game master or researcher marks each item reviewed, recorded as an auditable event (a new `RoomEvent` case, a contract change), with the author told at write time to leave out names and what other players hold. Consequence: slower exports and a reviewer who reads participants' words (so the reviewer is a recipient and must be named in the consent text); never redact automatically. Until decided, treat every export as containing unreviewed personal text, store it as in E7, and do not paste it into tickets or chat.
 
-Tests: `a consenting seat's free text adds nothing of a declining seat's private hand to the export` (EthicsTests).
+Tests: `free text that names a declining seat's private card DOES reach the export verbatim if a person writes it; the export adds nothing else` (EthicsTests).
 
 ### E5. "Consent is per seat, and a seat id is reused across a session. Do minors or guest seats need separate guardian or age handling?"
 

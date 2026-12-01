@@ -128,7 +128,7 @@ let ``a session enters comparison on one sharing seat, without the decliner's co
 // ---- E4 ----------------------------------------------------------------------
 
 [<Fact>]
-let ``a consenting seat's free text adds nothing of a declining seat's private hand to the export (E4)`` () =
+let ``free text that names a declining seat's private card DOES reach the export verbatim if a person writes it; the export adds nothing else (E4, owner judgment)`` () =
     let events = mixed ()
     let benCards = handOf events ben
     let named =
@@ -145,8 +145,12 @@ let ``a consenting seat's free text adds nothing of a declining seat's private h
     Assert.ThrowsAny<exn>(fun () -> run events ben (FlagFriction Friction) |> ignore) |> ignore
     let export = exportOf events
     let text = everything export
-    // The author's words are carried verbatim, under the author's code only.
+    // Residual risk, stated plainly: the author's words are carried verbatim, including the
+    // other player's private card, because the author consented to share them. Only a review
+    // step (DF-AEVOR-2026-0019 E4, owner judgment) could hold that back; nothing here guesses.
     Assert.Contains(words, text)
+    Assert.Contains(definition, text)
+    Assert.Contains(Export.pseudonym salt r1 ada, text)
     // Everything else in the export, once those words are set aside, says nothing of Ben or his hand.
     let rest = text.Replace(words, "").Replace(System.Text.Json.JsonEncodedText.Encode(words).ToString(), "")
 
