@@ -1981,10 +1981,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "captured",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T18:22:49Z",
-      "updatedAt": "2026-12-01T18:22:49Z",
+      "updatedAt": "2026-12-01T19:22:02Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

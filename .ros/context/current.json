@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T19:03:28Z",
+  "updatedAt": "2026-12-01T19:22:02Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3050,33 +3050,43 @@
     {
       "id": "WI-0231",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T18:53:19Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Comparisons.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/TargetTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:22:02Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185320078Z-f1e7b520"
       ],
       "latestCheckpoint": {
-        "id": "f9411054e9acce62ebc1f992",
-        "recordedAt": "2026-12-01T18:53:56Z",
+        "id": "27964673cefe85412a3ec91e",
+        "recordedAt": "2026-12-01T19:21:58Z",
         "executionId": "EXE-20261201T185320078Z-f1e7b520",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-degree-scenario-contract",
-        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "branch": "claude/aevor-r11-opposed",
+        "commit": "98aeb9559844c79338ce23ab56b8e9d9cda84b61",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
-        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
-        "summary": "Contract shapes pushed",
-        "nextAction": "Feature PR after merge",
+        "remoteBranch": "claude/aevor-r11-opposed",
+        "remoteCommit": "98aeb9559844c79338ce23ab56b8e9d9cda84b61",
+        "summary": "Decision 15 implemented and tested",
+        "nextAction": "Open PR after #91 and #99 merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T19:22:02Z"
     },
     {
       "id": "WI-0228",
