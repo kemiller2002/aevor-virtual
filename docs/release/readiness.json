@@ -38,8 +38,7 @@
       "note": "The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C)."
     },
     "AV-064": {
-      "status": "open",
-      "note": "No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent)."
+      "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client renders it (C); the backup retention period is set at deployment (WI-0062)."
     },
     "AV-074": {
       "status": "tested",

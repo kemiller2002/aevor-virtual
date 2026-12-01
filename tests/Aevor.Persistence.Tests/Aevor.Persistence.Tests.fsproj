@@ -28,6 +28,7 @@
     <Compile Include="CapacityTests.fs" />
     <Compile Include="OperationsTests.fs" />
     <Compile Include="ReactionHostTests.fs" />
+    <Compile Include="PrivacyStatementTests.fs" />
     <Compile Include="TurnsCreaturesHostTests.fs" />
     <Compile Include="CreationTests.fs" />
   </ItemGroup>

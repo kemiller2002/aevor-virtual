@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T04:09:50.0000000+00:00",
+  "updatedAt": "2026-12-01T04:17:54.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1426,6 +1426,51 @@
         }
       },
       "completedAt": "2026-12-01T03:33:41Z"
+    },
+    {
+      "id": "WI-0114",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/Privacy.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "docs/privacy/participant-statement.md"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/PrivacyStatementTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T04:17:54Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T041059938Z-5b39d805"
+      ],
+      "latestCheckpoint": {
+        "id": "6c35edb005a09d1d0192f588",
+        "recordedAt": "2026-12-01T04:17:53Z",
+        "executionId": "EXE-20261201T041059938Z-5b39d805",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-pilot-privacy-statement",
+        "commit": "cac0908311c2920ecd92bb3eb8e0dfbac025c6ab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-pilot-privacy-statement",
+        "remoteCommit": "cac0908311c2920ecd92bb3eb8e0dfbac025c6ab",
+        "summary": "Participant statement served and documented",
+        "nextAction": "Complete WI-0114; UI renders /api/privacy",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T04:17:54Z"
     },
     {
       "id": "WI-0105",
