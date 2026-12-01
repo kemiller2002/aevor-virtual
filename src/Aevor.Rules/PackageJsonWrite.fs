@@ -314,6 +314,19 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
+        if not package.Capabilities.IsEmpty then
+            w.WriteStartArray "capabilities"
+
+            for c in package.Capabilities do
+                w.WriteStartObject()
+                text w "id" c.Id
+                text w "label" c.Label
+                text w "summary" c.Summary
+                strings w "suppressedBy" c.SuppressedBy
+                w.WriteEndObject()
+
+            w.WriteEndArray()
+
         w.WriteStartObject "settings"
         w.WriteStartObject "seats"
         text w "lateJoin" (match package.Settings.Seats.LateJoin with DealOpeningOnJoin -> "dealOpeningOnJoin" | NoOpeningDeal -> "noOpeningDeal")
@@ -344,6 +357,17 @@ module PackageJsonWrite =
         w.WriteEndArray()
         w.WriteBoolean("priorityDeclared", package.Settings.ReactionPolicy.Priority.IsSome)
         w.WriteEndObject()
+
+        // Written only when not the default, so existing packages keep their bytes.
+        let turns = package.Settings.Turns
+
+        if turns <> TurnPolicy.conversational then
+            w.WriteStartObject "turns"
+            text w "order" (match turns.Order with Conversational -> "conversational" | Initiative -> "initiative")
+            turns.TimerSeconds |> Option.iter (fun s -> w.WriteNumber("timerSeconds", s))
+            turns.NarrativePrompt |> Option.iter (text w "narrativePrompt")
+            w.WriteEndObject()
+
         w.WriteEndObject()
         w.WriteEndObject()
         w.Flush()
