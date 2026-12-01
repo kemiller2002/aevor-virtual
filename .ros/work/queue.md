@@ -80,5 +80,6 @@
 | WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
 | WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
+| WI-0210 | Local developer entry point and mock mode for the real UI | active |  | medium |
 | WI-0211 | Strata-supported database update path and upgrade rehearsal | active |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
