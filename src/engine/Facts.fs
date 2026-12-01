@@ -261,6 +261,10 @@ module Facts =
             let change = after - before
             let direction = if change >= 0 then "up" else "down"
             Some $"{Catalogue.resourceLabel resource} is {after} (was {before}, {direction} {abs change})."
+        | DeckListSnapshotted(entity, advancement, session, _, after, revision) ->
+            let copies = after |> List.sumBy _.Copies
+            let (PackageId package) = revision.Package
+            Some $"The deck list of {ownerLabel facts entity} was kept for {advancement}: {after.Length} cards, {copies} copies (session {session}, rules {package} revision {revision.Revision})."
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
         | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."

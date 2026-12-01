@@ -67,3 +67,14 @@ let ``AV-038 a creature with no name is declined in words, and nothing is sent``
     let after = click gm "addCreature"
     Assert.Equal(Declined "Name the creature before adding it.", after.Standing)
     Assert.Empty after.Facts.Creatures
+
+[<Fact>]
+let ``AV-148 the history says a deck list was kept, with its session and rules revision, and only for a seat that received the event`` () =
+    let rev = { Package = PackageId "aevor-starter"; Revision = 2 }
+    let deck = [ { Card = CardDefinitionId "a"; Copies = 2 }; { Card = CardDefinitionId "b"; Copies = 1 } ]
+    let facts events = Facts.ofEvents (SeatId "ada") events
+    let own = facts [ line 1L (CharacterAdded(EntityId "c1", "Mara", Some(SeatId "ada"))); line 2L (DeckListSnapshotted(EntityId "c1", "keen-eye", 1, deck, deck, rev)) ]
+    Assert.Contains("2 cards, 3 copies (session 1, rules aevor-starter revision 2)", (own.History |> List.head).Text)
+    // A seat the host withheld it from receives a bare sequence: no event, no line.
+    let withheld = facts [ { line 2L (DeckListSnapshotted(EntityId "c1", "keen-eye", 1, deck, deck, rev)) with Event = None; Audience = None; Issuer = None } ]
+    Assert.DoesNotContain(withheld.History, fun l -> l.Text.Contains "deck list")

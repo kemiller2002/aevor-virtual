@@ -71,7 +71,7 @@ Statuses:
 | AV-021 | P | A EQ-086 WI-0004 | tested | `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
 | AV-022 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/DiceDecisionTests.fs` |  |
 | AV-023 | E | A EQ-085 WI-0003 | tested | `Aevor.Rules.Tests/DiceOperationTests.fs` |  |
-| AV-024 | E | A EQ-085 WI-0003 | partial | `Aevor.Table.Tests/ExperimentTests.fs` | Degrees of success are free text (WI-0063). |
+| AV-024 | E | A EQ-085 WI-0003 | partial | `Aevor.Rules.Tests/PackageJsonTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ExperimentTests.fs` | Degrees of success are free text (WI-0063). |
 | AV-025 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-026 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-027 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
@@ -89,7 +89,7 @@ Statuses:
 | AV-039 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs` |  |
 | AV-040 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-041 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
-| AV-042 | C | A EQ-086 WI-0005 | partial | `Aevor.Table.Tests/ExperimentTests.fs` | Possessions are always empty (WI-0065). |
+| AV-042 | C | A EQ-086 WI-0005 | partial | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/ExperimentTests.fs` | Possessions are always empty (WI-0065). |
 | AV-043 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Session.Tests/MultiClientTests.fs` +1 |  |
 | AV-044 | P | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
 | AV-045 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs` |  |
@@ -195,7 +195,7 @@ Statuses:
 | AV-145 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-146 | C | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-147 | E | A EQ-085 WI-0003 | tested | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
-| AV-148 | E | A EQ-085 WI-0003 | partial | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` | No deck-list snapshot (WI-0064). |
+| AV-148 | E | A EQ-085 WI-0003 | partial | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` +1 | AdvanceCharacter now also records DeckListSnapshotted: the owner's deck list (every card definition with its copies, composition only), before and after, with the session and the rules revision, delivered to the owner and game masters only (BuildBonusTests, ProjectionTests, CreatureTests; WI-0064). Still open: an advancement cannot change the deck (the package schema has no card grants), so before equals after, and the client has no advancement control, only the history line. |
 | AV-149 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs`, `Aevor.Session.Tests/TestRules.fs` |  |
 | AV-150 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/FamilyTests.fs` |  |
 | AV-151 | E | D EQ-089 WI-0011 | tested | `Aevor.Research.Tests/ExperimentTests.fs`, `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/ResearchDecisionTests.fs`, `App.Engine.Tests/ResearchTests.fs` +1 | Rule-lookup, automated-operation and cumbersome-on-paper flags are one action each, linked to the table action and package, with optional later notes and shown in the debrief summary (ResearchDecisionTests, ExperimentTests). Each is one press in the Research section, explained once, with an optional note later (server-research.spec.js). |

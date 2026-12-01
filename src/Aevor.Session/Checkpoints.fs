@@ -21,7 +21,7 @@ module Checkpoints =
     /// The encoding version of a stored TableState. A checkpoint of another
     /// version is ignored (full replay), never migrated in place.
     [<Literal>]
-    let StateVersion = 1
+    let StateVersion = 2
 
     let none: CheckpointStore =
         { Latest = fun _ -> async { return None }
