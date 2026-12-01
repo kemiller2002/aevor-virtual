@@ -2,34 +2,26 @@
 // same flows table-extras.spec.js drives on the practice table, here with a GM
 // and two players in separate browser contexts, so every result has crossed
 // the host's pipeline, its visibility rules and each seat's catch-up.
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
-import { hostUrl, serverPerson as person, serverReady as ready } from "./support.js";
+import { createRoom, serverPerson as person, serverReady as ready } from "./support.js";
 
-/** The seat and credential this device stored for the room (never in the URL). */
-const seatOf = async (page, room) => {
-  const stored = await page.evaluate((key) => localStorage.getItem(key), `aevor.seat.${room}`);
-  const [seat, credential] = (stored ?? "").split("|");
-  return { seat, credential };
-};
+const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
 /**
- * The client has no control yet for launching a scenario (captured as a work
- * item), so the GM's device launches the starter scenario through the host's
- * command endpoint with its own stored credential, as the client would.
+ * The GM's device launches the starter scenario from the table's own control
+ * (AV-137): one seat for each pregenerated character, then Launch.
  */
-const launchStarterScenario = async (request, gm, assignments) => {
-  const reply = await request.post(`${hostUrl}/api/rooms/${gm.room}/commands`, {
-    headers: { authorization: `Bearer ${gm.credential}` },
-    data: {
-      CommandId: crypto.randomUUID(),
-      BasedOn: 0,
-      Command: { kind: "LaunchScenario", fields: { Item1: { Id: "starter-scenario", Revision: 1 }, assignments } }
-    }
-  });
-  expect(await reply.json()).toMatchObject({ kind: "Accepted" });
+const launchStarterScenario = async (gm, assignments) => {
+  const scenario = gm.locator("#section-scenario");
+  for (const [character, name] of assignments) await scenario.getByRole("button", { name: `${character}: ${name}` }).click();
+  await scenario.getByRole("button", { name: "Launch the scenario" }).click();
+  await expect(gm.locator("#scenario-launched")).toContainText("Starter scenario", { timeout: 15_000 });
+  await expect(scenario).toHaveCount(0);
 };
 
-test("a GM and two players change the scene and react to a roll through the real host", async ({ browser, request }) => {
+test("a GM and two players change the scene and react to a roll through the real host", async ({ browser }) => {
   test.setTimeout(180_000);
   const gm = await person(browser);
   const ann = await person(browser);
@@ -42,7 +34,6 @@ test("a GM and two players change the scene and react to a roll through the real
   await gm.page.getByRole("button", { name: "Copy the join link" }).click();
   await expect(gm.page.locator("#link-note")).toHaveText("Join link copied.");
   const joinHash = new URL(await gm.page.evaluate(() => navigator.clipboard.readText())).hash;
-  const room = joinHash.match(/^#\/join\/([^?]+)/)[1];
 
   for (const [who, name] of [[ann, "Ann"], [bo, "Bo"]]) {
     await ready(who.page, joinHash);
@@ -51,10 +42,7 @@ test("a GM and two players change the scene and react to a roll through the real
     await expect(who.page.getByText(`${name}, Player`)).toBeVisible();
   }
 
-  const gmSeat = { room, ...(await seatOf(gm.page, room)) };
-  const annSeat = await seatOf(ann.page, room);
-  const boSeat = await seatOf(bo.page, room);
-  await launchStarterScenario(request, gmSeat, [["first", annSeat.seat], ["second", boSeat.seat]]);
+  await launchStarterScenario(gm.page, [["First pregenerated character", "Ann"], ["Second pregenerated character", "Bo"]]);
 
   await gm.page.getByRole("button", { name: "Start the session" }).click();
   await expect(gm.page.locator("#section-history")).toContainText("The session started.", { timeout: 15_000 });
@@ -151,6 +139,61 @@ test("a GM and two players change the scene and react to a roll through the real
   await expect(bo.page.locator("#section-history li").filter({ hasText: "The reaction window was resolved." })).toHaveCount(2, { timeout: 15_000 });
 
   for (const who of [gm, ann, bo]) {
+    expect(who.problems.filter((p) => !p.includes("favicon"))).toEqual([]);
+    await who.context.close();
+  }
+});
+
+test("the scenario control is the game master's, explains what it needs and refuses an incomplete launch (AV-137)", async ({ browser, page }) => {
+  test.setTimeout(120_000);
+  const gm = await person(browser);
+  const ann = await person(browser);
+  await ready(gm.page, "#/create");
+  await gm.page.getByLabel("Session name").fill("Gallery night");
+  await gm.page.getByRole("button", { name: "Create the room" }).click();
+  await expect(gm.page.getByRole("heading", { level: 1, name: "Gallery night" })).toBeVisible();
+  await gm.page.getByRole("button", { name: "Copy the join link" }).click();
+  await expect(gm.page.locator("#link-note")).toHaveText("Join link copied.");
+  const joinHash = new URL(await gm.page.evaluate(() => navigator.clipboard.readText())).hash;
+  await ready(ann.page, joinHash);
+  await ann.page.getByLabel("Your display name").fill("Ann");
+  await ann.page.getByRole("button", { name: "Take a seat" }).click();
+  await expect(ann.page.getByText("Ann, Player")).toBeVisible();
+
+  // Two characters, one player: the control says so, and a launch with no choice is declined in words.
+  const scenario = gm.page.locator("#section-scenario");
+  await expect(scenario).toContainText("2 players are needed", { timeout: 15_000 });
+  await scenario.getByRole("button", { name: "First pregenerated character: Ann" }).click();
+  await expect(scenario.getByRole("button", { name: "First pregenerated character: Ann" })).toHaveAttribute("aria-pressed", "true");
+  await scenario.getByRole("button", { name: "Launch the scenario" }).click();
+  await expect(gm.page.locator("#standing")).toContainText("Choose a seat for: Second pregenerated character.");
+  await expect(scenario).toHaveCount(1);
+
+  // The standing bar for the control: WCAG 2.2 AA (axe), 44 px targets, 320 px wide at 200% text, forced colours.
+  await gm.page.addScriptTag({ content: axeSource });
+  const found = await gm.page.evaluate(async () => {
+    // eslint-disable-next-line no-undef
+    const result = await axe.run(document.querySelector("#section-scenario"), { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
+    return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+  });
+  expect(found).toEqual([]);
+  await gm.page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await gm.page.setViewportSize({ width: 320, height: 640 });
+  await gm.page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  for (const button of await scenario.getByRole("button").all()) {
+    const box = await button.boundingBox();
+    expect(box.height, await button.innerText()).toBeGreaterThanOrEqual(44);
+    expect(box.x, "starts inside the page").toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, "ends inside the page").toBeLessThanOrEqual(320.5);
+  }
+  expect(await gm.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+
+  // The control belongs to the game master: a player never sees it, and the practice table has none.
+  await expect(ann.page.locator("#section-scenario")).toHaveCount(0);
+  await createRoom(page, "Rehearsal");
+  await expect(page.locator("#section-scenario")).toHaveCount(0);
+
+  for (const who of [gm, ann]) {
     expect(who.problems.filter((p) => !p.includes("favicon"))).toEqual([]);
     await who.context.close();
   }

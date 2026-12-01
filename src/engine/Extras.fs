@@ -179,4 +179,43 @@ module Extras =
           text "scenePeopleNow" (current SceneField.People)
           text "scenePressureNow" (current SceneField.Pressure) ]
 
-    let view (model: Model) : ViewState = windows model @ offers model @ handouts model @ scene model
+    /// The scenario launch control (AV-137): the game master's, at a shared table, until one is launched.
+    let private launch (model: Model) =
+        let facts = model.Facts
+        let me = model.Seat |> Option.defaultValue (SeatId "")
+        let gm = model.Seat.IsSome && Facts.isGameMaster facts me
+        let scenario = Catalogue.scenarios |> List.tryHead
+        let pick = model.Draft.LaunchPick
+
+        let seats =
+            facts.Seats
+            |> Map.toList
+            |> List.filter (fun (_, s) -> s.State <> Removed && not (Role.isGameMaster s.Roles))
+
+        let rows =
+            match scenario with
+            | None -> []
+            | Some s ->
+                [ for slot, label in s.Slots do
+                      for SeatId id, seat in seats do
+                          let chosen = pick.TryFind slot = Some id
+                          yield
+                              [ "key", Text $"{slot}/{id}"
+                                "label", Text $"{label}: {seat.Name}"
+                                "picked", Flag chosen
+                                "pickedLabel", Text(if chosen then "Chosen" else "") ] ]
+
+        let hint =
+            match scenario with
+            | Some s when seats.Length < s.Slots.Length -> $"{s.Slots.Length} players are needed, one for each character. {seats.Length} at the table."
+            | Some _ -> "Choose a different seat for each character."
+            | None -> ""
+
+        [ flag "canLaunch" (gm && not model.Practice && facts.Launched.IsNone && scenario.IsSome)
+          flag "wasLaunched" (facts.Launched.IsSome)
+          text "launchedName" (facts.Launched |> Option.map Catalogue.scenarioName |> Option.defaultValue "")
+          text "scenarioName" (scenario |> Option.map _.Name |> Option.defaultValue "")
+          text "launchHint" hint
+          "launchChoices", Items rows ]
+
+    let view (model: Model) : ViewState = windows model @ offers model @ handouts model @ scene model @ launch model

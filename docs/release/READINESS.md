@@ -185,7 +185,7 @@ Statuses:
 | AV-134 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-135 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-136 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |
-| AV-137 | P | A EQ-085 WI-0002 | tested | `Aevor.Table.Tests/ScenarioTests.fs` |  |
+| AV-137 | P | A EQ-085 WI-0002 | tested | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/server-table.spec.js` |  |
 | AV-138 | P | D EQ-089 WI-0010 | tested | `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/PracticeTests.fs`, `browser/support.js` | Practice isolation tested by Package D (PracticeTests); the practice table runs in the page at ?practice. |
 | AV-139 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
 | AV-140 | E | D EQ-089 WI-0011 | deferred | — |  |

@@ -404,6 +404,28 @@ module Update =
             | None, _ ->
                 let sent = changes |> List.fold (fun m change -> send m "Update the scene" (UpdateScene change)) model
                 { sent with Draft = { sent.Draft with SceneLocation = ""; ScenePeople = ""; ScenePressure = "" } }, []
+        | "assignSlot" ->
+            // The key is "slot/seat"; choosing the same pair again clears it.
+            match key |> Option.map (fun k -> k.Split('/', 2)) with
+            | Some [| slot; seat |] ->
+                let pick = model.Draft.LaunchPick
+                let next = if pick.TryFind slot = Some seat then pick.Remove slot else pick.Add(slot, seat)
+                editDraft (fun d -> { d with LaunchPick = next }) model
+            | _ -> model, []
+        | "launchScenario" ->
+            match Catalogue.scenarios |> List.tryHead with
+            | None -> model, []
+            | Some scenario ->
+                let pick = model.Draft.LaunchPick
+                match scenario.Slots |> List.filter (fun (slot, _) -> not (pick.ContainsKey slot)) with
+                | [] ->
+                    let assignments = scenario.Slots |> List.map (fun (slot, _) -> slot, SeatId pick.[slot])
+                    // Launching happens before the session starts, like starting it.
+                    let sent, requests = sendUnguarded model "Launch the scenario" (LaunchScenario(scenario.Ref, assignments))
+                    { sent with Draft = { sent.Draft with LaunchPick = Map.empty } }, requests
+                | missing ->
+                    let names = missing |> List.map snd |> String.concat ", "
+                    { model with Standing = Declined $"Choose a seat for: {names}." }, []
         | "askEndSession" -> { model with Draft = { model.Draft with ConfirmingEnd = true } }, []
         | "cancelEnd" -> { model with Draft = { model.Draft with ConfirmingEnd = false } }, []
         | "confirmEndSession" ->
