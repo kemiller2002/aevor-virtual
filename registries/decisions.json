@@ -681,6 +681,20 @@
             "created"
           ],
           "reason": "WI-0202 owner decision 3"
+        },
+        "EXE-20261201T182239335Z-d27422a7": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:31:35Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "WI-0232 owner decision 16"
         }
       }
     },
@@ -701,7 +715,7 @@
     ],
     "title": "An advancement may change a character's deck; the change commits with the advancement and takes effect next session unless the package says otherwise",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",
@@ -877,6 +891,20 @@
           "operations": [
             "created"
           ]
+        },
+        "EXE-20261201T182213857Z-8ee054ff": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T19:07:57.443Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Version 1.1.0 records owner decisions 10 and 11 (WI-0226, WI-0227)"
         }
       }
     },
@@ -898,7 +926,7 @@
     ],
     "title": "Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   {
     "created": "2026-12-01",

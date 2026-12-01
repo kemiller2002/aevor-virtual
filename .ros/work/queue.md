@@ -93,3 +93,6 @@
 | WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
 | WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
 | WI-0225 | Decision 9: versioned export with fork lineage | ready |  | medium |
+| WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
+| WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
+| WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
