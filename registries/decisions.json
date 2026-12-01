@@ -738,5 +738,49 @@
     "title": "Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master",
     "updated": "2026-12-01",
     "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0022",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0022--schema-updates-go-through-strata-and-one-path-applies-them.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T134843435Z-4c37b3dd": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T14:30:00.000Z",
+          "operations": [
+            "created"
+          ]
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/database-lifecycle.md",
+      "docs/architecture/command-event-model.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "persistence",
+      "strata",
+      "postgresql",
+      "deployment",
+      "migration"
+    ],
+    "title": "Schema updates go through Strata, one reviewed path applies them, and data backfills are a separate, retry-safe step",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
   }
 ]
