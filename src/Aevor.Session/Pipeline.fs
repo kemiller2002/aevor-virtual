@@ -97,6 +97,13 @@ module Pipeline =
             return ()
         }
 
+    /// A command only the host issues, not a seat: the designated reviewer's
+    /// decision about a text (DF-AEVOR-2026-0019 item 3).
+    let isHostIssued (command: RoomCommand) =
+        match command with
+        | ReviewText _ -> true
+        | _ -> false
+
     let private decideAndAppend (deps: Dependencies) (envelope: CommandEnvelope) =
         let refuse current code explanation =
             async {
@@ -109,7 +116,7 @@ module Pipeline =
                 let! state = Checkpoints.load deps.Checkpoints deps.Store envelope.Room
 
                 let decision =
-                    if isAdmission envelope.Command || (viewerOf state envelope.Issuer).IsSome then
+                    if isAdmission envelope.Command || isHostIssued envelope.Command || (viewerOf state envelope.Issuer).IsSome then
                         deps.Decide (deps.Context()) state envelope
                     else
                         Error
@@ -215,6 +222,14 @@ module Pipeline =
     let admit (deps: Dependencies) (envelope: CommandEnvelope) : Async<Result<Handled, Fault>> =
         if isAdmission envelope.Command || isHostOnly envelope.Command then
             Faults.captureAsync deps.Aegis "admission" (run deps false envelope)
+        else
+            execute deps envelope
+
+    /// A host-issued command (the reviewer's decision), never a seat's: it is
+    /// refused here unless it is one, and the decider checks its issuer.
+    let host (deps: Dependencies) (envelope: CommandEnvelope) : Async<Result<Handled, Fault>> =
+        if isHostIssued envelope.Command then
+            Faults.captureAsync deps.Aegis "host command" (run deps false envelope)
         else
             execute deps envelope
 

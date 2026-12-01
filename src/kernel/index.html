@@ -676,6 +676,19 @@
             </form>
           </template>
           <template data-if="hasMyDebrief"><p id="my-debrief" data-text="myDebrief"></p></template>
+          <template data-if="hasReviews">
+            <ul class="aevor-list" id="my-reviews" aria-label="The reviewer's decisions about your words">
+              <template data-each="myReviews" data-key="key"><li><strong data-text="label"></strong> <span data-text="state"></span></li></template>
+            </ul>
+          </template>
+          <template data-if="canRevise">
+            <form class="aevor-field" id="revision-form" data-event="submitRevision" novalidate>
+              <label for="revision">Your revised words</label>
+              <textarea class="aevor-input" id="revision" rows="3" maxlength="2000" aria-describedby="revision-for" data-on="input" data-event="revision" data-bind-value="revisionValue"></textarea>
+              <p class="aevor-hint" id="revision-for" data-text="revisionFor"></p>
+              <button type="submit" class="aevor-button" id="send-revision" data-bind-aria-disabled="researchBlocked">Send my revised words</button>
+            </form>
+          </template>
           <template data-if="hasResearchStanding"><p class="aevor-status" id="research-standing" role="status" data-bind-data-state="researchStandingState" data-text="researchStandingText"></p></template>
         </section>
       </template>

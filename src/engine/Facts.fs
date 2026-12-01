@@ -68,28 +68,6 @@ type TurnFact =
       /// The narrative prompt the turn answers, when the package has one.
       Prompt: string option }
 
-/// A flag this seat raised, and the note it added later, if any (AV-066, AV-151).
-type FlagFact =
-    { Id: FlagId
-      Kind: FrictionKind
-      Note: string option }
-
-/// What the viewer's research projections add up to (AV-068, AV-140, AV-141,
-/// AV-071). Each event reaches only the seats the server admits it to, so a
-/// player holds their own consent and flags and nothing of a game master's.
-type ResearchFacts =
-    { /// This seat's latest consent; None before it ever chose.
-      Consent: ResearchConsent option
-      Flags: FlagFact list
-      /// The packet version of a declared blind playtest (game masters).
-      Blind: string option
-      Assistance: string list
-      /// Observed decisions: subject and seconds, None when not observed (game masters).
-      Observed: (string * int option) list
-      Uncertainties: int
-      /// This seat's own debrief, once the table recorded it (AV-067); one per seat.
-      Debrief: string option }
-
 /// What the viewer's authorized projections add up to. Derived only from the
 /// events the server sent; nothing here is a rule (AV-061, AV-075).
 type Facts =
@@ -134,9 +112,6 @@ type Facts =
 
 [<RequireQualifiedAccess>]
 module Facts =
-    let noResearch =
-        { Consent = None; Flags = []; Blind = None; Assistance = []; Observed = []; Uncertainties = 0; Debrief = None }
-
     let empty =
         { RoomName = None
           RoomState = Open
@@ -164,7 +139,7 @@ module Facts =
           Conditions = Map.empty
           Possessions = Map.empty
           Items = Map.empty
-          Research = noResearch; Handoffs = Map.empty }
+          Research = ResearchFacts.none; Handoffs = Map.empty }
 
     let seatName (facts: Facts) (seat: SeatId) =
         match facts.Seats.TryFind seat with
@@ -451,10 +426,10 @@ module Facts =
             | ConsentRecorded(seat, consent) when seat = viewer -> { facts with Research = { facts.Research with Consent = Some consent } }
             | FrictionFlagged(id, kind, seat, _, _) when seat = viewer ->
                 { facts with Research = { facts.Research with Flags = facts.Research.Flags @ [ { Id = id; Kind = kind; Note = None } ] } }
-            | FlagExplained(id, seat, note) when seat = viewer ->
-                let flags = facts.Research.Flags |> List.map (fun f -> if f.Id = id then { f with Note = Some note } else f)
-                { facts with Research = { facts.Research with Flags = flags } }
-            | DebriefSubmitted(seat, text) when seat = viewer -> { facts with Research = { facts.Research with Debrief = Some text } }
+            | FlagExplained _
+            | DebriefSubmitted _
+            | TextRevised _
+            | TextReviewed _ -> { facts with Research = ResearchFacts.fold viewer event facts.Research }
             | BlindPlaytestDeclared packet -> { facts with Research = { facts.Research with Blind = Some packet } }
             | AuthorAssisted(_, note) -> { facts with Research = { facts.Research with Assistance = facts.Research.Assistance @ [ note ] } }
             | DecisionObserved(_, subject, seconds) ->

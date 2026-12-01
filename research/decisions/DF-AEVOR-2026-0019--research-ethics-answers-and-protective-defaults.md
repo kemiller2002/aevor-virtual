@@ -42,6 +42,16 @@ provenance:
         model: unknown
         runtime: claude-code
       reason: "WI-0220..WI-0225 owner decisions 3-9 recorded"
+    EXE-20261201T185320078Z-f1e7b520:
+      operations: [modified]
+      at: 2026-12-01T20:52:11Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "item 3: a host without a reviewer starts; structured-only exports"
 ---
 # DF-AEVOR-2026-0019 — Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner
 
@@ -157,7 +167,7 @@ The owner answered the open judgments above in a message to the coordinator sess
 
 Decision and design. The default export carries structured data only, with no free text at all. A passage (an explanation of a flag, a debrief, the subject of an observed decision) reaches an export only when the designated reviewer has recorded `Approved` for its exact version and scope, and the author's consent for that kind of text still stands. The contract adds `TextRef` (which passage), `TextReview` (passage, version, reviewer, scope, outcome, time), `ReviewOutcome` (`Approved`, `Omitted`, `RevisionRequested`), the command `ReviewText` (host only, never a seat) and `ReviseText` (the author), and the events `TextReviewed` and `TextRevised`. A version is the lowercase SHA-256 of the passage text; a revision is a new version, so an earlier approval stops applying; a review of a version that is no longer current is refused with `AEVOR.RESEARCH.TEXT_VERSION_STALE`. The reviewer reads only passages whose author's effective consent covers the passage and only through the host's review endpoint; the reviewer is a configured identifier (`Aevor:Research:Reviewer`), not a seat, and the participant statement names them. Nothing is redacted automatically: the reviewer omits a passage or asks the author for a revision.
 
-- **Enforced (feature PR for WI-0220):** an unreviewed, omitted, revision-requested or stale passage is absent from the export; an approval binds version, reviewer, scope and time; an edit removes the passage again; a review is refused for an old version; a seat cannot issue `ReviewText`; the statement version names the reviewer and the host refuses to start research export without a reviewer configured. Required test: `a consenting author who names a decliner's private card: unreviewed and omitted text is absent, a revision is exported only once approved, and an edit removes it again`.
+- **Enforced (feature PR for WI-0220):** an unreviewed, omitted, revision-requested or stale passage is absent from the export; an approval binds version, reviewer, scope and time; an edit removes the passage again; a review is refused for an old version; a seat cannot issue `ReviewText`; the statement names the reviewer, or says no reviewer is designated. A host with no reviewer still starts (a deployment that does no research sets none): its exports are structured data only, the review endpoints answer 503 `AEVOR.RESEARCH.REVIEWER_UNCONFIGURED`, and no free text is exported even if an approval was recorded earlier. A reviewer set without a usable token (or a token without a name) refuses to start, so a half-set designation is not silently ignored. Required test: `a consenting author who names a decliner's private card: unreviewed and omitted text is absent, a revision is exported only once approved, and an edit removes it again`.
 - **Recorded policy:** what the reviewer should look for (another player's hidden card, a private action, an identifying detail) and that they omit or ask for a revision rather than edit; the reviewer's choice of person.
 
 ### Item 4 (E5) — adults-only pilot
