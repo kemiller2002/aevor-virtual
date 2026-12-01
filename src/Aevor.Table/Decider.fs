@@ -39,7 +39,7 @@ module Decider =
         (envelope: CommandEnvelope)
         : Result<Decided list, Refusal> =
         match envelope.Command with
-        | CreateRoom(name, rules) when state.Room.IsNone ->
+        | CreateRoom(name, rules, _) when state.Room.IsNone ->
             Ok [ { Audience = Table; Event = RoomCreated(name, rules, envelope.Issuer) } ]
         | CreateRoom _ -> Error(Refusal.illegal "Creating a room" "it already exists")
         | StartSession ->

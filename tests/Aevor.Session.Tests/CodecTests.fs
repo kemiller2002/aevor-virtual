@@ -36,6 +36,16 @@ let ``an undecodable document is an error that names no content`` () =
     | Error problem -> Assert.DoesNotContain("Ace of Knives", problem)
 
 [<Fact>]
+let ``the GM's display name travels on CreateRoom and GameMasterNamed (AV-001, WI-0061)`` () =
+    let rules = { Package = PackageId "p"; Revision = 1 }
+    Assert.Equal(
+        """{"kind":"CreateRoom","fields":{"name":"Night one","rules":{"Package":"p","Revision":1},"gameMaster":"Mara"}}""",
+        Codec.encode (CreateRoom("Night one", rules, Some "Mara"))
+    )
+    roundTrip (CreateRoom("Night one", rules, None))
+    Assert.Equal("""{"kind":"GameMasterNamed","fields":{"seat":"gm","displayName":"Mara"}}""", Codec.encode (GameMasterNamed(SeatId "gm", "Mara")))
+    roundTrip (GameMasterNamed(SeatId "gm", "Mara"))
+
 let ``turn, creature and group commands and events have a stable wire shape (AV-037, AV-038)`` () =
     let encounter = EncounterId "e1"
     let mara, wolf = EntityId "mara", EntityId "wolf"
