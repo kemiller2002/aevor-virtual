@@ -35,6 +35,8 @@ module Settings =
     [<Literal>]
     let private SiteKey = "Aevor:Site:Root"
 
+    let mockOn (setting: string -> string) = truthy (setting "Aevor:Mock")
+
     [<Literal>]
     let private MetricsTokenKey = "Aevor:Operations:MetricsToken"
 
@@ -77,6 +79,17 @@ module Settings =
             | root when String.IsNullOrWhiteSpace root || Directory.Exists root -> []
             | _ -> [ $"{named SiteKey} does not name an existing directory" ]
 
+        // The mock table keeps everything in memory and answers with fixed
+        // credentials; beside a real store it could write mock rooms to it or
+        // serve a real room to a known token (WI-0210, DF-AEVOR-2026-0021).
+        let mockName = named "Aevor:Mock"
+
+        let mock =
+            if mockOn setting && (setting "Aevor:Store" <> "memory" || not (String.IsNullOrWhiteSpace(setting "Aevor:Database"))) then
+                [ $"{mockName} needs Aevor:Store=memory and no Aevor:Database: mock mode never touches PostgreSQL" ]
+            else
+                []
+
         // Set but too short is refused rather than treated as off: a deployment
         // that meant to protect /api/metrics must not silently lose it.
         let metrics =
@@ -103,4 +116,4 @@ module Settings =
             | _ ->
                 [ $"{named CorrelationKeyKey} is shorter than {OperationalCorrelation.MinimumKeyLength} characters; leave it unset to record no room correlation" ]
 
-        database @ salt @ numbers @ site @ metrics @ packages @ correlation
+        database @ mock @ salt @ numbers @ site @ metrics @ packages @ correlation

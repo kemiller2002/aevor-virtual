@@ -89,6 +89,19 @@ module Entities =
     let apply (state: TableState) (event: RoomEvent) : TableState =
         match event with
         | CreatureAdded(id, name, capabilities) -> { state with Characters = state.Characters.Add(id, entity id name capabilities) }
+        // A creature joins by name; its capabilities follow for game masters (DF-AEVOR-2026-0020).
+        | CreatureIntroduced(id, name) -> { state with Characters = state.Characters.Add(id, entity id name []) }
+        | CreatureCapabilitiesSet(id, capabilities) ->
+            { state with Characters = state.Characters |> Map.change id (Option.map (fun c -> { c with Capabilities = capabilities })) }
+        | GroupDisbanded group ->
+            let members = state.Groups |> Map.tryFind group |> Option.map _.Members |> Option.defaultValue []
+            { state with
+                Groups = state.Groups.Remove group
+                Characters = members |> List.fold (fun cs m -> cs |> Map.change m (Option.map (fun c -> { c with Group = None }))) (state.Characters.Remove group) }
+        | GroupMemberRemoved(group, removed) ->
+            { state with
+                Groups = state.Groups |> Map.change group (Option.map (fun g -> { g with Members = g.Members |> List.filter ((<>) removed) }))
+                Characters = state.Characters |> Map.change removed (Option.map (fun c -> { c with Group = None })) }
         | GroupFormed(id, name, members, pooled) ->
             { state with
                 Groups = state.Groups.Add(id, { Id = id; Name = name; Members = members; Pooled = pooled })

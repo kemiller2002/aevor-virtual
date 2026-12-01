@@ -89,6 +89,7 @@ module Presets =
           Occupations = []
           Advancements = []
           Items = []
+          Handoff = None
           DegreeTables = []
           Attributions = []
           Capabilities = []

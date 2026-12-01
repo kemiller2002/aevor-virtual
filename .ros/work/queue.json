@@ -1792,10 +1792,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:19:38Z",
-      "updatedAt": "2026-12-01T13:19:40Z",
+      "updatedAt": "2026-12-01T14:09:47Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -1876,10 +1876,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T13:47:02Z",
-      "updatedAt": "2026-12-01T13:47:07Z",
+      "updatedAt": "2026-12-01T15:28:52Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -2153,6 +2153,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T18:24:17Z",
       "updatedAt": "2026-12-01T18:24:19Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0233",
+      "title": "Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T18:56:15Z",
+      "updatedAt": "2026-12-01T18:56:17Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

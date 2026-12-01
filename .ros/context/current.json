@@ -2812,13 +2812,43 @@
     {
       "id": "WI-0207",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:19:41Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/EntityDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/TurnsAndCreaturesTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:09:47Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131942226Z-701ce8c3"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "451d9b4427e3d9aee86947ae",
+        "recordedAt": "2026-12-01T14:09:41Z",
+        "executionId": "EXE-20261201T131942226Z-701ce8c3",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-gameplay",
+        "commit": "89e3956a6e5a137b22876399b961d59ad2c3b67b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-gameplay",
+        "remoteCommit": "89e3956a6e5a137b22876399b961d59ad2c3b67b",
+        "summary": "Feature PR pushed: creature capability reveal, group ending, reveal-another client fix, tests",
+        "nextAction": "Await CI and merge, then complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T14:09:47Z"
     },
     {
       "id": "WI-0211",
@@ -2864,13 +2894,43 @@
     {
       "id": "WI-0210",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:47:09Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "dev"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/parity.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T15:28:52Z",
       "telemetryExecutionIds": [
         "EXE-20261201T134710871Z-91d430d6"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "76b992df12436f8460397869",
+        "recordedAt": "2026-12-01T15:28:46Z",
+        "executionId": "EXE-20261201T134710871Z-91d430d6",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-dev-entry",
+        "commit": "3635fd8e3b2510d5b4c77e8e73b644dc6037d3ce",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-dev-entry",
+        "remoteCommit": "3635fd8e3b2510d5b4c77e8e73b644dc6037d3ce",
+        "summary": "Full ./dev test and parity spec pass in a clean tree",
+        "nextAction": "Complete WI-0210",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T15:28:52Z"
     },
     {
       "id": "WI-0213",
@@ -3330,6 +3390,37 @@
         "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
         "summary": "Contract shapes pushed",
         "nextAction": "Feature PR after merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0233",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T18:56:17Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T185619243Z-b90e97d7"
+      ],
+      "latestCheckpoint": {
+        "id": "b2aad1bbf22bf3ecd8eb864e",
+        "recordedAt": "2026-12-01T21:23:16Z",
+        "executionId": "EXE-20261201T185619243Z-b90e97d7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-handoff-effects-contract",
+        "commit": "5432fee7c6a9cca0fb786a1919ebb930abfb08de",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-handoff-effects-contract",
+        "remoteCommit": "5432fee7c6a9cca0fb786a1919ebb930abfb08de",
+        "summary": "Contract: handoff policy for injuries, resources and consequences, effects events, preview shape, host-only ApplyHandoffEffects, DF-AEVOR-2026-0017 v1.1.0",
+        "nextAction": "Feature PR after the contract merges; then aevor-starter r5",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"

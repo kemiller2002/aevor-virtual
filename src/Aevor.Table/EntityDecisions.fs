@@ -107,7 +107,24 @@ module EntityDecisions =
                 Error(Guards.invalid "Each capability is given once.")
             else
                 let definitions = capabilities |> List.map (fun c -> package.Capabilities |> List.find (fun d -> d.Id = c))
-                Ok [ Guards.decided Table (CreatureAdded(EntityId(context.NewId ()), name.Trim(), definitions)) ])
+                // The table learns the name; the capabilities are the game master's until revealed
+                // (DF-AEVOR-2026-0020).
+                let id = EntityId(context.NewId ())
+                Ok [ Guards.decided Table (CreatureIntroduced(id, name.Trim()))
+                     Guards.decided GameMasters (CreatureCapabilitiesSet(id, definitions)) ])
+
+    /// A game master shows the table one capability of a creature, because the
+    /// table has observed it (AV-038). Nothing is un-disclosed (AV-050).
+    let revealCapability (state: TableState) (issuer: SeatId) (entity: EntityId) (capability: string) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () ->
+            state.Characters
+            |> Map.tryFind entity
+            |> Option.bind (fun c -> c.Capabilities |> List.tryFind (fun d -> d.Id = capability))
+            |> function
+                | Some definition -> Ok [ Guards.decided Table (CapabilityRevealed(entity, definition)) ]
+                | None -> Error(Guards.invalid "That creature does not have that capability."))
 
     /// A game master forms a group sharing the pooled resources and the
     /// group's conditions. An entity belongs to at most one group.
@@ -128,3 +145,28 @@ module EntityDecisions =
                 Error(Guards.invalid "Every pooled resource must be defined in the package.")
             else
                 Ok [ Guards.decided Table (GroupFormed(EntityId(context.NewId ()), name.Trim(), members, List.distinct pooled)) ])
+
+    let private turnHolds (state: TableState) (group: EntityId) =
+        state.Turns |> Option.exists (fun t -> List.contains group t.Order)
+
+    /// A game master ends a group (AV-038). Members keep their own balances
+    /// and conditions; the pool and the group's conditions end with it. A group
+    /// in a running initiative order stays until the encounter's turns end.
+    let disbandGroup (state: TableState) (issuer: SeatId) (group: EntityId) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () ->
+            if not (state.Groups.ContainsKey group) then Error(Guards.invalid "That group does not exist.")
+            elif turnHolds state group then Error(Guards.invalid "That group is in the initiative order; end the encounter's turns first.")
+            else Ok [ Guards.decided Table (GroupDisbanded group) ])
+
+    /// A game master takes one member out of a group; a group left empty ends.
+    let removeFromGroup (state: TableState) (issuer: SeatId) (group: EntityId) (removed: EntityId) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () ->
+            match state.Groups |> Map.tryFind group with
+            | None -> Error(Guards.invalid "That group does not exist.")
+            | Some g when not (List.contains removed g.Members) -> Error(Guards.invalid "That entity is not in the group.")
+            | Some g when g.Members.Length = 1 -> disbandGroup state issuer group
+            | Some _ -> Ok [ Guards.decided Table (GroupMemberRemoved(group, removed)) ])

@@ -329,6 +329,36 @@ module PackageValidation =
               yield! duplicates $"items[{id}].restrictions" (i.Restrictions |> List.map (sprintf "%A"))
               yield! duplicates $"items[{id}].conditions" i.Conditions ]
 
+    /// The handoff policy is explicit (DF-AEVOR-2026-0017 v1.1.0): every
+    /// resource has a rule, each names a defined resource once, a transform
+    /// names its target, and a resource cannot transform.
+    let private handoff (package: RulesPackage) =
+        match package.Handoff with
+        | None -> []
+        | Some policy ->
+            let resources = package.Resources |> List.map _.Id |> Set.ofList
+
+            let named (field: string) (action: CarryAction) =
+                match action with
+                | Transform into when System.String.IsNullOrWhiteSpace into -> [ problem field InvalidRange "A transform names what it becomes." ]
+                | _ -> []
+
+            [ yield! named "handoff.injuries" policy.Injuries
+              yield! named "handoff.consequences" policy.Consequences
+              yield! duplicates "handoff.resources" (policy.Resources |> List.map _.Resource)
+
+              for r in policy.Resources do
+                  if not (resources.Contains r.Resource) then
+                      yield problem $"handoff.resources[{r.Resource}]" MissingReference $"Resource '{r.Resource}' is not defined in this package."
+
+                  match r.Action with
+                  | Transform _ -> yield problem $"handoff.resources[{r.Resource}]" UnsupportedOperation "A resource carries, resets or expires; it does not transform."
+                  | _ -> ()
+
+              for id in resources do
+                  if not (policy.Resources |> List.exists (fun r -> r.Resource = id)) then
+                      yield problem "handoff.resources" MissingReference $"Resource '{id}' has no handoff rule; say whether it carries, resets or expires." ]
+
     /// Every problem found; an empty list means the package may be activated.
     let validate (package: RulesPackage) : PackageProblem list =
         [ yield! duplicates "cards" (package.Cards |> List.map (fun c -> let (CardDefinitionId id) = c.Id in id))
@@ -346,6 +376,7 @@ module PackageValidation =
           yield! reactions package
           yield! duplicates "capabilities" (package.Capabilities |> List.map _.Id)
           yield! items package
+          yield! handoff package
           yield! degreeTables package
           match package.Settings.Turns.TimerSeconds with
           | Some s when s < 1 -> yield problem "settings.turns.timerSeconds" InvalidRange "A turn timer must be at least 1 second."
