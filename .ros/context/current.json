@@ -3249,7 +3249,27 @@
       "updatedAt": "2026-12-01T18:22:13Z",
       "telemetryExecutionIds": [
         "EXE-20261201T182213857Z-8ee054ff"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "22c344557ee76ef8521bc56f",
+        "recordedAt": "2026-12-01T21:54:00Z",
+        "executionId": "EXE-20261201T182213857Z-8ee054ff",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-feature",
+        "commit": "b2d5dc1dbf822ed4afda9c9e150768090a0f774d",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-feature",
+        "remoteCommit": "b2d5dc1dbf822ed4afda9c9e150768090a0f774d",
+        "summary": "Item 10/11 feature PR opened",
+        "nextAction": "Await CI and merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0232",

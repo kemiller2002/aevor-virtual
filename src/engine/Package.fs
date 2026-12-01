@@ -70,6 +70,13 @@ module Package =
         | None when model.Practice -> Some Scripted.turns
         | None -> None
 
+    /// Whether the pinned package lets players leave a group (owner decision 11);
+    /// an unknown package, and the rehearsal table, keep players in.
+    let playersMayLeave (model: Model) =
+        match served model with
+        | Some package -> package.Settings.Groups.PlayersMayLeave
+        | None -> false
+
     /// The capabilities a game master may give a creature (AV-038).
     let capabilities (model: Model) =
         match served model with
