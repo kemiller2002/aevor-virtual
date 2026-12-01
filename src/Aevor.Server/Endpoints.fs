@@ -65,6 +65,7 @@ module Endpoints =
                     match handled.Outcome with
                     | Rejected _ -> do! Http.respond ctx 422 handled.Outcome
                     | Accepted _ ->
+                        host.Monitor.Count "room created"
                         let! credential = run (Access.issue host.Access room seat 1)
                         let! inviteId, invite = run (Access.createInvite host.Access room)
 
@@ -133,6 +134,7 @@ module Endpoints =
                             | Ok handled ->
                                 match handled.Outcome with
                                 | Accepted _ when not handled.Committed.IsEmpty ->
+                                    host.Monitor.Count "seat joined"
                                     let! credential = run (Access.issue host.Access room seat 1)
 
                                     do!
@@ -169,9 +171,15 @@ module Endpoints =
                     let command = envelope access request.CommandId request.BasedOn request.Command
 
                     match! run (Pipeline.execute host.Pipeline command) with
-                    | Error fault -> do! Http.fault ctx fault
+                    | Error fault ->
+                        host.Monitor.Count $"fault {Faults.code fault}"
+                        do! Http.fault ctx fault
                     | Ok handled ->
                         do! run (reactTo host handled.Committed)
+
+                        match handled.Outcome with
+                        | Accepted _ -> host.Monitor.Count "command accepted"
+                        | Rejected r -> host.Monitor.Count $"command rejected {r.Code}"
 
                         do!
                             Http.respond
@@ -188,8 +196,15 @@ module Endpoints =
             | None -> ()
             | Some access ->
                 match! run (Faults.captureAsync host.Pipeline.Aegis "read" (read access)) with
-                | Error fault -> do! Http.fault ctx fault
-                | Ok result -> do! Http.read ctx result
+                | Error fault ->
+                    host.Monitor.Count $"fault {Faults.code fault}"
+                    do! Http.fault ctx fault
+                | Ok(Error NotSeated) ->
+                    host.Monitor.Count "read refused not-seated"
+                    do! Http.read ctx (Error NotSeated: Result<unit, ReadRefusal>)
+                | Ok result ->
+                    host.Monitor.Count "read"
+                    do! Http.read ctx result
         }
 
     let events (host: SessionHost) (ctx: HttpContext) : Task =
@@ -340,6 +355,9 @@ module Endpoints =
         let upTo = Sequence(Http.queryInt64 ctx "to" Int64.MaxValue)
         reading host ctx (fun access -> Reads.replay host.Pipeline.Checkpoints host.Pipeline.Store access upTo)
 
+    /// Operational counters (AV-078); they name no room, seat or content.
+    let metrics (host: SessionHost) (ctx: HttpContext) : Task = Http.respond ctx 200 (host.Monitor.Snapshot())
+
     let versions (_: SessionHost) (ctx: HttpContext) : Task =
         Http.respond
             ctx
@@ -430,6 +448,7 @@ module Endpoints =
         on "DELETE" "/api/rooms/{room}/invites/{invite}" revokeInvite
         on "POST" "/api/rooms/{room}/seats/{seat}/recovery" authorizeRecovery
         on "GET" "/api/version" versions
+        on "GET" "/api/metrics" metrics
         on "GET" "/api/rooms/{room}/replay" replay
         on "POST" "/api/rooms/{room}/recovery-file" exportRecoveryFile
         on "POST" "/api/recovery-files" importRecoveryFile

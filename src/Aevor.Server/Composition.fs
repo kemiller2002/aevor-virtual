@@ -26,6 +26,7 @@ type RecoveryPort =
 type SessionHost =
     { Pipeline: Pipeline.Dependencies
       Recovery: RecoveryPort option
+      Monitor: Monitor
       Access: AccessStore
       Limits: Limits
       NewId: unit -> string }
@@ -72,6 +73,7 @@ module Composition =
               MaxConflictRetries = 3
               CheckpointEvery = 100L }
           Recovery = None
+          Monitor = Monitor()
           Access = access
           Limits = limits
           NewId = newId }

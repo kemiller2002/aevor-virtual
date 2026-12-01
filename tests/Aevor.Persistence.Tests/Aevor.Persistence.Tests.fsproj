@@ -20,6 +20,7 @@
     <Compile Include="RecoveryTests.fs" />
     <Compile Include="CompatibilityTests.fs" />
     <Compile Include="RecoveryFileTests.fs" />
+    <Compile Include="LatencyTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
