@@ -79,6 +79,9 @@ test("a GM and two players change the scene and react to a roll through the real
 
   // The scene (AV-144): the GM changes two parts in one action; both players see them.
   await gm.page.getByLabel("Location").fill("The east stair");
+  // Typed text survives the next poll's projection before it is sent (AV-057).
+  await gm.page.waitForTimeout(2_500);
+  await expect(gm.page.getByLabel("Location")).toHaveValue("The east stair");
   await gm.page.getByLabel("The pressure").fill("The third bell is close");
   await gm.page.getByRole("button", { name: "Update the scene" }).click();
   for (const who of [ann, bo]) {

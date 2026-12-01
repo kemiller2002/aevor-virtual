@@ -17,6 +17,10 @@
 <script type="module" src="../../node_modules/@echelon-foundry/print-components/src/components/register.js"></script>
 </head>
 <body>
+<!-- Text fields report each edit (data-on="input"), not only on change: the
+     engine's draft then holds what was typed, so a projection that arrives
+     before the form is sent (the 2 s poll) cannot write an older value over
+     it (AV-057). -->
 <!-- Structure and presentation only. Every value below is projected by the F#
      engine (src/engine, Project.fs) through Limen's data-* bindings, and every
      control sends a named event back to it. Forma owns presentation (its tokens
@@ -82,7 +86,7 @@
         <h2 id="route-join">Join a table</h2>
         <form class="aevor-field" id="join-form" data-event="openJoin" novalidate>
           <label for="join-code">Room code from your invitation</label>
-          <input class="aevor-input" id="join-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-event="joinCode" data-bind-value="joinCodeValue">
+          <input class="aevor-input" id="join-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-on="input" data-event="joinCode" data-bind-value="joinCodeValue">
           <button type="submit" class="aevor-button">Join a room</button>
         </form>
         <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
@@ -101,11 +105,11 @@
       <form class="aevor-section" id="create-form" data-event="createRoom" novalidate>
         <div class="aevor-field">
           <label for="session-name">Session name</label>
-          <input class="aevor-input" id="session-name" type="text" autocomplete="off" data-event="sessionName" data-bind-value="sessionNameValue">
+          <input class="aevor-input" id="session-name" type="text" autocomplete="off" data-on="input" data-event="sessionName" data-bind-value="sessionNameValue">
         </div>
         <div class="aevor-field">
           <label for="gm-name">Your display name</label>
-          <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" aria-describedby="gm-name-hint" data-event="gmName" data-bind-value="gmNameValue">
+          <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" aria-describedby="gm-name-hint" data-on="input" data-event="gmName" data-bind-value="gmNameValue">
           <p class="aevor-hint" id="gm-name-hint" data-text="gmNameHint"></p>
         </div>
         <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
@@ -126,7 +130,7 @@
       <form class="aevor-section" id="join-seat-form" data-event="claimSeat" novalidate>
         <div class="aevor-field">
           <label for="join-name">Your display name</label>
-          <input class="aevor-input" id="join-name" type="text" autocomplete="nickname" data-event="joinName" data-bind-value="joinNameValue">
+          <input class="aevor-input" id="join-name" type="text" autocomplete="nickname" data-on="input" data-event="joinName" data-bind-value="joinNameValue">
           <p class="aevor-hint">If another player uses the same name, a number is added so you can tell you apart.</p>
         </div>
         <template data-if="admissionClosedJoin"><p class="aevor-error">The game master has closed admission. Ask them to reopen it.</p></template>
@@ -187,7 +191,7 @@
         <template data-if="canEndTurnWithPrompt">
           <form class="aevor-field" id="end-turn-form" data-event="endTurn" novalidate>
             <label for="turn-narration" data-text="narrationLabel"></label>
-            <input class="aevor-input" id="turn-narration" type="text" autocomplete="off" aria-describedby="turn-narration-hint" data-event="turnNarration" data-bind-value="narrationValue">
+            <input class="aevor-input" id="turn-narration" type="text" autocomplete="off" aria-describedby="turn-narration-hint" data-on="input" data-event="turnNarration" data-bind-value="narrationValue">
             <p class="aevor-hint" id="turn-narration-hint" data-text="narrationHint"></p>
             <button type="submit" class="aevor-button aevor-button--primary" data-bind-aria-disabled="endTurnBlocked">End the turn</button>
           </form>
@@ -218,7 +222,7 @@
         <template data-if="isGm">
           <form class="aevor-field" id="ruling-form" data-event="recordRuling" novalidate>
             <label for="ruling">Record a ruling</label>
-            <input class="aevor-input" id="ruling" type="text" autocomplete="off" data-event="rulingText" data-bind-value="ruleText">
+            <input class="aevor-input" id="ruling" type="text" autocomplete="off" data-on="input" data-event="rulingText" data-bind-value="ruleText">
             <button type="submit" class="aevor-button" data-bind-aria-disabled="rollBlocked">Record the ruling</button>
           </form>
         </template>
@@ -256,7 +260,7 @@
           <template data-if="canAddCreature">
             <form class="aevor-field" id="creature-form" data-event="addCreature" novalidate>
               <label for="creature-name">Creature name</label>
-              <input class="aevor-input" id="creature-name" type="text" autocomplete="off" data-event="creatureName" data-bind-value="creatureNameValue">
+              <input class="aevor-input" id="creature-name" type="text" autocomplete="off" data-on="input" data-event="creatureName" data-bind-value="creatureNameValue">
               <ul class="aevor-list" aria-label="Its capabilities" data-bind-hidden="noCapabilityChoices">
                 <template data-each="capabilityChoices" data-key="key">
                   <li><button type="button" class="aevor-textcard" data-event="pickCapability" data-bind-aria-pressed="picked"><span data-text="label"></span><span class="aevor-card__selected" data-text="pickedLabel"></span></button></li>
@@ -268,7 +272,7 @@
           <template data-if="canFormGroup">
             <form class="aevor-field" id="group-form" data-event="formGroup" novalidate>
               <label for="group-name">Group name</label>
-              <input class="aevor-input" id="group-name" type="text" autocomplete="off" data-event="groupName" data-bind-value="groupNameValue">
+              <input class="aevor-input" id="group-name" type="text" autocomplete="off" data-on="input" data-event="groupName" data-bind-value="groupNameValue">
               <ul class="aevor-list" aria-label="Members">
                 <template data-each="memberChoices" data-key="key">
                   <li><button type="button" class="aevor-textcard" data-event="pickMember" data-bind-aria-pressed="picked"><span data-text="label"></span><span class="aevor-card__selected" data-text="pickedLabel"></span></button></li>
@@ -311,11 +315,11 @@
         <template data-if="isGm">
           <form class="aevor-field" id="scene-form" data-event="updateScene" novalidate>
             <label for="scene-location">Location</label>
-            <input class="aevor-input" id="scene-location" type="text" autocomplete="off" data-event="sceneLocation" data-bind-value="sceneLocationValue">
+            <input class="aevor-input" id="scene-location" type="text" autocomplete="off" data-on="input" data-event="sceneLocation" data-bind-value="sceneLocationValue">
             <label for="scene-people">Who is present</label>
-            <input class="aevor-input" id="scene-people" type="text" autocomplete="off" data-event="scenePeople" data-bind-value="scenePeopleValue">
+            <input class="aevor-input" id="scene-people" type="text" autocomplete="off" data-on="input" data-event="scenePeople" data-bind-value="scenePeopleValue">
             <label for="scene-pressure">The pressure</label>
-            <input class="aevor-input" id="scene-pressure" type="text" autocomplete="off" data-event="scenePressure" data-bind-value="scenePressureValue">
+            <input class="aevor-input" id="scene-pressure" type="text" autocomplete="off" data-on="input" data-event="scenePressure" data-bind-value="scenePressureValue">
             <p class="aevor-hint">Leave a field empty to keep what it says now.</p>
             <button type="submit" class="aevor-button aevor-button--primary" data-bind-aria-disabled="rollBlocked">Update the scene</button>
           </form>
