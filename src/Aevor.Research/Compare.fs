@@ -89,7 +89,7 @@ module Compare =
                         | [ one ] -> string one
                         | _ -> "mixed"
                       GroupSize = state.Seats |> Map.values |> Seq.filter (fun s -> s.State <> Removed && s.Roles.Contains Player) |> Seq.length
-                      Counts = Counts.build Counts.defaults events
+                      Counts = Counts.buildFor Counts.defaults sharing events
                       Flags = events |> List.sumBy (fun e -> match e.Event with FrictionFlagged(_, _, s, _, _) when allows ShareFlags s -> 1 | _ -> 0)
                       Notes = notes }
 
