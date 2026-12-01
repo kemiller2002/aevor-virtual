@@ -74,7 +74,7 @@
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
 | WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | active |  | medium |
-| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | captured |  | medium |
+| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
 | WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
 | WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
 | WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |
