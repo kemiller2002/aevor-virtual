@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T03:23:41.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T03:33:41.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -1254,6 +1254,51 @@
         }
       },
       "completedAt": "2026-12-01T01:29:49Z"
+    },
+    {
+      "id": "WI-0061",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts/Commands.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts/Events.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/CodecTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T03:33:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T033037959Z-0280b05c"
+      ],
+      "latestCheckpoint": {
+        "id": "46d3160f506728c8ae7dd606",
+        "recordedAt": "2026-12-01T03:33:40Z",
+        "executionId": "EXE-20261201T033037959Z-0280b05c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-pilot-contract-gm-name",
+        "commit": "adf005135f4d08d48c9a767f776686bea83241a5",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-pilot-contract-gm-name",
+        "remoteCommit": "adf005135f4d08d48c9a767f776686bea83241a5",
+        "summary": "Contract for the GM display name pushed",
+        "nextAction": "Implementation PR (WI-0111) stacked on this one",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T03:33:41Z"
     },
     {
       "id": "WI-0130",
