@@ -511,7 +511,27 @@
       "updatedAt": "2026-12-01T00:41:40Z",
       "telemetryExecutionIds": [
         "EXE-20261201T004141488Z-82584eec"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "5250030a86507eee40f26040",
+        "recordedAt": "2026-12-01T00:53:16Z",
+        "executionId": "EXE-20261201T004141488Z-82584eec",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-e-pilot",
+        "commit": "cfd795ea2a63da38db68fee130ea7aa714505ad1",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-e-pilot",
+        "remoteCommit": "cfd795ea2a63da38db68fee130ea7aa714505ad1",
+        "summary": "Delivery-lag monitoring, AV-077/164/165 conformance tests, inventory refresh, Dokimos revision binding; ten integration limits captured",
+        "nextAction": "Readiness checklist, then browser matrix and end-to-end spec stacked on PR #23",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
