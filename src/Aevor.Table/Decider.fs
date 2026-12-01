@@ -128,6 +128,7 @@ module Decider =
         | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
+        | AdvanceCharacterWithDeck _ -> Error(Refusal.illegal "A deck change" "it is not available in this build yet")
         | AdvanceCharacter(entity, advancement) -> BuildDecisions.advance catalog state envelope.Issuer entity advancement
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
@@ -142,6 +143,9 @@ module Decider =
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
+        | RevealCapability _
+        | DisbandGroup _
+        | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->

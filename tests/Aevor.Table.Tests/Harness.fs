@@ -172,8 +172,8 @@ let builds =
           [ { Id = "scout"; Label = "Scout"; Abilities = [ "tracking"; "stealth" ]; Allocations = [ "resolve", 4 ]
               Requires = [ "tracking" ]; Conflicts = [ "brawling" ]; StartingDeck = Some "personal" } ]
         Advancements =
-          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ] }
-            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = [] } ]
+          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ]; Deck = None }
+            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = []; Deck = None } ]
         DrawRules =
           Presets.starter.DrawRules
           @ [ { rule "bonus-draw" PlayerRequested "personal" (Fixed 1) PartialFulfilment DrawToCapacity with
