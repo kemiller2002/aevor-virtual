@@ -59,7 +59,10 @@ jobs:
       # selects /usr/lib/postgresql/16/bin and refuses any mismatch.
       - name: Install the PostgreSQL 16 client matching the service
         run: |
-          tools/ci/retry.sh sudo apt-get update -qq
+          # The runner's own archive no longer carries 16: add PostgreSQL's
+          # PGDG repository (its helper ships with postgresql-common).
+          tools/ci/retry.sh sudo apt-get install -y -qq postgresql-common
+          tools/ci/retry.sh sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
           tools/ci/retry.sh sudo apt-get install -y -qq postgresql-client-16
           ls /usr/lib/postgresql; /usr/lib/postgresql/16/bin/pg_dump --version
 
