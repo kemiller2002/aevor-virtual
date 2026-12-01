@@ -31,6 +31,7 @@
     <Compile Include="Domain.fs" />
     <Compile Include="Catalogue.fs" />
     <Compile Include="ClientSync.fs" />
+    <Compile Include="AdvanceFacts.fs" />
     <Compile Include="Facts.fs" />
     <Compile Include="ScriptedState.fs" />
     <Compile Include="Scripted.fs" />

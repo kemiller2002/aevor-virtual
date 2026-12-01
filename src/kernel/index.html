@@ -313,6 +313,14 @@
         <section class="aevor-section" id="section-advancement" aria-labelledby="h-advancement">
           <header><h2 id="h-advancement">Advance a character</h2></header>
           <template data-if="noAdvancements"><p class="aevor-hint" id="no-advancements">This rules package defines no advancements, so there is nothing to advance to.</p></template>
+          <template data-if="hasAdvanceWaiting"><ul class="aevor-hint" id="advance-waiting"><template data-each="advanceWaiting" data-key="key"><li data-text="text"></li></template></ul></template>
+          <template data-if="canDecideAdvancements"><div class="aevor-field" id="advance-decide" role="group" aria-label="Waiting advancements">
+            <label for="advance-request">Waiting advancement</label>
+            <select class="aevor-input" id="advance-request" data-event="pickAdvanceRequest"><option value="">Choose a waiting advancement</option><template data-each="advanceRequests" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+            <label for="advance-reason">Reason, if you reject it</label>
+            <input class="aevor-input" id="advance-reason" type="text" data-on="input" data-event="pickAdvanceReason" data-bind-value="advanceReason">
+            <div class="aevor-actions"><button type="button" class="aevor-button" id="approve-advancement" data-event="approveAdvancement" data-bind-aria-disabled="rollBlocked">Approve</button><button type="button" class="aevor-button" id="reject-advancement" data-event="rejectAdvancement" data-bind-aria-disabled="rollBlocked">Reject</button></div>
+          </div></template>
           <template data-if="advanceNeedsCharacter"><p class="aevor-hint">No character has joined the table yet.</p></template>
           <template data-if="hasAdvancements">
             <div class="aevor-field" id="advance-form" role="group" aria-labelledby="h-advancement">

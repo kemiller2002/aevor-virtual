@@ -6,6 +6,7 @@ module Aevor.Persistence.Tests.RoomRulesTests
 open System.Net.Http
 open Xunit
 open Aevor.Contracts
+open Aevor.Rules
 open Aevor.Server
 open Aevor.Session
 open Aevor.Tests
@@ -118,19 +119,29 @@ let ``AV-148 a player reads the advancement options of her own character, with d
               [ { Id = "p"; Label = "P"; Kind = PersonalDeck(SeatId ""); Custody = DigitalCustody; Entries = [ entry "own-1" 2 ] }
                 { Id = "g"; Label = "G"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ entry "gm-secret" 1 ] } ]
             DrawRules = []
-            Advancements = [ advancement "mine" [ "tracking" ]; advancement "other" [ "brawling" ] ] }
+            Advancements =
+              [ { advancement "mine" [] with Unlocks = [ OccupationUnlock "scout" ] }
+                { advancement "earned" [] with Unlocks = [ ResourceUnlock("xp", 2) ] }
+                { advancement "other" [] with Unlocks = [ OccupationUnlock "pirate" ] } ] }
 
-    let served = RoomRules.forSeat package false Set.empty (set [ "tracking" ]) Set.empty
+    let facts occupation xp : BuildRules.Facts =
+        { Occupation = occupation; Abilities = []; Advancements = []; Balance = (fun r -> if r = "xp" then xp else 0); Conditions = Set.empty; Possessions = [] }
+
+    let availableTo f = fun a -> BuildRules.eligible f a
+    let served = RoomRules.forSeat package false Set.empty (availableTo (facts (Some "scout") 0)) Set.empty
     Assert.Equal<string list>([ "mine" ], served.Advancements |> List.map _.Id)
+    // An earned option opens across occupations: a pirate with experience sees it beside her own.
+    let earned = RoomRules.forSeat package false Set.empty (availableTo (facts (Some "pirate") 2)) Set.empty
+    Assert.Equal<string list>([ "earned"; "other" ], earned.Advancements |> List.map _.Id)
     let rule' = served.Advancements.Head.Deck.Value
     Assert.Equal<DeckEntry list>([ entry "own-1" 1 ], rule'.Additions)
     Assert.Empty rule'.Swaps
     Assert.DoesNotContain(served.Cards, fun c -> c.Id = secret)
     Assert.Contains(served.Cards, fun c -> c.Id = personalCard)
     // A seat with no character sees none; an advancement already taken stays readable; a game master reads all.
-    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty Set.empty).Advancements
-    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty (set [ "other" ])).Advancements |> List.map _.Id)
-    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty Set.empty).Advancements)
+    Assert.Empty (RoomRules.forSeat package false Set.empty (fun _ -> false) Set.empty).Advancements
+    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty (fun _ -> false) (set [ "other" ])).Advancements |> List.map _.Id)
+    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty (fun _ -> false) Set.empty).Advancements)
 
 [<Fact>]
 let ``AV-148 the deck cards a seat has seen are only those of events projected to it`` () =

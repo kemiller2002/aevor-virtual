@@ -148,6 +148,8 @@ type Facts =
       Conditions: Map<EntityId, Set<string>>
       /// What each character holds, from PossessionChanged: the game master's and the owner's to know (AV-042).
       Possessions: Map<EntityId, CardDefinitionId list>
+      /// Advancements waiting for a game master (AV-148).
+      AdvanceRequests: RequestFact list
       Research: ResearchFacts }
 
 [<RequireQualifiedAccess>]
@@ -181,6 +183,7 @@ module Facts =
           Groups = []
           Conditions = Map.empty
           Possessions = Map.empty
+          AdvanceRequests = []
           Research = noResearch }
 
     let seatName (facts: Facts) (seat: SeatId) =
@@ -272,9 +275,11 @@ module Facts =
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package
             Some $"The deck list of {ownerLabel facts entity} was kept for {advancement}: {after.Length} cards, {copies} copies (session {session}, rules {package} revision {revision.Revision})."
-        | DeckChangeScheduled(entity, advancement, session, _, _, _) -> Some $"A deck change for {ownerLabel facts entity} ({advancement}) takes effect in session {session}."
-        | DeckChangeApplied(entity, advancement, session, _, created, retired, outstanding, _) ->
-            Some $"The deck of {ownerLabel facts entity} changed in session {session} ({advancement}): {created.Length} added, {retired.Length} retired, {outstanding.Length} still pending."
+        | DeckChangeScheduled _
+        | DeckChangeApplied _
+        | AdvancementRequested _
+        | AdvancementDecided _
+        | AdvancementOverridden _ -> AdvanceFacts.describe (ownerLabel facts) (seatName facts) event
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
         | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."
@@ -385,6 +390,8 @@ module Facts =
                     | _ -> facts.Reserved
 
                 { facts with Hand = hand; HandCounts = counts; InPlay = played; Offers = offers; Reserved = reserved }
+            | AdvancementRequested _
+            | AdvancementDecided _ -> { facts with AdvanceRequests = AdvanceFacts.apply event facts.AdvanceRequests }
             | DeckChangeApplied(_, _, _, _, _, retired, _, _) ->
                 // A retired copy leaves the hand and play it was in (AV-148).
                 let gone = retired |> List.map _.Copy.Id |> Set.ofList

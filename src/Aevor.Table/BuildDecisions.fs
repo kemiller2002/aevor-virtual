@@ -63,10 +63,19 @@ module BuildDecisions =
                     @ prep
                 ))
 
+    /// What eligibility looks at about a character (AV-148).
+    let factsOf (package: RulesPackage) (c: Character) : BuildRules.Facts =
+        { Occupation = c.Occupation
+          Abilities = c.Abilities
+          Advancements = c.Advancements
+          Balance = TableState.balance package c
+          Conditions = c.Conditions |> Map.keys |> Set.ofSeq
+          Possessions = c.Possessions }
+
     /// Applies a package-defined advancement, keeping the sheet before and
     /// after and the rules revision it happened under, together with the
     /// player's deck change (AV-148, DF-AEVOR-2026-0016): all events or one refusal.
-    let advance (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) (entity: EntityId) (advancement: string) (choice: DeckChoice) =
+    let advance (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) (entity: EntityId) (advancement: string) (choice: DeckChoice) (strict: bool) =
         Guards.requireSeat state issuer
         |> Result.bind (fun v -> Guards.notPaused state |> Result.map (fun () -> v))
         |> Result.bind (fun v ->
@@ -77,7 +86,9 @@ module BuildDecisions =
             | Some c ->
                 Guards.package catalog state
                 |> Result.bind (fun package ->
-                    BuildRules.advancement package c.Abilities advancement
+                    // A game master's recorded override skips eligibility, not legality.
+                    (if strict then BuildRules.choosable package (factsOf package c) advancement
+                     else package.Advancements |> List.tryFind (fun a -> a.Id = advancement) |> Option.map Ok |> Option.defaultValue (Error $"This package has no advancement '{advancement}'."))
                     |> Result.mapError Guards.invalid
                     |> Result.bind (fun a ->
                         // Each change must be legal against the balance the earlier ones leave.
