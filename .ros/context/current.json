@@ -2205,6 +2205,47 @@
       "completedAt": "2026-12-01T08:26:01Z"
     },
     {
+      "id": "WI-0171",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Summary.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-summary.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T09:22:00Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T091302159Z-1350ffa4"
+      ],
+      "latestCheckpoint": {
+        "id": "f92f3d61320c095378e46406",
+        "recordedAt": "2026-12-01T09:21:51Z",
+        "executionId": "EXE-20261201T091302159Z-1350ffa4",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r4-summary",
+        "commit": "c0c50d977c0dbea87116221f93c5fc38a2746c7e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r4-summary",
+        "remoteCommit": "c0c50d977c0dbea87116221f93c5fc38a2746c7e",
+        "summary": "Summary screen, engine and browser tests",
+        "nextAction": "complete and open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T09:22:00Z"
+    },
+    {
       "id": "WI-0170",
       "type": "task",
       "state": "complete",

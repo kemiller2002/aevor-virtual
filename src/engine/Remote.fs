@@ -76,6 +76,10 @@ module Remote =
         else
             model
 
+    /// The game master's session summary (AV-067): asked for only on request.
+    let fetchSummary (model: Model) =
+        if asking PSummary model then model else ask PSummary "GET" $"{roomPath model}/summary" None { model with Summary = Loading }
+
     let private snapshot (model: Model) = ask PSnapshot "GET" $"{roomPath model}/snapshot" None model
 
     let private outcomeOf (id: CommandId) (model: Model) =
@@ -203,6 +207,7 @@ module Remote =
                 Facts = Facts.empty
                 Rules = None
                 RulesAskedFor = Set.empty
+                Summary = NotAsked
                 Announced = 0L
                 Problem = ""
                 Remote = { model.Remote with Credential = Some credential } }
@@ -228,6 +233,13 @@ module Remote =
                 | Error _ -> model
             // Unread rules are asked for again after the next page with events.
             | _, PRules -> model
+            // A refused or failed summary says so on its own screen; it is no loss of connection.
+            | HttpSucceeded(200, body), PSummary ->
+                match Codec.decode<SummaryWire.Body> body with
+                | Ok summary -> { model with Summary = Loaded summary }
+                | Error _ -> { model with Summary = Unavailable "The summary could not be read. Try again." }
+            | HttpSucceeded(status, body), PSummary -> { model with Summary = Unavailable(problemText status body) }
+            | _, PSummary -> { model with Summary = Unavailable "The table could not be reached. Try again when the connection returns." }
             // Nothing reached the server for these: say so and wait.
             | (HttpFailed _ | HttpCancelled), (PCreate | PJoin) -> withProblem "The table could not be reached. Check your connection and try again." model
             | HttpUnknown _, (PCreate | PJoin) -> withProblem "The table may not have answered. Check your connection and try again." model
