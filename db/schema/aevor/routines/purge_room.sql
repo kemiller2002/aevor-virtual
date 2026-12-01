@@ -30,6 +30,7 @@ BEGIN
     DELETE FROM aevor.room_checkpoint WHERE room_id = p_room;
     DELETE FROM aevor.command_receipt WHERE room_id = p_room;
     DELETE FROM aevor.room_event WHERE room_id = p_room;
+    DELETE FROM aevor.fault_log WHERE room_id = p_room;
     DELETE FROM aevor.room_lineage WHERE room_id = p_room;
     DELETE FROM aevor.room WHERE room_id = p_room;
     PERFORM set_config('aevor.purge_room', '', true);

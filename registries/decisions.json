@@ -560,6 +560,137 @@
   },
   {
     "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0014",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0014--new-rooms-default-to-starter-rules-revision-2.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132006208Z-0c35e802": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:40:50Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Owner decision 2026-12-01"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "research/decisions/DF-AEVOR-2026-0008--mechanics-as-package-data-and-injected-randomness.md",
+      "research/decisions/DF-AEVOR-2026-0015--degrees-of-success-are-opt-in-per-dice-preset.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "rules-package",
+      "room-creation",
+      "defaults"
+    ],
+    "title": "New rooms default to starter rules revision 2; the server resolves the default, the client omits the revision, and every existing room keeps its pinned rules",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0015",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0015--degrees-of-success-are-opt-in-per-dice-preset.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T132006208Z-0c35e802": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:40:51Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "Owner decision 2026-12-01"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "research/decisions/DF-AEVOR-2026-0008--mechanics-as-package-data-and-injected-randomness.md",
+      "research/decisions/DF-AEVOR-2026-0014--new-rooms-default-to-starter-rules-revision-2.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "rules-package",
+      "dice",
+      "degrees",
+      "contract"
+    ],
+    "title": "Degrees of success are opt-in per dice preset through named degree tables of the pinned rules package; a stored roll never re-interprets",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0016",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0016--advancement-may-change-a-deck-and-takes-effect-next-session.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T131839109Z-f7d35e7f": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T13:33:21Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "WI-0202 owner decision 3"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "docs/architecture/authorization-and-visibility.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "advancement",
+      "decks",
+      "packages",
+      "replay"
+    ],
+    "title": "An advancement may change a character's deck; the change commits with the advancement and takes effect next session unless the package says otherwise",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
     "id": "DF-AEVOR-2026-0018",
     "owners": [
       "aevor-virtual"
@@ -694,6 +825,50 @@
       "encounters"
     ],
     "title": "Creature capabilities are game master knowledge until revealed; a game master ends groups; initiative orders entities; further encounter cards are revealed by the game master",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0022",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0022--schema-updates-go-through-strata-and-one-path-applies-them.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T134843435Z-4c37b3dd": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T14:30:00.000Z",
+          "operations": [
+            "created"
+          ]
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/database-lifecycle.md",
+      "docs/architecture/command-event-model.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "persistence",
+      "strata",
+      "postgresql",
+      "deployment",
+      "migration"
+    ],
+    "title": "Schema updates go through Strata, one reviewed path applies them, and data backfills are a separate, retry-safe step",
     "updated": "2026-12-01",
     "version": "1.0.0"
   }

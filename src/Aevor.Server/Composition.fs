@@ -47,6 +47,12 @@ type SessionHost =
       /// `Aevor:Research:ExportSalt`. None until a deployment sets one: the
       /// export is refused rather than hashed with a value anyone could guess.
       ResearchSalt: string option
+      /// The operator's bearer token for /api/metrics, from
+      /// `Aevor:Operations:MetricsToken`. None leaves the endpoint off (404).
+      MetricsToken: string option
+      /// Where faults are recorded when the host runs on PostgreSQL. None for
+      /// local practice, where nothing is stored.
+      FaultLog: FaultWriter option
       NewId: unit -> string }
 
 [<RequireQualifiedAccess>]
@@ -113,11 +119,24 @@ module Composition =
           Access = access
           Limits = limits
           ResearchSalt = None
+          MetricsToken = None
+          FaultLog = None
           NewId = newId }
 
     /// A research salt is usable only when it is long enough not to be guessed.
     let researchSaltFrom (value: string) : string option =
         if String.IsNullOrWhiteSpace value || value.Trim().Length < 16 then
+            None
+        else
+            Some(value.Trim())
+
+    /// The shortest metrics token the host accepts (Settings refuses less).
+    [<Literal>]
+    let MinimumMetricsTokenLength = 32
+
+    /// A metrics token is usable only when it is long enough not to be guessed.
+    let metricsTokenFrom (value: string) : string option =
+        if String.IsNullOrWhiteSpace value || value.Trim().Length < MinimumMetricsTokenLength then
             None
         else
             Some(value.Trim())

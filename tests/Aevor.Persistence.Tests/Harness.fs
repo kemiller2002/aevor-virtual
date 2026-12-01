@@ -78,8 +78,20 @@ type CapturedLogs() =
 
 let aegis = Faults.configure [ Aegis.Sinks.noOp ]
 
+/// The metrics token every test server uses unless told otherwise: made up for
+/// the tests, 32 characters or more.
+[<Literal>]
+let TestMetricsToken = "test-only-metrics-token-0123456789abcdef"
+
 /// A running server on a loopback port over the given stores.
-type Server(stores: Stores, ?wrap: EventStore -> EventStore, ?researchSalt: string) =
+type Server
+    (
+        stores: Stores,
+        ?wrap: EventStore -> EventStore,
+        ?researchSalt: string,
+        ?faults: FaultWriter,
+        ?metricsToken: string option
+    ) =
     let logs = new CapturedLogs()
     let builder = WebApplication.CreateBuilder()
 
@@ -89,8 +101,17 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore, ?researchSalt: stri
 
     let store = (defaultArg wrap id) stores.Events
 
+    // With a fault writer the host records faults as production does: Aegis's
+    // sink feeds it and the request middleware flushes it.
+    let hostAegis =
+        match faults with
+        | Some write -> Faults.configure [ FaultLog.sink write ]
+        | None -> aegis
+
     let host =
-        { Composition.host store stores.Checkpoints stores.Access TestRules.decide (Composition.context now) aegis with
+        { Composition.host store stores.Checkpoints stores.Access TestRules.decide (Composition.context now) hostAegis with
+            FaultLog = faults
+            MetricsToken = defaultArg metricsToken (Some TestMetricsToken)
             Recovery =
                 stores.Database
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
@@ -137,12 +158,13 @@ type Device(server: Server) =
     member val Credential = "" with get, set
     member _.Traffic = traffic |> List.ofSeq
 
-    member this.Send(method: HttpMethod, path: string, ?body: string) =
+    member this.Send(method: HttpMethod, path: string, ?body: string, ?bearer: string) =
         task {
             use request = new HttpRequestMessage(method, path)
 
-            if this.Credential <> "" then
-                request.Headers.Authorization <- AuthenticationHeaderValue("Bearer", this.Credential)
+            match defaultArg bearer this.Credential with
+            | "" -> ()
+            | token -> request.Headers.Authorization <- AuthenticationHeaderValue("Bearer", token)
 
             match body with
             | Some text -> request.Content <- new StringContent(text, Encoding.UTF8, "application/json")
@@ -164,6 +186,10 @@ type Device(server: Server) =
             return string response.Headers.CacheControl
         }
         |> fun t -> t.Result
+
+    /// GET /api/metrics with the operator's token (not a seat credential).
+    member this.Metrics() =
+        this.Send(HttpMethod.Get, "/api/metrics", bearer = TestMetricsToken)
 
     member this.RoomPath(suffix: string) =
         let (RoomId room) = this.Room
@@ -224,7 +250,7 @@ let roll audience =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 /// A character the device's seat adds for itself; returns its id.
 let character (device: Device) =

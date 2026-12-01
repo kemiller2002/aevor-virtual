@@ -22,7 +22,7 @@ module Privacy =
           Sections: Section list }
 
     let statement: Statement =
-        { Version = 1
+        { Version = 3
           Title = "What this table keeps, and who sees it"
           Sections =
             [ { Id = "saved"
@@ -47,7 +47,7 @@ module Privacy =
                 Points =
                   [ "A room is kept until a game master of the room deletes it. Ending a session archives the room; it can be reopened, unchanged."
                     "There is no automatic expiry of rooms yet."
-                    "Database backups are kept for the retention period the operator of this deployment sets, and then expire."
+                    "How long database backups are kept, and whether copies are kept anywhere else, is decided by the hosting platform's backup policy for this deployment, not by this application."
                     "Your device keeps your seat credential, the room's name, your preferences and the table you last saw, so you can resume. Clearing this site's data in your browser removes them." ] }
               { Id = "deletion"
                 Title = "How deletion works"
@@ -55,7 +55,7 @@ module Privacy =
                   [ "A game master of the room can delete the whole room. The game master is first shown exactly what will be removed, and the deletion goes ahead only if that is still true."
                     "Deletion removes the room's events, seats, credentials, invites, recovery codes and saved checkpoints together. A short record that the room was deleted, by which seat, when and how much was removed, is kept; it holds no gameplay content."
                     "A room another room was copied from (a fork) can be deleted only after its copies."
-                    "Deletion does not reach backups already taken; they expire on the deployment's schedule."
+                    "Deletion does not reach backups already taken; they expire under the hosting platform's backup policy."
                     "A player cannot remove their own part of a room separately. Ask the game master to remove your seat (your seat stops receiving the table) or to delete the room." ] }
               { Id = "research"
                 Title = "Research is optional"

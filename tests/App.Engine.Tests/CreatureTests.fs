@@ -95,7 +95,7 @@ let ``AV-024 a roll row shows the package's degree label only when the roll has 
     let result degree : DiceResult =
         { Roll = RollId "r1"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
           Faces = [ { Sides = 6; Face = 4 }; { Sides = 6; Face = 5 } ]; Modifier = 0; Total = 9; Interpretation = None
-          Degree = degree; Source = ServerSampled; Replaces = None }
+          Degree = degree; Preset = None; Source = ServerSampled; Replaces = None }
     let row degree =
         let m = Model.initial (match Routes.define () with Ok r -> r | Error e -> failwithf "%A" e) page
         let facts = Facts.ofEvents (SeatId "gm") [ line 1L (DiceRolled(result degree)) ]

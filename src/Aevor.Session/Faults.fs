@@ -51,7 +51,13 @@ module Faults =
     /// Aegis's fail-loud semantics and are re-raised, not returned.
     let capture (aegis: AegisConfig) (operation: string) (step: unit -> 'result) : Result<'result, Fault> =
         let scope = Aegis.scope aegis operation Map.empty
-        Aegis.capture aegis scope (classify aegis) step
+        let result = Aegis.capture aegis scope (classify aegis) step
+
+        match result with
+        | Error _ -> FaultLog.expect ()
+        | Ok _ -> ()
+
+        result
 
     /// `capture` for asynchronous work: store, notifier and catch-up calls.
     let captureAsync (aegis: AegisConfig) (operation: string) (work: Async<'result>) : Async<Result<'result, Fault>> =

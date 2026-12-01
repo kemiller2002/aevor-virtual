@@ -18,7 +18,7 @@ let private roll =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = Table
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 /// gm, ada (agrees to everything) and ben (declines) at a started table.
 let private table () =
