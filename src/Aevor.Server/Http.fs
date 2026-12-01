@@ -75,6 +75,14 @@ module Http =
         else
             None
 
+    /// Whether two secrets are equal, in time that does not depend on where they
+    /// differ or how long they are (both are hashed to one length first).
+    let sameSecret (expected: string) (presented: string) =
+        let digest (value: string) =
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes value)
+
+        System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(digest expected, digest presented)
+
     /// The seat this request's credential authorizes, for the routed room.
     let seat (host: SessionHost) (ctx: HttpContext) : Task<SeatAccess option> =
         task {
