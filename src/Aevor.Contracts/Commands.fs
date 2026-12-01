@@ -85,6 +85,11 @@ type RoomCommand =
     | RevealRoll of RollId * Audience
     /// A new roll linked to the roll it replaces; both stay visible (AV-022).
     | Reroll of original: RollId * RollRequest
+    /// Compares two stored rolls for an opposed check and records the margin
+    /// and, when the first roll's preset names an opposed-margin degree table,
+    /// the degree (AV-023, AV-024, DF-AEVOR-2026-0015). The issuer must be able
+    /// to read both rolls.
+    | ResolveOpposed of first: RollId * second: RollId
     // Cards (Ordo model `card-copy`)
     | Shuffle of PileId
     | DrawCards of rule: string option * source: PileId * count: int

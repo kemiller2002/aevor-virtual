@@ -54,9 +54,16 @@ exchange and the pinned rules revision, AV-066), `FlagExplained` (the flagging s
 explanation) and `DebriefSubmitted` (AV-067). Each is delivered to the author's seat and game
 masters only; none reaches the table. Research consent and export are `Aevor.Research`.
 
-Campaign and advancement events (WI-0063, WI-0064, WI-0065): `DiceResult.Degree` names the
-package-defined degree of success a roll reached (AV-024; omitted from the stored JSON when
-absent, so rolls stored before it decode unchanged), `DeckListSnapshotted` keeps a character's
+Degrees of success (AV-024, DF-AEVOR-2026-0015): a roll carries a degree only when it was made with a
+dice preset whose pinned package names a degree table. `RollRequest.Preset` names the preset;
+`DiceResult.Preset` records the preset, the package revision and the table it used, and
+`DiceResult.Degree` the degree a roll-total table gave. Both are omitted from the stored JSON
+when absent, so rolls and commands from before decode unchanged. A table on the opposed margin
+leaves the degree open; `ResolveOpposed` compares two stored rolls and `OpposedResolved` records
+the margin and the degree, copied from the first roll's table. A stored roll is never
+re-interpreted. Both cases are new; no existing event changed meaning.
+
+Campaign and advancement events (WI-0063, WI-0064, WI-0065): `DeckListSnapshotted` keeps a character's
 deck list before and after an advancement with the session and rules revision (AV-148), and
 `PossessionChanged` records a possession gained or lost (AV-042). The last two reach the
 character's owner and game masters only. The contract PR adds the shapes; the table refuses

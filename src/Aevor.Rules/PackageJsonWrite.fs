@@ -224,6 +224,7 @@ module PackageJsonWrite =
             w.WriteEndArray()
             w.WriteNumber("modifier", p.Expression.Modifier)
             opt w "operation" p.Expression.Operation
+            p.DegreeTable |> Option.iter (fun t -> text w "degreeTable" t)
             w.WriteEndObject()
 
         w.WriteEndArray()
@@ -314,16 +315,26 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
-        if not package.Degrees.IsEmpty then
-            w.WriteStartArray "degrees"
+        if not package.DegreeTables.IsEmpty then
+            w.WriteStartArray "degreeTables"
 
-            for d in package.Degrees do
+            for t in package.DegreeTables do
                 w.WriteStartObject()
-                text w "id" d.Id
-                text w "label" d.Label
-                text w "summary" d.Summary
-                d.AtLeast |> Option.iter (fun n -> w.WriteNumber("atLeast", n))
-                d.AtMost |> Option.iter (fun n -> w.WriteNumber("atMost", n))
+                text w "id" t.Id
+                text w "label" t.Label
+                text w "basis" (match t.Basis with RollTotal -> "rollTotal" | OpposedMargin -> "opposedMargin")
+                w.WriteStartArray "degrees"
+
+                for d in t.Degrees do
+                    w.WriteStartObject()
+                    text w "id" d.Id
+                    text w "label" d.Label
+                    text w "summary" d.Summary
+                    d.AtLeast |> Option.iter (fun n -> w.WriteNumber("atLeast", n))
+                    d.AtMost |> Option.iter (fun n -> w.WriteNumber("atMost", n))
+                    w.WriteEndObject()
+
+                w.WriteEndArray()
                 w.WriteEndObject()
 
             w.WriteEndArray()

@@ -29,6 +29,10 @@ type RoomEvent =
     | RoleRevoked of SeatId * Role
     | DiceRolled of DiceResult
     | RollRevealed of RollId * Audience
+    /// The comparison of two rolls for an opposed check, with the degree it
+    /// reached, copied from the first roll's own table (AV-023, AV-024,
+    /// DF-AEVOR-2026-0015). Delivered to the audience both rolls share.
+    | OpposedResolved of OpposedResult
     | PileShuffled of PileId
     /// The piles of the pinned package with their copies in order, created
     /// when the session starts. `ServerOnly` (AV-025, AV-026).
