@@ -4,9 +4,9 @@
 |---|---|---|---|---|
 | ROS-INSTALL-3-26-0 | ROS-INSTALL-3-26-0 | complete |  |  |
 | WI-0001 | EQ-084 Foundation: Conditor bootstrap, shared contracts, architecture, ownership, CI | complete |  | high |
-| WI-0002 | EQ-085 Rules engine and rules packages: pilot (P) requirements | complete | eq-085, package-a, stage-p, implementation-package | high |
+| WI-0002 | EQ-085 Rules engine and rules packages: pilot (P) requirements | active | eq-085, package-a, stage-p, implementation-package | high |
 | WI-0003 | EQ-085 Rules engine and rules packages: experiments and campaign (E, C) requirements | captured | eq-085, package-a, stage-ec, implementation-package | medium |
-| WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | complete | eq-086, package-a, stage-p, implementation-package | high |
+| WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | active | eq-086, package-a, stage-p, implementation-package | high |
 | WI-0005 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: experiments and campaign (E, C) requirements | captured | eq-086, package-a, stage-ec, implementation-package | medium |
 | WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | complete | eq-087, package-b, stage-p, implementation-package | high |
 | WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | captured | eq-087, package-b, stage-ec, implementation-package | medium |
@@ -18,5 +18,4 @@
 | WI-0013 | EQ-090 Integration, quality, operations and Echelon conformance: experiments and campaign (E, C) requirements | captured | eq-090, package-e, stage-ec, implementation-package | medium |
 | WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | complete |  | medium |
 | WI-0015 | contract: session host, codec, rejection receipts and receipt issuer (needed by WI-0006) | complete |  | high |
-| WI-0016 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | captured |  | medium |
-| WI-0017 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
+| WI-0016 | UI: reaction windows, card offers, handouts and scene view (AV-131..133, AV-116, AV-142..144) | complete |  | medium |

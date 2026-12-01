@@ -36,6 +36,16 @@ module Catalogue =
 
     let tryFind (id: CardDefinitionId) = index.TryFind id
 
+    /// The handout the rehearsal table prepares: only its title is public until
+    /// a game master reveals a portion (AV-142).
+    let handout: Handout =
+        { Id = HandoutId "wardens-letter"
+          Title = "The warden's letter"
+          Portions =
+            [ { Id = "greeting"; Text = "To whoever reads this by lamplight: the gallery is not safe after dusk."; Image = None; Description = None }
+              { Id = "demand"; Text = "Bring the brass key to the east stair before the third bell, or the ledger burns."; Image = None; Description = None }
+              { Id = "postscript"; Text = "P.S. Do not trust the curator. The ink on his hands is not ink."; Image = None; Description = None } ] }
+
     let deckOrder = [ "ember-strike"; "second-wind"; "steady-hand"; "cold-reading"; "borrowed-luck"; "second-wind"; "ember-strike" ]
 
     type Preset =

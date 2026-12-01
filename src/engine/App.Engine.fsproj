@@ -30,6 +30,7 @@
     <Compile Include="Model.fs" />
     <Compile Include="Play.fs" />
     <Compile Include="Update.fs" />
+    <Compile Include="Extras.fs" />
     <Compile Include="Project.fs" />
     <Compile Include="Runtime.fs" />
   </ItemGroup>
