@@ -38,6 +38,8 @@ against PostgreSQL 16.15, the same `db/`:
 | already holding the declared `aevor` tables | a different digest (9 tables normalised instead of 2) |
 | a login without CREATE on the database (the `postgres` database) | a different digest, and the artifact carries the warning "could not normalise declared tables (42501)", so defaults and checks would be reported as not-compared |
 
+The artifact also records the compiling server's full version (`compiledWith.full`), so the same `db/` compiled by two different PostgreSQL 16 builds (a developer's distribution package and CI's `postgres:16` image) has two digests. CI is the one canonical builder; a digest from a workstation is not comparable.
+
 So "rebuild and compare" is only a proof when both builds use an equally empty,
 owned database. The release does not rely on it: CI builds once (twice against
 the same empty service, which must match, and with no warnings, or CI fails),

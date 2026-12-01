@@ -50,9 +50,9 @@ build() {
   local first second
   first="$(mktemp -d)"; second="$(mktemp -d)"
   trap 'rm -rf "$first" "$second"' RETURN
-  ( cd "$root" && STRATA_PG="$AEVOR_COMPILE_PG" strata compile --project "$project" --out "$first/aevor.strata" ) \
+  ( cd "$root" && STRATA_PG="$AEVOR_COMPILE_PG" strata compile --project "$project" --out "$first/aevor.strata" >&2 ) \
     || die "strata compile failed; nothing was written."
-  ( cd "$root" && STRATA_PG="$AEVOR_COMPILE_PG" strata compile --project "$project" --out "$second/aevor.strata" ) \
+  ( cd "$root" && STRATA_PG="$AEVOR_COMPILE_PG" strata compile --project "$project" --out "$second/aevor.strata" >&2 ) \
     || die "strata compile failed on the second pass."
   cmp -s "$first/aevor.strata" "$second/aevor.strata" \
     || die "two compiles of the same db/ differ: the artifact is not reproducible, so it cannot be promoted by digest."
