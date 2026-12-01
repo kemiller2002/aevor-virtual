@@ -20,6 +20,12 @@ module AdvanceFacts =
         | AdvancementDecided(id, _, _, _) -> requests |> List.filter (fun r -> r.Id <> id)
         | _ -> requests
 
+    /// The events with a history line here.
+    let handles (event: RoomEvent) =
+        match event with
+        | DeckChangeScheduled _ | DeckChangeApplied _ | AdvancementRequested _ | AdvancementDecided _ | AdvancementOverridden _ -> true
+        | _ -> false
+
     /// The history line of a deck or advancement event, given how to name a character.
     let describe (owner: EntityId -> string) (seat: SeatId -> string) (event: RoomEvent) : string option =
         match event with

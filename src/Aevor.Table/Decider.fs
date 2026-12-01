@@ -151,10 +151,10 @@ module Decider =
         | ObserveDecision(subject, seconds) -> ResearchDecisions.observe state envelope.Issuer subject seconds
         | ChangePossession(entity, item, held) -> CharacterDecisions.changePossession catalog state envelope.Issuer entity item held
         // Item instances: the drop feature PR decides these (DF-AEVOR-2026-0017).
-        | GrantPossession _
-        | DropPossession _
-        | RecoverPossession _
-        | TransferPossession _ -> Error(Refusal.illegal "That possession command" "the host does not decide it yet")
+        | GrantPossession(entity, card, quantity, condition) -> ItemDecisions.grant catalog context state envelope.Issuer entity card quantity condition
+        | DropPossession(item, holder, quantity) -> ItemDecisions.drop catalog state envelope.Issuer item holder quantity
+        | RecoverPossession(item, quantity, target) -> ItemDecisions.recover catalog state envelope.Issuer item quantity target
+        | TransferPossession(item, from, target, quantity) -> ItemDecisions.transfer catalog state envelope.Issuer item from target quantity
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
         | CommitHandoff _
         | ClaimHandoff _

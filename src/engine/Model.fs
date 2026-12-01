@@ -106,6 +106,9 @@ type Draft =
       PossessionCard: string
       AdvanceOwner: string
       AdvanceChoice: string
+      /// A player's drop, not yet sent (AV-042): the item, and how many ("" = none).
+      DropItem: string
+      DropQuantity: string
       /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
       AdvanceDeck: string
       /// The waiting advancement a game master has picked to approve or reject, and the reason for a rejection (AV-148, decision 16).
@@ -223,6 +226,8 @@ module Model =
           PossessionCard = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
+          DropItem = ""
+          DropQuantity = ""
           AdvanceDeck = ""
           AdvanceRequest = ""
           AdvanceReason = ""
