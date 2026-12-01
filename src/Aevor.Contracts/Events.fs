@@ -87,6 +87,14 @@ type RoomEvent =
     | ControllerChanged of EntityId * before: SeatId option * after: SeatId
     | CharacterBuilt of EntityId * occupation: string * abilities: string list
     | CharacterAdvanced of EntityId * advancement: string * grants: string list * before: (string * int) list * after: (string * int) list * PackageRevision
+    /// The character's deck list, every card definition with its copies as
+    /// the character's owner holds them, before and after an advancement,
+    /// with the session it took effect in and the rules revision (AV-148).
+    /// Owner and game masters (composition only, never order or zone).
+    | DeckListSnapshotted of EntityId * advancement: string * session: int * before: DeckEntry list * after: DeckEntry list * PackageRevision
+    /// A character gains or loses a possession (AV-042). Owner and game
+    /// masters.
+    | PossessionChanged of EntityId * item: CardDefinitionId * held: bool
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
     /// A participant's flag, linked to the exchange and the rules revision in
     /// force when it was raised. Visible to the flagging seat and game masters

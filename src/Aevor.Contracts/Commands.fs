@@ -164,6 +164,9 @@ type RoomCommand =
     | SaveCarryOver of EntityId list
     | BuildCharacter of name: string * occupation: string * owner: SeatId option
     | AdvanceCharacter of EntityId * advancement: string
+    /// A game master gives a character a possession or takes it away. A
+    /// possession is a card definition of the pinned package (AV-042).
+    | ChangePossession of EntityId * item: CardDefinitionId * held: bool
     /// A game master hands a character to another seat (AV-109).
     | ChangeController of EntityId * SeatId
     // Playtest evidence (WI-0010)

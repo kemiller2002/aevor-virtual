@@ -106,3 +106,39 @@ let ``experiment commands and events survive the codec (AV-068, AV-071, AV-140, 
           DecisionObserved(ada, "choose card", Some 40)
           DecisionObserved(ada, "choose card", None) ] do
         roundTrip event
+
+[<Fact>]
+let ``degrees, deck-list snapshots and possessions survive the codec; a roll stored before degrees still decodes (AV-024, AV-042, AV-148)`` () =
+    let rev = { Package = PackageId "starter"; Revision = 2 }
+    let entity = EntityId "c1"
+    let card = CardDefinitionId "lantern"
+
+    let roll =
+        { Roll = RollId "r1"
+          Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+          Faces = [ { Sides = 6; Face = 4 }; { Sides = 6; Face = 5 } ]
+          Modifier = 0
+          Total = 9
+          Interpretation = None
+          Degree = Some { Id = "partial"; Label = "Partial success" }
+          Source = ServerSampled
+          Replaces = None }
+
+    roundTrip roll
+    roundTrip (DiceRolled roll)
+    roundTrip (ChangePossession(entity, card, true))
+    roundTrip (PossessionChanged(entity, card, false))
+    roundTrip (DeckListSnapshotted(entity, "sharpen", 2, [ { Card = card; Copies = 1 } ], [ { Card = card; Copies = 2 } ], rev))
+
+    // An event stored before `Degree` existed has no such property.
+    let stored = (Codec.encode { roll with Degree = None }).Replace(",\"Degree\":null", "").Replace("\"Degree\":null,", "")
+    Assert.DoesNotContain("Degree", stored)
+
+    match Codec.decode<DiceResult> stored with
+    | Ok back -> Assert.Equal(None, back.Degree)
+    | Error problem -> failwith problem
+
+    // The same holds for the event that carries it.
+    let event = Codec.encode (DiceRolled { roll with Degree = None })
+    Assert.DoesNotContain("Degree", event)
+    roundTrip (DiceRolled { roll with Degree = None })

@@ -105,3 +105,15 @@ let ``turn policy and capabilities round-trip; the default writes nothing new (A
     Assert.Equal(untimed, parsed (PackageJson.write untimed))
     Assert.DoesNotContain("turns", PackageJson.write Presets.starter)
     Assert.DoesNotContain("capabilities", PackageJson.write Presets.starter)
+
+[<Fact>]
+let ``degrees of success round-trip with open bounds; a package without them writes nothing new (AV-024)`` () =
+    let package =
+        { Presets.starter with
+            Degrees =
+                [ { Id = "failure"; Label = "Failure"; Summary = "It goes wrong."; AtLeast = None; AtMost = Some 6 }
+                  { Id = "partial"; Label = "Partial success"; Summary = "At a cost."; AtLeast = Some 7; AtMost = Some 9 }
+                  { Id = "success"; Label = "Success"; Summary = "Clean."; AtLeast = Some 10; AtMost = None } ] }
+
+    Assert.Equal(package, parsed (PackageJson.write package))
+    Assert.DoesNotContain("degrees", PackageJson.write Presets.starter)

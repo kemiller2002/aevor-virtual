@@ -210,6 +210,8 @@ module Evolve =
                     Status = ReactionLifecycle.Open
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
+        | DeckListSnapshotted _
+        | PossessionChanged _
         | EventCorrected _
         | FlagLinked _
         | UncertaintyFlagged _

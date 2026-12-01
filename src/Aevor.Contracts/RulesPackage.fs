@@ -204,6 +204,17 @@ type Occupation =
       Conflicts: string list
       StartingDeck: string option }
 
+/// A named degree of success, defined by the package as data (AV-024). A roll
+/// reaches it when its total is at least `AtLeast` and at most `AtMost`; a
+/// missing bound is open. Degrees of one package must not overlap, so a total
+/// reaches at most one.
+type DegreeDefinition =
+    { Id: string
+      Label: string
+      Summary: string
+      AtLeast: int option
+      AtMost: int option }
+
 /// Package-defined advancement, including new horizontal options (AV-148).
 type Advancement =
     { Id: string
@@ -235,6 +246,9 @@ type RulesPackage =
       DrawRules: DrawRule list
       Occupations: Occupation list
       Advancements: Advancement list
+      /// Named degrees of success by total, in no particular order (AV-024).
+      /// Empty means rolls carry no degree.
+      Degrees: DegreeDefinition list
       Attributions: Attribution list
       /// The capabilities creatures may be given (AV-038).
       Capabilities: CapabilityDefinition list
