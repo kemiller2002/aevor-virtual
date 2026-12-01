@@ -17,11 +17,11 @@ Statuses:
 
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
-| pilot | 109 | 5 | 5 | 0 | 0 | 119 |
+| pilot | 112 | 5 | 2 | 0 | 0 | 119 |
 | experiments | 27 | 2 | 0 | 0 | 12 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
-**Pilot release:** 10 of 119 pilot requirements are not yet `tested`; they are listed first below.
+**Pilot release:** 7 of 119 pilot requirements are not yet `tested`; they are listed first below.
 
 ## Release conditions outside single requirements
 
@@ -39,11 +39,8 @@ Statuses:
 |---|---|---|---|---|
 | AV-008 | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
-| AV-058 | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
 | AV-079 | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
 | AV-085 | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
-| AV-086 | C EQ-088 WI-0008 | untested | — | No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C). |
-| AV-091 | C EQ-088 WI-0008 | untested | — | No spec names card-kind treatments or identical face-down backs (C). |
 | AV-155 | C EQ-088 WI-0008 | partial | — | Forma and the compiled Aevor theme are in use; Percepta not adopted (WI-0067), Communication Engineering blocked (WI-0068), echelon-theme package installed but not consumed. |
 | AV-160 | B EQ-087 WI-0006 | untested | — | Conditional: no staff or author sign-in surface ships in the pilot (Fides deferred); the guest invitation and seat recovery paths are tested under AV-004/AV-005. |
 | AV-161 | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075. |
@@ -109,10 +106,10 @@ Statuses:
 | AV-055 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-056 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/table-extras.spec.js` |  |
-| AV-058 | P | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
+| AV-058 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-059 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
 | AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/CampaignTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs` +4 |  |
-| AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +1 |  |
+| AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +2 |  |
 | AV-062 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs` |  |
 | AV-063 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
 | AV-064 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/PrivacyStatementTests.fs` | GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client renders it (C); the backup retention period is set at deployment (WI-0062). |
@@ -137,12 +134,12 @@ Statuses:
 | AV-083 | P | C EQ-088 WI-0008 | tested | `browser/themes.spec.js` |  |
 | AV-084 | P | C EQ-088 WI-0008 | tested | `browser/themes.spec.js` |  |
 | AV-085 | P | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
-| AV-086 | P | C EQ-088 WI-0008 | untested | — | No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C). |
+| AV-086 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-087 | P | C EQ-088 WI-0008 | tested | `browser/smoke.spec.js` |  |
 | AV-088 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js` |  |
 | AV-089 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js` |  |
 | AV-090 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
-| AV-091 | P | C EQ-088 WI-0008 | untested | — | No spec names card-kind treatments or identical face-down backs (C). |
+| AV-091 | P | C EQ-088 WI-0008 | tested | `browser/pilot-interface.spec.js` |  |
 | AV-092 | P | C EQ-088 WI-0008 | tested | `Aevor.Session.Tests/ProjectionTests.fs`, `browser/journeys.spec.js`, `browser/themes.spec.js` |  |
 | AV-093 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |
 | AV-094 | P | C EQ-088 WI-0008 | tested | `browser/journeys.spec.js` |  |

@@ -5,6 +5,7 @@
 // BrowserKernel. It never inspects a message: every application decision is
 // made by the F# engine on the far side of the transport (src/engine).
 import { BrowserKernel } from "../../node_modules/@echelon-foundry/limen/dist/kernel/browser-kernel.js";
+import { focusCapability } from "../../node_modules/@echelon-foundry/limen/dist/capabilities/focus/index.js";
 import { scheduleCapability } from "../../node_modules/@echelon-foundry/limen/dist/capabilities/schedule/index.js";
 
 // Relative to this module, so it resolves the same in a checkout and over HTTP.
@@ -80,7 +81,7 @@ const showFailure = (error) => {
 // and its browser tests can tell "running" from a failed start.
 export async function startApp() {
   try {
-    const kernel = new BrowserKernel(new WasmEngineTransport(), document, diagnostics, { requireHandshake: true, capabilities: [scheduleCapability()] });
+    const kernel = new BrowserKernel(new WasmEngineTransport(), document, diagnostics, { requireHandshake: true, capabilities: [scheduleCapability(), focusCapability()] });
     // start() resolves once every effect of the first reply has completed. A
     // polling timer re-arms for as long as the page lives, so that cascade
     // never ends; the kernel is running as soon as it leaves "starting".

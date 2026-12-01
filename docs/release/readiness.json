@@ -33,10 +33,6 @@
       "status": "partial",
       "note": "p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074."
     },
-    "AV-058": {
-      "status": "untested",
-      "note": "The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C)."
-    },
     "AV-064": {
       "note": "GET /api/privacy serves the participant statement (what is saved, who sees it, retention, deletion, research optional), mirrored in docs/privacy/participant-statement.md (PrivacyStatementTests). The client renders it (C); the backup retention period is set at deployment (WI-0062)."
     },
@@ -57,14 +53,6 @@
     "AV-085": {
       "status": "untested",
       "note": "Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering)."
-    },
-    "AV-086": {
-      "status": "untested",
-      "note": "No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C)."
-    },
-    "AV-091": {
-      "status": "untested",
-      "note": "No spec names card-kind treatments or identical face-down backs (C)."
     },
     "AV-113": {
       "note": "Rounds and complete-each-hand in stable seat order, shortage allocation and resuming an unfinished occurrence (DealAndReactionTests)."
