@@ -36,6 +36,9 @@ module Settings =
 
     let mockOn (setting: string -> string) = truthy (setting "Aevor:Mock")
 
+    [<Literal>]
+    let private MetricsTokenKey = "Aevor:Operations:MetricsToken"
+
     let private env (key: string) = key.Replace(":", "__").ToUpperInvariant()
 
     let private named (key: string) = $"{key} ({env key})"
@@ -83,4 +86,12 @@ module Settings =
             else
                 []
 
-        database @ mock @ salt @ numbers @ site
+        // Set but too short is refused rather than treated as off: a deployment
+        // that meant to protect /api/metrics must not silently lose it.
+        let metrics =
+            match setting MetricsTokenKey with
+            | token when String.IsNullOrWhiteSpace token || (Composition.metricsTokenFrom token).IsSome -> []
+            | _ ->
+                [ $"{named MetricsTokenKey} is shorter than {Composition.MinimumMetricsTokenLength} characters; leave it unset to turn /api/metrics off" ]
+
+        database @ mock @ salt @ numbers @ site @ metrics

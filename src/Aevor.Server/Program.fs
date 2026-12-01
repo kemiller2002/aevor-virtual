@@ -4,6 +4,7 @@ open System
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Hosting
 open Microsoft.AspNetCore.Http
+open Microsoft.AspNetCore.Routing
 open Microsoft.Extensions.Logging
 open System.Threading.Tasks
 open Microsoft.Extensions.Configuration
@@ -59,6 +60,7 @@ module Application =
         app.Use(fun (ctx: HttpContext) (next: RequestDelegate) ->
             task {
                 let wire = string ctx.Request.Headers[Wire.WireHeader]
+                let faults = FaultLog.enter ()
 
                 try
                     if wire <> "" && wire <> string Wire.WireVersion then
@@ -73,14 +75,41 @@ module Application =
                 with ex ->
                     logger.LogError("Unhandled {Type} on {Method} {Route}", ex.GetType().FullName, ctx.Request.Method, ctx.Request.Path.Value)
 
+                    // Aegis re-raises programming defects, so this is the one place
+                    // that sees them: only the type, the code and the request's
+                    // route reach the fault log, never the message.
+                    faults.Add
+                        { OccurredAt = DateTimeOffset.UtcNow
+                          FaultType = FaultLog.typeNameOf ex
+                          ErrorCode = Faults.Unexpected
+                          CorrelationId = ctx.TraceIdentifier }
+
                     if not ctx.Response.HasStarted then
                         do! Http.problem ctx 500 Faults.Unexpected "Something went wrong at the table host. Your committed actions are safe."
+
+                // Faults this request recorded, with its route template and final
+                // status. The writer never throws and is time-limited.
+                match host.FaultLog with
+                | Some write ->
+                    let route =
+                        match ctx.GetEndpoint() with
+                        | :? RouteEndpoint as endpoint -> Option.ofObj endpoint.RoutePattern.RawText
+                        | _ -> None
+
+                    let room =
+                        match ctx.Request.RouteValues.TryGetValue "room" with
+                        | true, (:? string as value) -> FaultLog.safeRoom value
+                        | _ -> None
+
+                    do! FaultLog.flush write faults route room ctx.Response.StatusCode
+                | None -> ()
             }
             :> Task)
         |> ignore
 
         Endpoints.map host app
         mock |> Option.iter (fun table -> MockEndpoints.map table app)
+        RecoveryEndpoints.map host app
         FamilyEndpoints.map host app
         CampaignEndpoints.map host app
         Privacy.map host app
@@ -93,8 +122,8 @@ module Application =
     /// connection string. `Aevor:Store=memory` runs an isolated in-memory
     /// table, for local practice only: it is lost on restart (AV-138).
     let compose (configuration: IConfiguration) : SessionHost =
-        let aegis = Faults.configure [ Aegis.Sinks.noOp ]
         let now () = DateTimeOffset.UtcNow
+        let monitor = Monitor()
 
         let setting (key: string) =
             match configuration[key] with
@@ -104,9 +133,15 @@ module Application =
         let host =
             match setting "Aevor:Store", setting "Aevor:Database" with
             | "memory", _ ->
+                let aegis = Faults.configure [ Aegis.Sinks.noOp ]
                 Composition.production (InMemoryEventStore.create now) (Checkpoints.inMemory ()) (InMemoryAccessStore.create ()) aegis
             | _, connection when connection <> "" ->
                 let source = NpgsqlDataSource.Create connection
+
+                // Faults go to aevor.fault_log (OWNER-2026-12-01-01). A failed write
+                // is swallowed and counted, never raised into the request.
+                let faultLog = PostgresFaultLog.writer source (fun () -> monitor.Count "fault log write failed")
+                let aegis = Faults.configure [ FaultLog.sink faultLog ]
 
                 let purger =
                     match setting "Aevor:PurgeDatabase" with
@@ -124,12 +159,15 @@ module Application =
 
                 { host with
                     Recovery = Some(Recovery.port source (Presets.find >> Option.isSome))
-                    Family = Some(Family.port source purger) }
+                    Family = Some(Family.port source purger)
+                    FaultLog = Some faultLog }
             | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
 
         { host with
+            Monitor = monitor
             Limits = Composition.limitsFrom setting
-            ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt") }
+            ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")
+            MetricsToken = Composition.metricsTokenFrom (setting "Aevor:Operations:MetricsToken") }
 
     /// Readiness (WI-0062): the database answers and the schema is migrated.
     /// `/health` only says the process is up; this says it can serve a table.

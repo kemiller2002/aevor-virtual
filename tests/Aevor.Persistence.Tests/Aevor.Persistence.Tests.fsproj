@@ -28,6 +28,8 @@
     <Compile Include="SummaryPracticeTests.fs" />
     <Compile Include="CapacityTests.fs" />
     <Compile Include="OperationsTests.fs" />
+    <Compile Include="FaultLogTests.fs" />
+    <Compile Include="MetricsAccessTests.fs" />
     <Compile Include="SettingsTests.fs" />
     <Compile Include="ReactionHostTests.fs" />
     <Compile Include="PrivacyStatementTests.fs" />

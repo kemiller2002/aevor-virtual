@@ -20,16 +20,39 @@ module DiceDecisions =
         | SeatsAndGameMasters seats when seats.Contains roller -> Ok audience
         | _ -> Error(Guards.invalid "A player's roll must be visible to the player who made it.")
 
-    /// The degrees of the room's pinned package; none when it has none or
-    /// is not available (AV-024).
-    let private degrees (catalog: PackageRevision -> RulesPackage option) (state: TableState) =
-        state.Rules |> Option.bind catalog |> Option.map _.Degrees |> Option.defaultValue []
+    /// The preset a request names, from the room's pinned package, and the
+    /// degree table it references (AV-024, DF-AEVOR-2026-0015). A plain roll
+    /// names none and gets none: faces, modifier and total only. The roll
+    /// must be the preset's own expression, so a table never judges dice it
+    /// was not written for.
+    let private presetOf (catalog: PackageRevision -> RulesPackage option) (state: TableState) (request: RollRequest) =
+        match request.Preset with
+        | None -> Ok None
+        | Some id ->
+            match state.Rules |> Option.bind (fun rev -> catalog rev |> Option.map (fun p -> rev, p)) with
+            | None -> Error(Guards.invalid "This room's rules are not available, so a preset cannot be used.")
+            | Some(rev, package) ->
+                match package.DicePresets |> List.tryFind (fun p -> p.Id = id) with
+                | None -> Error(Guards.invalid $"'{id}' is not a dice preset of this room's rules.")
+                | Some preset when preset.Expression <> request.Expression ->
+                    Error(Guards.invalid $"The dice do not match the '{id}' preset.")
+                | Some preset ->
+                    match preset.DegreeTable with
+                    | None -> Ok(Some(rev, preset, None))
+                    | Some table ->
+                        match package.DegreeTables |> List.tryFind (fun t -> t.Id = table) with
+                        | Some t -> Ok(Some(rev, preset, Some t))
+                        | None -> Error(Guards.invalid $"The '{id}' preset names a degree table this room's rules do not define.")
 
     let private sample (catalog: PackageRevision -> RulesPackage option) (context: DecisionContext) (state: TableState) (roller: SeatId) (request: RollRequest) =
         audienceAllowed state roller request.Audience
-        |> Result.bind (fun _ ->
+        |> Result.bind (fun _ -> presetOf catalog state request)
+        |> Result.bind (fun preset ->
             DiceRules.roll context.DiceLimits context.Random roller (RollId(context.NewId ())) request
-            |> Result.map (DiceRules.withDegree (degrees catalog state))
+            |> Result.map (fun result ->
+                match preset with
+                | Some(rev, p, table) -> DiceRules.withPreset rev p table result
+                | None -> result)
             |> Result.mapError (fun problem -> Guards.invalid problem))
 
     let roll (catalog: PackageRevision -> RulesPackage option) (context: DecisionContext) (state: TableState) (roller: SeatId) (request: RollRequest) =

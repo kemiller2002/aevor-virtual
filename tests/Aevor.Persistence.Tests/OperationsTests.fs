@@ -12,7 +12,7 @@ open Aevor.Persistence.Tests.Harness
 open Aevor.Tests
 
 let private metrics (device: Device) =
-    decode<Map<string, int64>> (device.Send(HttpMethod.Get, "/api/metrics"))
+    decode<Map<string, int64>> (device.Metrics())
 
 let private lagSamples (m: Map<string, int64>) =
     [ "delivery lag within 1s"; "delivery lag within 2s"; "delivery lag over 2s" ]
@@ -36,7 +36,7 @@ let ``delivery lag is counted per device read and names no room, seat or content
             let page = decode<CatchUpResponse> (p.Events Sequence.zero)
             page.Events.Length)
 
-    let reply = gm.Send(HttpMethod.Get, "/api/metrics")
+    let reply = gm.Metrics()
     let after = decode<Map<string, int64>> reply
     // One timed sample per event per device: room creation, joins and
     // commands are all timed from their commit.
@@ -105,7 +105,7 @@ let ``each command is timed from receipt to commit and the timing report carries
     let (RoomId room) = created.Room
     let (SeatId adaSeat) = ada.Seat
 
-    for body in [ (gm.Send(HttpMethod.Get, "/api/metrics")).Body; reply.Body ] do
+    for body in [ (gm.Metrics()).Body; reply.Body ] do
         for forbidden in [ room; adaSeat; gm.Credential; ada.Credential ] do
             Assert.DoesNotContain(forbidden, body)
 

@@ -86,7 +86,7 @@ let roll audience =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 let private expectAccepted outcome =
     match outcome with
