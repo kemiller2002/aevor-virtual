@@ -51,6 +51,15 @@ let schemaFiles () =
 
     files |> List.sortBy (fun f -> rank f, f) |> List.map (fun f -> Path.Combine(db, f))
 
+/// db/migrations/*.sql in name order: what deploy/migrate.sh applies after the baseline.
+let migrationFiles () =
+    let dir = Path.Combine(repository.Value, "db", "migrations")
+
+    if Directory.Exists dir then
+        Directory.GetFiles(dir, "*.sql") |> Array.sort |> List.ofArray
+    else
+        []
+
 let private withDatabase (cs: string) (name: string) =
     NpgsqlConnectionStringBuilder(cs, Database = name).ConnectionString
 
@@ -96,7 +105,7 @@ let private template =
                    END IF;
                  END$$"""
 
-         for file in schemaFiles () do
+         for file in schemaFiles () @ migrationFiles () do
              use cmd = new NpgsqlCommand(File.ReadAllText file, connection)
              cmd.ExecuteNonQuery() |> ignore
 
@@ -105,7 +114,9 @@ let private template =
              new NpgsqlCommand(
                  $"GRANT USAGE ON SCHEMA aevor TO aevor_purger, {AppLogin};
                    GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA aevor TO {AppLogin};
-                   GRANT UPDATE ON aevor.room, aevor.seat_credential, aevor.room_invite, aevor.seat_recovery TO {AppLogin}",
+                   GRANT UPDATE ON aevor.room, aevor.seat_credential, aevor.room_invite, aevor.seat_recovery TO {AppLogin};
+                   REVOKE ALL ON aevor.fault_log FROM {AppLogin};
+                   GRANT INSERT ON aevor.fault_log TO {AppLogin}",
                  connection
              )
 
