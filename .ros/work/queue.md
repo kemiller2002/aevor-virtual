@@ -90,3 +90,4 @@
 | WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
 | WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
 | WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
+| WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |
