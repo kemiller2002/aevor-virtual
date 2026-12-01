@@ -43,11 +43,18 @@ module RoomRules =
     /// The card definitions a seat's projected events name.
     let seenBy (events: ProjectedEvent list) =
         events
-        |> List.choose (fun e ->
+        |> List.map (fun e ->
             match e.Event with
             | Some(CardMoved(copy, _, _))
-            | Some(EncounterCardRevealed(copy, _)) -> Some copy.Definition
-            | _ -> None)
+            | Some(EncounterCardRevealed(copy, _)) -> [ copy.Definition ]
+            // The owner's and the game masters' deck events name cards that may
+            // be in no deck the package lists (AV-148).
+            | Some(DeckChangeScheduled(_, _, _, additions, removals, _)) -> (additions @ removals) |> List.map _.Card
+            | Some(DeckChangeApplied(_, _, _, _, created, retired, _, _)) ->
+                (created |> List.map _.Copy.Definition) @ (retired |> List.map _.Copy.Definition)
+            | Some(DeckListSnapshotted(_, _, _, before, after, _)) -> (before @ after) |> List.map _.Card
+            | _ -> [])
+        |> List.concat
         |> Set.ofList
 
     let read (host: SessionHost) (ctx: HttpContext) : Task =

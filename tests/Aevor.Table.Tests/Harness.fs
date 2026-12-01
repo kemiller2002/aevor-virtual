@@ -178,6 +178,31 @@ let builds =
                   Cost = Some { Resource = "resolve"; Amount = 1 } }
               { rule "fallback" PlayerRequested "encounter" (Fixed 1) PartialFulfilment DrawToCapacity with Id = "fallback" } ] }
 
+let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
+let private deckRule timing : DeckChangeRule =
+    { Additions = [ entry "universal-5" 1 ]
+      Removals = [ entry "universal-4" 1; entry "universal-6" 3 ]
+      Swaps = [ { Out = CardDefinitionId "universal-1"; In = CardDefinitionId "universal-3"; Copies = 1 } ]
+      RequiresCards = [ entry "universal-1" 1 ]
+      RequiresAdvancements = []
+      MinSize = Some 10
+      MaxSize = Some 14
+      Timing = timing }
+
+/// `builds` with deck changes (AV-148, DF-AEVOR-2026-0016): "trade" waits for
+/// the next session, "trade-now" is the explicit in-session rule, "veteran"
+/// needs "trade" taken first. The personal deck is universal-1..6, two each.
+let deckBuilds =
+    { builds with
+        Revision = revision "deck-builds"
+        Advancements =
+          builds.Advancements
+          @ [ { Id = "trade"; Label = "Trade a card"; Requires = []; Grants = [ "tradecraft" ]; ResourceChanges = []; Deck = Some(deckRule NextSession) }
+              { Id = "trade-now"; Label = "Trade a card now"; Requires = []; Grants = [ "haste" ]; ResourceChanges = []; Deck = Some(deckRule ApplyImmediately) }
+              { Id = "veteran"; Label = "Veteran"; Requires = []; Grants = []; ResourceChanges = []
+                Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] } } ] }
+
 /// A seat that takes over a character is redealt its opening hand (AV-109).
 let redealController =
     { Presets.starter with
@@ -215,7 +240,7 @@ let initiative =
           { Presets.starter.Settings with
               Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" } } }
 
-let private known = [ initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+let private known = [ deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

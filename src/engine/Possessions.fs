@@ -16,7 +16,7 @@ open Aevor.Engine.View
 module Possessions =
     let handles =
         set [ "pickPossessionOwner"; "pickPossessionCard"; "givePossession"; "takePossession"
-              "pickAdvanceOwner"; "pickAdvancement"; "advanceCharacter" ]
+              "pickAdvanceOwner"; "pickAdvancement"; "pickAdvanceDeck"; "advanceCharacter" ]
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
@@ -38,6 +38,32 @@ module Possessions =
             let verb = if held then "Give a possession" else "Take a possession away"
             Act.guarded model verb (ChangePossession(EntityId d.PossessionOwner, CardDefinitionId d.PossessionCard, held))
 
+    /// One permitted change, one copy: "add:card", "remove:card" or "swap:out>in" (AV-148). The player's whole choice is one of the options the pinned package lists.
+    let private deckChoice (picked: string) : DeckChoice option =
+        let one card : DeckEntry = { Card = CardDefinitionId card; Copies = 1 }
+        let none = { Add = []; Remove = []; Swap = [] }
+
+        match picked.Split(':', 2) with
+        | [| "add"; card |] -> Some { none with Add = [ one card ] }
+        | [| "remove"; card |] -> Some { none with Remove = [ one card ] }
+        | [| "swap"; pair |] ->
+            match pair.Split('>') with
+            | [| out; into |] -> Some { none with Swap = [ { Out = CardDefinitionId out; In = CardDefinitionId into; Copies = 1 } ] }
+            | _ -> None
+        | _ -> None
+
+    /// The deck changes the chosen advancement permits, as (key, label).
+    let private deckOptions (model: Model) (advancement: string) =
+        let name (CardDefinitionId raw as id) = Package.card model id |> Option.map _.Name |> Option.defaultValue raw
+        let key (CardDefinitionId raw) = raw
+
+        match Package.deckRule model advancement with
+        | None -> []
+        | Some rule ->
+            [ for e in rule.Additions -> $"add:{key e.Card}", $"Add {name e.Card}"
+              for e in rule.Removals -> $"remove:{key e.Card}", $"Remove {name e.Card}"
+              for s in rule.Swaps -> $"swap:{key s.Out}>{key s.In}", $"Swap {name s.Out} for {name s.In}" ]
+
     let private advance (model: Model) =
         let d = model.Draft
 
@@ -45,7 +71,11 @@ module Possessions =
         elif String.IsNullOrWhiteSpace d.AdvanceOwner || String.IsNullOrWhiteSpace d.AdvanceChoice then
             decline model "Choose a character and an advancement first."
         else
-            Act.guarded model "Advance a character" (AdvanceCharacter(EntityId d.AdvanceOwner, d.AdvanceChoice))
+            let owner = EntityId d.AdvanceOwner
+
+            match deckChoice d.AdvanceDeck with
+            | Some choice -> Act.guarded model "Advance a character" (AdvanceCharacterWithDeck(owner, d.AdvanceChoice, choice))
+            | None -> Act.guarded model "Advance a character" (AdvanceCharacter(owner, d.AdvanceChoice))
 
     let update (model: Model) (name: string) (value: string) : Model * Request list =
         let draft f = { model with Draft = f model.Draft }, []
@@ -59,7 +89,8 @@ module Possessions =
             | "givePossession" -> change model true
             | "takePossession" -> change model false
             | "pickAdvanceOwner" -> draft (fun d -> { d with AdvanceOwner = value })
-            | "pickAdvancement" -> draft (fun d -> { d with AdvanceChoice = value })
+            | "pickAdvancement" -> draft (fun d -> { d with AdvanceChoice = value; AdvanceDeck = "" })
+            | "pickAdvanceDeck" -> draft (fun d -> { d with AdvanceDeck = value })
             | "advanceCharacter" -> advance model
             | _ -> model, []
 
@@ -98,6 +129,8 @@ module Possessions =
           "canChangePossession", Value(Flag(on && not who.IsEmpty && not cards.IsEmpty))
           "advancePeople", choices d.AdvanceOwner people
           "advancements", choices d.AdvanceChoice advancements
+          "deckChanges", choices d.AdvanceDeck (if on then deckOptions model d.AdvanceChoice else [])
+          "hasDeckChanges", Value(Flag(on && not (deckOptions model d.AdvanceChoice).IsEmpty))
           "hasAdvancements", Value(Flag(on && not advancements.IsEmpty && not who.IsEmpty))
           "noAdvancements", Value(Flag(on && advancements.IsEmpty))
           "advanceNeedsCharacter", Value(Flag(on && not advancements.IsEmpty && who.IsEmpty)) ]
