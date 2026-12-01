@@ -131,7 +131,8 @@ module Decider =
                 changed @ SeatPolicyDecisions.afterControllerChange catalog context after seat)
 
     /// What an observer-only seat may still do: leave, ask for a break and
-    /// keep private notes. Everything else changes the table and is refused
+    /// keep private notes, flag friction and debrief (research evidence is
+    /// everyone's). Everything else changes the table and is refused
     /// before any decision module runs (AV-007).
     let private observerMayNot (state: TableState) (envelope: CommandEnvelope) =
         let observerOnly =
@@ -146,7 +147,10 @@ module Decider =
         match envelope.Command with
         | RequestBreak
         | AddNotebookEntry _
-        | SetReminder _ -> false
+        | SetReminder _
+        | FlagFriction _
+        | ExplainFlag _
+        | SubmitDebrief _ -> false
         | RemoveSeat seat when seat = envelope.Issuer -> false
         | _ -> observerOnly
 

@@ -103,6 +103,7 @@ let ``an observer-only seat watches: it may leave, ask for a break and keep priv
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (GrantRole(ben, CoGameMaster))))
     Assert.True((run watching ben (SetReminder "ask about the lantern")).IsOk)
     Assert.True((run watching ben RequestBreak).IsOk)
+    Assert.True((run watching ben (FlagFriction Confusion)).IsOk)
     Assert.True((run watching ben (RemoveSeat ben)).IsOk)
     // Observing alongside playing, or with a GM role, restricts nothing.
     let both = step events gm (GrantRole(ben, Observer))
