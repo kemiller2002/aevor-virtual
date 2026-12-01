@@ -17,6 +17,7 @@
     <Compile Include="Endpoints.fs" />
     <Compile Include="Family.fs" />
     <Compile Include="Campaign.fs" />
+    <Compile Include="HandoffRoom.fs" />
     <Compile Include="Privacy.fs" />
     <Compile Include="RoomRules.fs" />
     <Compile Include="Program.fs" />

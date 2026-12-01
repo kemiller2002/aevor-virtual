@@ -75,7 +75,7 @@ module Possessions =
         let facts = model.Facts
         let d = model.Draft
         let real = not model.Practice && model.Seat.IsSome
-        let held' (c: CharacterFact) = facts.Possessions.TryFind c.Id |> Option.defaultValue []
+        let held' (c: CharacterFact) = ItemLedger.definitions c.Id facts.Items
         // A game master lists every character; anyone else only characters the facts show holding something (their own: the event audience).
         let who = if on then characters facts else []
         let listed = if on then who else (if real then characters facts |> List.filter (held' >> List.isEmpty >> not) else [])

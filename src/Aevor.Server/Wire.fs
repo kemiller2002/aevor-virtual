@@ -35,6 +35,18 @@ module Wire =
           Invite: string
           Outcome: CommandOutcome }
 
+    /// The room started from a campaign handoff (DF-AEVOR-2026-0017). A retry
+    /// returns the same room with a new credential and invitation.
+    type RoomFromHandoff =
+        { Room: RoomId
+          Seat: SeatId
+          Credential: string
+          InviteId: InviteId
+          Invite: string
+          Handoff: HandoffId
+          Campaign: CampaignId
+          Retried: bool }
+
     type Join =
         { CommandId: CommandId
           Invite: string

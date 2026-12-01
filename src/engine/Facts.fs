@@ -148,6 +148,10 @@ type Facts =
       Conditions: Map<EntityId, Set<string>>
       /// What each character holds, from PossessionChanged: the game master's and the owner's to know (AV-042).
       Possessions: Map<EntityId, CardDefinitionId list>
+      /// Every item this seat has been told about, with its units by holder (AV-042).
+      Items: Map<ItemId, ItemRecord>
+      /// The handoffs this game master confirmed, and whether a room claimed each (AV-042).
+      Handoffs: Map<HandoffId, CommittedHandoff>
       Research: ResearchFacts }
 
 [<RequireQualifiedAccess>]
@@ -181,6 +185,8 @@ module Facts =
           Groups = []
           Conditions = Map.empty
           Possessions = Map.empty
+          Items = Map.empty
+          Handoffs = Map.empty
           Research = noResearch }
 
     let seatName (facts: Facts) (seat: SeatId) =
@@ -272,6 +278,10 @@ module Facts =
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package
             Some $"The deck list of {ownerLabel facts entity} was kept for {advancement}: {after.Length} cards, {copies} copies (session {session}, rules {package} revision {revision.Revision})."
+        | HandoffCommitted _
+        | HandoffClaimed _
+        | RoomInitializedFromHandoff _
+        | HeldPossessionRuled _ -> HandoffFacts.describe event
         | RulingRecorded(_, text) -> Some $"Ruling: {text}"
         | EventCorrected(_, explanation, _) -> Some $"Correction: {explanation}"
         | ReactionWindowOpened(_, _) -> Some $"{who} opened a reaction window on a roll."
@@ -458,6 +468,8 @@ module Facts =
                 { facts with Research = { facts.Research with Observed = facts.Research.Observed @ [ subject, seconds ] } }
             | UncertaintyFlagged _ -> { facts with Research = { facts.Research with Uncertainties = facts.Research.Uncertainties + 1 } }
             | _ -> facts
+
+        let facts = { facts with Items = ItemFacts.fold line event facts.Items; Handoffs = HandoffFacts.fold event facts.Handoffs }
 
         match describe cards facts line.Issuer event with
         | Some text -> { facts with History = { Sequence = sequence; Text = text; Audience = line.Audience } :: facts.History }

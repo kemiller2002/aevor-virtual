@@ -405,6 +405,7 @@ module Update =
         | rehearsal when rehearsal.StartsWith "rehearse" -> Rehearse.update model rehearsal
         | research when Research.handles.Contains research -> Research.update model research key value isChecked
         | summary when Summary.handles.Contains summary -> Summary.update model summary
+        | handoff when Handing.handles.Contains handoff -> Handing.update model handoff key value
         | turn when Turns.handles.Contains turn -> Turns.update model turn key value
         | held when Possessions.handles.Contains held -> Possessions.update model held value
         | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value

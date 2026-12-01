@@ -67,6 +67,7 @@ module Application =
         Endpoints.map host app
         FamilyEndpoints.map host app
         CampaignEndpoints.map host app
+        HandoffEndpoints.map host app
         Privacy.map host app
         RoomRules.map host app
         app

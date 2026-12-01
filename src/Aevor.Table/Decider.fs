@@ -143,10 +143,10 @@ module Decider =
         | RecoverPossession _
         | TransferPossession _ -> Error(Refusal.illegal "That possession command" "the host does not decide it yet")
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
-        | CommitHandoff _
-        | ClaimHandoff _
-        | InitializeFromHandoff _
-        | RuleOnHeldPossession _ -> Error(Refusal.illegal "That handoff command" "the host does not decide it yet")
+        | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
+        | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
+        | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
+        | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
