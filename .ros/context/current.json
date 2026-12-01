@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T13:48:42Z",
+  "updatedAt": "2026-12-01T14:55:47Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -2681,13 +2681,43 @@
     {
       "id": "WI-0211",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:48:42Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/dev/db.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/dev/rehearse-upgrade.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:55:47Z",
       "telemetryExecutionIds": [
         "EXE-20261201T134843435Z-4c37b3dd"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "8ac53a0dec14bf0ee8aff525",
+        "recordedAt": "2026-12-01T14:55:43Z",
+        "executionId": "EXE-20261201T134843435Z-4c37b3dd",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-strata-db",
+        "commit": "bbf37dd328e4e5504f9d695283aff771f73db946",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-strata-db",
+        "remoteCommit": "bbf37dd328e4e5504f9d695283aff771f73db946",
+        "summary": "Strata path implemented; rehearsal 51 PASS; e2e green",
+        "nextAction": "merge #82 then feature PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T14:55:47Z"
     }
   ]
 }
