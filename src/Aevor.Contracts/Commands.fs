@@ -145,6 +145,12 @@ type RoomCommand =
     /// A game master forms a group of entities that share the `pooled`
     /// resources and the group's conditions.
     | FormGroup of name: string * members: EntityId list * pooled: string list
+    /// A game master shows the table one capability of a creature (AV-038).
+    | RevealCapability of entity: EntityId * capability: string
+    /// A game master ends a group (AV-038).
+    | DisbandGroup of group: EntityId
+    /// A game master takes a member out of a group (AV-038).
+    | RemoveFromGroup of group: EntityId * removed: EntityId
     // Experiments and campaign (WI-0003, WI-0005)
     | RaiseChoice of ChoiceKind * text: string * subject: RollId option * decider: SeatId option
     | ResolveChoice of ChoiceId * ChoiceResolution
