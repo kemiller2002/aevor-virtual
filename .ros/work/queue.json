@@ -2296,10 +2296,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T22:45:04Z",
-      "updatedAt": "2026-12-01T22:45:06Z",
+      "updatedAt": "2026-12-01T23:20:34Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
