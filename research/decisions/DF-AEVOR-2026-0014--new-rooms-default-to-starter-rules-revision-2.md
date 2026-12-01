@@ -2,7 +2,7 @@
 id: DF-AEVOR-2026-0014
 title: New rooms default to starter rules revision 2; the server resolves the default, the client omits the revision, and every existing room keeps its pinned rules
 status: accepted
-version: 1.0.0
+version: 1.0.1
 created: 2026-12-01
 updated: 2026-12-01
 owners:
@@ -27,6 +27,16 @@ provenance:
         model: unknown
         runtime: claude-code
       reason: "Owner decision 2026-12-01"
+    EXE-20261201T132116260Z-212b4df0:
+      operations: [modified]
+      at: 2026-12-01T15:42:38Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Record the defects the decision uncovered"
 ---
 # DF-AEVOR-2026-0014 — New rooms default to starter rules revision 2
 
@@ -52,6 +62,11 @@ The owner question (sprint log, 2026-12-01): "should degree scales belong to a d
 ## Consequences
 
 New rooms play under revision 2: the three plain presets are unchanged and two preset rolls carry degrees (DF-AEVOR-2026-0015). Revision 1 is untouched and still selectable by an explicit request. A future default is a one-line change to the setting plus a new revision; it never edits a shipped revision.
+
+## Defects the decision uncovered
+
+- Before this decision the server accepted any rules revision at creation, including one it could not serve. `deploy/e2e.sh` had been creating its room with `"Package":"starter"`, which is not the starter package id (`aevor-starter`), and passed only because nothing checked it. The check now refuses it; the e2e creates a room without `Rules` and asserts it is pinned to revision 2, and keeps one explicit request with the real id.
+- The starter scenario is written for revision 1, so a revision 2 room refused to launch it. A scenario now plays on its own revision or on a revision that declares it as its base.
 
 ## Revisit when
 
