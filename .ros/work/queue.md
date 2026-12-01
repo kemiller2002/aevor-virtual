@@ -19,3 +19,5 @@
 | WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | complete |  | medium |
 | WI-0015 | contract: session host, codec, rejection receipts and receipt issuer (needed by WI-0006) | complete |  | high |
 | WI-0016 | UI: reaction windows, card offers, handouts and scene view (AV-131..133, AV-116, AV-142..144) | complete |  | medium |
+| WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | captured |  | medium |
+| WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
