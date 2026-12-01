@@ -86,7 +86,12 @@ module Wire =
 
     /// A fork of this room at a sequence, with the experimental change it
     /// tries (AV-149).
-    type Fork = { At: Sequence; Change: string }
+    type Fork =
+        { At: Sequence
+          Change: string
+          /// A later revision of the same package to try in the fork. The
+          /// existing migration checks run first; a refusal creates nothing.
+          Rules: PackageRevision option }
 
     type RoomForked =
         { Room: RoomId
