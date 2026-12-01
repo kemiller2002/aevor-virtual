@@ -516,5 +516,46 @@
     "title": "The event log stays append-only for the application role; a whole room is deleted only by a privileged purge function that leaves an audit tombstone",
     "updated": "2026-12-01",
     "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0013",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0013--campaigns-are-rooms-ownership-is-the-game-master-role.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261130T235533328Z-e9321a36": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T01:41:22.080Z",
+          "operations": [
+            "created"
+          ]
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/authorization-and-visibility.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "campaign",
+      "access",
+      "archive"
+    ],
+    "title": "A campaign is a room and its forks; ownership is the GameMaster role, archive is the ended state, and resumption reopens it",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
   }
 ]

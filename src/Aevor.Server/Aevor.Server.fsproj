@@ -14,6 +14,7 @@
     <Compile Include="Http.fs" />
     <Compile Include="Endpoints.fs" />
     <Compile Include="Family.fs" />
+    <Compile Include="Campaign.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>

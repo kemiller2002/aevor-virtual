@@ -342,6 +342,12 @@ module Endpoints =
                 | None -> do! Http.problem ctx 403 RejectionCode.notAuthorized "This recovery code is not valid."
         }
 
+    let private matches (query: string option) (status: RoomStatus) =
+        match query with
+        | Some text when not (String.IsNullOrWhiteSpace text) ->
+            status.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase)
+        | _ -> true
+
     /// The GM's resumable tables (AV-122): the rooms where the presented
     /// credentials hold a game master seat, with name, state and last save.
     let resumable (host: SessionHost) (ctx: HttpContext) : Task =
@@ -362,7 +368,7 @@ module Endpoints =
                                 match Pipeline.viewerOf state access.Seat with
                                 | Some viewer when Role.isGameMaster viewer.Roles ->
                                     let! status = Reads.status host.Pipeline.Checkpoints host.Pipeline.Store access
-                                    return Result.toOption status
+                                    return Result.toOption status |> Option.filter (matches request.Query)
                                 | _ -> return None
                         })
                     |> Async.Sequential
