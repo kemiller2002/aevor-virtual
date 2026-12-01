@@ -12,11 +12,21 @@ type Limits =
       RoomName: int
       SeatsPerRoom: int
       RequestBytes: int64
+      /// Recovery files carry a whole room's history.
+      RecoveryFileBytes: int64
       PageSize: int }
+
+/// Portable recovery files (AV-130); PostgreSQL deployments only.
+type RecoveryPort =
+    { Export: RoomId -> string -> Async<Result<string, string>>
+      /// Imports a file as the given new room.
+      Import: RoomId -> string -> string -> Async<Result<RoomId, string>> }
 
 /// Everything the HTTP layer needs, composed once at startup.
 type SessionHost =
     { Pipeline: Pipeline.Dependencies
+      Recovery: RecoveryPort option
+      Monitor: Monitor
       Access: AccessStore
       Limits: Limits
       NewId: unit -> string }
@@ -28,6 +38,7 @@ module Composition =
           RoomName = 120
           SeatsPerRoom = 16
           RequestBytes = 64L * 1024L
+          RecoveryFileBytes = 16L * 1024L * 1024L
           PageSize = 200 }
 
     let newId () = Guid.NewGuid().ToString "N"
@@ -61,9 +72,19 @@ module Composition =
               Aegis = aegis
               MaxConflictRetries = 3
               CheckpointEvery = 100L }
+          Recovery = None
+          Monitor = Monitor()
           Access = access
           Limits = limits
           NewId = newId }
 
     let production store checkpoints access aegis =
         host store checkpoints access Decider.decide (context (fun () -> DateTimeOffset.UtcNow)) aegis
+
+/// The recovery-file port over PostgreSQL (AV-130).
+[<RequireQualifiedAccess>]
+module Recovery =
+    let port (source: Npgsql.NpgsqlDataSource) (available: PackageRevision -> bool) : RecoveryPort =
+        { Export = fun room passphrase -> Aevor.Persistence.RecoveryFile.export source room passphrase
+          Import =
+            fun room passphrase file -> Aevor.Persistence.RecoveryFile.import source available room passphrase file }
