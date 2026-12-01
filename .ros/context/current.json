@@ -3580,7 +3580,27 @@
       "updatedAt": "2026-12-01T23:20:55Z",
       "telemetryExecutionIds": [
         "EXE-20261201T232055840Z-4c4807fd"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "59ef2d17be390ca57196ebc1",
+        "recordedAt": "2026-12-01T23:29:23Z",
+        "executionId": "EXE-20261201T232055840Z-4c4807fd",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-family",
+        "commit": "450a6bfe37f0ccf1e3c570b7c3396095eab5b8fc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-family",
+        "remoteCommit": "450a6bfe37f0ccf1e3c570b7c3396095eab5b8fc",
+        "summary": "Items 5, 6, 7, 9 pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0223",
