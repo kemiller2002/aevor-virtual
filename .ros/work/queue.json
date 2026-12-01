@@ -774,10 +774,10 @@
         "integration-limit"
       ],
       "priority": "high",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
       "createdAt": "2026-12-01T00:53:05Z",
-      "updatedAt": "2026-12-01T00:53:05Z",
+      "updatedAt": "2026-12-01T09:53:59Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

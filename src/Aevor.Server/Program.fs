@@ -24,6 +24,18 @@ module Application =
 
         let app = builder.Build()
 
+        // One origin for the page and /api (WI-0062): when a deployment points
+        // Aevor:Site:Root at the built static client, this host serves it, so
+        // no cross-origin surface (CORS) exists. Unset, the host serves only
+        // the API, as the browser suites expect.
+        match builder.Configuration["Aevor:Site:Root"] with
+        | null
+        | "" -> ()
+        | root ->
+            let files = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(IO.Path.GetFullPath root)
+            app.UseDefaultFiles(DefaultFilesOptions(FileProvider = files)) |> ignore
+            app.UseStaticFiles(StaticFileOptions(FileProvider = files)) |> ignore
+
         // Programming defects stay fail-loud (Aegis re-raises them), but the
         // exception's message never reaches the device or the log: it can hold
         // private gameplay content (AV-061, AV-078). Only its type is logged.
@@ -101,10 +113,64 @@ module Application =
             Limits = Composition.limitsFrom setting
             ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt") }
 
+    /// Readiness (WI-0062): the database answers and the schema is migrated.
+    /// `/health` only says the process is up; this says it can serve a table.
+    /// Fixed text, so a driver message never reaches a probe.
+    let ready (configuration: IConfiguration) : unit -> Task<bool> =
+        let setting key =
+            match configuration[key] with
+            | null -> ""
+            | value -> value
+
+        match setting "Aevor:Store", setting "Aevor:Database" with
+        | "memory", _ -> fun () -> Task.FromResult true
+        | _, connection when connection <> "" ->
+            let source = NpgsqlDataSource.Create connection
+
+            fun () ->
+                task {
+                    try
+                        use! conn = source.OpenConnectionAsync()
+                        use cmd = new NpgsqlCommand("SELECT to_regclass('aevor.room') IS NOT NULL", conn)
+                        let! present = cmd.ExecuteScalarAsync()
+                        return present = box true
+                    with _ ->
+                        return false
+                }
+        | _ -> fun () -> Task.FromResult false
+
 module Program =
+    /// EX_CONFIG: the host was started without usable configuration.
+    [<Literal>]
+    let MisconfiguredExit = 78
+
     [<EntryPoint>]
     let main args =
         let builder = WebApplication.CreateBuilder args
-        let app = Application.build builder (Application.compose builder.Configuration)
-        app.Run()
-        0
+        let configuration = builder.Configuration
+
+        let setting key =
+            match configuration[key] with
+            | null -> ""
+            | value -> value
+
+        match Settings.problems setting with
+        | [] ->
+            let app = Application.build builder (Application.compose configuration)
+            let ready = Application.ready configuration
+
+            app.MapGet(
+                "/health/ready",
+                Func<Task<IResult>>(fun () ->
+                    task {
+                        let! ok = ready ()
+                        return if ok then Results.Text "ready" else Results.Text("not ready", statusCode = 503)
+                    })
+            )
+            |> ignore
+
+            app.Run()
+            0
+        | problems ->
+            problems |> List.iter (fun problem -> eprintfn "Aevor cannot start: %s." problem)
+            MisconfiguredExit
