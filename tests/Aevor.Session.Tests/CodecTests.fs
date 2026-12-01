@@ -306,3 +306,26 @@ let ``a projected event carries an event id on top of the fields it always had, 
     Assert.Contains("\"Audience\":null", wire)
     Assert.Contains("\"Issuer\":null", wire)
     Assert.Contains("\"EventId\":null", wire)
+
+[<Fact>]
+let ``a projected event body from before EventId existed decodes with the id absent (decision 15)`` () =
+    let id = EventId(System.Guid.NewGuid())
+    let visible: ProjectedEvent = { Sequence = Sequence 3L; CausedBy = CommandId System.Guid.Empty; Event = Some SessionStarted; Audience = Some Table; Issuer = Some(SeatId "gm"); EventId = Some id }
+    let wire = Codec.encode visible
+    Assert.Contains("EventId", wire)
+
+    // The body an older server sent: the same document without the property.
+    let older = System.Text.RegularExpressions.Regex.Replace(wire, ",\"EventId\":\"[^\"]*\"", "")
+    Assert.DoesNotContain("EventId", older)
+
+    match Codec.decode<ProjectedEvent> older with
+    | Ok back -> Assert.Equal({ visible with EventId = None }, back)
+    | Error problem -> failwith problem
+
+    // A whole catch-up page from an older server decodes too.
+    let cursor = Codec.encode (Cursor.start (RoomId "r"))
+    let page = "{\"Events\":[" + older + "],\"Next\":" + cursor + ",\"SnapshotRequired\":false}"
+
+    match Codec.decode<CatchUpResponse> page with
+    | Ok back -> Assert.Equal(None, (back.Events |> List.exactlyOne).EventId)
+    | Error problem -> failwith problem
