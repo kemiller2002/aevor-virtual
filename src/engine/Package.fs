@@ -36,6 +36,19 @@ module Package =
         | None when model.Practice -> $"Rules: {Scripted.packageName} (practice only)"
         | None -> ""
 
+    /// The pile the game master reveals encounter cards from: the pinned
+    /// package's deck of type EncounterDeck (AV-029). None while the package
+    /// is unknown or when it has no such deck, so the table offers no reveal.
+    /// The practice table has its own scripted encounter deck.
+    let encounterPile (model: Model) : PileId option =
+        match served model with
+        | Some package ->
+            package.Decks
+            |> List.tryFind (fun d -> d.Kind = EncounterDeck)
+            |> Option.map (fun d -> PileId d.Id)
+        | None when model.Practice -> Some Scripted.encounterPile
+        | None -> None
+
     /// The turn mechanics (AV-037); None while the package is unknown.
     let turns (model: Model) =
         match served model with

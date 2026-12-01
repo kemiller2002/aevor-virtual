@@ -260,7 +260,10 @@ module Update =
                 returnFocus (Play.releaseHeld { sent with Draft = { sent.Draft with Inspected = None } }) "draw" None, requests
             | None -> model, []
         | "startEncounter" -> fact "Start the encounter" (StartEncounter "The Collapsing Gallery")
-        | "revealEncounterCard" -> fact "Reveal the encounter card" (RevealEncounterCard(PileId "encounter-deck"))
+        | "revealEncounterCard" ->
+            match Package.encounterPile model with
+            | Some pile -> fact "Reveal the encounter card" (RevealEncounterCard pile)
+            | None -> model, []
         | "advanceExchange" ->
             match encounterId model with
             | Some id -> fact "Advance the exchange" (AdvanceExchange id)

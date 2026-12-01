@@ -174,7 +174,7 @@ module Project =
           text "encCardEffect" (cfield (fun d -> Some d.Effect))
           text "encCardTiming" (cfield (fun d -> d.Timing |> Option.map (fun t -> $"Timing: {t}")))
           flag "canStartEncounter" e.IsNone
-          flag "canRevealCard" (e |> Option.exists (fun x -> x.Card.IsNone))
+          flag "canRevealCard" ((Package.encounterPile model).IsSome && e |> Option.exists (fun x -> x.Card.IsNone))
           flag "canAdvance" e.IsSome
           flag "canEndEncounter" e.IsSome ]
 
