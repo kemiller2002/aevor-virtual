@@ -2975,7 +2975,27 @@
       "updatedAt": "2026-12-01T18:22:38Z",
       "telemetryExecutionIds": [
         "EXE-20261201T182239335Z-d27422a7"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "9f9de70bc11b0407ccfe9dd9",
+        "recordedAt": "2026-12-01T18:34:44Z",
+        "executionId": "EXE-20261201T182239335Z-d27422a7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-advancement-contract",
+        "commit": "40c3b469d57fa1c9fe83352470817941859a999e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-advancement-contract",
+        "remoteCommit": "40c3b469d57fa1c9fe83352470817941859a999e",
+        "summary": "Contract PR pushed",
+        "nextAction": "Feature: eligibility, approval flow, client",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
