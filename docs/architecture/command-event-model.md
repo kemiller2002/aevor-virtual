@@ -100,6 +100,14 @@ its capability list. `DisbandGroup` and `RemoveFromGroup` produce `GroupDisbande
 `GroupMemberRemoved` (Table). The contract PR adds the shapes; the table refuses the three
 commands until the feature PR decides them.
 
+Advancement choices (WI-0232, DF-AEVOR-2026-0016 v1.1.0): `Advancement.Unlocks` (occupation, resource
+threshold, ability, earlier advancement, possession, condition) and `Advancement.Approval` are package
+data, omitted from the JSON when default. A player's `AdvanceCharacterWithDeck` either applies or, when
+the package requires approval, is recorded as `AdvancementRequested`; `ApproveAdvancement` and
+`RejectAdvancement` answer it (`AdvancementDecided`), and `OverrideAdvancement` is the game master's
+recorded bypass (`AdvancementOverridden`). All three events reach the owner and game masters only. The
+contract PR adds the shapes; the table refuses the three new commands until the feature PR decides them.
+
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
 `catchUp viewer cursor limit events` returns the viewer's projection of every event with a

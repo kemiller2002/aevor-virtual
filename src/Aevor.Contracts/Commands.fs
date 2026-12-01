@@ -187,6 +187,14 @@ type RoomCommand =
     /// DF-AEVOR-2026-0016). The character advancement and the deck change are
     /// validated and committed together, or refused together.
     | AdvanceCharacterWithDeck of EntityId * advancement: string * DeckChoice
+    /// A game master decides a player's waiting advancement (AV-148,
+    /// DF-AEVOR-2026-0016 v2). Approval applies it like the original command,
+    /// checked again against the table as it is now.
+    | ApproveAdvancement of AdvancementRequestId
+    | RejectAdvancement of AdvancementRequestId * reason: string
+    /// A game master advances a character past the package's eligibility and
+    /// approval rules, with the reason recorded (AV-148).
+    | OverrideAdvancement of EntityId * advancement: string * DeckChoice * reason: string
     /// A game master gives a character a possession or takes it away. A
     /// possession is a card definition of the pinned package (AV-042).
     | ChangePossession of EntityId * item: CardDefinitionId * held: bool
