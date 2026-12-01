@@ -32,7 +32,7 @@ let private package: RulesPackage =
     { Revision = { Package = PackageId "pinned-pack"; Revision = 7 }
       Name = "Pinned pack"; BasedOn = None; Resources = []; DicePresets = []
       Cards = [ card "coin" "Coin" ]; Items = []; Decks = []; DrawRules = []; Occupations = []; Advancements = []
-      Attributions = []; Capabilities = []; Degrees = []
+      Attributions = []; Capabilities = []; DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }
           HandLimit = None; PublicHandCounts = true; PublicDiscardFaces = true
