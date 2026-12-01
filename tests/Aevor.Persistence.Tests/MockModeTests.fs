@@ -2,6 +2,7 @@
 /// stores, with deterministic scenarios and faults at the transport boundary.
 /// It must be impossible to reach on a real host, impossible beside PostgreSQL,
 /// rebuild identically, and never deliver one seat's private cards to another.
+[<Xunit.Collection("host timing")>]
 module Aevor.Persistence.Tests.MockModeTests
 
 open System
