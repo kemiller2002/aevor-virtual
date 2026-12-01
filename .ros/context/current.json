@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T02:32:25Z",
+  "updatedAt": "2026-12-01T02:32:32Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -890,13 +890,43 @@
     {
       "id": "WI-0103",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T02:32:25Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tests/browser/experiments.spec.js"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/experiments.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T02:32:32Z",
       "telemetryExecutionIds": [
         "EXE-20261201T023226044Z-2996df42"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "9d6904f64c200f1235db5151",
+        "recordedAt": "2026-12-01T02:32:29Z",
+        "executionId": "EXE-20261201T023226044Z-2996df42",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ci-curlrc",
+        "commit": "218076b40c3f33fe243ca508e9d4d7cda144773c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ci-curlrc",
+        "remoteCommit": "218076b40c3f33fe243ca508e9d4d7cda144773c",
+        "summary": "Races fixed; 40/40 under load",
+        "nextAction": "Complete WI-0103",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T02:32:32Z"
     }
   ]
 }
