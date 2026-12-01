@@ -78,7 +78,7 @@ let ``a practice room is played in memory and never touches the durable store (A
     // Nothing of it is in the durable event store, and it has no summary or family.
     Assert.Empty(durable.Events.ReadAfter created.Room Sequence.zero |> Async.RunSynchronously)
     Assert.Equal(422, (get gm "/summary").Status)
-    Assert.Equal(501, (gm.Send(HttpMethod.Post, gm.RoomPath "/forks", Codec.encode ({ At = Sequence 3L; Change = "x" }: Wire.Fork))).Status)
+    Assert.Equal(501, (gm.Send(HttpMethod.Post, gm.RoomPath "/forks", Codec.encode ({ At = Sequence 3L; Change = "x"; Rules = None }: Wire.Fork))).Status)
     Assert.Equal(501, (gm.Send(HttpMethod.Get, gm.RoomPath "/deletion-scope")).Status)
     // A recorded room beside it still lands in the durable store.
     use live = new Device(server)
