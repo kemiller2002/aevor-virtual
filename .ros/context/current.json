@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:14:24.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T00:34:04Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -469,6 +469,17 @@
       "updatedAt": "2026-12-01T00:14:24Z",
       "telemetryExecutionIds": [
         "EXE-20261201T001425422Z-91266b67"
+      ]
+    },
+    {
+      "id": "WI-0043",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T00:34:04Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T003405095Z-7ea17ab5"
       ]
     }
   ]

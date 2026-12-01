@@ -31,8 +31,8 @@ let repository =
 
          up (DirectoryInfo AppContext.BaseDirectory))
 
-/// The Strata project's object files in dependency order: routines, the room
-/// table, the other tables, indexes, triggers.
+/// The Strata project's object files in dependency order: the room table,
+/// the other tables, indexes, routines, triggers.
 let schemaFiles () =
     let db = Path.Combine(repository.Value, "db")
     use manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(db, "strata.json")))
@@ -43,10 +43,10 @@ let schemaFiles () =
         |> List.ofSeq
 
     let rank (file: string) =
-        if file.Contains "/routines/" then 0
-        elif file.EndsWith "/tables/room.sql" then 1
-        elif file.Contains "/tables/" then 2
-        elif file.Contains "/indexes/" then 3
+        if file.EndsWith "/tables/room.sql" then 0
+        elif file.Contains "/tables/" then 1
+        elif file.Contains "/indexes/" then 2
+        elif file.Contains "/routines/" then 3 // a SQL routine's body names tables
         else 4
 
     files |> List.sortBy (fun f -> rank f, f) |> List.map (fun f -> Path.Combine(db, f))

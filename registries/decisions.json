@@ -428,5 +428,91 @@
     "title": "The session host is a minimal ASP.NET Core application; payloads use one FSharp.SystemTextJson codec; seats hold hashed bearer credentials; refusals are recorded as receipts",
     "updated": "2026-11-30",
     "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0011",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0011--forked-rooms-share-parent-history-through-a-lineage-record.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T003405095Z-7ea17ab5": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T00:34:11.220Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-087 WI-0007 decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "docs/architecture/authorization-and-visibility.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "persistence",
+      "experiments",
+      "forks"
+    ],
+    "title": "A forked room records its parent and boundary in aevor.room_lineage and stores only its own events; its state is the parent history up to the boundary plus its own",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
+  },
+  {
+    "created": "2026-12-01",
+    "id": "DF-AEVOR-2026-0012",
+    "owners": [
+      "aevor-virtual"
+    ],
+    "path": "research/decisions/DF-AEVOR-2026-0012--room-deletion-by-a-privileged-purge-path.md",
+    "provenance": {
+      "contributions": {
+        "EXE-20261201T003405095Z-7ea17ab5": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T00:34:11.584Z",
+          "operations": [
+            "created"
+          ],
+          "reason": "EQ-087 WI-0007 decision"
+        }
+      }
+    },
+    "related_documents": [
+      "docs/requirements.md",
+      "docs/architecture/command-event-model.md",
+      "docs/architecture/authorization-and-visibility.md"
+    ],
+    "review_cycle": "on-trigger",
+    "status": "accepted",
+    "superseded_by": [],
+    "supersedes": [],
+    "tags": [
+      "persistence",
+      "privacy",
+      "deletion"
+    ],
+    "title": "The event log stays append-only for the application role; a whole room is deleted only by a privileged purge function that leaves an audit tombstone",
+    "updated": "2026-12-01",
+    "version": "1.0.0"
   }
 ]
