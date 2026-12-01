@@ -141,10 +141,13 @@ const exchange = async ({ gm, ann, bo }) => {
       hand: await hand(who).count(),
       encounter: (await who.page.locator("#section-encounter .aevor-card--encounter .aevor-card__type").innerText()).trim(),
       kinds: [...sequences.entries()].sort((a, b) => a[0] - b[0]).map(([, kind]) => kind)
-        // Seats are dealt in seat-id order, and the real host's seat ids are random: the kinds of event are the
-        // application's meaning, their order between seats is not. Compare them as a multiset.
-        .sort()
     };
+    // Order is part of what a player sees, so it is compared, but only among what the seat can see. A deal
+    // visits the seats in seat-id order, and the real host's seat ids are random while the mock's are fixed:
+    // where another seat's withheld group falls among a seat's own events is not the application's meaning.
+    // The seat's visible events keep their order; the withheld ones are compared by count.
+    seen[name].withheld = seen[name].kinds.filter((k) => k === "(withheld)").length;
+    seen[name].kinds = seen[name].kinds.filter((k) => k !== "(withheld)");
   }
   return seen;
 };
@@ -162,7 +165,8 @@ test("the same exchange gives each seat the same visible result and event kinds 
     expect(onMock[seat].hand, `${seat} hand`).toBe(onReal[seat].hand);
     expect(onMock[seat].encounter, `${seat} encounter`).toBe(onReal[seat].encounter);
     expect(onMock[seat].lines, `${seat} visible events`).toEqual(onReal[seat].lines);
-    expect(onMock[seat].kinds, `${seat} delivered event kinds`).toEqual(onReal[seat].kinds);
+    expect(onMock[seat].kinds, `${seat} delivered event kinds, in order`).toEqual(onReal[seat].kinds);
+    expect(onMock[seat].withheld, `${seat} withheld events`).toBe(onReal[seat].withheld);
   }
   // A seat's private deals are its own: the players saw fewer events than the GM.
   expect(onReal.ann.kinds.length).toBeLessThanOrEqual(onReal.gm.kinds.length);
