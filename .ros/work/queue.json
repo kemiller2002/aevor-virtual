@@ -1430,10 +1430,10 @@
         "research"
       ],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T08:05:07Z",
-      "updatedAt": "2026-12-01T08:25:43Z",
+      "updatedAt": "2026-12-01T08:26:01Z",
       "createdBy": "claude-code",
       "createdByActor": {
         "kind": "agent",
