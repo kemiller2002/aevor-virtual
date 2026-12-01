@@ -1,0 +1,119 @@
+/* Generated from lanternlit.brand.json. Do not edit directly. */
+@layer forma.brand {
+  [data-forma-brand="lanternlit"] {
+  --forma-primitive-font-family-display: "Playfair Display", Didot, "Bodoni MT", "Iowan Old Style", Baskerville, "Times New Roman", serif;
+  --forma-primitive-font-family-sans: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, ui-sans-serif, sans-serif;
+  --forma-primitive-font-family-mono: SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --forma-primitive-radius-small: 0.125rem;
+  --forma-primitive-radius-medium: 0.25rem;
+  --forma-primitive-radius-pill: 999px;
+  --forma-color-text-primary: #1f2a2e;
+  --forma-color-text-heading: #1f2a2e;
+  --forma-color-text-secondary: #3f5256;
+  --forma-color-text-on-secondary-surface: #1f2a2e;
+  --forma-color-text-inverse: #eef3f2;
+  --forma-color-surface-primary: #eef3f2;
+  --forma-color-surface-secondary: #e0e9e7;
+  --forma-color-surface-inverse: #1f2a2e;
+  --forma-color-surface-inverse-secondary: #2f3d42;
+  --forma-color-accent-primary: #1d5b63;
+  --forma-color-accent-secondary: #44505a;
+  --forma-color-border-subtle: #b9c8c5;
+  --forma-color-border-functional: #55696b;
+  --forma-color-focus-ring: #0b5cad;
+  --forma-color-focus-gap: #eef3f2;
+  --forma-color-control-track: #55696b;
+  --forma-color-control-thumb: #f8fbfa;
+  --forma-color-control-active: #1d5b63;
+  --forma-color-surface-elevated: #f8fbfa;
+  --forma-color-text-muted: #3f5256;
+  --forma-color-accent-hover: #164a51;
+  --forma-color-status-success: #2b6a2f;
+  --forma-color-status-warning: #7a4b00;
+  --forma-color-status-danger: #9a2b1f;
+  --forma-color-status-info: #1d4f86;
+}
+  [data-forma-theme="light"] [data-forma-brand="lanternlit"], [data-forma-brand="lanternlit"][data-forma-theme="light"] {
+  --forma-color-text-primary: #1f2a2e;
+  --forma-color-text-heading: #1f2a2e;
+  --forma-color-text-secondary: #3f5256;
+  --forma-color-text-on-secondary-surface: #1f2a2e;
+  --forma-color-text-inverse: #eef3f2;
+  --forma-color-surface-primary: #eef3f2;
+  --forma-color-surface-secondary: #e0e9e7;
+  --forma-color-surface-inverse: #1f2a2e;
+  --forma-color-surface-inverse-secondary: #2f3d42;
+  --forma-color-accent-primary: #1d5b63;
+  --forma-color-accent-secondary: #44505a;
+  --forma-color-border-subtle: #b9c8c5;
+  --forma-color-border-functional: #55696b;
+  --forma-color-focus-ring: #0b5cad;
+  --forma-color-focus-gap: #eef3f2;
+  --forma-color-control-track: #55696b;
+  --forma-color-control-thumb: #f8fbfa;
+  --forma-color-control-active: #1d5b63;
+  --forma-color-surface-elevated: #f8fbfa;
+  --forma-color-text-muted: #3f5256;
+  --forma-color-accent-hover: #164a51;
+  --forma-color-status-success: #2b6a2f;
+  --forma-color-status-warning: #7a4b00;
+  --forma-color-status-danger: #9a2b1f;
+  --forma-color-status-info: #1d4f86;
+}
+  [data-forma-theme="dark"] [data-forma-brand="lanternlit"], [data-forma-brand="lanternlit"][data-forma-theme="dark"] {
+  --forma-color-text-primary: #e6efed;
+  --forma-color-text-heading: #e6efed;
+  --forma-color-text-secondary: #b8cac7;
+  --forma-color-text-on-secondary-surface: #e6efed;
+  --forma-color-text-inverse: #14201f;
+  --forma-color-surface-primary: #14201f;
+  --forma-color-surface-secondary: #1c2b2a;
+  --forma-color-surface-inverse: #e6efed;
+  --forma-color-surface-inverse-secondary: #cfdcd9;
+  --forma-color-accent-primary: #7fcfc4;
+  --forma-color-accent-secondary: #9db5bd;
+  --forma-color-border-subtle: #3a4f4d;
+  --forma-color-border-functional: #8fa6a3;
+  --forma-color-focus-ring: #7fb8f2;
+  --forma-color-focus-gap: #14201f;
+  --forma-color-control-track: #8fa6a3;
+  --forma-color-control-thumb: #14201f;
+  --forma-color-control-active: #7fcfc4;
+  --forma-color-surface-elevated: #223534;
+  --forma-color-text-muted: #b8cac7;
+  --forma-color-accent-hover: #a3e0d7;
+  --forma-color-status-success: #8cc58a;
+  --forma-color-status-warning: #e0b04e;
+  --forma-color-status-danger: #f0a094;
+  --forma-color-status-info: #8ec1f1;
+}
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-forma-theme]) [data-forma-brand="lanternlit"]:not([data-forma-theme]), :root[data-forma-brand="lanternlit"]:not([data-forma-theme]) {
+  --forma-color-text-primary: #e6efed;
+  --forma-color-text-heading: #e6efed;
+  --forma-color-text-secondary: #b8cac7;
+  --forma-color-text-on-secondary-surface: #e6efed;
+  --forma-color-text-inverse: #14201f;
+  --forma-color-surface-primary: #14201f;
+  --forma-color-surface-secondary: #1c2b2a;
+  --forma-color-surface-inverse: #e6efed;
+  --forma-color-surface-inverse-secondary: #cfdcd9;
+  --forma-color-accent-primary: #7fcfc4;
+  --forma-color-accent-secondary: #9db5bd;
+  --forma-color-border-subtle: #3a4f4d;
+  --forma-color-border-functional: #8fa6a3;
+  --forma-color-focus-ring: #7fb8f2;
+  --forma-color-focus-gap: #14201f;
+  --forma-color-control-track: #8fa6a3;
+  --forma-color-control-thumb: #14201f;
+  --forma-color-control-active: #7fcfc4;
+  --forma-color-surface-elevated: #223534;
+  --forma-color-text-muted: #b8cac7;
+  --forma-color-accent-hover: #a3e0d7;
+  --forma-color-status-success: #8cc58a;
+  --forma-color-status-warning: #e0b04e;
+  --forma-color-status-danger: #f0a094;
+  --forma-color-status-info: #8ec1f1;
+}
+  }
+}

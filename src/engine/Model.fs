@@ -12,8 +12,23 @@ type Theme =
     | Dark
     | HighContrast
 
+/// How closely the table is set (AV-104). Targets stay 44 CSS px either way.
+type Density =
+    | Comfortable
+    | Compact
+
+/// Which hand the participant reads (AV-105): the same cards, in the same
+/// order, with the same controls.
+type HandView =
+    | Illustrated
+    | TextFirst
+
 type Prefs =
     { Theme: Theme
+      /// A theme pack, pinned as "id@version"; empty is the base theme (AV-103).
+      Pack: string
+      Density: Density
+      HandView: HandView
       /// Suppress all decorative movement, beyond the system setting (AV-100).
       ReduceMotion: bool
       /// Mute screen-reader announcements; the history stays readable (AV-056).
@@ -109,7 +124,7 @@ type Model =
 
 [<RequireQualifiedAccess>]
 module Model =
-    let defaultPrefs = { Theme = FollowSystem; ReduceMotion = false; Muted = false }
+    let defaultPrefs = { Theme = FollowSystem; Pack = ""; Density = Comfortable; HandView = Illustrated; ReduceMotion = false; Muted = false }
 
     let emptyDraft =
         { SessionName = ""
@@ -166,7 +181,10 @@ module Model =
             | Dark -> "dark"
             | HighContrast -> "high"
 
-        $"theme={theme};motion={(if p.ReduceMotion then 1 else 0)};muted={(if p.Muted then 1 else 0)}"
+        let pack = if p.Pack = "" then "" else $";pack={p.Pack}"
+        let density = match p.Density with | Compact -> ";density=compact" | Comfortable -> ""
+        let hand = match p.HandView with | TextFirst -> ";hand=text" | Illustrated -> ""
+        $"theme={theme}{pack}{density}{hand};motion={(if p.ReduceMotion then 1 else 0)};muted={(if p.Muted then 1 else 0)}"
 
     /// A stored value that is not understood is ignored field by field: it
     /// never blocks the page (AV-101).
@@ -179,6 +197,9 @@ module Model =
                 | [| "theme"; "dark" |] -> { p with Theme = Dark }
                 | [| "theme"; "high" |] -> { p with Theme = HighContrast }
                 | [| "theme"; "system" |] -> { p with Theme = FollowSystem }
+                | [| "pack"; v |] -> { p with Pack = v }
+                | [| "density"; "compact" |] -> { p with Density = Compact }
+                | [| "hand"; "text" |] -> { p with HandView = TextFirst }
                 | [| "motion"; v |] -> { p with ReduceMotion = (v = "1") }
                 | [| "muted"; v |] -> { p with Muted = (v = "1") }
                 | _ -> p)

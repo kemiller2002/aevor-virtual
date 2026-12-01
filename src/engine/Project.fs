@@ -31,6 +31,12 @@ module Project =
     let private names (facts: Facts) = Facts.seatName facts
 
     let private cardRows (model: Model) =
+        let eligibility =
+            // The reason itself is stated once, beside the hand (blockReason).
+            match Play.blocked model with
+            | Some _ -> "Not playable now."
+            | None -> "Playable now."
+
         model.Facts.Hand
         |> List.map (fun copy ->
             let def = Catalogue.tryFind copy.Definition
@@ -41,6 +47,11 @@ module Project =
               "name", Text(def |> Option.map _.Name |> Option.defaultValue "Unknown card")
               "type", Text(def |> Option.map _.CardType |> Option.defaultValue "")
               "cost", Text(def |> Option.bind _.Cost |> Option.map (fun c -> $"Cost: {c}") |> Option.defaultValue "No cost")
+              // The same facts in both hand views (AV-105): timing, cost and
+              // eligibility are the engine's words, not either view's.
+              "timing", Text(def |> Option.bind _.Timing |> Option.map (fun t -> $"Timing: {t}") |> Option.defaultValue "Timing: any time")
+              "effect", Text(def |> Option.map _.Effect |> Option.defaultValue "")
+              "eligibility", Text eligibility
               "selected", Flag selected
               "selectedLabel", Text(if selected then "Selected" else "") ])
 
@@ -225,7 +236,37 @@ module Project =
         let state, standingText = standing model
         let disconnected = model.Server.IsSome && not model.Sync.Connected
 
+        let pack, packNote = Theming.resolve model.Prefs.Pack
+        let asset (a: PackAsset option) = a |> Option.map _.Url |> Option.defaultValue ""
+
+        let choices =
+            { Theming.basePack with Name = Theming.basePack.Name }
+            :: (Theming.packs |> List.filter (fun p -> p.Id <> Theming.baseId))
+            |> List.map (fun p ->
+                let key = if p.Id = Theming.baseId then "" else Theming.choiceOf p
+                [ "key", Text key
+                  "label", Text(if p.Id = Theming.baseId then $"{p.Name} (the base theme)" else $"{p.Name} {p.Version}")
+                  "checked", Flag(p.Id = pack.Id) ])
+
         [ flag "booted" true
+          text "brandAttr" pack.Id
+          text "densityAttr" (match model.Prefs.Density with | Compact -> "compact" | Comfortable -> "comfortable")
+          flag "densityCompact" (model.Prefs.Density = Compact)
+          flag "densityComfortable" (model.Prefs.Density = Comfortable)
+          flag "handIllustrated" (model.Prefs.HandView = Illustrated)
+          flag "handText" (model.Prefs.HandView = TextFirst)
+          items "packChoices" choices
+          flag "hasPackNote" (packNote <> "")
+          text "packNote" packNote
+          flag "hasPackLogo" pack.Logo.IsSome
+          text "packLogo" (asset pack.Logo)
+          text "packLogoText" (pack.Logo |> Option.map _.Description |> Option.defaultValue "")
+          flag "hasPackFrame" pack.Frame.IsSome
+          text "packFrame" (asset pack.Frame)
+          flag "noPackFrame" pack.Frame.IsNone
+          flag "hasPackArt" pack.Art.IsSome
+          text "packArt" (asset pack.Art)
+          flag "noPackLogo" pack.Logo.IsNone
           text "themeAttr" (themeAttr model.Prefs.Theme)
           text "motionAttr" (if model.Prefs.ReduceMotion then "reduce" else "system")
           text "announcement" model.Announcement
@@ -257,6 +298,7 @@ module Project =
           flag "screenCreate" (is (function Create -> true | _ -> false))
           flag "screenJoin" (is (function Join _ -> not seated | _ -> false))
           flag "screenTable" (is (function Room _ -> seated | _ -> false))
+          flag "screenPrint" (is (function Print _ -> seated | _ -> false))
           flag "screenProblem" place.IsNone
           text "sessionNameValue" model.Draft.SessionName
           text "gmNameValue" model.Draft.GmName
@@ -296,6 +338,7 @@ module Project =
         @ controls model
         @ preview model
         @ Extras.view model
+        @ Printing.view model
         @ [ flag "hasHand" (not model.Facts.Hand.IsEmpty)
             flag "emptyHand" model.Facts.Hand.IsEmpty
             items "hand" (cardRows model)
