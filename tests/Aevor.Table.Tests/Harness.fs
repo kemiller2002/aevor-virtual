@@ -94,13 +94,13 @@ let private withSeats seats = { Presets.starter.Settings with Seats = seats }
 let manualJoin =
     { Presets.starter with
         Revision = revision "manual-join"
-        Settings = withSeats { LateJoin = NoOpeningDeal; Reclaim = RetainHand } }
+        Settings = withSeats { LateJoin = NoOpeningDeal; Reclaim = RetainHand; ControllerChange = RetainHand } }
 
 /// A reclaimed seat is dealt a fresh opening hand (AV-109).
 let redeal =
     { Presets.starter with
         Revision = revision "redeal"
-        Settings = withSeats { LateJoin = DealOpeningOnJoin; Reclaim = RedealOpening } }
+        Settings = withSeats { LateJoin = DealOpeningOnJoin; Reclaim = RedealOpening; ControllerChange = RetainHand } }
 
 /// One player-requested draw per seat per exchange (AV-110).
 let limited =

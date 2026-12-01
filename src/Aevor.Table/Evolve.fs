@@ -291,6 +291,8 @@ module Evolve =
             { state with
                 Reminders = state.Reminders |> Map.change seat (fun current -> Some((current |> Option.defaultValue []) @ [ text ])) }
         | CarryOverSaved carry -> { state with CarryOvers = carry :: state.CarryOvers }
+        | ScenarioEncountersPrepared _
+        | ControllerChanged _ -> state
         | CharacterBuilt(id, occupation, abilities) ->
             { state with
                 Characters =

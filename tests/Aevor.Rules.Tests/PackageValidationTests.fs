@@ -47,7 +47,7 @@ let private sample =
             Replacement = None
             Visibility = Table } ]
       Settings =
-        { Seats = { LateJoin = NoOpeningDeal; Reclaim = RetainHand }
+        { Seats = { LateJoin = NoOpeningDeal; Reclaim = RetainHand; ControllerChange = RetainHand }
           HandLimit = Some 5
           PublicHandCounts = true
           PublicDiscardFaces = true
