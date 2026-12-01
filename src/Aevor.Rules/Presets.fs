@@ -65,6 +65,7 @@ module Presets =
                 Entries = encounter |> List.map (fun c -> { Card = c.Id; Copies = 1 }) } ]
           Occupations = []
           Advancements = []
+          Degrees = []
           Attributions = []
           Capabilities = []
           DrawRules =

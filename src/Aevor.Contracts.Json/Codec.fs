@@ -15,6 +15,10 @@ module Codec =
             .WithUnionUnwrapFieldlessTags()
             .WithUnionUnwrapSingleCaseUnions()
             .WithUnionUnwrapRecordCases()
+            // A stored roll has no `Degree` (AV-024): the property is omitted
+            // when absent, so events written before it existed decode and
+            // re-encode byte for byte. Every other option keeps writing null.
+            .WithOverrides(fun o -> dict [ typeof<DiceResult>, o.WithSkippableOptionFields(SkippableOptionFields.Always) ])
             .ToJsonSerializerOptions()
 
     let encode (value: 'T) : string = JsonSerializer.Serialize<'T>(value, options)

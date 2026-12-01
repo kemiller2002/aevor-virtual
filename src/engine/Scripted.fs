@@ -196,6 +196,7 @@ module Scripted =
               Modifier = request.Expression.Modifier
               Total = total
               Interpretation = None
+              Degree = None
               Source = ServerSampled
               Replaces = replaces }
 

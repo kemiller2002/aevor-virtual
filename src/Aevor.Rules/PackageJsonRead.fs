@@ -244,6 +244,18 @@ module PackageJsonRead =
                 { Subject = str a p "subject"
                   Source = str a p "source"
                   Permission = choice p "permission" (str a p "permission") [ "permitted", Permitted; "restricted", Restricted; "unknown", PermissionUnknown ] })
+          Degrees =
+            optList root "$" "degrees" (fun p (d: JsonElement) ->
+                let bound (name: string) =
+                    match d.TryGetProperty name with
+                    | true, v when v.ValueKind = JsonValueKind.Number -> Some(v.GetInt32())
+                    | _ -> None
+
+                { Id = str d p "id"
+                  Label = str d p "label"
+                  Summary = str d p "summary"
+                  AtLeast = bound "atLeast"
+                  AtMost = bound "atMost" })
           Capabilities =
             optList root "$" "capabilities" (fun p c ->
                 { Id = str c p "id"
