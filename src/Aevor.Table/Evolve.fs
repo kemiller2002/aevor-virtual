@@ -212,6 +212,8 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | DeckListSnapshotted _
+        | DeckChangeScheduled _
+        | DeckChangeApplied _
         | EventCorrected _
         | FlagLinked _
         | UncertaintyFlagged _
@@ -221,7 +223,12 @@ module Evolve =
         | TurnOrderSet _
         | TurnStarted _
         | CreatureAdded _
-        | GroupFormed _ -> Entities.apply state envelope.Event
+        | CreatureIntroduced _
+        | CreatureCapabilitiesSet _
+        | CapabilityRevealed _
+        | GroupFormed _
+        | GroupDisbanded _
+        | GroupMemberRemoved _ -> Entities.apply state envelope.Event
         | FrictionFlagged(id, kind, seat, place, rules) ->
             { state with
                 Flags =
