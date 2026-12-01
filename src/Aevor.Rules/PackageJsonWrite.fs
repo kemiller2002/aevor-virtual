@@ -454,6 +454,11 @@ module PackageJsonWrite =
             turns.NarrativePrompt |> Option.iter (text w "narrativePrompt")
             w.WriteEndObject()
 
+        if package.Settings.Groups <> GroupPolicy.established then
+            w.WriteStartObject "groups"
+            w.WriteBoolean("playersMayLeave", package.Settings.Groups.PlayersMayLeave)
+            w.WriteEndObject()
+
         w.WriteEndObject()
         w.WriteEndObject()
         w.Flush()

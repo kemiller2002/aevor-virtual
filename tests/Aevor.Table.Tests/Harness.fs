@@ -241,7 +241,8 @@ let initiative =
             { Id = "keen-nose"; Label = "Keen nose"; Summary = "Tracks by scent"; SuppressedBy = [] } ]
         Settings =
           { Presets.starter.Settings with
-              Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" } } }
+              Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" }
+              Groups = GroupPolicy.established } } 
 
 /// Item rules as package data (DF-AEVOR-2026-0017): the lantern cannot be
 /// dropped, the rope cannot be given away and has named conditions, the other

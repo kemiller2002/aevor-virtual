@@ -174,6 +174,17 @@ type SeatPolicies =
       /// hand with the character or redeal (AV-109).
       ControllerChange: ReclaimPolicy }
 
+/// Who may take a member out of a group. A game master always may. A package
+/// that omits the policy keeps the established behaviour: players cannot leave
+/// (DF-AEVOR-2026-0020, owner decision 11).
+type GroupPolicy =
+    { PlayersMayLeave: bool }
+
+[<RequireQualifiedAccess>]
+module GroupPolicy =
+    /// The default for a package that omits the policy.
+    let established = { PlayersMayLeave = false }
+
 type PackageSettings =
     { Seats: SeatPolicies
       HandLimit: int option
@@ -181,7 +192,9 @@ type PackageSettings =
       PublicDiscardFaces: bool
       ReactionPolicy: ReactionPolicy
       /// Turn order, timer and prompt (AV-037).
-      Turns: TurnPolicy }
+      Turns: TurnPolicy
+      /// Whether players may leave a group (AV-038, DF-AEVOR-2026-0020 item 11).
+      Groups: GroupPolicy }
 
 /// A capability a creature or character can have (AV-038, AV-039). It is
 /// inactive while any condition in `SuppressedBy` is active on the entity or

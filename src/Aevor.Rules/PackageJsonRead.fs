@@ -214,6 +214,18 @@ module PackageJsonRead =
               NarrativePrompt = optStr t path "narrativePrompt" }
         | _ -> TurnPolicy.conversational
 
+    /// Optional; absent means players cannot leave a group (DF-AEVOR-2026-0020).
+    let private readGroups (settings: JsonElement) : GroupPolicy =
+        match settings.TryGetProperty "groups" with
+        | true, g when g.ValueKind = JsonValueKind.Object ->
+            { PlayersMayLeave =
+                (match g.TryGetProperty "playersMayLeave" with
+                 | true, v when v.ValueKind = JsonValueKind.True -> true
+                 | true, v when v.ValueKind = JsonValueKind.False -> false
+                 | true, _ -> bad "$.settings.groups.playersMayLeave" "must be true or false"
+                 | _ -> false) }
+        | _ -> GroupPolicy.established
+
     let private read (root: JsonElement) : RulesPackage =
         let settings = prop root "$" "settings"
         let seats = prop settings "$.settings" "seats"
@@ -339,7 +351,8 @@ module PackageJsonRead =
                          Some(list policy "$.settings.reactionPolicy" "priority" (fun _ e -> asText e))
                      else
                          None) }
-              Turns = readTurns settings } }
+              Turns = readTurns settings
+              Groups = readGroups settings } }
 
     /// Reads a package, or says which field is wrong.
     let parse (json: string) : Result<RulesPackage, string> =
