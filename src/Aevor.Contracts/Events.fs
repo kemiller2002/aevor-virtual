@@ -143,6 +143,14 @@ type RoomEvent =
     /// The items a character holds, disclosed to a seat that newly controls
     /// it. Replaces nothing: it only lets that seat's view catch up.
     | PossessionsDisclosed of EntityId * ItemFact list
+    /// What the package's handoff policy did to the confirmed characters'
+    /// injuries, resources and outstanding consequences, recorded with the
+    /// handoff it belongs to. Game masters.
+    | HandoffEffectsRecorded of HandoffEffects
+    /// The next room applied those effects once: injuries as lasting
+    /// conditions under their carried identity, resource values, consequences
+    /// under their scope. Game masters.
+    | HandoffEffectsApplied of HandoffEffects
     /// A game master confirmed what the next room of the campaign starts
     /// with. Game masters.
     | HandoffCommitted of Handoff

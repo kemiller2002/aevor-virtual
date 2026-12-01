@@ -24,6 +24,7 @@ let private sample =
       Attributions = []
       Capabilities = []
       Items = []
+      Handoff = None
       DegreeTables = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; DegreeTable = None } ]
@@ -151,3 +152,17 @@ let ``duplicate table ids and an unlabelled table are refused (AV-024)`` () =
     let problems = PackageValidation.validate { sample with DegreeTables = [ one; { one with Label = " " } ] }
     Assert.Contains(DuplicateIdentifier, problems |> List.map _.Kind)
     Assert.Contains("degreeTables[t]", problems |> List.map _.Field)
+
+[<Fact>]
+let ``a handoff policy is explicit: every resource has a rule, a transform names its target, a resource cannot transform (AV-042)`` () =
+    let resource = sample.Resources.Head.Id
+    let policy = { Injuries = Carry; Resources = sample.Resources |> List.map (fun r -> { Resource = r.Id; Action = Carry }); Consequences = Expire }
+    let problems p = PackageValidation.validate { sample with Handoff = Some p } |> List.map _.Field
+    Assert.DoesNotContain("handoff.injuries", problems policy)
+    Assert.Empty(problems policy |> List.filter (fun f -> f.StartsWith "handoff"))
+    Assert.Contains("handoff.injuries", problems { policy with Injuries = Transform " " })
+    Assert.Contains("handoff.consequences", problems { policy with Consequences = Transform "" })
+    Assert.Contains("handoff.resources", problems { policy with Resources = [] })
+    Assert.Contains("handoff.resources[nothing]", problems { policy with Resources = { Resource = "nothing"; Action = Carry } :: policy.Resources })
+    Assert.Contains($"handoff.resources[{resource}]", problems { policy with Resources = [ { Resource = resource; Action = Transform "x" } ] })
+    Assert.Contains("handoff.resources", problems { policy with Resources = policy.Resources @ policy.Resources })

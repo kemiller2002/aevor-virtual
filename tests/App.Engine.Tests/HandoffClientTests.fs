@@ -31,7 +31,7 @@ let private card id name : CardDefinition =
 let private package: RulesPackage =
     { Revision = { Package = PackageId "pinned-pack"; Revision = 7 }
       Name = "Pinned pack"; BasedOn = None; Resources = []; DicePresets = []
-      Cards = [ card "coin" "Coin" ]; Items = []; Decks = []; DrawRules = []; Occupations = []; Advancements = []
+      Cards = [ card "coin" "Coin" ]; Items = []; Handoff = None; Decks = []; DrawRules = []; Occupations = []; Advancements = []
       Attributions = []; Capabilities = []; DegreeTables = []
       Settings =
         { Seats = { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RetainHand }

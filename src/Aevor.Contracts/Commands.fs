@@ -212,6 +212,8 @@ type RoomCommand =
     /// Host only: a new room starts from the committed handoff it names. The
     /// host reads the handoff from its source room; a client cannot send it.
     | InitializeFromHandoff of Handoff
+    /// Host only: the new room applies the effects its handoff recorded.
+    | ApplyHandoffEffects of HandoffEffects
     /// A game master rules on a carried item the room's package cannot hold.
     | RuleOnHeldPossession of ItemId * HeldRuling
     /// A game master hands a character to another seat (AV-109).

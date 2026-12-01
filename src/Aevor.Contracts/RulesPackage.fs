@@ -300,6 +300,10 @@ type RulesPackage =
       /// Restrictions and condition names for cards held as items; a card
       /// without a rule is unrestricted (AV-042, DF-AEVOR-2026-0017).
       Items: ItemRule list
+      /// What a campaign handoff does with injuries, each resource and
+      /// outstanding consequences (AV-042, DF-AEVOR-2026-0017 v1.1.0). `None`
+      /// carries only characters and possessions.
+      Handoff: HandoffPolicy option
       Decks: DeckDefinition list
       DrawRules: DrawRule list
       Occupations: Occupation list

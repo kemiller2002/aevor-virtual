@@ -382,6 +382,8 @@ module Evolve =
         | PossessionTransferred _
         | HeldPossessionRuled _
         | PossessionsDisclosed _
+        | HandoffEffectsRecorded _
+        | HandoffEffectsApplied _
         | HandoffCommitted _
         | HandoffClaimed _
         | RoomInitializedFromHandoff _ -> ItemEvolve.apply state envelope

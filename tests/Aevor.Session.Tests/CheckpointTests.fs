@@ -111,4 +111,4 @@ let ``a checkpoint keeps a pending deck change and retired copies through the co
         Assert.Equal(state, back)
     | None -> failwith "the checkpoint did not decode"
 
-    Assert.Equal(3, Checkpoints.StateVersion)
+    Assert.Equal(4, Checkpoints.StateVersion)

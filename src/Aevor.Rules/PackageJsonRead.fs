@@ -67,6 +67,15 @@ module PackageJsonRead =
             [ for p in o.EnumerateObject() -> p.Name, int' o $"{path}.{name}" p.Name ]
         | _ -> []
 
+    /// "carry", "reset", "expire" or "transform:<name>" (DF-AEVOR-2026-0017 v1.1.0).
+    let private carryAction (path: string) (name: string) (value: string) : CarryAction =
+        match value with
+        | "carry" -> Carry
+        | "reset" -> Reset
+        | "expire" -> Expire
+        | v when v.StartsWith "transform:" && v.Length > 10 -> Transform(v.Substring 10)
+        | v -> bad $"{path}.{name}" $"'{v}' is not one of carry, reset, expire, transform:<name>"
+
     let private choice (path: string) (name: string) (value: string) (options: (string * 'T) list) : 'T =
         match options |> List.tryFind (fun (k, _) -> k = value) with
         | Some(_, v) -> v
@@ -265,6 +274,17 @@ module PackageJsonRead =
                     |> List.map (fun r ->
                         choice p "restrictions" r [ "undroppable", Undroppable; "untransferable", Untransferable; "recoverByGameMasterOnly", RecoverByGameMasterOnly ])
                   Conditions = strs i p "conditions" })
+          Handoff =
+            match root.TryGetProperty "handoff" with
+            | true, h when h.ValueKind = JsonValueKind.Object ->
+                Some
+                    { Injuries = carryAction "$.handoff" "injuries" (str h "$.handoff" "injuries")
+                      Resources =
+                        optList h "$.handoff" "resources" (fun p x -> { Resource = str x p "resource"; Action = carryAction p "action" (str x p "action") })
+                      Consequences = carryAction "$.handoff" "consequences" (str h "$.handoff" "consequences") }
+            | true, h when h.ValueKind = JsonValueKind.Null -> None
+            | true, _ -> bad "$.handoff" "must be an object"
+            | _ -> None
           Occupations =
             optList root "$" "occupations" (fun p o ->
                 { Id = str o p "id"

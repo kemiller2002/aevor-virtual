@@ -198,3 +198,19 @@ let ``an advancement's deck rule round-trips; a package without one writes nothi
         let written = PackageJson.write package
         Assert.Equal(package, parsed written)
         Assert.Equal(written, PackageJson.write (parsed written))
+
+[<Fact>]
+let ``a handoff policy round-trips with every action; a package without one writes nothing new (AV-042)`` () =
+    let policy =
+        { Injuries = Transform "scar"
+          Resources = [ { Resource = "resolve"; Action = Reset } ]
+          Consequences = Carry }
+
+    let package = { Presets.starter with Handoff = Some policy }
+    Assert.Equal(package, parsed (PackageJson.write package))
+
+    for action in [ Carry; Reset; Expire; Transform "healed" ] do
+        let p = { Presets.starter with Handoff = Some { policy with Injuries = action; Consequences = action } }
+        Assert.Equal(p, parsed (PackageJson.write p))
+
+    Assert.DoesNotContain("handoff", PackageJson.write Presets.starter)
