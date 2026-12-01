@@ -2811,7 +2811,27 @@
       "updatedAt": "2026-12-01T16:48:24Z",
       "telemetryExecutionIds": [
         "EXE-20261201T164825092Z-5f543915"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "d3761e0b6c34766092f7d4bc",
+        "recordedAt": "2026-12-01T16:48:29Z",
+        "executionId": "EXE-20261201T164825092Z-5f543915",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ci-deps-lock",
+        "commit": "48a119ffe552750bc87fc8957f72323365717bcf",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ci-deps-lock",
+        "remoteCommit": "48a119ffe552750bc87fc8957f72323365717bcf",
+        "summary": "install-browser-deps.sh: setsid+kill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
+        "nextAction": "open PR, CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
