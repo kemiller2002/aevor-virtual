@@ -10,6 +10,7 @@ open System.Threading.Tasks
 open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.Hosting
 open Npgsql
+open Aevor.Contracts
 open Aevor.Session
 open Aevor.Persistence
 open Aevor.Rules
@@ -96,9 +97,12 @@ module Application =
                         | :? RouteEndpoint as endpoint -> Option.ofObj endpoint.RoutePattern.RawText
                         | _ -> None
 
+                    // The room's id never reaches the table: only its opaque
+                    // operational correlation id, and only with a host key.
                     let room =
                         match ctx.Request.RouteValues.TryGetValue "room" with
-                        | true, (:? string as value) -> FaultLog.safeRoom value
+                        | true, (:? string as value) ->
+                            FaultLog.safeRoom value |> Option.bind (fun id -> Correlation.ofRoom host.CorrelationKey (RoomId id))
                         | _ -> None
 
                     do! FaultLog.flush write faults route room ctx.Response.StatusCode
@@ -137,6 +141,7 @@ module Application =
                 Composition.production (InMemoryEventStore.create now) (Checkpoints.inMemory ()) (InMemoryAccessStore.create ()) aegis
             | _, connection when connection <> "" ->
                 let source = NpgsqlDataSource.Create connection
+                let correlationKey = OperationalCorrelation.keyFrom (setting "Aevor:Operations:CorrelationKey")
 
                 // Faults go to aevor.fault_log (OWNER-2026-12-01-01). A failed write
                 // is swallowed and counted, never raised into the request.
@@ -159,8 +164,9 @@ module Application =
 
                 { host with
                     Recovery = Some(Recovery.port source (Presets.find >> Option.isSome))
-                    Family = Some(Family.port source purger)
-                    FaultLog = Some faultLog }
+                    Family = Some(Family.port source purger (Correlation.ofRoom correlationKey))
+                    FaultLog = Some faultLog
+                    CorrelationKey = correlationKey }
             | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
 
         { host with
@@ -168,6 +174,20 @@ module Application =
             Limits = Composition.limitsFrom setting
             ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")
             MetricsToken = Composition.metricsTokenFrom (setting "Aevor:Operations:MetricsToken") }
+
+    /// The hourly fault-log expiry, when the host runs on PostgreSQL.
+    let faultExpiry (configuration: IConfiguration) : (unit -> Task) option =
+        let setting (key: string) =
+            match configuration[key] with
+            | null -> ""
+            | value -> value
+
+        match setting "Aevor:Store", setting "Aevor:Database" with
+        | "memory", _ -> None
+        | _, connection when not (String.IsNullOrWhiteSpace connection) ->
+            let source = NpgsqlDataSource.Create connection
+            Some(fun () -> PostgresFaultLog.expire source |> Async.StartAsTask :> Task)
+        | _ -> None
 
     /// Readiness (WI-0062): the database answers and the schema is migrated.
     /// `/health` only says the process is up; this says it can serve a table.
@@ -231,6 +251,26 @@ module Program =
                     })
             )
             |> ignore
+
+            // The fault log's age limit also runs hourly, not only when a fault is
+            // written (aevor.fault_log_expire); a failure is swallowed.
+            match Application.faultExpiry configuration with
+            | Some expire ->
+                let stopping = app.Lifetime.ApplicationStopping
+
+                Task.Run(fun () ->
+                    task {
+                        while not stopping.IsCancellationRequested do
+                            do! expire ()
+
+                            try
+                                do! Task.Delay(TimeSpan.FromHours 1.0, stopping)
+                            with :? OperationCanceledException ->
+                                ()
+                    }
+                    :> Task)
+                |> ignore
+            | None -> ()
 
             app.Run()
             0

@@ -13,10 +13,12 @@
     <Compile Include="Visibility.fs" />
     <Compile Include="Dice.fs" />
     <Compile Include="Cards.fs" />
+    <Compile Include="Items.fs" />
     <Compile Include="RulesPackage.fs" />
     <Compile Include="Scenario.fs" />
     <Compile Include="Commands.fs" />
     <Compile Include="Events.fs" />
+    <Compile Include="ItemLedger.fs" />
     <Compile Include="Outcomes.fs" />
     <Compile Include="Sync.fs" />
     <Compile Include="Randomness.fs" />

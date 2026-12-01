@@ -24,15 +24,6 @@
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | complete |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | complete |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
-| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
-| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
-| WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | complete | eq-086, eq-088, package-a, package-c, integration-defect | high |
-| WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | complete | eq-085, eq-088, package-a, package-c, integration-defect | high |
-| WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | complete | eq-088, package-c, integration-defect | high |
-| WI-0073 | EQ-090: Firefox and WebKit in CI and an end-to-end spec of reactions and the scene against the real host | complete | eq-090, package-e | high |
-| WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | complete |  | medium |
-| WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
-| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0060 | Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs) | complete | eq-087, eq-088, integration-limit | high |
 | WI-0061 | contract: CreateRoom carries the GM's display name | complete | eq-087, eq-088, contract, integration-limit | medium |
 | WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | complete | eq-090, package-e, deploy, integration-limit | high |
@@ -43,22 +34,31 @@
 | WI-0067 | contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos | captured | eq-090, package-e, contract, echelon | medium |
 | WI-0068 | Install communication-engineering through Conditor from a session with read access | captured | eq-090, package-e, echelon | low |
 | WI-0069 | Run Strata's plan/apply gate in the PostgreSQL CI job | captured | eq-087, package-b, echelon | medium |
+| WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | complete | eq-086, eq-088, package-a, package-c, integration-defect | high |
+| WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | complete | eq-085, eq-088, package-a, package-c, integration-defect | high |
+| WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | complete | eq-088, package-c, integration-defect | high |
+| WI-0073 | EQ-090: Firefox and WebKit in CI and an end-to-end spec of reactions and the scene against the real host | complete | eq-090, package-e | high |
 | WI-0074 | AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players) | captured | eq-090, package-e, residual | high |
 | WI-0075 | AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline | captured | eq-090, package-e, residual | medium |
+| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
+| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
+| WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | complete |  | medium |
+| WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
+| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |
-| WI-0131 | Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded | complete |  | medium |
-| WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
 | WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
-| WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | complete |  | medium |
-| WI-0133 | Close a reaction window with a GM ruling when intentions compete (AV-132) | active |  | medium |
-| WI-0110 | Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133) | complete |  | medium |
-| WI-0114 | Participant statement: what is saved, who sees it, retention and deletion (AV-064) | complete |  | medium |
 | WI-0105 | CI: postgres-store prints test output when tests fail | complete |  | medium |
+| WI-0110 | Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133) | complete |  | medium |
 | WI-0111 | GM display name: host and domain record the name CreateRoom carries (AV-001) | complete |  | medium |
 | WI-0112 | contract: optional turn order, creature capabilities and group pools (AV-037, AV-038) | complete |  | medium |
 | WI-0113 | Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038) | complete |  | medium |
-| WI-0141 | Client: show the participant privacy statement before joining and at the table (AV-064) | complete |  | medium |
+| WI-0114 | Participant statement: what is saved, who sees it, retention and deletion (AV-064) | complete |  | medium |
+| WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
+| WI-0131 | Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded | complete |  | medium |
+| WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | complete |  | medium |
+| WI-0133 | Close a reaction window with a GM ruling when intentions compete (AV-132) | active |  | medium |
 | WI-0140 | Client: the GM's chosen display name at real tables (AV-001) | complete |  | medium |
+| WI-0141 | Client: show the participant privacy statement before joining and at the table (AV-064) | complete |  | medium |
 | WI-0142 | Client: turn order, advisory countdown, narrative prompt and out-of-turn refusals (AV-037) | complete |  | medium |
 | WI-0143 | Client: compact creature reference with only active capabilities, groups and pooled balances (AV-038) | complete |  | medium |
 | WI-0144 | Test: the Resolve spend assertions in server-table.spec.js prove the spend (AV-131, AV-132) | complete |  | medium |
@@ -68,20 +68,35 @@
 | WI-0162 | Client screens for research consent, one-action flags, uncertainty flag, blind mode and observed decisions (AV-068, AV-140, AV-141, AV-151, AV-071; Package C) | complete | research | medium |
 | WI-0163 | Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet) | abandoned | research | medium |
 | WI-0164 | Research export refuses until a secret salt is configured (no guessable default) | complete |  | medium |
-| WI-0171 | GM session summary screen (AV-067) | complete |  | medium |
 | WI-0170 | Consent screen: optional experience choice (AV-068, AV-072) | complete |  | medium |
+| WI-0171 | GM session summary screen (AV-067) | complete |  | medium |
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
-| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
-| WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
 | WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |
-| WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | active |  | medium |
-| WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
-| WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
+| WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
+| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
+| WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | complete |  | medium |
+| WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | active |  | medium |
+| WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
+| WI-0205 | Decision 6: accept final debriefs only after the session ends | complete |  | medium |
+| WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | complete |  | medium |
 | WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
-| WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
-| WI-0211 | Strata-supported database update path and upgrade rehearsal | complete |  | medium |
-| WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0210 | Local developer entry point and mock mode for the real UI | complete |  | medium |
+| WI-0211 | Strata-supported database update path and upgrade rehearsal | complete |  | medium |
+| WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
+| WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
+| WI-0220 | Decision 3 (E4): recorded human review before exporting free text | active |  | medium |
+| WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | ready |  | medium |
+| WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |
+| WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
+| WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
+| WI-0225 | Decision 9: versioned export with fork lineage | ready |  | medium |
+| WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
+| WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
+| WI-0229 | WI-0229 | active |  |  |
+| WI-0231 | WI-0231 | active |  |  |
+| WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
+| WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | active |  | medium |
+| WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |

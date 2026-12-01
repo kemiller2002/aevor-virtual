@@ -23,6 +23,7 @@ let private sample =
       Advancements = []
       Attributions = []
       Capabilities = []
+      Items = []
       DegreeTables = []
       Resources = [ { Id = "resolve"; Label = "Resolve"; Minimum = 0; Maximum = 5; Starting = 3 } ]
       DicePresets = [ { Id = "check"; Label = "Check"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; DegreeTable = None } ]
@@ -54,7 +55,8 @@ let private sample =
           PublicHandCounts = true
           PublicDiscardFaces = true
           ReactionPolicy = { WhoMayReact = "any-seat"; Priority = None }
-          Turns = TurnPolicy.conversational } }
+          Turns = TurnPolicy.conversational
+          Groups = GroupPolicy.established } } 
 
 [<Fact>]
 let ``a well-formed package has no problems`` () =
@@ -109,6 +111,16 @@ let private tableProblems degrees = PackageValidation.validate (withTable degree
 let ``a well-formed degree table that a preset references is valid (AV-024)`` () =
     Assert.Empty(tableProblems [ degree "low" None (Some 6); degree "mid" (Some 7) (Some 9); degree "high" (Some 10) None ])
     Assert.Empty(PackageValidation.validate Presets.starterR2)
+
+[<Fact>]
+let ``an item rule names a defined card once and each restriction once (AV-042)`` () =
+    let card = sample.Cards.Head.Id
+    let rule restrictions = { Card = card; Restrictions = restrictions; Conditions = [] }
+    let problems items = PackageValidation.validate { sample with Items = items } |> List.map _.Field
+    Assert.DoesNotContain("items", problems [ rule [ Undroppable ] ])
+    Assert.Contains("items", problems [ rule []; rule [] ])
+    Assert.Contains("items[nothing]", problems [ { rule [] with Card = CardDefinitionId "nothing" } ])
+    Assert.Contains($"items[{let (CardDefinitionId id) = card in id}].restrictions", problems [ rule [ Undroppable; Undroppable ] ])
 
 [<Fact>]
 let ``a preset naming a table the package does not define is a missing reference (AV-024)`` () =

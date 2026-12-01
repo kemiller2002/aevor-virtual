@@ -11,6 +11,7 @@
     <Compile Include="HostRandom.fs" />
     <Compile Include="Ports.fs" />
     <Compile Include="Projection.fs" />
+    <Compile Include="OperationalCorrelation.fs" />
     <Compile Include="FaultLog.fs" />
     <Compile Include="Faults.fs" />
     <Compile Include="Access.fs" />

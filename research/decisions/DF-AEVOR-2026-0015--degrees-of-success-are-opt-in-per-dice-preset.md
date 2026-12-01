@@ -2,7 +2,7 @@
 id: DF-AEVOR-2026-0015
 title: Degrees of success are opt-in per dice preset through named degree tables of the pinned rules package; a stored roll never re-interprets
 status: accepted
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-01
 updated: 2026-12-01
 owners:
@@ -27,12 +27,22 @@ provenance:
         model: unknown
         runtime: claude-code
       reason: "Owner decision 2026-12-01"
+    EXE-20261201T185320078Z-f1e7b520:
+      operations: [modified]
+      at: 2026-12-01T18:53:21Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Record owner decisions 12 to 15"
 ---
 # DF-AEVOR-2026-0015 — Degrees of success are opt-in per dice preset
 
 - **Date:** 2026-12-01
 - **Status:** accepted
-- **Work item:** WI-0201
+- **Work items:** WI-0201 (decision 2), WI-0231 (decision 15 of round 11)
 - **Requirements:** AV-023, AV-024, AV-008, AV-010
 
 ## Context
@@ -65,6 +75,18 @@ Revision 2 was released (PR #68) with package-wide degrees. Nothing is deployed,
 ## Consequences
 
 Plain rolls are faces, modifier and total. Cost: one more field on the roll request and result, and an opposed check is an explicit second action.
+
+## Round 11 owner decision 15: opposed comparisons and fixed difficulties (2026-12-01)
+
+Owner decision: yes to both; expose each control only for a preset that declares support; a fixed-difficulty preset compares the result with the selected target using its declared degree table; an opposed preset links the two participants' rolls and settles once both are available; show the target or opposing result only to its authorized audience; keep plain rolls fast.
+
+- **Declared support.** A preset declares what it supports through the degree table it names: a table on `OpposedMargin` makes the preset opposed, a new `TargetMargin` table makes it fixed-difficulty (`DegreeBasis.TargetMargin`). Plain presets and roll-total presets offer neither control, and plain rolls take the same path as before.
+- **Fixed difficulty.** New command `ResolveAgainstTarget(roll, target, reveal)` (game masters only) and new event `TargetResolved { Roll; Target; Margin; Degree }`. The margin is the roll's total minus the target; the degree comes from the preset's table as recorded on the roll. The outcome goes to the audience both the roll and the GM's `reveal` choice allow, so the target is not published to a seat that cannot read the roll or was not chosen.
+- **Opposed.** `ResolveOpposed` (decision 2) links two stored rolls; the control is offered only when the roll's preset is opposed and a second roll exists to compare, so it settles when both are available. The outcome reaches only seats that can read both rolls.
+- **Ties and thresholds.** A tie is margin 0 and gets whatever degree the table declares for 0; bounds are inclusive.
+- **Retries.** Both commands are idempotent by command id (the session host answers a retry from the recorded outcome), and a second settlement of the same roll is refused as already settled.
+- **Correction after settlement.** A game master corrects a settled comparison with the existing `CorrectEvent` on the outcome event; the original stays in the history, linked to its correction, and the roll may then be settled again. The effective comparison is the latest uncorrected one.
+- **New cases.** `ResolveAgainstTarget` and `TargetResolved` are new, so no existing event changed meaning and no upcaster is needed.
 
 ## Revisit when
 

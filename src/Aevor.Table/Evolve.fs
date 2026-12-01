@@ -52,6 +52,45 @@ module Evolve =
                     Homes = setup.Order |> List.fold (fun homes copy -> homes.Add(copy.Id, pile)) s.Homes })
             state
 
+    /// A deck change taking effect: copies created join the bottom of their
+    /// pile, copies retired leave their zone and home for good but stay in
+    /// `Cards`, and a scheduled change is settled or left with what is still
+    /// outstanding for the next session (AV-148).
+    let private deckChangeApplied (entity: EntityId) (advancement: string) (session: int) (timing: DeckChangeTiming) (created: DeckCopyCreated list) (retired: DeckCopyRetired list) (outstanding: DeckEntry list) (state: TableState) =
+        let withCreated =
+            created
+            |> List.fold
+                (fun (s: TableState) c ->
+                    { withOrder c.Pile (fun order -> order @ [ c.Copy.Id ]) s with
+                        Cards = s.Cards.Add(c.Copy.Id, (c.Copy, InPile c.Pile))
+                        Homes = s.Homes.Add(c.Copy.Id, c.Pile) })
+                state
+
+        let withRetired =
+            retired
+            |> List.fold
+                (fun (s: TableState) r ->
+                    let s = match r.From with InPile pile -> withOrder pile (List.filter ((<>) r.Copy.Id)) s | _ -> s
+
+                    { s with
+                        Cards = s.Cards.Add(r.Copy.Id, (r.Copy, RemovedFromPlay))
+                        Homes = s.Homes.Remove r.Copy.Id
+                        FaceDown = s.FaceDown.Remove r.Copy.Id
+                        Retired = s.Retired.Add(r.Copy.Id, { Entity = entity; Advancement = advancement; Session = session }) })
+                withCreated
+
+        if timing = ApplyImmediately then
+            withRetired
+        else
+            let due (p: PendingDeckChange) = p.Entity = entity && p.Advancement = advancement && p.Effective <= session
+
+            match withRetired.PendingDeck |> List.tryFindIndex due with
+            | None -> withRetired
+            | Some i ->
+                let kept = withRetired.PendingDeck |> List.indexed |> List.filter (fun (j, _) -> j <> i) |> List.map snd
+                let left = { withRetired.PendingDeck[i] with Effective = session + 1; Additions = []; Removals = outstanding }
+                { withRetired with PendingDeck = if outstanding.IsEmpty then kept else List.insertAt i left kept }
+
     let private apply (state: TableState) (envelope: EventEnvelope) : TableState =
         match envelope.Event with
         | RoomCreated(name, rules, creator) ->
@@ -96,7 +135,8 @@ module Evolve =
                     CredentialGeneration = generation })
         | RoleGranted(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Add role })
         | RoleRevoked(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Remove role })
-        | OpposedResolved _ -> state
+        | OpposedResolved _
+        | TargetResolved _ -> state
         | DiceRolled result ->
             { state with
                 Rolls = state.Rolls.Add(result.Roll, result)
@@ -155,6 +195,7 @@ module Evolve =
                           Occupation = None
                           Capabilities = []
                           Group = None
+                          Advancements = []
                           Possessions = [] }
                     ) }
         | ResourceAdjusted(entity, resource, _, after) ->
@@ -213,8 +254,9 @@ module Evolve =
                     Ruling = Some ruling })
         | ReactionWindowResolved id -> updateWindow state id (fun w -> { w with Status = ReactionLifecycle.Resolved })
         | DeckListSnapshotted _
-        | DeckChangeScheduled _
-        | DeckChangeApplied _
+        | AdvancementRequested _
+        | AdvancementDecided _
+        | AdvancementOverridden _
         | EventCorrected _
         | FlagLinked _
         | UncertaintyFlagged _
@@ -246,6 +288,12 @@ module Evolve =
             { state with
                 Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
         | DebriefSubmitted(seat, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(FlagExplanationText id, _, text) ->
+            { state with
+                Flags = state.Flags |> Map.change id (Option.map (fun f -> { f with Explanation = Some text })) }
+        | TextRevised(DebriefText seat, _, text) -> { state with Debriefs = state.Debriefs.Add(seat, text) }
+        | TextRevised(ObservationText _, _, _)
+        | TextReviewed _ -> state
         | ConsentRecorded(seat, consent) -> { state with Consents = state.Consents.Add(seat, consent) }
         | BlindPlaytestDeclared packet -> { state with BlindPacket = Some packet }
         | OfferMade(id, seat, keep, offered, remainder, source) ->
@@ -337,24 +385,36 @@ module Evolve =
         | ControllerChanged(entity, _, seat) ->
             { state with
                 Characters = state.Characters |> Map.change entity (Option.map (fun c -> { c with Owner = Some seat })) }
-        | PossessionChanged(id, item, held) ->
-            let change (c: Character) =
-                { c with
-                    Possessions =
-                        if held then c.Possessions @ (if List.contains item c.Possessions then [] else [ item ])
-                        else c.Possessions |> List.filter ((<>) item) }
-
-            { state with Characters = state.Characters |> Map.change id (Option.map change) }
+        | PossessionChanged _
+        | PossessionGranted _
+        | PossessionDropped _
+        | PossessionRecovered _
+        | PossessionTransferred _
+        | HeldPossessionRuled _
+        | PossessionsDisclosed _
+        | HandoffCommitted _
+        | HandoffClaimed _
+        | RoomInitializedFromHandoff _ -> ItemEvolve.apply state envelope
         | CharacterBuilt(id, occupation, abilities) ->
             { state with
                 Characters =
                     state.Characters
                     |> Map.change id (Option.map (fun c -> { c with Occupation = Some occupation; Abilities = abilities })) }
-        | CharacterAdvanced(id, _, grants, _, _, _) ->
+        | CharacterAdvanced(id, advancement, grants, _, _, _) ->
             { state with
                 Characters =
                     state.Characters
-                    |> Map.change id (Option.map (fun c -> { c with Abilities = c.Abilities @ (grants |> List.filter (fun g -> not (List.contains g c.Abilities))) })) }
+                    |> Map.change id (Option.map (fun c ->
+                        { c with
+                            Abilities = c.Abilities @ (grants |> List.filter (fun g -> not (List.contains g c.Abilities)))
+                            Advancements = c.Advancements @ [ advancement ] })) }
+        | DeckChangeScheduled(entity, advancement, effective, additions, removals, _) ->
+            { state with
+                PendingDeck =
+                    state.PendingDeck
+                    @ [ { Entity = entity; Advancement = advancement; Effective = effective; Additions = additions; Removals = removals } ] }
+        | DeckChangeApplied(entity, advancement, session, timing, created, retired, outstanding, _) ->
+            deckChangeApplied entity advancement session timing created retired outstanding state
 
     let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
         let next = apply state envelope

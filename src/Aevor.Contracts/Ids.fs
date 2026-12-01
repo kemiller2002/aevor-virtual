@@ -26,6 +26,9 @@ type HandoutId = HandoutId of string
 type EntityId = EntityId of string
 type ChoiceId = ChoiceId of string
 type EntryId = EntryId of string
+
+/// A player's advancement waiting for a game master (AV-148).
+type AdvancementRequestId = AdvancementRequestId of string
 type FlagId = FlagId of string
 
 /// The per-room, gap-free, strictly increasing position of an accepted event.

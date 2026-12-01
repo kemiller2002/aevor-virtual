@@ -41,8 +41,20 @@ module RejectionCode =
     let roomPaused = "AEVOR.ROOM.PAUSED"
     let lastGameMaster = "AEVOR.SEAT.LAST_GAME_MASTER"
     let invalidInput = "AEVOR.INPUT.INVALID"
+    /// The units asked for are not where the command expects (not held, not
+    /// enough, already dropped or transferred).
+    let itemUnavailable = "AEVOR.ITEM.UNAVAILABLE"
+    /// The package restricts what the command asks for.
+    let itemRestricted = "AEVOR.ITEM.RESTRICTED"
+    /// The handoff is not available to this room (unknown, already consumed
+    /// by another room, or from another campaign).
+    let handoffUnavailable = "AEVOR.HANDOFF.UNAVAILABLE"
     /// A final debrief arrives before the session has ended (DF-AEVOR-2026-0018).
     let sessionNotEnded = "AEVOR.RESEARCH.SESSION_NOT_ENDED"
     /// A seat that already has a recorded debrief sends another with a new
     /// command id: its first submission stands (DF-AEVOR-2026-0018).
     let debriefAlreadySubmitted = "AEVOR.RESEARCH.DEBRIEF_ALREADY_SUBMITTED"
+    /// A review names a version of a text that is no longer the current one:
+    /// the author revised it, so the reviewer must read the new version
+    /// (DF-AEVOR-2026-0019 item 3).
+    let textVersionStale = "AEVOR.RESEARCH.TEXT_VERSION_STALE"
