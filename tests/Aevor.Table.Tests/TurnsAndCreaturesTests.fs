@@ -280,3 +280,78 @@ let ``initiative orders entities and a seat acts on each of its characters' turn
     let tamsTurn = step bramsTurn ben (EndTurn(id, Some "I hold."))
     Assert.True((run tamsTurn ada (roll Table)).IsOk)
     Assert.Equal(EntityDecisions.notYourTurn, refusalCode (run tamsTurn ben (roll Table)))
+
+
+/// Mara (Ada's) and Bram (Ben's) in the group "Party" sharing resolve.
+let private party revision =
+    let events = step (startedOn revision [ ada; ben ]) gm (TriggerDraws(OpeningDeal, "o"))
+    let events, mara = character events "Mara" (Some ada)
+    let events, bram = character events "Bram" (Some ben)
+    let events = step events gm (FormGroup("Party", [ mara; bram ], [ "resolve" ]))
+    events, (state events).Groups.Keys |> Seq.head, mara, bram
+
+[<Fact>]
+let ``a player may leave their own group only where the package permits it; the default keeps players in (owner decision 11)`` () =
+    // A package that omits the policy keeps the established behaviour.
+    let events, pack, mara, _ = party initiative.Revision
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ada (LeaveGroup(pack, mara))))
+    Assert.Contains("do not let players leave", explanation (run events ada (LeaveGroup(pack, mara))))
+
+    let events, pack, mara, bram = party leaving.Revision
+    let left = step events ada (LeaveGroup(pack, mara))
+    let removed = List.last left
+    Assert.Equal(GroupMemberRemoved(pack, mara), removed.Event)
+    Assert.Equal(ada, removed.Issuer)
+    Assert.Equal<EntityId list>([ bram ], (state left).Groups[pack].Members)
+    Assert.True((state left).Characters[mara].Group.IsNone)
+    // The pool stays with the group: Bram still draws on it.
+    Assert.Equal(Entities.balance leaving (state events) bram "resolve", Entities.balance leaving (state left) bram "resolve")
+
+[<Fact>]
+let ``leaving a group is refused for another seat's character, a non-member, the last member and a running turn (owner decision 11)`` () =
+    let events, pack, mara, bram = party leaving.Revision
+    Assert.Equal(RejectionCode.wrongOwner, refusalCode (run events ada (LeaveGroup(pack, bram))))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events ada (LeaveGroup(EntityId "ghost", mara))))
+    let events, other = character events "Other" (Some ada)
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events ada (LeaveGroup(pack, other))))
+    // A game master's removal stays available and is recorded under the game master.
+    let removed = step events gm (RemoveFromGroup(pack, bram))
+    Assert.Equal(gm, (List.last removed).Issuer)
+    // The last member is for a game master to end.
+    let last = run removed ada (LeaveGroup(pack, mara))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode last)
+    Assert.Contains("last member", explanation last)
+    // Not during the encounter's turns.
+    let started = step events gm (StartEncounter "Ambush")
+    let id = (state started).ActiveEncounter.Value
+    let ordered = step started gm (SetTurnOrder(id, [ mara; bram ]))
+    Assert.Contains("initiative order", explanation (run ordered ada (LeaveGroup(pack, mara))))
+    // A seat observer cannot leave anything.
+    Assert.True((refusalCode (run events (SeatId "stranger") (LeaveGroup(pack, mara)))).Length > 0)
+
+[<Fact>]
+let ``a spend waiting in an open reaction window keeps its character in the group until it is settled (owner decision 11)`` () =
+    let events, pack, mara, bram = party leaving.Revision
+    let rolled = step events gm (roll Table)
+    let opened = step rolled gm (OpenReactionWindow((state rolled).Rolls.Keys |> Seq.head))
+    let window = (state opened).ReactionWindows.Keys |> Seq.head
+    let waiting = step opened ada (SubmitReaction(window, SpendResource(mara, "resolve", 1)))
+    Assert.Contains("waiting in an open reaction window", explanation (run waiting ada (LeaveGroup(pack, mara))))
+    // Bram has nothing waiting, so Bram may leave.
+    Assert.True((run waiting ben (LeaveGroup(pack, bram))).IsOk)
+    let settled = step (step waiting gm (CloseReactionWindow(window, None))) gm (ResolveReactionWindow window)
+    Assert.True((run settled ada (LeaveGroup(pack, mara))).IsOk)
+
+[<Fact>]
+let ``a game master shows selected seats one capability and the audience says so (owner decision 10)`` () =
+    let events = startedOn initiative.Revision [ ada; ben ]
+    let events, wolf = creature events "Wolf" [ "bite" ]
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ada (RevealCapabilityTo(wolf, "bite", set [ ada ]))))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (RevealCapabilityTo(wolf, "bite", Set.empty))))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (RevealCapabilityTo(wolf, "bite", set [ SeatId "stranger" ]))))
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run events gm (RevealCapabilityTo(wolf, "fly", set [ ada ]))))
+    let shown = List.last (step events gm (RevealCapabilityTo(wolf, "bite", set [ ada ])))
+    Assert.Equal(SeatsAndGameMasters(set [ ada ]), shown.Audience)
+    Assert.True(Audience.admits { Seat = ada; Roles = set [ Player ] } shown.Audience)
+    Assert.False(Audience.admits { Seat = ben; Roles = set [ Player ] } shown.Audience)
+    Assert.True(Audience.admits { Seat = gm; Roles = set [ GameMaster ] } shown.Audience)
