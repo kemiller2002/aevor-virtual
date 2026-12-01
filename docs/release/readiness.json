@@ -46,7 +46,7 @@
       "note": "Push delivery is permitted, not built."
     },
     "AV-078": {
-      "note": "Counters without gameplay content (OperationsTests, PrivacyTests). /api/metrics is restricted in the host: 404 unless Aevor:Operations:MetricsToken (32+ characters) is set, then a constant-time bearer check with an empty 401 (MetricsAccessTests, deploy/e2e.sh). Faults are stored in aevor.fault_log by Aegis's PostgreSQL sink with only time, exception type, code, route template, status, correlation id and room id, bounded to 10000 rows and INSERT-only for the application role; a seeded exception message appears nowhere in the table (FaultLogTests). WI-0190."
+      "note": "Counters without gameplay content (OperationsTests, PrivacyTests). /api/metrics is restricted in the host: 404 unless Aevor:Operations:MetricsToken (32+ characters) is set, then a constant-time bearer check with an empty 401 (MetricsAccessTests, deploy/e2e.sh). Faults are stored in aevor.fault_log by Aegis's PostgreSQL sink with only time, exception type, code, route template, status, correlation id and room id, bounded to 10000 rows and INSERT-only for the application role; a seeded exception message appears nowhere in the table (FaultLogTests). WI-0190. Round 11 item 18 (WI-0234, DF-AEVOR-2026-0030): rows correlate to a room only by an opaque keyed id (not the room id), kept out of exports and metrics (CorrelationTests); rows expire at 14 days or 10000 rows, whichever removes one first; a restart with a new metrics token retires the old one (tested). Already complied before this sprint: no message, trace, body or credential column, the 10000-row cap, INSERT-only app role, constant-time token check."
     },
     "AV-079": {
       "status": "tested",

@@ -116,7 +116,13 @@ let private template =
                    GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA aevor TO {AppLogin};
                    GRANT UPDATE ON aevor.room, aevor.seat_credential, aevor.room_invite, aevor.seat_recovery TO {AppLogin};
                    REVOKE ALL ON aevor.fault_log FROM {AppLogin};
-                   GRANT INSERT ON aevor.fault_log TO {AppLogin}",
+                   GRANT INSERT ON aevor.fault_log TO {AppLogin};
+                   REVOKE ALL ON FUNCTION aevor.fault_log_expire() FROM PUBLIC;
+                   REVOKE ALL ON FUNCTION aevor.fault_log_scope(text) FROM PUBLIC;
+                   GRANT EXECUTE ON FUNCTION aevor.fault_log_expire() TO {AppLogin};
+                   GRANT EXECUTE ON FUNCTION aevor.fault_log_scope(text) TO {AppLogin};
+                   REVOKE ALL ON FUNCTION aevor.purge_fault_log(text) FROM PUBLIC;
+                   GRANT EXECUTE ON FUNCTION aevor.purge_fault_log(text) TO aevor_purger",
                  connection
              )
 

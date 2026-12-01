@@ -23,18 +23,21 @@ open Aevor.Server
 open Aevor.Persistence.Tests.Harness
 open Aevor.Tests
 
-let private run a = Async.RunSynchronously a
+let run a = Async.RunSynchronously a
 
-let private postgres (test: unit -> unit) =
+let postgres (test: unit -> unit) =
     match Postgres.connection with
     | None -> Assert.False(Postgres.required, "AEVOR_REQUIRE_POSTGRES is set but AEVOR_TEST_DATABASE is not")
     | Some _ -> test ()
 
 /// Text that must never reach the table: an exception message holding private
 /// gameplay content, in the shape a driver or a rule might raise.
-let private marker = "MARKER-9c41 Ada holds the Ace of Knives"
+let marker = "MARKER-9c41 Ada holds the Ace of Knives"
 
-let private down (store: EventStore) (failure: unit -> exn) (isDown: unit -> bool) =
+/// A made-up operational key for the tests (32 characters or more).
+let testKey = (OperationalCorrelation.keyFrom "test-only-operational-key-0123456789abcdef").Value
+
+let down (store: EventStore) (failure: unit -> exn) (isDown: unit -> bool) =
     { store with
         Append =
             fun room expected command decided ->
@@ -44,20 +47,20 @@ let private down (store: EventStore) (failure: unit -> exn) (isDown: unit -> boo
                     store.Append room expected command decided }
 
 /// Every row, as its own text, read as the database owner.
-let private rowsOf (db: Postgres.Database) =
+let rowsOf (db: Postgres.Database) =
     use connection = db.Source.OpenConnection()
     use cmd = new NpgsqlCommand("SELECT f::text FROM aevor.fault_log f ORDER BY fault_id", connection)
     use reader = cmd.ExecuteReader()
     [ while reader.Read() do
           yield reader.GetString 0 ]
 
-let private scalar (db: Postgres.Database) (sql: string) =
+let scalar (db: Postgres.Database) (sql: string) =
     use connection = db.Source.OpenConnection()
     use cmd = new NpgsqlCommand(sql, connection)
     cmd.ExecuteScalar()
 
 /// Faults are written after the response has been sent; wait for them.
-let private eventually (what: string) (condition: unit -> bool) =
+let eventually (what: string) (condition: unit -> bool) =
     let deadline = DateTime.UtcNow.AddSeconds 10.0
 
     while not (condition ()) && DateTime.UtcNow < deadline do
@@ -65,7 +68,7 @@ let private eventually (what: string) (condition: unit -> bool) =
 
     Assert.True(condition (), what)
 
-let private columns (db: Postgres.Database) (sql: string) =
+let columns (db: Postgres.Database) (sql: string) =
     use connection = db.Source.OpenConnection()
     use cmd = new NpgsqlCommand(sql, connection)
     use reader = cmd.ExecuteReader()
@@ -83,7 +86,7 @@ let ``a fault is stored with its code, type, route template, status and correlat
         let failure = ref (fun () -> IOException marker :> exn)
 
         use server =
-            new Server(s, (fun store -> down store (fun () -> failure.Value ()) (fun () -> failing.Value)), faults = PostgresFaultLog.writer appSource ignore)
+            new Server(s, (fun store -> down store (fun () -> failure.Value ()) (fun () -> failing.Value)), faults = PostgresFaultLog.writer appSource ignore, correlationKey = Some testKey)
 
         let gm, players, created = table server [ "Ada" ]
         let ada = players.Head
@@ -98,12 +101,15 @@ let ``a fault is stored with its code, type, route template, status and correlat
         eventually "both faults are stored" (fun () -> (rowsOf db).Length = 2)
         let (RoomId room) = created.Room
 
-        let stored = columns db "SELECT fault_type, error_code, route, http_status::text, correlation_id, room_id FROM aevor.fault_log ORDER BY fault_id LIMIT 1"
+        let stored = columns db "SELECT fault_type, error_code, route, http_status::text, correlation_id, room_correlation, room_id FROM aevor.fault_log ORDER BY fault_id LIMIT 1"
         Assert.Equal<string list>([ "System.IO.IOException"; Faults.PersistenceUnavailable; "/api/rooms/{room}/commands"; "503" ], List.take 4 stored)
         Assert.NotEmpty stored[4]
-        Assert.Equal(room, stored[5])
+        // Opaque: the room's id appears nowhere; its correlation id is the keyed HMAC, 32 hex characters.
+        Assert.Equal(OperationalCorrelation.ofRoom testKey room, stored[5])
+        Assert.NotEqual<string>(room, stored[5])
+        Assert.Equal("", stored[6])
 
-        let unhandled = columns db "SELECT fault_type, error_code, route, http_status::text, correlation_id, room_id FROM aevor.fault_log ORDER BY fault_id DESC LIMIT 1"
+        let unhandled = columns db "SELECT fault_type, error_code, route, http_status::text, correlation_id, room_correlation, room_id FROM aevor.fault_log ORDER BY fault_id DESC LIMIT 1"
         Assert.Equal<string list>([ "System.InvalidOperationException"; Faults.Unexpected; "/api/rooms/{room}/commands"; "500" ], List.take 4 unhandled)
         Assert.NotEmpty unhandled[4]
 
@@ -159,7 +165,7 @@ let ``the fault log keeps only its newest 10000 rows`` () =
               Route = Some "/api/rooms/{room}/events"
               Status = Some 503
               CorrelationId = "after-the-cap"
-              Room = None }
+              RoomCorrelation = None }
 
         run (PostgresFaultLog.writer appSource (fun () -> failwith "the write must succeed") record)
         Assert.Equal(10000L, scalar db "SELECT count(*) FROM aevor.fault_log" :?> int64)
@@ -247,28 +253,31 @@ let ``only an Aegis fault report becomes a draft, and only its code, correlation
     Assert.True((FaultLog.draftOf ((event "").Replace("AEVOR.PERSISTENCE.UNAVAILABLE", "has spaces and text"))).IsNone)
 
 [<Fact>]
-let ``purging a room deletes its fault-log rows, counts them in the scope, and leaves other rooms' rows`` () =
+let ``purging a room deletes the fault-log rows of its correlation id, counts them in the scope, and leaves other rooms' rows`` () =
     postgres (fun () ->
         use s = stores Postgres
         let db = Option.get s.Database
         use server = new Server(s)
         let gm, _, created = table server [ "Ada" ]
         let (RoomId a) = created.Room
+        let correlate = Correlation.ofRoom (Some testKey)
+        let corrA = OperationalCorrelation.ofRoom testKey a
+        let corrB = OperationalCorrelation.ofRoom testKey "other-room"
 
-        let insert (room: string) (n: int) =
-            scalar db $"INSERT INTO aevor.fault_log (occurred_at, fault_type, error_code, correlation_id, room_id) SELECT now(), 'T', 'AEVOR.X', 'c' || n, '{room}' FROM generate_series(1, {n}) n"
+        let insert (corr: string) (n: int) =
+            scalar db $"INSERT INTO aevor.fault_log (occurred_at, fault_type, error_code, correlation_id, room_correlation) SELECT now(), 'T', 'AEVOR.X', 'c' || n, '{corr}' FROM generate_series(1, {n}) n"
             |> ignore
 
-        insert a 3
-        insert "other-room" 2
-        let scope = run (Purge.scope db.Source created.Room)
+        insert corrA 3
+        insert corrB 2
+        let scope = run (Purge.scope db.Source correlate created.Room)
         Assert.Equal(3L, scope["fault_log"])
 
         // Purge as the purger login, through the same path the host uses.
-        let removed = run (Purge.run db.Purger created.Room gm.Seat) |> Result.defaultWith failwith
+        let removed = run (Purge.run db.Purger correlate created.Room gm.Seat) |> Result.defaultWith failwith
         Assert.Equal(3L, removed["fault_log"])
-        Assert.Equal(0L, scalar db $"SELECT count(*) FROM aevor.fault_log WHERE room_id = '{a}'" :?> int64)
-        Assert.Equal(2L, scalar db "SELECT count(*) FROM aevor.fault_log WHERE room_id = 'other-room'" :?> int64)
+        Assert.Equal(0L, scalar db $"SELECT count(*) FROM aevor.fault_log WHERE room_correlation = '{corrA}'" :?> int64)
+        Assert.Equal(2L, scalar db $"SELECT count(*) FROM aevor.fault_log WHERE room_correlation = '{corrB}'" :?> int64)
 
         // The application role still may only insert.
         use appSource = NpgsqlDataSource.Create db.AppConnectionString
