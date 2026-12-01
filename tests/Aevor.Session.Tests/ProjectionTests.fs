@@ -25,6 +25,21 @@ let ``a GM-only roll reaches the GM and only the sequence reaches players (AV-02
         Assert.Equal(None, forAda.Issuer)
 
 [<Fact>]
+let ``a break request is visible to all but its issuer only to the requester (AV-136)`` () =
+    let h = started ()
+
+    match submit h (envelope ada RequestBreak) with
+    | Rejected r -> failwith r.Code
+    | Accepted ack ->
+        let stored = events h |> List.find (fun e -> e.Sequence = ack.Last)
+        let project v = Projection.project v stored
+        Assert.Equal(Some BreakRequested, (project (viewer bo [ Player ])).Event)
+        Assert.Equal(None, (project (viewer bo [ Player ])).Issuer)
+        Assert.Equal(Some BreakRequested, (project (viewer gm [ GameMaster ])).Event)
+        Assert.Equal(None, (project (viewer gm [ GameMaster ])).Issuer)
+        Assert.Equal(Some ada, (project (viewer ada [ Player ])).Issuer)
+
+[<Fact>]
 let ``catch-up resumes strictly after the cursor and pages in order (AV-045)`` () =
     let h = started ()
     let all = events h
