@@ -13,6 +13,12 @@ module HandoffFacts =
         | HandoffClaimed(id, target) -> handoffs |> Map.change id (Option.map (fun h -> { h with ClaimedBy = Some target }))
         | _ -> handoffs
 
+    /// The events `describe` has a sentence for.
+    let handles (event: RoomEvent) =
+        match event with
+        | HandoffCommitted _ | HandoffClaimed _ | RoomInitializedFromHandoff _ | HeldPossessionRuled _ -> true
+        | _ -> false
+
     let describe (event: RoomEvent) : string option =
         match event with
         | HandoffCommitted handoff ->

@@ -2679,33 +2679,43 @@
     {
       "id": "WI-0202",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:18:38Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/DeckDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/DeckChangeTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:30:12Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131839109Z-f7d35e7f"
       ],
       "latestCheckpoint": {
-        "id": "29afcad8bebe8bad88ea4d83",
-        "recordedAt": "2026-12-01T13:33:46Z",
+        "id": "50acabed2a24283d5e2b8c73",
+        "recordedAt": "2026-12-01T14:30:03Z",
         "executionId": "EXE-20261201T131839109Z-f7d35e7f",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r9-deck-contract",
-        "commit": "dc36bd0e2dc3bbbdbbfa476223f595bba88d1930",
+        "branch": "claude/aevor-r9-deck-feature",
+        "commit": "0df6fb80dae20cd6bc535c545dcaf1ecbc4bd605",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r9-deck-contract",
-        "remoteCommit": "dc36bd0e2dc3bbbdbbfa476223f595bba88d1930",
-        "summary": "Contract PR pushed: deck-change shapes, DF-0016, codec and projection tests",
-        "nextAction": "Implement the feature on a branch from the contract",
+        "remoteBranch": "claude/aevor-r9-deck-feature",
+        "remoteCommit": "0df6fb80dae20cd6bc535c545dcaf1ecbc4bd605",
+        "summary": "Feature merged with main; full build and tests green",
+        "nextAction": "Open feature PR, complete WI-0202",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T14:30:12Z"
     },
     {
       "id": "WI-0205",

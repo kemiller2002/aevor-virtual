@@ -109,6 +109,8 @@ type Draft =
       PossessionCard: string
       AdvanceOwner: string
       AdvanceChoice: string
+      /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
+      AdvanceDeck: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -224,6 +226,7 @@ module Model =
           PossessionCard = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
+          AdvanceDeck = ""
           Research =
             { Scopes = None
               Experience = None
