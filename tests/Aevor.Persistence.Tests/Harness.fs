@@ -90,13 +90,10 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
     let store = (defaultArg wrap id) stores.Events
 
     let host =
-        Composition.host
-            store
-            stores.Checkpoints
-            stores.Access
-            TestRules.decide
-            (Composition.context now)
-            aegis
+        { Composition.host store stores.Checkpoints stores.Access TestRules.decide (Composition.context now) aegis with
+            Recovery =
+                stores.Database
+                |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome)) }
 
     let app = Application.build builder host
     do app.StartAsync().Wait()

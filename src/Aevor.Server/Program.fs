@@ -11,6 +11,7 @@ open Microsoft.Extensions.Hosting
 open Npgsql
 open Aevor.Session
 open Aevor.Persistence
+open Aevor.Rules
 
 /// The host: composition from configuration, then the endpoints.
 module Application =
@@ -18,7 +19,7 @@ module Application =
     /// are bounded (AV-062); no request or header logging is enabled, so a
     /// bearer credential never reaches a log (AV-063).
     let build (builder: WebApplicationBuilder) (host: SessionHost) : WebApplication =
-        builder.WebHost.ConfigureKestrel(fun options -> options.Limits.MaxRequestBodySize <- Nullable host.Limits.RequestBytes)
+        builder.WebHost.ConfigureKestrel(fun options -> options.Limits.MaxRequestBodySize <- Nullable host.Limits.RecoveryFileBytes)
         |> ignore
 
         let app = builder.Build()
@@ -30,8 +31,18 @@ module Application =
 
         app.Use(fun (ctx: HttpContext) (next: RequestDelegate) ->
             task {
+                let wire = string ctx.Request.Headers[Wire.WireHeader]
+
                 try
-                    do! next.Invoke ctx
+                    if wire <> "" && wire <> string Wire.WireVersion then
+                        do!
+                            Http.problem
+                                ctx
+                                426
+                                "AEVOR.CLIENT.INCOMPATIBLE"
+                                $"This table speaks version {Wire.WireVersion}; reload the app to update it. Nothing was sent."
+                    else
+                        do! next.Invoke ctx
                 with ex ->
                     logger.LogError("Unhandled {Type} on {Method} {Route}", ex.GetType().FullName, ctx.Request.Method, ctx.Request.Path.Value)
 
@@ -62,11 +73,14 @@ module Application =
         | _, connection when connection <> "" ->
             let source = NpgsqlDataSource.Create connection
 
-            Composition.production
-                (PostgresEventStore.create source now)
-                (PostgresCheckpoints.create source now)
-                (PostgresAccessStore.create source now)
-                aegis
+            let host =
+                Composition.production
+                    (PostgresEventStore.create source now)
+                    (PostgresCheckpoints.create source now)
+                    (PostgresAccessStore.create source now)
+                    aegis
+
+            { host with Recovery = Some(Recovery.port source (Presets.find >> Option.isSome)) }
         | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
 
 module Program =

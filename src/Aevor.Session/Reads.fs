@@ -82,6 +82,28 @@ module Reads =
                           View = events |> List.map (Projection.project viewer) }
         }
 
+    /// Audience-specific replay (AV-051): the seat's projection of the room
+    /// as it stood at a sequence. Replay folds the stored outcomes (faces,
+    /// draws, rulings), so it never samples again and does not depend on the
+    /// rules release that is current now.
+    let replay checkpoints (store: EventStore) (access: SeatAccess) (upTo: Sequence) =
+        async {
+            match! snapshot checkpoints store access with
+            | Error refusal -> return Error refusal
+            | Ok full ->
+                let view =
+                    full.View |> List.filter (fun e -> Sequence.value e.Sequence <= Sequence.value upTo)
+
+                let last =
+                    view |> List.tryLast |> Option.map _.Sequence |> Option.defaultValue Sequence.zero
+
+                return
+                    Ok
+                        { full with
+                            Cursor = { full.Cursor with After = last }
+                            View = view }
+        }
+
     /// The outcome of the seat's own command (AV-046): another seat's command
     /// id reads as unknown.
     let outcome (store: EventStore) (access: SeatAccess) (id: CommandId) =
