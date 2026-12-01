@@ -263,3 +263,12 @@ let roll audience =
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
           ManualFaces = None }
+
+/// Every listed seat agrees to all research recording (AV-068).
+let consenting (seats: SeatId list) (events: EventEnvelope list) =
+    seats |> List.fold (fun ev seat -> step ev seat (RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None })) events
+
+/// The full event list after a ready-made envelope (for tests that set `BasedOn`).
+let runEnvelope (events: EventEnvelope list) (env: CommandEnvelope) : Result<EventEnvelope list, Refusal> =
+    Decider.decideWith catalog (contextAt at events) (Decider.fold events) env
+    |> Result.map (append events env.Issuer env.CommandId)

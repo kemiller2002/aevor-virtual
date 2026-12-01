@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "status": "provisional",
+  "note": "No Echelon system provides the simulation or its input catalogue yet (gap recorded in docs/playtest/README.md). These definitions are a placeholder for the simulation's owner to replace; the mapping code reads whatever this file holds.",
+  "inputs": [
+    { "id": "encounter-success", "definition": "The party achieved the encounter's objective.", "outcomes": ["success", "won", "escaped", "objective met"] },
+    { "id": "encounter-failure", "definition": "The party did not achieve the encounter's objective but the session continued.", "outcomes": ["failure", "lost", "failed"] },
+    { "id": "encounter-withdrawal", "definition": "The party chose to leave before the encounter resolved.", "outcomes": ["withdrew", "fled", "retreated"] }
+  ]
+}

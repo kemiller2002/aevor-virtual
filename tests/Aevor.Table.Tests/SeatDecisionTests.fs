@@ -96,7 +96,7 @@ let ``a co-GM runs the table but cannot change roles or remove the game master (
 
 [<Fact>]
 let ``an observer-only seat watches: it may leave, ask for a break and keep private notes, nothing else (AV-007)`` () =
-    let events = started [ ada; ben ]
+    let events = consenting [ ben ] (started [ ada; ben ])
     let watching = step (step events gm (GrantRole(ben, Observer))) gm (RevokeRole(ben, Player))
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (AddCharacter("Hero", Some ben))))
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (RollDice { Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None })))

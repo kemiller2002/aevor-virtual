@@ -128,14 +128,14 @@ module Decider =
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
         | AdvanceCharacter(entity, advancement) -> BuildDecisions.advance catalog state envelope.Issuer entity advancement
-        | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer kind
+        | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
-        | RecordConsent _
-        | FlagUncertainty _
-        | DeclareBlindPlaytest _
-        | RecordAuthorAssistance _
-        | ObserveDecision _ -> Error(Refusal.illegal "Experiment recording" "it is not available in this build yet")
+        | RecordConsent consent -> ResearchDecisions.consent state envelope.Issuer consent
+        | FlagUncertainty(passage, interpretation) -> ResearchDecisions.uncertainty context state envelope.Issuer passage interpretation
+        | DeclareBlindPlaytest packet -> ResearchDecisions.declareBlind state envelope.Issuer packet
+        | RecordAuthorAssistance note -> ResearchDecisions.assistance state envelope.Issuer note
+        | ObserveDecision(subject, seconds) -> ResearchDecisions.observe state envelope.Issuer subject seconds
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
@@ -166,7 +166,8 @@ module Decider =
         | SetReminder _
         | FlagFriction _
         | ExplainFlag _
-        | SubmitDebrief _ -> false
+        | SubmitDebrief _
+        | RecordConsent _ -> false
         | RemoveSeat seat when seat = envelope.Issuer -> false
         | _ -> observerOnly
 

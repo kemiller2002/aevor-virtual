@@ -1,6 +1,7 @@
 namespace Aevor.Research
 
 open System
+open Microsoft.FSharp.Reflection
 open Aevor.Contracts
 open Aevor.Table
 
@@ -14,7 +15,27 @@ type FlagLine =
       Encounter: string option
       Exchange: int option
       Rules: PackageRevision
-      Explanation: string option }
+      Explanation: string option
+      /// The table action the participant was looking at: its sequence and
+      /// event kind (AV-151).
+      Action: (Sequence * string) option }
+
+type UncertaintyLine =
+    { Flag: FlagId
+      Passage: Passage
+      /// The interpretation used, as the ruling recorded it. Its text is kept
+      /// with the passage's own revision, so a later revision of the packet
+      /// changes neither (AV-141).
+      Interpretation: string
+      Ruling: RulingId
+      Encounter: string option
+      Exchange: int option }
+
+type BlindLine =
+    { Packet: string
+      /// An assisted run is one where the author helped (AV-140).
+      Assisted: bool
+      Assistance: string list }
 
 type EncounterLine =
     { Encounter: EncounterId
@@ -51,6 +72,8 @@ type SessionSummary =
       Exchanges: int
       Encounters: EncounterLine list
       Flags: FlagLine list
+      Uncertainties: UncertaintyLine list
+      Blind: BlindLine option
       Rulings: RulingLine list
       Corrections: CorrectionLine list
       Debriefs: DebriefLine list }
@@ -126,6 +149,30 @@ module SessionSummary =
                     | _ -> None)
                 |> Map.ofList
 
+            let consents = Consent.latest seen
+            let shares scope seat = Consent.allows consents scope seat
+
+            let linked =
+                seen
+                |> List.choose (fun e ->
+                    match e.Event with
+                    | FlagLinked(id, at) -> Some(id, at)
+                    | _ -> None)
+                |> Map.ofList
+
+            let kindAt =
+                seen
+                |> List.map (fun e -> e.Sequence, (FSharpValue.GetUnionFields(e.Event, typeof<RoomEvent>) |> fst).Name)
+                |> Map.ofList
+
+            let rulingTexts =
+                seen
+                |> List.choose (fun e ->
+                    match e.Event with
+                    | RulingRecorded(id, text) -> Some(id, text)
+                    | _ -> None)
+                |> Map.ofList
+
             let explanations =
                 seen
                 |> List.choose (fun e ->
@@ -172,7 +219,7 @@ module SessionSummary =
                     seen
                     |> List.choose (fun e ->
                         match e.Event with
-                        | FrictionFlagged(id, kind, seat, place, rules) ->
+                        | FrictionFlagged(id, kind, seat, place, rules) when shares ShareFlags seat ->
                             Some
                                 { Flag = id
                                   Seat = seat
@@ -181,8 +228,42 @@ module SessionSummary =
                                   Encounter = place.Encounter |> Option.bind (fun x -> encounterNames |> Map.tryFind x)
                                   Exchange = place.Exchange |> Option.bind (fun x -> exchangeOrdinal |> Map.tryFind x)
                                   Rules = rules
-                                  Explanation = explanations |> Map.tryFind id }
+                                  Explanation = explanations |> Map.tryFind id
+                                  Action =
+                                    linked
+                                    |> Map.tryFind id
+                                    |> Option.bind (fun at -> kindAt |> Map.tryFind at |> Option.map (fun kind -> at, kind)) }
                         | _ -> None)
+                  Uncertainties =
+                    seen
+                    |> List.choose (fun e ->
+                        match e.Event with
+                        | UncertaintyFlagged(id, seat, passage, ruling, place) when shares ShareFlags seat ->
+                            Some
+                                { Flag = id
+                                  Passage = passage
+                                  Interpretation = rulingTexts |> Map.tryFind ruling |> Option.defaultValue ""
+                                  Ruling = ruling
+                                  Encounter = place.Encounter |> Option.bind (fun x -> encounterNames |> Map.tryFind x)
+                                  Exchange = place.Exchange |> Option.bind (fun x -> exchangeOrdinal |> Map.tryFind x) }
+                        | _ -> None)
+                  Blind =
+                    seen
+                    |> List.tryPick (fun e ->
+                        match e.Event with
+                        | BlindPlaytestDeclared packet -> Some packet
+                        | _ -> None)
+                    |> Option.map (fun packet ->
+                        let notes =
+                            seen
+                            |> List.choose (fun e ->
+                                match e.Event with
+                                | AuthorAssisted(_, note) -> Some note
+                                | _ -> None)
+
+                        { Packet = packet
+                          Assisted = not notes.IsEmpty
+                          Assistance = notes })
                   Rulings =
                     seen
                     |> List.choose (fun e ->
@@ -199,7 +280,7 @@ module SessionSummary =
                     seen
                     |> List.choose (fun e ->
                         match e.Event with
-                        | DebriefSubmitted(seat, text) ->
+                        | DebriefSubmitted(seat, text) when shares ShareDebrief seat ->
                             Some
                                 { Seat = seat
                                   Name = seatName names seat

@@ -22,6 +22,7 @@ let ``only a game master receives the session summary, built from the events it 
     let gm, players, _ = table server [ "Ada"; "Bo" ]
     let ada, bo = players[0], players[1]
     gm.Command(roll GameMasters) |> accepted |> ignore
+    ada.Command(RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None }) |> accepted |> ignore
     ada.Command(FlagFriction Confusion) |> accepted |> ignore
     gm.Command(RecordRuling "The door gives way.") |> accepted |> ignore
 
