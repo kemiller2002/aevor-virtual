@@ -154,8 +154,32 @@ module Presets =
                   Priority = None }
               Turns = TurnPolicy.conversational } }
 
+    /// Revision 2 adds provisional degrees of success (AV-024). Revision 1 is
+    /// untouched: a room pinned to it plays as it always did. Like every
+    /// number in the starter, the thresholds are placeholders for an author.
+    let starterR2: RulesPackage =
+        { starter with
+            Revision = { starterRevision with Revision = 2 }
+            BasedOn = Some starterRevision
+            Degrees =
+              [ { Id = "setback"
+                  Label = "Setback"
+                  Summary = "It goes wrong; the game master says what it costs."
+                  AtLeast = None
+                  AtMost = Some 6 }
+                { Id = "partial"
+                  Label = "Success at a cost"
+                  Summary = "It works, with a complication."
+                  AtLeast = Some 7
+                  AtMost = Some 9 }
+                { Id = "full"
+                  Label = "Full success"
+                  Summary = "It works."
+                  AtLeast = Some 10
+                  AtMost = None } ] }
+
     /// Every package this build ships, by revision.
-    let builtIn: RulesPackage list = [ starter ]
+    let builtIn: RulesPackage list = [ starter; starterR2 ]
 
     let find (revision: PackageRevision) : RulesPackage option =
         builtIn |> List.tryFind (fun p -> p.Revision = revision)

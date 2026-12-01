@@ -78,6 +78,8 @@ module Project =
               "who", Text(if r.Issuer = Some me then "You" else who)
               "total", Text(string r.Result.Total)
               "faces", Text $"Faces: {faces}"
+              "hasDegree", Flag r.Result.Degree.IsSome
+              "degree", Text(r.Result.Degree |> Option.map (fun d -> $"Degree: {d.Label}") |> Option.defaultValue "")
               "modifier", Text(if r.Result.Modifier = 0 then "Modifier: none" else sprintf "Modifier: %+d" r.Result.Modifier)
               "audience", Text(Catalogue.audienceName (names facts) me r.Audience)
               "audienceCode", Text(Catalogue.audienceCode kind)

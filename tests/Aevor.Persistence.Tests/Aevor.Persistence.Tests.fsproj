@@ -17,6 +17,7 @@
     <Compile Include="MultiClientTests.fs" />
     <Compile Include="AccessTests.fs" />
     <Compile Include="PrivacyTests.fs" />
+    <Compile Include="DegreeViewTests.fs" />
     <Compile Include="RecoveryTests.fs" />
     <Compile Include="CompatibilityTests.fs" />
     <Compile Include="RecoveryFileTests.fs" />
