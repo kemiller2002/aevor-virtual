@@ -12,6 +12,7 @@
     <Compile Include="EngineTests.fs" />
     <Compile Include="RouteTests.fs" />
     <Compile Include="ClientTests.fs" />
+    <Compile Include="ExperimentTests.fs" />
     <Compile Include="RemoteTests.fs" />
   </ItemGroup>
   <ItemGroup>

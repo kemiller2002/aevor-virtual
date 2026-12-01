@@ -11,10 +11,10 @@
 | WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | complete | eq-087, package-b, stage-p, implementation-package | high |
 | WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | complete | eq-087, package-b, stage-ec, implementation-package | medium |
 | WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | complete | eq-088, package-c, stage-p, implementation-package | high |
-| WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | active | eq-088, package-c, stage-ec, implementation-package | medium |
+| WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | complete | eq-088, package-c, stage-ec, implementation-package | medium |
 | WI-0010 | EQ-089 Playtest evidence, practice and research: pilot (P) requirements | complete | eq-089, package-d, stage-p, implementation-package | high |
 | WI-0011 | EQ-089 Playtest evidence, practice and research: experiments and campaign (E, C) requirements | captured | eq-089, package-d, stage-ec, implementation-package | medium |
-| WI-0012 | EQ-090 Integration, quality, operations and Echelon conformance: pilot (P) requirements | ready | eq-090, package-e, stage-p, implementation-package | high |
+| WI-0012 | EQ-090 Integration, quality, operations and Echelon conformance: pilot (P) requirements | complete | eq-090, package-e, stage-p, implementation-package | high |
 | WI-0013 | EQ-090 Integration, quality, operations and Echelon conformance: experiments and campaign (E, C) requirements | captured | eq-090, package-e, stage-ec, implementation-package | medium |
 | WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | complete |  | medium |
 | WI-0015 | contract: session host, codec, rejection receipts and receipt issuer (needed by WI-0006) | complete |  | high |
@@ -26,3 +26,19 @@
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
 | WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
 | WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | complete |  | medium |
+| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
+| WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
+| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
+| WI-0060 | Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs) | captured | eq-087, eq-088, integration-limit | high |
+| WI-0061 | contract: CreateRoom carries the GM's display name | captured | eq-087, eq-088, contract, integration-limit | medium |
+| WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | captured | eq-090, package-e, deploy, integration-limit | high |
+| WI-0063 | AV-024: degrees of success as rules-package data, not free text | captured | eq-085, package-a, stage-e, integration-limit | medium |
+| WI-0064 | AV-148: deck-list snapshot | captured | eq-085, eq-087, package-a, stage-e, integration-limit | medium |
+| WI-0065 | AV-042: character possessions are always empty | captured | eq-086, package-a, stage-c, integration-limit | low |
+| WI-0066 | AV-159: Arca authoring records for publishable package definitions | captured | eq-085, package-a, stage-e, echelon, integration-limit | medium |
+| WI-0067 | contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos | captured | eq-090, package-e, contract, echelon | medium |
+| WI-0068 | Install communication-engineering through Conditor from a session with read access | captured | eq-090, package-e, echelon | low |
+| WI-0069 | Run Strata's plan/apply gate in the PostgreSQL CI job | captured | eq-087, package-b, echelon | medium |
+| WI-0074 | AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players) | captured | eq-090, package-e, residual | high |
+| WI-0075 | AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline | captured | eq-090, package-e, residual | medium |
+| WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |

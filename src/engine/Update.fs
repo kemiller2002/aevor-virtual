@@ -65,7 +65,8 @@ module Update =
                 redirect model (Room room)
             else
                 { model with Remote = { model.Remote with Invite = invite |> Option.orElse model.Remote.Invite } }, []
-        | Ok(Room room) ->
+        | Ok(Room room)
+        | Ok(Print room) ->
             if model.Practice then
                 let model = ensureRoom model room
                 if model.Seat.IsSome then model, [] else redirect model (Join(room, None))
@@ -404,6 +405,10 @@ module Update =
                 | _ -> FollowSystem
 
             persist { model with Prefs = { model.Prefs with Theme = theme } }
+        // A theme pack, the density and the hand view are also this participant's own (AV-103..105).
+        | "packChoice" -> persist { model with Prefs = { model.Prefs with Pack = value } }
+        | "densityChoice" -> persist { model with Prefs = { model.Prefs with Density = (if value = "compact" then Compact else Comfortable) } }
+        | "handViewChoice" -> persist { model with Prefs = { model.Prefs with HandView = (if value = "text" then TextFirst else Illustrated) } }
         | "motionChoice" -> persist { model with Prefs = { model.Prefs with ReduceMotion = defaultArg isChecked false } }
         | "muteChoice" ->
             let muted = defaultArg isChecked false
@@ -475,7 +480,8 @@ module Update =
 
             // No seat kept for this room on this device: the join page, never a blank one.
             match m.Seat, m.Place with
-            | None, Ok(Room room) -> redirect m (Join(room, None))
+            | None, Ok(Room room)
+            | None, Ok(Print room) -> redirect m (Join(room, None))
             | _ -> m, []
         elif id.StartsWith "offline-get" then
             Remote.offlineRead value model, []

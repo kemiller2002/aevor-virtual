@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.0",
+  "id": "slate-hall",
+  "identity": {
+    "name": "Slate Hall",
+    "shortName": "Slate Hall"
+  },
+  "presentation": {
+    "fontFamily": {
+      "display": [
+        "Playfair Display",
+        "Didot",
+        "Bodoni MT",
+        "Iowan Old Style",
+        "Baskerville",
+        "Times New Roman",
+        "serif"
+      ],
+      "sans": [
+        "Source Sans 3",
+        "Segoe UI",
+        "Helvetica Neue",
+        "Arial",
+        "ui-sans-serif",
+        "sans-serif"
+      ],
+      "mono": [
+        "SFMono-Regular",
+        "Consolas",
+        "Liberation Mono",
+        "monospace"
+      ]
+    },
+    "radius": {
+      "small": "0.125rem",
+      "medium": "0.25rem",
+      "pill": "999px"
+    }
+  },
+  "pack": {
+    "version": "1.0.0"
+  },
+  "themes": {
+    "light": {
+      "color": {
+        "text": {
+          "primary": "#1c1f26",
+          "heading": "#1c1f26",
+          "secondary": "#454a58",
+          "on-secondary-surface": "#1c1f26",
+          "inverse": "#f1f2f5",
+          "muted": "#454a58"
+        },
+        "surface": {
+          "primary": "#f1f2f5",
+          "secondary": "#e3e6ec",
+          "inverse": "#1c1f26",
+          "inverse-secondary": "#2d313b",
+          "elevated": "#fafbfc"
+        },
+        "accent": {
+          "primary": "#3b4a8a",
+          "secondary": "#4a4f58",
+          "hover": "#2f3c75"
+        },
+        "status": {
+          "success": "#2b6a2f",
+          "warning": "#7a4b00",
+          "danger": "#9a2b1f",
+          "info": "#1d4f86"
+        },
+        "border": {
+          "subtle": "#c5c9d3",
+          "functional": "#5c6272"
+        },
+        "focus": {
+          "ring": "#0b5cad",
+          "gap": "#f1f2f5"
+        },
+        "control": {
+          "track": "#5c6272",
+          "thumb": "#fafbfc",
+          "active": "#3b4a8a"
+        }
+      }
+    },
+    "dark": {
+      "color": {
+        "text": {
+          "primary": "#e8eaf0",
+          "heading": "#e8eaf0",
+          "secondary": "#b7bdcc",
+          "on-secondary-surface": "#e8eaf0",
+          "inverse": "#16181d",
+          "muted": "#b7bdcc"
+        },
+        "surface": {
+          "primary": "#16181d",
+          "secondary": "#1f222a",
+          "inverse": "#e8eaf0",
+          "inverse-secondary": "#cfd3de",
+          "elevated": "#262a33"
+        },
+        "accent": {
+          "primary": "#a9b8ff",
+          "secondary": "#a7adbb",
+          "hover": "#c4cfff"
+        },
+        "status": {
+          "success": "#8cc58a",
+          "warning": "#e0b04e",
+          "danger": "#f0a094",
+          "info": "#8ec1f1"
+        },
+        "border": {
+          "subtle": "#3b4050",
+          "functional": "#9097aa"
+        },
+        "focus": {
+          "ring": "#7fb8f2",
+          "gap": "#16181d"
+        },
+        "control": {
+          "track": "#9097aa",
+          "thumb": "#16181d",
+          "active": "#a9b8ff"
+        }
+      }
+    }
+  },
+  "terms": {}
+}

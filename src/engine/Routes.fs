@@ -22,6 +22,9 @@ type Place =
     | Join of RoomId * invite: string option
     /// The table: the player or GM view, chosen by the seat's roles.
     | Room of RoomId
+    /// The printable view of the table: rules reference, the cards and
+    /// handouts this viewer may see (AV-059, AV-106, AV-156).
+    | Print of RoomId
 
 /// The validated route table and the typed codec over it.
 type Routing =
@@ -47,6 +50,7 @@ module Routes =
             let target = named "join" room
             { target with Query = invite |> Option.map (fun i -> Map [ "invite", Value.Text i ]) |> Option.defaultValue Map.empty }
         | Room room -> named "table" room
+        | Print room -> named "print" room
 
     let private ofMatch (matched: Match) : Result<Place, string> =
         let parameters = matched.Chain |> List.collect (fun level -> Map.toList level.Params) |> Map.ofList
@@ -63,6 +67,7 @@ module Routes =
             let invite = match matched.Query.TryFind "invite" with | Some(Value.Text i) when i <> "" -> Some i | _ -> None
             room () |> Result.map (fun r -> Join(r, invite))
         | "table" -> room () |> Result.map Room
+        | "print" -> room () |> Result.map Print
         | route -> Error $"unmapped route {route}"
 
     /// The URL space as a value, validated when it is defined: a problem is a
@@ -73,6 +78,7 @@ module Routes =
               Route.create "create" "create"
               { Route.create "join" "join/{room}" with Query = [ QueryParam.optional "invite" ParamType.String ] }
               Route.create "table" "room/{room}"
+              Route.create "print" "room/{room}/print"
               { Route.create "signIn" "sign-in" with
                   ReturnTarget = false
                   Query = [ QueryParam.optional ReturnTo.parameter ParamType.String ] }

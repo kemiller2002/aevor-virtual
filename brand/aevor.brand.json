@@ -5,6 +5,9 @@
     "name": "Aevor Virtual",
     "shortName": "Aevor"
   },
+  "pack": {
+    "version": "1.0.0"
+  },
   "presentation": {
     "fontFamily": {
       "display": ["Playfair Display", "Didot", "Bodoni MT", "Iowan Old Style", "Baskerville", "Times New Roman", "serif"],

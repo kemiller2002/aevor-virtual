@@ -87,10 +87,10 @@ jobs:
         shell: bash
         run: |
           if [ -f package-lock.json ]; then
-            npm ci
+            tools/ci/retry.sh npm ci
           else
             echo "::warning::package-lock.json is not committed; installing without a lockfile. Commit it so every run installs the same tree."
-            npm install --no-audit --no-fund
+            tools/ci/retry.sh npm install --no-audit --no-fund
           fi
 
       - name: Type-check the browser kernel
