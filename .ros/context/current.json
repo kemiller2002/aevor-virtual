@@ -2336,7 +2336,27 @@
       "updatedAt": "2026-12-01T09:55:40Z",
       "telemetryExecutionIds": [
         "EXE-20261201T095541100Z-f9b3eebc"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "e814c0864e9ba3899ea3c46f",
+        "recordedAt": "2026-12-01T10:01:33Z",
+        "executionId": "EXE-20261201T095541100Z-f9b3eebc",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r5-contract",
+        "commit": "af1a28ef5c596a148554cbfe94b4a9e4dbd8fa6c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r5-contract",
+        "remoteCommit": "af1a28ef5c596a148554cbfe94b4a9e4dbd8fa6c",
+        "summary": "Contract PR for degrees, deck-list snapshot and possessions",
+        "nextAction": "Feature PRs after the contract merges",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
