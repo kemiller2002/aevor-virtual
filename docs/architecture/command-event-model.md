@@ -72,6 +72,15 @@ JSON byte for byte. `AdvanceCharacterWithDeck` carries the player's `DeckChoice`
 the character's owner and game masters only. The contract PR adds the shapes; the table
 refuses `AdvanceCharacterWithDeck` until the feature PR decides it.
 
+Creature and group events (WI-0207, DF-AEVOR-2026-0020): a creature joins as
+`CreatureIntroduced` (name only, Table) with its package capabilities in
+`CreatureCapabilitiesSet` (game masters only); `RevealCapability` produces `CapabilityRevealed`
+(Table) for one capability the table has observed. `CreatureAdded` keeps its meaning for events
+already stored and is no longer produced; a viewer who is not a game master reads it without
+its capability list. `DisbandGroup` and `RemoveFromGroup` produce `GroupDisbanded` and
+`GroupMemberRemoved` (Table). The contract PR adds the shapes; the table refuses the three
+commands until the feature PR decides them.
+
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
 `catchUp viewer cursor limit events` returns the viewer's projection of every event with a
