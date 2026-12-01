@@ -81,4 +81,13 @@ module Settings =
             | _ ->
                 [ $"{named MetricsTokenKey} is shorter than {Composition.MinimumMetricsTokenLength} characters; leave it unset to turn /api/metrics off" ]
 
-        database @ salt @ numbers @ site @ metrics
+        // The default starter revision is release configuration in
+        // packages/manifest.json (DF-AEVOR-2026-0014): it must name a shipped
+        // package whose content still matches its published digest, or the
+        // host would accept rooms it cannot play.
+        let packages =
+            match PackageConfiguration.defaultStarter () with
+            | Ok _ -> []
+            | Error problem -> [ $"packages/manifest.json: {problem}" ]
+
+        database @ salt @ numbers @ site @ metrics @ packages
