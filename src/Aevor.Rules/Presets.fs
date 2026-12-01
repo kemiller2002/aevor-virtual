@@ -223,6 +223,13 @@ module Presets =
                         AtLeast = Some 4
                         AtMost = None } ] } ] }
 
+    /// The revision a new room gets when its creator does not choose one
+    /// (DF-AEVOR-2026-0014). The one authoritative starter-package setting:
+    /// the server resolves it at creation and records the result in
+    /// `RoomCreated`, so changing it never touches an existing room. A new
+    /// default is a new revision, never an edit of a shipped one.
+    let defaultStarter: PackageRevision = starterR2.Revision
+
     /// Every package this build ships, by revision.
     let builtIn: RulesPackage list = [ starter; starterR2 ]
 
