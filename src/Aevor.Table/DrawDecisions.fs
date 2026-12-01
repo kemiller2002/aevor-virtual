@@ -133,6 +133,76 @@ module DrawDecisions =
 
         recycle @ moves @ records
 
+    /// The seat's first character, whose resources bonuses and costs read.
+    let private characterOf (state: TableState) (seat: SeatId) =
+        state.Characters.Values |> Seq.tryFind (fun c -> c.Owner = Some seat)
+
+    /// Extra cards from the rule's bonuses that apply to the seat, in
+    /// priority order (AV-117). Validation keeps priorities distinct.
+    let private bonusFor (package: RulesPackage) (state: TableState) (rule: DrawRule) (seat: SeatId) =
+        let hand = (TableState.hand seat state).Length
+
+        rule.Bonuses
+        |> List.sortBy _.Priority
+        |> List.sumBy (fun b ->
+            let holds =
+                match b.Condition with
+                | HandAtMost n -> hand <= n
+                | ResourceAtLeast(resource, n) ->
+                    characterOf state seat |> Option.exists (fun c -> TableState.balance package c resource >= n)
+
+            if holds then b.Extra else 0)
+
+    let private withBonus (extra: int) (rule: DrawRule) =
+        match rule.Quantity with
+        | Fixed n -> { rule with Quantity = Fixed(n + extra) }
+        | RefillTo n -> { rule with Quantity = RefillTo(n + extra) }
+
+    /// One seat's deal with the rule's bonuses, cost and replacement (AV-117).
+    /// The cost is charged in full when at least one card is granted and not
+    /// at all when none is; a seat that cannot pay is refused with the reason.
+    let private dealFor
+        (context: DecisionContext)
+        (package: RulesPackage)
+        (state: TableState)
+        (rule: DrawRule)
+        (award: SeatId -> string)
+        (pile: PileId)
+        (seat: SeatId)
+        : Decided list =
+        let granted (events: Decided list) =
+            events |> List.sumBy (fun d -> match d.Event with DrawRecorded(_, _, _, _, g) -> g | _ -> 0)
+
+        let cannotPay =
+            match rule.Cost with
+            | Some cost ->
+                match characterOf state seat with
+                | Some c -> TableState.balance package c cost.Resource < cost.Amount
+                | None -> true
+            | None -> false
+
+        if cannotPay then
+            [ Guards.decided (SeatsAndGameMasters(set [ seat ])) (DrawRecorded(award seat, seat, rule.Id, 0, 0))
+              Guards.decided (SeatsAndGameMasters(set [ seat ])) (DrawShort(seat, 0, 0, $"{rule.Id}: you cannot pay the cost.")) ]
+        else
+            let made = deal context package state (withBonus (bonusFor package state rule seat) rule) award pile [ seat ]
+
+            let charged =
+                match rule.Cost, characterOf state seat with
+                | Some cost, Some c when granted made > 0 ->
+                    let before = TableState.balance package c cost.Resource
+                    [ Guards.decided Table (ResourceAdjusted(c.Id, cost.Resource, before, before - cost.Amount)) ]
+                | _ -> []
+
+            let replaced =
+                match rule.Replacement |> Option.bind (fun id -> package.DrawRules |> List.tryFind (fun r -> r.Id = id)) with
+                | Some replacement when granted made = 0 ->
+                    let working = Evolve.speculate seat state made
+                    deal context package working replacement (fun s -> $"{award s}/replacement") pile [ seat ]
+                | _ -> []
+
+            made @ charged @ replaced
+
     /// The encounter slot: reveals cards from an encounter pile, replacing
     /// and discarding the card already shown (AV-029).
     let private reveal
@@ -218,7 +288,7 @@ module DrawDecisions =
                                 (fun (w: TableState, out: Decided list) seat ->
                                     let prep = ensurePiles context package w issuer deck (Some seat)
                                     let w' = Evolve.speculate issuer w prep
-                                    let made = deal context package w' rule (fun s -> $"{occurrence}/{rule.Id}/{s}") (Decks.pileFor deck (Some seat)) [ seat ]
+                                    let made = dealFor context package w' rule (fun s -> $"{occurrence}/{rule.Id}/{s}") (Decks.pileFor deck (Some seat)) seat
                                     Evolve.speculate issuer w' made, out @ prep @ made)
                                 (working, [])
                             |> snd
@@ -289,7 +359,7 @@ module DrawDecisions =
                         let prep = ensurePiles context package state issuer deck seat
                         let working = Evolve.speculate issuer state prep
                         let rule = { rule with Quantity = Fixed count }
-                        Ok(prep @ deal context package working rule (fun _ -> awardId) (Decks.pileFor deck seat) [ recipient ])
+                        Ok(prep @ (if Decks.isPersonal deck then dealFor context package working rule (fun _ -> awardId) (Decks.pileFor deck seat) recipient else deal context package working rule (fun _ -> awardId) (Decks.pileFor deck seat) [ recipient ]))
                     | _ -> Error(Guards.invalid "An award must draw from a hand deck."))
 
     /// A player-requested draw (AV-107). `command` identifies the request so a
@@ -348,4 +418,4 @@ module DrawDecisions =
                         if working.Awards.Contains id then
                             Error notAwarded
                         else
-                            Ok(prep @ deal context package working rule (fun _ -> id) (Decks.pileFor deck seat) [ issuer ]))
+                            Ok(prep @ (if Decks.isPersonal deck then dealFor context package working rule (fun _ -> id) (Decks.pileFor deck seat) issuer else deal context package working rule (fun _ -> id) (Decks.pileFor deck seat) [ issuer ])))

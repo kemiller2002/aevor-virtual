@@ -18,6 +18,9 @@ module Fixtures =
           DealOrder = OneCardPerRound
           Uses = None
           Offer = None
+          Bonuses = []
+          Cost = None
+          Replacement = None
           Visibility = Table }
 
     /// First seat assignment: deal three from each personal deck once.

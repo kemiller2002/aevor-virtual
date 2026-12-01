@@ -146,7 +146,10 @@ module Evolve =
                         { Id = id
                           Name = name
                           Owner = owner
-                          Resources = Map.empty }
+                          Resources = Map.empty
+                          Conditions = Map.empty
+                          Abilities = []
+                          Occupation = None }
                     ) }
         | ResourceAdjusted(entity, resource, _, after) ->
             { state with
@@ -164,7 +167,8 @@ module Evolve =
                           Exchange = None
                           Exchanges = 0
                           Card = None
-                          Outcome = None }
+                          Outcome = None
+                          Objectives = Map.empty }
                     ) }
         | ExchangeAdvanced(id, exchange) ->
             updateEncounter state id (fun e ->
@@ -236,6 +240,67 @@ module Evolve =
                             | None -> audience
                         )) }
         | SceneChanged(field, text) -> { state with Scene = state.Scene.Add(field, text) }
+        | ChoiceRaised(id, kind, text, subject, decider, by) ->
+            { state with
+                Choices =
+                    state.Choices.Add(
+                        id,
+                        { Id = id
+                          Kind = kind
+                          Text = text
+                          Subject = subject
+                          Decider = decider
+                          RaisedBy = by
+                          Resolution = None }
+                    ) }
+        | ChoiceResolved(id, resolution, by) ->
+            { state with
+                Choices = state.Choices |> Map.change id (Option.map (fun c -> { c with Resolution = Some(resolution, by) })) }
+        | RulesTransitioned(_, after) -> { state with Rules = Some after }
+        | CardFaceChanged(card, down) ->
+            { state with
+                FaceDown = if down then state.FaceDown.Add(card, envelope.Issuer) else state.FaceDown.Remove card }
+        | ConditionChanged(entity, condition, active, expiry) ->
+            { state with
+                Characters =
+                    state.Characters
+                    |> Map.change entity (
+                        Option.map (fun c ->
+                            { c with
+                                Conditions = if active then c.Conditions.Add(condition, expiry) else c.Conditions.Remove condition })
+                    ) }
+        | ObjectiveRecorded(encounter, text, completed) ->
+            updateEncounter state encounter (fun e -> { e with Objectives = e.Objectives.Add(text, completed) })
+        | NotebookEntryAdded(id, author, text, kind, links) ->
+            { state with
+                Notebook =
+                    state.Notebook.Add(
+                        id,
+                        { Id = id
+                          Author = author
+                          Text = text
+                          Kind = kind
+                          Links = links
+                          Shared = Seats(set [ author ]) }
+                    ) }
+        | NotebookEntryShared(id, _, _, _, _, audience) ->
+            { state with
+                Notebook = state.Notebook |> Map.change id (Option.map (fun n -> { n with Shared = Audience.widen n.Shared audience })) }
+        | RecapUpdated text -> { state with Recap = text }
+        | ReminderSet(seat, text) ->
+            { state with
+                Reminders = state.Reminders |> Map.change seat (fun current -> Some((current |> Option.defaultValue []) @ [ text ])) }
+        | CarryOverSaved carry -> { state with CarryOvers = carry :: state.CarryOvers }
+        | CharacterBuilt(id, occupation, abilities) ->
+            { state with
+                Characters =
+                    state.Characters
+                    |> Map.change id (Option.map (fun c -> { c with Occupation = Some occupation; Abilities = abilities })) }
+        | CharacterAdvanced(id, _, grants, _, _, _) ->
+            { state with
+                Characters =
+                    state.Characters
+                    |> Map.change id (Option.map (fun c -> { c with Abilities = c.Abilities @ (grants |> List.filter (fun g -> not (List.contains g c.Abilities))) })) }
 
     let evolve (state: TableState) (envelope: EventEnvelope) : TableState =
         let next = apply state envelope

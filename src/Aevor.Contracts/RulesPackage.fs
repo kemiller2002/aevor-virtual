@@ -81,6 +81,20 @@ type UsePolicy =
       Scope: UseScope
       CountZeroDraws: bool }
 
+/// A bonus draw when its condition holds; bonuses apply in `Priority` order
+/// and equal priorities are ambiguous (AV-117).
+type BonusCondition =
+    | HandAtMost of int
+    | ResourceAtLeast of resource: string * amount: int
+
+type DrawBonus =
+    { Id: string
+      Condition: BonusCondition
+      Extra: int
+      Priority: int }
+
+type ResourceCost = { Resource: string; Amount: int }
+
 /// How a deal to several recipients is ordered (AV-113). Recipients are
 /// taken in ascending seat-id order, so ties are broken by the stable id.
 type DealOrder =
@@ -100,6 +114,11 @@ type DrawRule =
       DealOrder: DealOrder
       Uses: UsePolicy option
       Offer: OfferPolicy option
+      /// Bounded conditional bonuses, a draw cost and a replacement rule
+      /// (AV-117).
+      Bonuses: DrawBonus list
+      Cost: ResourceCost option
+      Replacement: string option
       Visibility: Audience }
 
 /// Who may react, and how simultaneous intentions are ordered (AV-131,
@@ -130,6 +149,35 @@ type PackageSettings =
       PublicDiscardFaces: bool
       ReactionPolicy: ReactionPolicy }
 
+/// Occupation guidance for building a character (AV-147).
+type Occupation =
+    { Id: string
+      Label: string
+      Abilities: string list
+      Allocations: (string * int) list
+      Requires: string list
+      Conflicts: string list
+      StartingDeck: string option }
+
+/// Package-defined advancement, including new horizontal options (AV-148).
+type Advancement =
+    { Id: string
+      Label: string
+      Requires: string list
+      Grants: string list
+      ResourceChanges: (string * int) list }
+
+type PublicationPermission =
+    | Permitted
+    | Restricted
+    | PermissionUnknown
+
+/// Attribution and publication permission of imported text or art (AV-017).
+type Attribution =
+    { Subject: string
+      Source: string
+      Permission: PublicationPermission }
+
 type RulesPackage =
     { Revision: PackageRevision
       Name: string
@@ -140,6 +188,9 @@ type RulesPackage =
       Cards: CardDefinition list
       Decks: DeckDefinition list
       DrawRules: DrawRule list
+      Occupations: Occupation list
+      Advancements: Advancement list
+      Attributions: Attribution list
       Settings: PackageSettings }
 
 /// A validation problem names the field and the problem (AV-012).

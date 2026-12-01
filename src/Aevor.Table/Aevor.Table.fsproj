@@ -20,7 +20,12 @@
     <Compile Include="PhysicalDecisions.fs" />
     <Compile Include="ScenarioDecisions.fs" />
     <Compile Include="SeatPolicyDecisions.fs" />
+    <Compile Include="CardMoveDecisions.fs" />
+    <Compile Include="BuildDecisions.fs" />
+    <Compile Include="ChoiceDecisions.fs" />
+    <Compile Include="RulesTransition.fs" />
     <Compile Include="CharacterDecisions.fs" />
+    <Compile Include="TableExtrasDecisions.fs" />
     <Compile Include="EncounterDecisions.fs" />
     <Compile Include="ReactionDecisions.fs" />
     <Compile Include="Decider.fs" />

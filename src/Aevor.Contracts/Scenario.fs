@@ -41,3 +41,37 @@ type SceneField =
     | People
     | Pressure
     | EstablishedFact of key: string
+
+/// An optional effect, an unresolved outcome or a proposed fictional detail
+/// awaiting a decision (AV-024, AV-033, AV-041).
+type ChoiceKind =
+    | OptionalEffect
+    | UnresolvedOutcome
+    | ProposedDetail
+
+type ChoiceResolution =
+    | ChoiceAccepted
+    | ChoiceDeclined
+    | ChoiceAmended of text: string
+    | ChoiceRuled of RulingId
+
+/// How long a condition or temporary modifier lasts (AV-040).
+type ConditionExpiry =
+    | Lasting
+    | UntilEndOfExchange
+    | UntilEndOfEncounter
+
+type NotebookKind =
+    | NoteEntry
+    | TheoryEntry
+
+type CarriedCharacter =
+    { Name: string
+      Resources: (string * int) list
+      Conditions: string list
+      Possessions: string list }
+
+/// What carries into the next session (AV-042).
+type CarryOver =
+    { Characters: CarriedCharacter list
+      Consequences: string list }
