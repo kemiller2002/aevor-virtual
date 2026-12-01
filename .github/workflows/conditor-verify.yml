@@ -35,7 +35,7 @@ jobs:
       - name: Install Conditor
         run: |
           set -euo pipefail
-          curl -fsSL "https://raw.githubusercontent.com/kemiller2002/conditor/v${CONDITOR_VERSION}/scripts/install.sh" -o "$RUNNER_TEMP/install-conditor.sh"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://raw.githubusercontent.com/kemiller2002/conditor/v${CONDITOR_VERSION}/scripts/install.sh" -o "$RUNNER_TEMP/install-conditor.sh"
           CONDITOR_INSTALL_DIR="$HOME/.local/bin" sh "$RUNNER_TEMP/install-conditor.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
