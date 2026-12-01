@@ -42,7 +42,7 @@ Statuses:
 | AV-031 | A EQ-086 WI-0004 | untested | ReactionTests (cards against a completed roll) without naming it | Add a named test for play against an unresolved action and the recorded change (A). |
 | AV-037 | A EQ-086 WI-0004 | open | — | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
 | AV-038 | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
-| AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). |
+| AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
 | AV-058 | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
 | AV-064 | B EQ-087 WI-0006 | open | — | No participant-facing statement of what is saved, who sees it, retention and deletion (B with C; D for research consent). |
 | AV-079 | B EQ-087 WI-0006 | partial | `Aevor.Persistence.Tests/RecoveryTests.fs` | Schema migration, backup and restore are tested (RecoveryTests); a repeatable deployment does not exist yet (WI-0062, deploy/). |
@@ -57,7 +57,7 @@ Statuses:
 | AV-143 | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ScenarioTests.fs`, `browser/table-extras.spec.js` | Blocked against the real host by WI-0070; covered on the practice table. |
 | AV-155 | C EQ-088 WI-0008 | partial | — | Forma and the compiled Aevor theme are in use; Percepta not adopted (WI-0067), Communication Engineering blocked (WI-0068), echelon-theme package installed but not consumed. |
 | AV-160 | B EQ-087 WI-0006 | untested | — | Conditional: no staff or author sign-in surface ships in the pilot (Fides deferred); the guest invitation and seat recovery paths are tested under AV-004/AV-005. |
-| AV-161 | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. |
+| AV-161 | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075. |
 
 ## Every requirement
 
@@ -106,7 +106,7 @@ Statuses:
 | AV-041 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-042 | C | A EQ-086 WI-0005 | partial | `Aevor.Table.Tests/ExperimentTests.fs` | Possessions are always empty (WI-0065). |
 | AV-043 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Research.Tests/SummaryTests.fs`, `Aevor.Session.Tests/MultiClientTests.fs` +1 |  |
-| AV-044 | P | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). |
+| AV-044 | P | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
 | AV-045 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs` |  |
 | AV-046 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/ClientSyncTests.fs`, `Aevor.Session.Tests/MultiClientTests.fs` +2 |  |
 | AV-047 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` |  |
@@ -223,7 +223,7 @@ Statuses:
 | AV-158 | P | B EQ-087 WI-0006 | tested | `Aevor.Foundation.Tests/SchemaTests.fs`, `Aevor.Persistence.Tests/CompatibilityTests.fs`, `Aevor.Persistence.Tests/RecoveryTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs` |  |
 | AV-159 | E | A EQ-085 WI-0003 | deferred | — | Arca not adopted (WI-0066). |
 | AV-160 | P | B EQ-087 WI-0006 | untested | — | Conditional: no staff or author sign-in surface ships in the pilot (Fides deferred); the guest invitation and seat recovery paths are tested under AV-004/AV-005. |
-| AV-161 | P | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. |
+| AV-161 | P | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075. |
 | AV-162 | E | E EQ-090 WI-0013 | deferred | — | followup.create resolves unavailable (no Vigila release); WI-0013. |
 | AV-163 | E | E EQ-090 WI-0013 | deferred | — |  |
 | AV-164 | P | E EQ-090 WI-0012 | tested | `Aevor.Foundation.Tests/CapabilityInventoryTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` |  |

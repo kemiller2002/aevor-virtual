@@ -24,7 +24,6 @@
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | captured |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
-| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
 | WI-0060 | Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs) | captured | eq-087, eq-088, integration-limit | high |
 | WI-0061 | contract: CreateRoom carries the GM's display name | captured | eq-087, eq-088, contract, integration-limit | medium |
 | WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | captured | eq-090, package-e, deploy, integration-limit | high |
@@ -35,3 +34,6 @@
 | WI-0067 | contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos | captured | eq-090, package-e, contract, echelon | medium |
 | WI-0068 | Install communication-engineering through Conditor from a session with read access | captured | eq-090, package-e, echelon | low |
 | WI-0069 | Run Strata's plan/apply gate in the PostgreSQL CI job | captured | eq-087, package-b, echelon | medium |
+| WI-0074 | AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players) | captured | eq-090, package-e, residual | high |
+| WI-0075 | AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline | captured | eq-090, package-e, residual | medium |
+| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |

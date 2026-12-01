@@ -783,6 +783,56 @@
       },
       "source": "package-e",
       "sourceReference": null
+    },
+    {
+      "id": "WI-0074",
+      "title": "AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players)",
+      "description": "LatencyTests measures p95 in-process over loopback and the host now records delivery lag per read (/api/metrics). Remaining: a session on real devices over real networks in polling mode, recording network conditions, p95 and worst delay, and the host's delivery-lag bands for the same window. Needs a deployment (WI-0062) and seven devices or a device lab.",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "residual"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:25:42Z",
+      "updatedAt": "2026-12-01T01:25:42Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0075",
+      "title": "AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline",
+      "description": "Dokimos 0.11.1 ingests TRX only, so Playwright browser, accessibility and theme results are not Dokimos evidence (framework gap, kemiller2002/dokimos). Remaining: adopt a Dokimos release that ingests JUnit or Playwright results and wire the browser jobs in; the owner dispatches the Dokimos workflow on main with accept-baseline=true; regenerate dokimos.yml keeping the revision input (dokimos init omits it).",
+      "tags": [
+        "eq-090",
+        "package-e",
+        "residual"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T01:25:42Z",
+      "updatedAt": "2026-12-01T01:25:42Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "package-e",
+      "sourceReference": null
     }
   ]
 }

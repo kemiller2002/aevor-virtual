@@ -37,7 +37,7 @@
     },
     "AV-044": {
       "status": "partial",
-      "note": "p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090)."
+      "note": "p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074."
     },
     "AV-058": {
       "status": "untested",
@@ -99,7 +99,7 @@
     },
     "AV-161": {
       "status": "partial",
-      "note": "Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet."
+      "note": "Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075."
     },
     "AV-024": {
       "note": "Degrees of success are free text (WI-0063).",
