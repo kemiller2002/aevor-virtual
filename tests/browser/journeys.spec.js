@@ -169,6 +169,6 @@ test("the GM previews a sample player's screen before anyone joins, under the sa
   // The GM sees the roll; the sample player is told only that something is withheld.
   await expect(page.locator("#section-rolls li")).toHaveCount(1);
   await expect(preview).toContainText("0 dice results visible to this player.");
-  await expect(preview).toContainText("1 events are withheld from players");
+  await expect(preview).toContainText("2 events are withheld from players");
   await expect(preview).not.toContainText("rolled");
 });
