@@ -60,7 +60,7 @@ module Endpoints =
                       Issuer = seat
                       CredentialGeneration = 1
                       BasedOn = Sequence.zero
-                      Command = CreateRoom(request.Name, request.Rules) }
+                      Command = CreateRoom(request.Name, request.Rules, None) }
 
                 match! run (Pipeline.admit host.Pipeline creation) with
                 | Error fault -> do! Http.fault ctx fault
