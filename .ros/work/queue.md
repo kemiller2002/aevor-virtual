@@ -29,7 +29,7 @@
 | WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | captured | eq-090, package-e, deploy, integration-limit | high |
 | WI-0063 | AV-024: degrees of success as rules-package data, not free text | active | eq-085, package-a, stage-e, integration-limit | medium |
 | WI-0064 | AV-148: deck-list snapshot | captured | eq-085, eq-087, package-a, stage-e, integration-limit | medium |
-| WI-0065 | AV-042: character possessions are always empty | ready | eq-086, package-a, stage-c, integration-limit | low |
+| WI-0065 | AV-042: character possessions are always empty | complete | eq-086, package-a, stage-c, integration-limit | low |
 | WI-0066 | AV-159: Arca authoring records for publishable package definitions | captured | eq-085, package-a, stage-e, echelon, integration-limit | medium |
 | WI-0067 | contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos | captured | eq-090, package-e, contract, echelon | medium |
 | WI-0068 | Install communication-engineering through Conditor from a session with read access | captured | eq-090, package-e, echelon | low |
