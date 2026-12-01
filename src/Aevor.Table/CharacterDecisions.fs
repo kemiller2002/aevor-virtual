@@ -118,4 +118,15 @@ module CharacterDecisions =
             | None -> Error(Guards.invalid "That character does not exist.")
             | Some c when c.Owner = Some seat -> Error(Guards.invalid "That seat already controls the character.")
             | Some _ when not (DrawDecisions.eligibleSeats state |> List.contains seat) -> Error(Guards.invalid "That seat cannot take a character.")
-            | Some c -> Ok [ Guards.decided Table (ControllerChanged(entity, c.Owner, seat)) ])
+            | Some c ->
+                // A seat that takes a character over learns what it holds, except
+                // what is kept for the game masters (DF-AEVOR-2026-0017).
+                let disclosed =
+                    [ for r in ItemLedger.held entity state.Items do
+                          if r.Visibility = OwnerAndGameMasters then
+                              yield { Item = r.Id; Definition = r.Definition; Quantity = ItemLedger.heldBy entity r; Condition = r.Condition } ]
+
+                Ok(
+                    Guards.decided Table (ControllerChanged(entity, c.Owner, seat))
+                    :: (if disclosed.IsEmpty then [] else [ Guards.decided (SeatsAndGameMasters(set [ seat ])) (PossessionsDisclosed(entity, disclosed)) ])
+                ))
