@@ -533,6 +533,47 @@
       "completedAt": "2026-12-01T00:04:41Z"
     },
     {
+      "id": "WI-0017",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Remote.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:30:53Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T002422637Z-ff5db159"
+      ],
+      "latestCheckpoint": {
+        "id": "932edf6a4620cebe8d6d2499",
+        "recordedAt": "2026-12-01T00:30:53Z",
+        "executionId": "EXE-20261201T002422637Z-ff5db159",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-c-transport",
+        "commit": "1d0a8af18ecb9be23f863c4c8e78476421900e28",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-c-transport",
+        "remoteCommit": "1d0a8af18ecb9be23f863c4c8e78476421900e28",
+        "summary": "Real transport, e2e against Kestrel, cross-browser runs",
+        "nextAction": "Complete WI-0017; open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:30:53Z"
+    },
+    {
       "id": "WI-0041",
       "type": "task",
       "state": "complete",

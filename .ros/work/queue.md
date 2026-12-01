@@ -19,6 +19,7 @@
 | WI-0014 | contract: ProjectedEvent carries its audience (needed by WI-0008 for AV-092) | complete |  | medium |
 | WI-0015 | contract: session host, codec, rejection receipts and receipt issuer (needed by WI-0006) | complete |  | high |
 | WI-0016 | UI: reaction windows, card offers, handouts and scene view (AV-131..133, AV-116, AV-142..144) | complete |  | medium |
+| WI-0017 | UI: real session transport for the Limen client, practice table kept (AV-154, AV-126, AV-124, AV-138) | complete |  | medium |
 | WI-0040 | Pin Conditor 0.10.31 in CI (download retry for transient 618 release-asset errors) | complete |  | high |
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | complete |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | complete |  | medium |

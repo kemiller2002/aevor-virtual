@@ -3,7 +3,8 @@
 import { expect, test } from "@playwright/test";
 import { createRoom, joinAs, open, openRehearsal, rehearse, watch } from "./support.js";
 
-test("a GM creates a room, and copies the join link (AV-001)", async ({ page, context }) => {
+test("a GM creates a room, and copies the join link (AV-001)", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "reading the clipboard back needs Chromium's clipboard permissions");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const problems = watch(page);
   await createRoom(page);
