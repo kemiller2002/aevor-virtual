@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T01:29:49.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T01:41:35Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -519,33 +519,43 @@
     {
       "id": "WI-0007",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-11-30T23:55:32Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/Campaign.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/CampaignTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T01:41:35Z",
       "telemetryExecutionIds": [
         "EXE-20261130T235533328Z-e9321a36"
       ],
       "latestCheckpoint": {
-        "id": "09180e1e8d318b2635814ad4",
-        "recordedAt": "2026-12-01T01:19:55Z",
+        "id": "ca6de0d4b8ff8c334a830f5f",
+        "recordedAt": "2026-12-01T01:41:34Z",
         "executionId": "EXE-20261130T235533328Z-e9321a36",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-b-grants-campaign",
-        "commit": "52ac28787a840eeea02d9792c48d291ca2a211d7",
+        "branch": "claude/aevor-b-campaign",
+        "commit": "08aa0fd6eb8f1d02f32588053ac73c2ec1702a27",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-b-grants-campaign",
-        "remoteCommit": "52ac28787a840eeea02d9792c48d291ca2a211d7",
-        "summary": "AV-007 grants and fork rules revision implemented and tested; AV-081 pending",
-        "nextAction": "AV-081 contract PR (reopen), then practice routing and GM summary endpoint",
+        "remoteBranch": "claude/aevor-b-campaign",
+        "remoteCommit": "08aa0fd6eb8f1d02f32588053ac73c2ec1702a27",
+        "summary": "AV-007, AV-081, AV-149 changed-revision forks implemented and tested",
+        "nextAction": "complete WI-0007",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T01:41:35Z"
     },
     {
       "id": "WI-0017",
