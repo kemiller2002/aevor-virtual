@@ -25,7 +25,7 @@ let private sent (model: Model) = model.Remote.Envelopes |> Map.toList |> List.m
 let private card id name : CardDefinition =
     { Id = CardDefinitionId id; Name = name; CardType = "universal"; Effect = $"{name} effect."; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
 
-let private advancement id label : Advancement = { Id = id; Label = label; Requires = []; Grants = []; ResourceChanges = []; Deck = None }
+let private advancement id label : Advancement = { Id = id; Label = label; Requires = []; Grants = []; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval }
 
 let private package (advancements: Advancement list) : RulesPackage =
     { Revision = { Package = PackageId "pinned-pack"; Revision = 7 }

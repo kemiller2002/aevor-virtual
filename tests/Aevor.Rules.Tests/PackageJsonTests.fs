@@ -187,7 +187,7 @@ let ``a malformed degree table is refused by the reader with the field named (AV
 
 [<Fact>]
 let ``an advancement's deck rule round-trips; a package without one writes nothing new, byte for byte (AV-148)`` () =
-    let bare = { Id = "sharpen"; Label = "Sharpen"; Requires = []; Grants = []; ResourceChanges = []; Deck = None }
+    let bare = { Id = "sharpen"; Label = "Sharpen"; Requires = []; Grants = []; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval }
     let withoutRule = { Presets.starter with Advancements = [ bare ] }
     let json = PackageJson.write withoutRule
     Assert.DoesNotContain("\"deck\"", json)
@@ -211,3 +211,19 @@ let ``an advancement's deck rule round-trips; a package without one writes nothi
         let written = PackageJson.write package
         Assert.Equal(package, parsed written)
         Assert.Equal(written, PackageJson.write (parsed written))
+
+[<Fact>]
+let ``advancement unlocks and approval round-trip; absent they write nothing, byte for byte (AV-148, decision 16)`` () =
+    let bare = { Id = "earned"; Label = "Earned"; Requires = []; Grants = []; ResourceChanges = []; Deck = None; Unlocks = []; Approval = NoApproval }
+    let plain = PackageJson.write { Presets.starter with Advancements = [ bare ] }
+    Assert.DoesNotContain("\"unlocks\"", plain)
+    Assert.DoesNotContain("\"approval\"", plain)
+
+    let unlocks =
+        [ OccupationUnlock "scout"; ResourceUnlock("resolve", 3); AbilityUnlock "tracking"; AdvancementTakenUnlock "keen-eye"
+          PossessionUnlock(CardDefinitionId "lantern"); ConditionUnlock "marked" ]
+
+    let package = { Presets.starter with Advancements = [ { bare with Unlocks = unlocks; Approval = GameMasterApproval } ] }
+    let written = PackageJson.write package
+    Assert.Equal(package, parsed written)
+    Assert.Equal(written, PackageJson.write (parsed written))

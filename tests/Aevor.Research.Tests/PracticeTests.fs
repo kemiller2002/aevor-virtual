@@ -58,7 +58,7 @@ let ``practice changes no research count and the live table is untouched (AV-138
     let liveBefore = live
     let _, table = practised ()
     let practiceEvents = step practiceRoom (consenting practiceRoom [ ada ] table.Events) ada (FlagFriction Friction)
-    let practiceEvents = step practiceRoom practiceEvents ada (SubmitDebrief "Fun.")
+    let practiceEvents = step practiceRoom (step practiceRoom practiceEvents gm EndSession) ada (SubmitDebrief "Fun.")
 
     let without = Evidence.countsOf [ liveRoom, live ]
     let withPractice = Evidence.countsOf [ liveRoom, live; practiceRoom, practiceEvents ]

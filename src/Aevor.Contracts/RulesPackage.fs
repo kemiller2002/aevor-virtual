@@ -280,6 +280,26 @@ type DeckChangeRule =
       MaxSize: int option
       Timing: DeckChangeTiming }
 
+/// What can make an advancement option available to a character (AV-148,
+/// DF-AEVOR-2026-0016 v2). An occupation is one optional source among others:
+/// experience and relationships are resource balances, training and
+/// discoveries are abilities, items or earlier advancements, and a
+/// supernatural consequence is an active condition. A character may take an
+/// option when it holds any of the option's unlocks (or the option lists none).
+type AdvancementUnlock =
+    | OccupationUnlock of occupation: string
+    | ResourceUnlock of resource: string * atLeast: int
+    | AbilityUnlock of ability: string
+    | AdvancementTakenUnlock of advancement: string
+    | PossessionUnlock of CardDefinitionId
+    | ConditionUnlock of condition: string
+
+/// Whether a player's chosen advancement takes effect at once or waits for a
+/// game master to approve or reject it (recorded either way).
+type AdvancementApproval =
+    | NoApproval
+    | GameMasterApproval
+
 /// Package-defined advancement, including new horizontal options (AV-148).
 /// `Deck` is absent when the advancement cannot change a deck; a package
 /// without it keeps its stored JSON byte for byte.
@@ -289,7 +309,11 @@ type Advancement =
       Requires: string list
       Grants: string list
       ResourceChanges: (string * int) list
-      Deck: DeckChangeRule option }
+      Deck: DeckChangeRule option
+      /// What makes the option available besides `Requires` (which must all
+      /// hold). Empty: any character meeting `Requires` may take it.
+      Unlocks: AdvancementUnlock list
+      Approval: AdvancementApproval }
 
 type PublicationPermission =
     | Permitted

@@ -67,18 +67,17 @@ test("a game master reads the session summary; a player has no control and is re
   await theirs.getByRole("button", { name: "Record the assistance" }).click();
   await expect(theirs.locator("#assistance-list")).toContainText("Explained the draw rule.", { timeout: 15_000 });
 
-  // Ann's debrief goes through the host's command route with her own credential.
+  // The game master ends the session and opens the summary.
+  await gm.page.getByRole("button", { name: "End the session" }).click();
+  await gm.page.getByRole("button", { name: "Yes, end it" }).click();
+  await expect(ann.page.locator("#section-history")).toContainText("ended the session", { timeout: 15_000 });
+  // Once the session has ended, Ann's debrief goes through the host's command route with her own credential.
   const seen = await credentialOf(ann.page);
   const submit = await request.post(`${hostUrl}/api/rooms/${seen.room}/commands`, {
     headers: { Authorization: `Bearer ${seen.credential}` },
     data: { CommandId: crypto.randomUUID(), BasedOn: 0, Command: { kind: "SubmitDebrief", fields: { text: "I liked the pace." } } }
   });
   expect(submit.status(), await submit.text()).toBeLessThan(300);
-
-  // The game master ends the session and opens the summary.
-  await gm.page.getByRole("button", { name: "End the session" }).click();
-  await gm.page.getByRole("button", { name: "Yes, end it" }).click();
-  await expect(ann.page.locator("#section-history")).toContainText("ended the session", { timeout: 15_000 });
   await expect(gm.page.locator("#section-summary-body")).toHaveCount(0);
   await gm.page.locator("#open-summary").click();
   const body = gm.page.locator("#section-summary-body");

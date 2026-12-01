@@ -120,6 +120,17 @@ type RoomEvent =
     /// session or the package's explicit in-session rule (AV-148). Owner and
     /// game masters.
     | DeckChangeApplied of EntityId * advancement: string * session: int * timing: DeckChangeTiming * created: DeckCopyCreated list * retired: DeckCopyRetired list * outstanding: DeckEntry list * PackageRevision
+    /// A player chose an advancement the package makes wait for a game master
+    /// (AV-148, DF-AEVOR-2026-0016 v2). Nothing about the character changes
+    /// yet. Owner and game masters.
+    | AdvancementRequested of AdvancementRequestId * EntityId * advancement: string * DeckChoice * requestedBy: SeatId
+    /// A game master's decision on a waiting advancement, with the reason on
+    /// a rejection. Owner and game masters.
+    | AdvancementDecided of AdvancementRequestId * approved: bool * reason: string option * decidedBy: SeatId
+    /// A game master advanced a character past the package's eligibility or
+    /// approval rules: the reason and what was unmet (AV-148). Owner and
+    /// game masters.
+    | AdvancementOverridden of EntityId * advancement: string * reason: string * unmet: string list * decidedBy: SeatId
     /// A character gains or loses a possession (AV-042). Owner and game
     /// masters.
     | PossessionChanged of EntityId * item: CardDefinitionId * held: bool
