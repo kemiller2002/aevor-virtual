@@ -179,7 +179,7 @@ let rules = TestRules.revision
 /// The GM creates a room; the returned invite is shared with the players.
 let createRoom (gm: Device) =
     let reply =
-        gm.Send(HttpMethod.Post, "/api/rooms", Codec.encode ({ Name = "Night one"; Rules = rules }: Wire.CreateRoom))
+        gm.Send(HttpMethod.Post, "/api/rooms", Codec.encode ({ Name = "Night one"; Rules = rules; DisplayName = None }: Wire.CreateRoom))
 
     let created = decode<Wire.RoomCreated> reply
     gm.Room <- created.Room

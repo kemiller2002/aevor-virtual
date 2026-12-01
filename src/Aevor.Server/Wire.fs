@@ -7,7 +7,25 @@ open Aevor.Session
 /// (DF-AEVOR-2026-0010). Secrets travel only in bodies and the Authorization
 /// header, never in a URL (AV-063, AV-154).
 module Wire =
-    type CreateRoom = { Name: string; Rules: PackageRevision }
+    /// `DisplayName` is the creating GM's name for their seat; omitted or
+    /// null, the seat keeps the label "Game master" (AV-001, WI-0061).
+    type CreateRoom =
+        { Name: string
+          Rules: PackageRevision
+          DisplayName: string option }
+
+    /// The body clients sent before WI-0061, without `DisplayName`.
+    type private CreateRoomWithoutName = { Name: string; Rules: PackageRevision }
+
+    /// Reads either body: the codec requires every record field, so an older
+    /// client's body decodes as a room with no chosen name.
+    let decodeCreateRoom (text: string) : Result<CreateRoom, string> =
+        match Codec.decode<CreateRoom> text with
+        | Ok request -> Ok request
+        | Error problem ->
+            Codec.decode<CreateRoomWithoutName> text
+            |> Result.map (fun r -> { Name = r.Name; Rules = r.Rules; DisplayName = None })
+            |> Result.mapError (fun _ -> problem)
 
     type RoomCreated =
         { Room: RoomId

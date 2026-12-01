@@ -39,60 +39,6 @@ module Endpoints =
                 | _ -> ()
         }
 
-    let private validName (limit: int) (name: string) =
-        not (String.IsNullOrWhiteSpace name)
-        && name.Length <= limit
-        && not (name |> Seq.exists Char.IsControl)
-
-    let private createWith (newRoom: SessionHost -> RoomId) (host: SessionHost) (ctx: HttpContext) : Task =
-        task {
-            match! Http.body<Wire.CreateRoom> ctx host.Limits.RequestBytes with
-            | None -> ()
-            | Some request when not (validName host.Limits.RoomName request.Name) ->
-                do! Http.invalid ctx $"A room name is 1 to {host.Limits.RoomName} characters."
-            | Some request ->
-                let room = newRoom host
-                let seat = SeatId $"seat-{host.NewId()}"
-
-                let creation =
-                    { CommandId = CommandId(Guid.NewGuid())
-                      Room = room
-                      Issuer = seat
-                      CredentialGeneration = 1
-                      BasedOn = Sequence.zero
-                      Command = CreateRoom(request.Name, request.Rules, None) }
-
-                match! run (Pipeline.admit host.Pipeline creation) with
-                | Error fault -> do! Http.fault ctx fault
-                | Ok handled ->
-                    match handled.Outcome with
-                    | Rejected _ -> do! Http.respond ctx 422 handled.Outcome
-                    | Accepted _ ->
-                        host.Monitor.Count "room created"
-                        host.Monitor.Committed handled.Committed
-                        let! credential = run (Access.issue host.Access room seat 1)
-                        let! inviteId, invite = run (Access.createInvite host.Access room)
-
-                        do!
-                            Http.respond
-                                ctx
-                                201
-                                ({ Room = room
-                                   Seat = seat
-                                   Credential = credential
-                                   InviteId = inviteId
-                                   Invite = invite
-                                   Outcome = handled.Outcome }
-                                : Wire.RoomCreated)
-        }
-
-    let createRoom: SessionHost -> HttpContext -> Task = createWith (fun host -> RoomId(host.NewId()))
-
-    /// A practice room: the same room under the reserved prefix, held in
-    /// memory only and never written to the durable store (AV-138).
-    let createPractice: SessionHost -> HttpContext -> Task =
-        createWith (fun host -> Practice.roomOf (host.NewId()))
-
     /// A new participant takes a new seat with an invite (AV-002, AV-003).
     /// The server chooses the seat id, so an invite can never reclaim a seat.
     let join (host: SessionHost) (ctx: HttpContext) : Task =
@@ -101,7 +47,7 @@ module Endpoints =
 
             match! Http.body<Wire.Join> ctx host.Limits.RequestBytes with
             | None -> ()
-            | Some request when not (validName host.Limits.DisplayName request.DisplayName) ->
+            | Some request when not (Creation.validName host.Limits.DisplayName request.DisplayName) ->
                 do! Http.invalid ctx $"A display name is 1 to {host.Limits.DisplayName} characters."
             | Some request ->
                 match! run (Access.inviteValid host.Access room request.Invite) with
@@ -485,8 +431,8 @@ module Endpoints =
             app.MapMethods(pattern, [ verb ], RequestDelegate(handler host)) |> ignore
 
         app.MapGet("/health", Func<string>(fun () -> "ok")) |> ignore
-        on "POST" "/api/rooms" createRoom
-        on "POST" "/api/practice" createPractice
+        on "POST" "/api/rooms" Creation.createRoom
+        on "POST" "/api/practice" Creation.createPractice
         on "GET" "/api/rooms/{room}/summary" summary
         on "POST" "/api/resumable" resumable
         on "POST" "/api/rooms/{room}/join" join

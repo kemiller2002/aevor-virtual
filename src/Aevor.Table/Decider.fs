@@ -39,8 +39,14 @@ module Decider =
         (envelope: CommandEnvelope)
         : Result<Decided list, Refusal> =
         match envelope.Command with
-        | CreateRoom(name, rules, _) when state.Room.IsNone ->
-            Ok [ { Audience = Table; Event = RoomCreated(name, rules, envelope.Issuer) } ]
+        | CreateRoom(_, _, Some gameMaster) when state.Room.IsNone && System.String.IsNullOrWhiteSpace gameMaster ->
+            Error(Guards.invalid "Choose a display name, or leave it out to be shown as Game master.")
+        | CreateRoom(name, rules, gameMaster) when state.Room.IsNone ->
+            // The creator's chosen name, a Table fact like every seat name (WI-0061).
+            Ok(
+                { Audience = Table; Event = RoomCreated(name, rules, envelope.Issuer) }
+                :: (gameMaster |> Option.map (fun n -> { Audience = Table; Event = GameMasterNamed(envelope.Issuer, n.Trim()) }) |> Option.toList)
+            )
         | CreateRoom _ -> Error(Refusal.illegal "Creating a room" "it already exists")
         | StartSession ->
             room state envelope.Issuer RoomLifecycle.Start SessionStarted
@@ -125,6 +131,10 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
+        | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
+        | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
+        | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
+        | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->
@@ -166,7 +176,8 @@ module Decider =
         if observerMayNot state envelope then
             Error(Guards.refuse RejectionCode.notAuthorized "An observer watches the table and cannot act on it.")
         else
-            decideCommand catalog scenarios context state envelope
+            EntityDecisions.inTurn state envelope.Issuer envelope.Command
+            |> Result.bind (fun () -> decideCommand catalog scenarios context state envelope)
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith
