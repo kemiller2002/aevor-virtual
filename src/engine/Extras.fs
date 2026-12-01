@@ -41,7 +41,7 @@ module Extras =
                         let what =
                             match intent with
                             | PlayCardReaction card -> "played " + (facts.InPlay |> List.tryFind (fun c -> c.Id = card) |> Option.map cardLine |> Option.defaultValue "a card")
-                            | SpendResource(_, resource, amount) -> $"spent {amount} {resource}"
+                            | SpendResource(_, resource, amount) -> $"spent {amount} {Catalogue.resourceLabel resource}"
                             | Pass -> "passed"
 
                         $"{Facts.seatName facts seat} {what}")

@@ -119,3 +119,22 @@ let ``the offline record round-trips through the codec`` () =
     match Codec.decode<Snapshot<OfflineView>> (Codec.encode record) with
     | Ok back -> Assert.Equal(Ok(ClientSync.start (RoomId "r1") |> fun s -> { s with Cursor = record.Cursor }), ClientSync.fromOffline (RoomId "r1") back)
     | Error e -> failwith e
+
+[<Fact>]
+let ``spending Resolve names the character this seat controls and the package's resource id, never another seat's (AV-035, WI-0072)`` () =
+    let model = seated ()
+    let mine = { Id = EntityId "character-mine"; Name = "Bo's character"; Owner = Some(SeatId "seat-9") }
+    let theirs = { Id = EntityId "character-theirs"; Name = "Ann's character"; Owner = Some(SeatId "seat-1") }
+    // Another seat's character comes first, so only the owner decides.
+    let model = { model with Facts = { model.Facts with RoomState = Active; Characters = [ theirs; mine ] } }
+    let spend (m: Model) = Update.step (Some m) (Event("reactSpend", Some "window-1", None, None))
+    let _, requests = spend model
+    let _, _, url, body = https requests |> List.exactlyOne
+    Assert.EndsWith("/api/rooms/r1/commands", url)
+    Assert.Contains("character-mine", body.Value)
+    Assert.Contains("\"resolve\"", body.Value)
+    Assert.DoesNotContain("\"Resolve\"", body.Value)
+    Assert.DoesNotContain("character-theirs", body.Value)
+    // A seat with no character of its own sends nothing, rather than someone else's.
+    let without = { model with Facts = { model.Facts with Characters = [ theirs ] } }
+    Assert.Empty(https (snd (spend without)))

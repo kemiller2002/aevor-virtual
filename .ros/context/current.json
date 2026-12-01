@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T02:32:32.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T02:33:57.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -802,6 +802,129 @@
         }
       },
       "completedAt": "2026-12-01T01:20:11Z"
+    },
+    {
+      "id": "WI-0070",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/ScenarioDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-table.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T02:33:54Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T023331009Z-6882fcd7"
+      ],
+      "latestCheckpoint": {
+        "id": "4b795cb000e652017f926172",
+        "recordedAt": "2026-12-01T02:33:51Z",
+        "executionId": "EXE-20261201T023331009Z-6882fcd7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-fix-server-table",
+        "commit": "6efd17e2ee812bc5dc862a50fbfc99a60c75e9f4",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-fix-server-table",
+        "remoteCommit": "6efd17e2ee812bc5dc862a50fbfc99a60c75e9f4",
+        "summary": "Fix implemented, spec part re-enabled, tests pass",
+        "nextAction": "Review PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T02:33:54Z"
+    },
+    {
+      "id": "WI-0071",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/Presets.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-table.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T02:33:55Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T023331675Z-f9cd6635"
+      ],
+      "latestCheckpoint": {
+        "id": "1091c7c65caf4c3f3a9421c3",
+        "recordedAt": "2026-12-01T02:33:51Z",
+        "executionId": "EXE-20261201T023331675Z-f9cd6635",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-fix-server-table",
+        "commit": "6efd17e2ee812bc5dc862a50fbfc99a60c75e9f4",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-fix-server-table",
+        "remoteCommit": "6efd17e2ee812bc5dc862a50fbfc99a60c75e9f4",
+        "summary": "Fix implemented, spec part re-enabled, tests pass",
+        "nextAction": "Review PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T02:33:55Z"
+    },
+    {
+      "id": "WI-0072",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Update.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-table.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T02:33:57Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T023332344Z-719a147d"
+      ],
+      "latestCheckpoint": {
+        "id": "aa0988f05fe36888ab1ca455",
+        "recordedAt": "2026-12-01T02:33:51Z",
+        "executionId": "EXE-20261201T023332344Z-719a147d",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-fix-server-table",
+        "commit": "6efd17e2ee812bc5dc862a50fbfc99a60c75e9f4",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-fix-server-table",
+        "remoteCommit": "6efd17e2ee812bc5dc862a50fbfc99a60c75e9f4",
+        "summary": "Fix implemented, spec part re-enabled, tests pass",
+        "nextAction": "Review PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T02:33:57Z"
     },
     {
       "id": "WI-0101",

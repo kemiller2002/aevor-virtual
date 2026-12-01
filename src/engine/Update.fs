@@ -340,8 +340,11 @@ module Update =
             | Some card -> windowCommand model key "React with a card" (fun w -> SubmitReaction(w, PlayCardReaction card))
             | None -> model, []
         | "reactSpend" ->
-            let me = model.Seat |> Option.map (fun (SeatId s) -> EntityId s) |> Option.defaultValue (EntityId "")
-            windowCommand model key "Spend Resolve" (fun w -> SubmitReaction(w, SpendResource(me, "Resolve", 1)))
+            // The spending entity is the character this seat controls, from the
+            // table-wide CharacterAdded facts; never another seat's (AV-035).
+            match Facts.characterOf model.Facts model.Seat with
+            | Some character -> windowCommand model key "Spend Resolve" (fun w -> SubmitReaction(w, SpendResource(character.Id, Catalogue.resolveResource, 1)))
+            | None -> model, []
         | "reactPass" -> windowCommand model key "Pass" (fun w -> SubmitReaction(w, Pass))
         // Offers (AV-116).
         | "offerCards" ->

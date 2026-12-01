@@ -276,3 +276,19 @@ let ``a player can share only a handout portion they were shown`` () =
     match send server 12 bo (ShareHandoutPortion(handout, "greeting", Table)) |> snd with
     | CommandOutcome.Accepted _ -> ()
     | CommandOutcome.Rejected r -> failwith r.Code
+
+[<Fact>]
+let ``an offer lists its cards in the host's order, cards first and the announcement after (AV-116, WI-0071)`` () =
+    let bo = SeatId "seat-9"
+    let copy n = { Id = CardCopyId $"c{n}"; Definition = CardDefinitionId "universal-1" }
+    let line n event audience =
+        { Sequence = Sequence(int64 n); CausedBy = CommandId System.Guid.Empty; Event = Some event; Audience = Some audience; Issuer = Some(SeatId "gm") }
+    let offer = OfferId "o1"
+    let mine = SeatsAndGameMasters(Set.singleton bo)
+    let events =
+        [ for n in 1..3 -> line n (CardMoved(copy n, InPile(PileId "personal:seat-9"), Offered offer)) mine ]
+        @ [ line 4 (OfferMade(offer, bo, 1, [ for n in 1..3 -> CardCopyId $"c{n}" ], BottomOfSource, PileId "personal:seat-9")) mine ]
+    let facts = Facts.ofEvents bo events
+    Assert.Equal(3, (facts.Offers |> List.exactlyOne).Cards.Length)
+    // Another player's device holds no offer, even if cards for it somehow arrived.
+    Assert.Empty (Facts.ofEvents (SeatId "seat-3") events).Offers

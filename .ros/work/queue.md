@@ -34,9 +34,9 @@
 | WI-0067 | contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos | captured | eq-090, package-e, contract, echelon | medium |
 | WI-0068 | Install communication-engineering through Conditor from a session with read access | captured | eq-090, package-e, echelon | low |
 | WI-0069 | Run Strata's plan/apply gate in the PostgreSQL CI job | captured | eq-087, package-b, echelon | medium |
-| WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | captured | eq-086, eq-088, package-a, package-c, integration-defect | high |
-| WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | captured | eq-085, eq-088, package-a, package-c, integration-defect | high |
-| WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | captured | eq-088, package-c, integration-defect | high |
+| WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | complete | eq-086, eq-088, package-a, package-c, integration-defect | high |
+| WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | complete | eq-085, eq-088, package-a, package-c, integration-defect | high |
+| WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | complete | eq-088, package-c, integration-defect | high |
 | WI-0073 | EQ-090: Firefox and WebKit in CI and an end-to-end spec of reactions and the scene against the real host | complete | eq-090, package-e | high |
 | WI-0074 | AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players) | captured | eq-090, package-e, residual | high |
 | WI-0075 | AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline | captured | eq-090, package-e, residual | medium |
