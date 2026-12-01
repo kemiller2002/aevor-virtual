@@ -19,6 +19,7 @@ module RoomLifecycle =
         | Break
         | Resume
         | End
+        | Reopen
 
     let create: RoomState = Open
 
@@ -29,6 +30,7 @@ module RoomLifecycle =
         | Active, Break -> Ok Paused
         | Paused, Resume -> Ok Active
         | (Open | Active | Paused), End -> Ok Ended
+        | Ended, Reopen -> Ok Paused
         | Paused, (Pause | Break) ->
             Error
                 { Code = RejectionCode.roomPaused
