@@ -18,7 +18,7 @@ Statuses:
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
 | pilot | 98 | 10 | 8 | 3 | 0 | 119 |
-| experiments | 20 | 3 | 0 | 0 | 18 | 41 |
+| experiments | 26 | 3 | 0 | 0 | 12 | 41 |
 | campaign | 3 | 1 | 0 | 0 | 1 | 5 |
 
 **Pilot release:** 21 of 119 pilot requirements are not yet `tested`; they are listed first below.
@@ -121,7 +121,7 @@ Statuses:
 | AV-056 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-057 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/journeys.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-058 | P | C EQ-088 WI-0008 | untested | — | The GM view and in-place rules text shipped (PR #13); no spec names the single-view exchange or rules inspection without losing place (C). |
-| AV-059 | E | C EQ-088 WI-0009 | deferred | — |  |
+| AV-059 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
 | AV-060 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Persistence.Tests/SummaryPracticeTests.fs`, `Aevor.Research.Tests/SummaryTests.fs` +3 |  |
 | AV-061 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/Harness.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/ProjectionTests.fs`, `browser/accessibility.spec.js` +1 |  |
 | AV-062 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs` |  |
@@ -165,10 +165,10 @@ Statuses:
 | AV-100 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js` |  |
 | AV-101 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/themes.spec.js` |  |
 | AV-102 | P | C EQ-088 WI-0008 | tested | `browser/accessibility.spec.js`, `browser/themes.spec.js` |  |
-| AV-103 | E | C EQ-088 WI-0009 | deferred | — |  |
-| AV-104 | E | C EQ-088 WI-0009 | deferred | — |  |
-| AV-105 | E | C EQ-088 WI-0009 | deferred | — |  |
-| AV-106 | E | C EQ-088 WI-0009 | deferred | — |  |
+| AV-103 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
+| AV-104 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
+| AV-105 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
+| AV-106 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
 | AV-107 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DrawDecisionTests.fs`, `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
 | AV-108 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/DealPlanTests.fs`, `Aevor.Rules.Tests/DrawRulesTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-109 | P | A EQ-086 WI-0004 | partial | `Aevor.Table.Tests/ControllerTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs`, `Aevor.Table.Tests/Harness.fs` | Changing-controller opening deal is WI-0042 (PR #22, open). |
@@ -218,7 +218,7 @@ Statuses:
 | AV-153 | P | E EQ-090 WI-0012 | tested | `Aevor.Table.Tests/StateModelTests.fs` |  |
 | AV-154 | P | C EQ-088 WI-0008 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `App.Engine.Tests/RemoteTests.fs`, `App.Engine.Tests/RouteTests.fs`, `browser/journeys.spec.js` |  |
 | AV-155 | P | C EQ-088 WI-0008 | partial | — | Forma and the compiled Aevor theme are in use; Percepta not adopted (WI-0067), Communication Engineering blocked (WI-0068), echelon-theme package installed but not consumed. |
-| AV-156 | E | C EQ-088 WI-0009 | deferred | — |  |
+| AV-156 | E | C EQ-088 WI-0009 | tested | `App.Engine.Tests/ExperimentTests.fs`, `browser/experiments.spec.js` |  |
 | AV-157 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/PrivacyTests.fs`, `Aevor.Session.Tests/FaultTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` |  |
 | AV-158 | P | B EQ-087 WI-0006 | tested | `Aevor.Foundation.Tests/SchemaTests.fs`, `Aevor.Persistence.Tests/CompatibilityTests.fs`, `Aevor.Persistence.Tests/RecoveryTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs` |  |
 | AV-159 | E | A EQ-085 WI-0003 | deferred | — | Arca not adopted (WI-0066). |
