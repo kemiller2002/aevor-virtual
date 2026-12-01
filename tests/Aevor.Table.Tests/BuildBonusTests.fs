@@ -73,7 +73,7 @@ let ``an advancement is refused for missing prerequisites, repeats, bounds and s
     let once = step built ada (AdvanceCharacter(c, "keen-eye"))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run once ada (AdvanceCharacter(c, "keen-eye"))))
     // Resolve is at its ceiling of 5 now; another +1 would break the range.
-    let ceiling = { builds with Advancements = [ { builds.Advancements.Head with Id = "again"; Requires = [ "tracking" ]; Grants = [ "extra" ]; ResourceChanges = [ "resolve", 2 ]; Deck = None } ] }
+    let ceiling = { builds with Advancements = [ { builds.Advancements.Head with Id = "again"; Requires = [ "tracking" ]; Grants = [ "extra" ]; ResourceChanges = [ "resolve", 2 ]; Deck = None; Unlocks = []; Approval = NoApproval } ] }
     Assert.True((PackageValidation.validate ceiling).IsEmpty)
 
 [<Fact>]

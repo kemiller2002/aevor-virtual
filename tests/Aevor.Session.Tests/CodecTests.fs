@@ -90,6 +90,14 @@ let ``creature introduction, capability reveal and group ending have a stable wi
         roundTrip command
 
 [<Fact>]
+let ``leaving a group and showing selected seats a capability have a stable wire shape (DF-AEVOR-2026-0020)`` () =
+    let wolf, pack = EntityId "wolf", EntityId "pack"
+    Assert.Equal("""{"kind":"LeaveGroup","fields":{"group":"pack","entity":"wolf"}}""", Codec.encode (LeaveGroup(pack, wolf)))
+    roundTrip (LeaveGroup(pack, wolf))
+    roundTrip (RevealCapabilityTo(wolf, "bite", set [ SeatId "ada" ]))
+    Assert.Equal({ PlayersMayLeave = false }, GroupPolicy.established)
+
+[<Fact>]
 let ``a capability is active unless an active condition suppresses it; packages default to conversational order (AV-037, AV-038)`` () =
     let bite = { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }
     Assert.True(Capability.isActive Set.empty bite)
@@ -255,3 +263,15 @@ let ``a deck change survives the codec: the command, the scheduled and applied e
                 rev
             )
         )
+
+[<Fact>]
+let ``advancement requests, decisions and overrides survive the codec (AV-148, decision 16)`` () =
+    let request = AdvancementRequestId "req-1"
+    let choice = { Add = []; Remove = []; Swap = [] }
+    roundTrip (ApproveAdvancement request)
+    roundTrip (RejectAdvancement(request, "Not yet."))
+    roundTrip (OverrideAdvancement(EntityId "c1", "keen-eye", choice, "Earned off-screen."))
+    roundTrip (AdvancementRequested(request, EntityId "c1", "keen-eye", choice, SeatId "ada"))
+    roundTrip (AdvancementDecided(request, true, None, SeatId "gm"))
+    roundTrip (AdvancementDecided(request, false, Some "Not yet.", SeatId "gm"))
+    roundTrip (AdvancementOverridden(EntityId "c1", "keen-eye", "Earned off-screen.", [ "It needs tracking." ], SeatId "gm"))
