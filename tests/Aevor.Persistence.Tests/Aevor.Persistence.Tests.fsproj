@@ -23,6 +23,7 @@
     <Compile Include="LatencyTests.fs" />
     <Compile Include="GrantTests.fs" />
     <Compile Include="FamilyTests.fs" />
+    <Compile Include="SummaryPracticeTests.fs" />
     <Compile Include="CapacityTests.fs" />
   </ItemGroup>
   <ItemGroup>

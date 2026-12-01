@@ -671,6 +671,37 @@
       "completedAt": "2026-12-01T00:48:15Z"
     },
     {
+      "id": "WI-0009",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T00:45:52Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T004552887Z-b9b91593"
+      ],
+      "latestCheckpoint": {
+        "id": "9908cfe90345a05145ad6d81",
+        "recordedAt": "2026-12-01T00:48:11Z",
+        "executionId": "EXE-20261201T004552887Z-b9b91593",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-contract-folio",
+        "commit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-contract-folio",
+        "remoteCommit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "summary": "Folio 0.4.1 adopted via contract PR",
+        "nextAction": "Feature PR: themes, density, text-first hand, print view",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
       "id": "WI-0092",
       "type": "task",
       "state": "complete",
@@ -712,35 +743,45 @@
       "completedAt": "2026-12-01T01:29:49Z"
     },
     {
-      "id": "WI-0009",
+      "id": "WI-0091",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:45:52Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/PracticeRouting.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/SummaryPracticeTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T01:23:58Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T004552887Z-b9b91593"
+        "EXE-20261201T012010557Z-9288015b"
       ],
       "latestCheckpoint": {
-        "id": "9908cfe90345a05145ad6d81",
-        "recordedAt": "2026-12-01T00:48:11Z",
-        "executionId": "EXE-20261201T004552887Z-b9b91593",
+        "id": "c5a0bb6e719a9565f02a5a84",
+        "recordedAt": "2026-12-01T01:23:58Z",
+        "executionId": "EXE-20261201T012010557Z-9288015b",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-contract-folio",
-        "commit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
+        "branch": "claude/aevor-b-summary-practice",
+        "commit": "fc61203ab22f1e348bdd142e5a4df4c361209929",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-contract-folio",
-        "remoteCommit": "4dedf26bb7d2d8b5818d5c15634d734f2741328c",
-        "summary": "Folio 0.4.1 adopted via contract PR",
-        "nextAction": "Feature PR: themes, density, text-first hand, print view",
+        "remoteBranch": "claude/aevor-b-summary-practice",
+        "remoteCommit": "fc61203ab22f1e348bdd142e5a4df4c361209929",
+        "summary": "summary endpoint and practice routing implemented and tested",
+        "nextAction": "complete WI-0091 after review",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T01:23:58Z"
     }
   ]
 }
