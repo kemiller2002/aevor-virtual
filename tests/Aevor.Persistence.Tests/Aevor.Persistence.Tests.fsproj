@@ -36,6 +36,7 @@
     <Compile Include="TurnsCreaturesHostTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="RoomRulesTests.fs" />
+    <Compile Include="DefaultRulesTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

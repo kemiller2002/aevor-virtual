@@ -131,16 +131,23 @@ expect "/health and /health/ready answer" "$DEPLOY_DIR/healthcheck.sh" "$base"
 curl -s -D - -o /dev/null -H "Origin: https://elsewhere.example" "$base/api/privacy" | grep -qi '^access-control-allow-origin' && fail "CORS is on" || pass "no CORS headers"
 
 echo "== 4. create a room" >&2
+# No Rules: the server resolves its starter default (DF-AEVOR-2026-0014).
 created="$(curl -fsS -X POST "$base/api/rooms" -H 'content-type: application/json' \
-  -d '{"Name":"Deploy night","Rules":{"Package":"starter","Revision":1},"DisplayName":"Marlowe"}')" || fail "create room"
+  -d '{"Name":"Deploy night","DisplayName":"Marlowe"}')" || fail "create room"
 room="$(jq -r .Room <<<"$created")"; gm="$(jq -r .Credential <<<"$created")"; invite="$(jq -r .Invite <<<"$created")"
 read_room() { curl -fsS -H "Authorization: Bearer $gm" "$base/api/rooms/$room/events?after=0&limit=200"; }
 status_name() { curl -fsS -H "Authorization: Bearer $gm" "$base/api/rooms/$room/status" | jq -r .Name; }
 [ "$(status_name)" = "Deploy night" ] && pass "room $room created and readable" || fail "room status"
+pinned() { jq -r '[.Events[].Event | select(.kind=="RoomCreated") | .fields.rules.Revision][0]' <<<"$1"; }
+[ "$(pinned "$(read_room)")" = 2 ] && pass "a room created without Rules is pinned to the starter default, revision 2" || fail "default revision not pinned"
+explicit="$(curl -fsS -X POST "$base/api/rooms" -H 'content-type: application/json' \
+  -d '{"Name":"Explicit r1","Rules":{"Package":"aevor-starter","Revision":1}}')" || fail "create room with an explicit revision"
+[ "$(pinned "$(curl -fsS -H "Authorization: Bearer $(jq -r .Credential <<<"$explicit")" "$base/api/rooms/$(jq -r .Room <<<"$explicit")/events?after=0&limit=200")")" = 1 ] \
+  && pass "an explicit revision 1 request is honored" || fail "explicit revision not honored"
 before="$(read_room | sha256sum)"
 if [ "${AEVOR_E2E_BROWSER:-auto}" != skip ] && [ -d "$REPO_DIR/node_modules/@playwright" ]; then
   BASE="$base" node "$DEPLOY_DIR/smoke-site.mjs" >&2 && pass "the page creates a room through the same origin" || fail "browser smoke"
-  rooms="$(as_db "$db" sql -c "SELECT count(*) FROM aevor.room")"; [ "$rooms" = 2 ] && pass "browser room reached PostgreSQL" || fail "rooms=$rooms"
+  rooms="$(as_db "$db" sql -c "SELECT count(*) FROM aevor.room")"; [ "$rooms" = 3 ] && pass "browser room reached PostgreSQL" || fail "rooms=$rooms"
 else
   [ "${AEVOR_E2E_BROWSER:-auto}" = require ] && fail "browser smoke required but Playwright is absent"; echo "SKIP  browser smoke (no Playwright)" >&2
 fi
