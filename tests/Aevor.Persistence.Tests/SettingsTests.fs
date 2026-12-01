@@ -13,6 +13,9 @@ let private from (pairs: (string * string) list) (key: string) =
 
 let private database = "Aevor:Database", "Host=db;Password=do-not-print-me"
 
+let private reviewer =
+    [ "Aevor:Research:Reviewer", "Test Reviewer"; "Aevor:Research:ReviewerToken", "test-only-reviewer-token-0123456789abcdef" ]
+
 [<Fact>]
 let ``a database and nothing else is a complete configuration (AV-079)`` () =
     Assert.Empty(Settings.problems (from [ database ]))
@@ -33,7 +36,7 @@ let ``practice memory mode needs no database (AV-138)`` () =
 [<InlineData("short-salt")>]
 [<InlineData("15-characters-xx")>]
 let ``research export on needs a salt of 16 characters, named but never printed (AV-079)`` (salt: string) =
-    let configured = from [ database; "Aevor:Research:Export", "on"; "Aevor:Research:ExportSalt", salt ]
+    let configured = from [ database; "Aevor:Research:Export", "on"; "Aevor:Research:ExportSalt", salt; yield! reviewer ]
     let problems = Settings.problems configured |> String.concat "\n"
 
     if salt.Trim().Length >= 16 then
@@ -47,13 +50,26 @@ let ``research export on needs a salt of 16 characters, named but never printed 
 
 [<Fact>]
 let ``a configured salt turns export on, so a short one is refused rather than ignored (AV-079)`` () =
-    let problems = Settings.problems (from [ database; "Aevor:Research:ExportSalt", "tooshort" ])
+    let problems = Settings.problems (from ([ database; "Aevor:Research:ExportSalt", "tooshort" ] @ reviewer))
     Assert.Single problems |> ignore
 
 [<Fact>]
 let ``research export off needs no salt, and a long salt is accepted (AV-079)`` () =
     Assert.Empty(Settings.problems (from [ database ]))
-    Assert.Empty(Settings.problems (from [ database; "Aevor:Research:ExportSalt", "a-salt-of-sufficient-length" ]))
+    Assert.Empty(Settings.problems (from [ database; "Aevor:Research:ExportSalt", "a-salt-of-sufficient-length"; yield! reviewer ]))
+
+[<Fact>]
+let ``a host needs no reviewer, and a half-set one is named but never printed (DF-AEVOR-2026-0019 item 3)`` () =
+    let salt = "a-salt-of-sufficient-length"
+    // No reviewer at all is a valid host, with export on or off: exports are then structured data only.
+    Assert.Empty(Settings.problems (from [ database; "Aevor:Research:ExportSalt", salt ]))
+    Assert.Empty(Settings.problems (from [ database ]))
+    let noName = Settings.problems (from [ database; "Aevor:Research:ReviewerToken", "test-only-reviewer-token-0123456789abcdef" ]) |> String.concat "\n"
+    Assert.Contains("AEVOR__RESEARCH__REVIEWER", noName)
+    let shortToken = Settings.problems (from [ database; "Aevor:Research:Reviewer", "Reviewer"; "Aevor:Research:ReviewerToken", "short-token-value" ]) |> String.concat "\n"
+    Assert.Contains("AEVOR__RESEARCH__REVIEWERTOKEN", shortToken)
+    Assert.DoesNotContain("short-token-value", shortToken)
+    Assert.Empty(Settings.problems (from ([ database; "Aevor:Research:ExportSalt", salt ] @ reviewer)))
 
 [<Fact>]
 let ``limits must be positive whole numbers, each named by its key (AV-079, AV-082)`` () =

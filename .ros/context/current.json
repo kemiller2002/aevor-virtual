@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T22:22:49.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T22:22:49.0000000+00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1941,7 +1941,7 @@
         },
         "remoteBranch": "claude/aevor-ui3-spend-check",
         "remoteCommit": "45eb2f4fff46fec0627952ab816d75dd5185d006",
-        "summary": "Spend assertions target Ann\u0027s row before and after resolve",
+        "summary": "Spend assertions target Ann's row before and after resolve",
         "nextAction": "Complete WI-0144 and open the PR",
         "verification": {
           "status": "verified",
@@ -2564,7 +2564,7 @@
         },
         "remoteBranch": "claude/aevor-r7-scripted-split",
         "remoteCommit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
-        "summary": "Scripted.fs split into ScriptedState.fs (type \u002B event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
+        "summary": "Scripted.fs split into ScriptedState.fs (type + event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
         "nextAction": "Record WI-0181 completion evidence and mark PR #72 ready only if the owner asks; do not merge.",
         "verification": {
           "status": "verified",
@@ -2677,7 +2677,7 @@
         },
         "remoteBranch": "claude/aevor-r8-operations",
         "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
-        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink \u002B migration \u002B tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
         "nextAction": "open draft PR, wait for CI",
         "verification": {
           "status": "verified",
@@ -3005,7 +3005,7 @@
         },
         "remoteBranch": "claude/aevor-r11-ci-deps-lock",
         "remoteCommit": "48a119ffe552750bc87fc8957f72323365717bcf",
-        "summary": "install-browser-deps.sh: setsid\u002Bkill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
+        "summary": "install-browser-deps.sh: setsid+kill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
         "nextAction": "open PR, CI",
         "verification": {
           "status": "verified",
@@ -3306,33 +3306,43 @@
     {
       "id": "WI-0220",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T18:24:21Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/Review.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/ReviewTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T20:40:19Z",
       "telemetryExecutionIds": [
         "EXE-20261201T182422157Z-b50d3357"
       ],
       "latestCheckpoint": {
-        "id": "90f1b61aa139cd10a78cc792",
-        "recordedAt": "2026-12-01T18:43:59Z",
+        "id": "da97cc9fe61b8cd448479d93",
+        "recordedAt": "2026-12-01T20:40:15Z",
         "executionId": "EXE-20261201T182422157Z-b50d3357",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-research-contract",
-        "commit": "44c73812d26721a8057c4b3157b00557f558b5e6",
+        "branch": "claude/aevor-r11-research-review",
+        "commit": "d549ab498038c0bd474fe30801285919d3382749",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-research-contract",
-        "remoteCommit": "44c73812d26721a8057c4b3157b00557f558b5e6",
-        "summary": "Contract for decisions 3-9 pushed",
-        "nextAction": "Feature PRs after #79 and #83 merge",
+        "remoteBranch": "claude/aevor-r11-research-review",
+        "remoteCommit": "d549ab498038c0bd474fe30801285919d3382749",
+        "summary": "Items 3 and 4 pushed",
+        "nextAction": "complete",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T20:40:19Z"
     },
     {
       "id": "WI-0229",
@@ -3519,6 +3529,47 @@
         }
       },
       "completedAt": "2026-12-01T18:42:26Z"
+    },
+    {
+      "id": "WI-0221",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/Review.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/ReviewTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T20:40:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T202349686Z-5443a641"
+      ],
+      "latestCheckpoint": {
+        "id": "b5a3a7495112adf9423742d9",
+        "recordedAt": "2026-12-01T20:39:58Z",
+        "executionId": "EXE-20261201T202349686Z-5443a641",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-review",
+        "commit": "03908a2394478f2e0954ea8fcaaf4c043f5d2b86",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-review",
+        "remoteCommit": "03908a2394478f2e0954ea8fcaaf4c043f5d2b86",
+        "summary": "Items 3 and 4 implemented and pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T20:40:19Z"
     }
   ]
 }
