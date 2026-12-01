@@ -1,0 +1,37 @@
+name: Install the pinned Strata
+description: >
+  Installs the host tools of the resolved release set with Conditor (the same
+  reviewed plan digest as conditor-verify.yml) and proves the installed strata
+  is exactly the release this repository pins (DF-AEVOR-2026-0022).
+runs:
+  using: composite
+  steps:
+    - name: Retry transient downloads in every curl call
+      shell: bash
+      run: printf 'retry = 5\nretry-delay = 3\nretry-all-errors\n' >> "$HOME/.curlrc"
+    - name: Install Conditor and the pinned host tools
+      shell: bash
+      env:
+        CONDITOR_VERSION: "0.10.32"
+        WORKSTATION_PLAN: "sha256:ef1f224ed4bb65e1829db96571f85eea77acd3812f88d63e630c56b1e9c35dd5"
+      run: |
+        set -euo pipefail
+        curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://raw.githubusercontent.com/kemiller2002/conditor/v${CONDITOR_VERSION}/scripts/install.sh" -o "$RUNNER_TEMP/install-conditor.sh"
+        CONDITOR_INSTALL_DIR="$HOME/.local/bin" sh "$RUNNER_TEMP/install-conditor.sh"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        export PATH="$HOME/.local/bin:$PATH"
+        set_file=.conditor/authority/resolved-release-set.json
+        sha256="$(jq -r .registryAuthority.sha256 conditor.json)"
+        echo "$sha256  $set_file" | sha256sum -c -
+        planned="$(conditor workstation plan --resolved-set "$set_file" --resolved-set-sha256 "$sha256" --json | jq -r .digest)"
+        if [ "$planned" != "$WORKSTATION_PLAN" ]; then
+          echo "::error::The workstation plan is $planned, not the reviewed $WORKSTATION_PLAN (also pinned in conditor-verify.yml)."
+          exit 1
+        fi
+        conditor workstation apply --authorize "$WORKSTATION_PLAN" --resolved-set "$set_file" --resolved-set-sha256 "$sha256"
+    - name: The installed strata is the pinned release
+      shell: bash
+      run: |
+        set -euo pipefail
+        strata verify --root .
+        strata version | jq -r '"strata \(.releaseVersion) \(.sourceCommit)"'

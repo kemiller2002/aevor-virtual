@@ -1,8 +1,8 @@
--- Objects every deployment needs before the Strata files run; idempotent.
+-- Objects every deployment needs before Strata runs; idempotent. Strata creates
+-- the aevor schema itself.
 -- aevor_purger is the NOLOGIN role whose members may run aevor.purge_room
 -- (AV-065, DF-AEVOR-2026-0012). Login roles and their passwords are the
 -- owner's, created out of band: this file never creates one.
-CREATE SCHEMA IF NOT EXISTS aevor;
 CREATE SCHEMA IF NOT EXISTS aevor_deploy;
 CREATE TABLE IF NOT EXISTS aevor_deploy.schema_migration (
     file text NOT NULL PRIMARY KEY,

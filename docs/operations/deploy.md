@@ -20,7 +20,7 @@ seat access); no other backend is introduced.
 | Script | Does |
 |---|---|
 | `deploy/build.sh` | `dotnet publish` the host, publish the WebAssembly client engine, `npm ci`, assemble `deploy/out/{server,site,db}` and a `MANIFEST.sha256`. |
-| `deploy/migrate.sh` | Applies pending schema files once each, in order, with a ledger. `--check` reports pending files (exit 3). |
+| `deploy/migrate.sh` | Brings the database to the schema declared in `db/` through Strata 0.1.1 (plan, approval by plan id, one-transaction apply, empty second plan), then runs one-shot data steps once each, then grants. `--check` prints the plan (exit 3 when anything is pending). See [database.md](database.md). |
 | `deploy/backup.sh [label]` | `pg_dump` of the `aevor` and `aevor_deploy` schemas, sha256 sidecar; for pre-migration backups and manual recovery. It trims its own directory (default 14 days). The hosting platform's policy governs real retention. |
 | `deploy/restore.sh <dump>` | Verifies the sidecar, restores into an empty database, migrates, re-grants, checks integrity. |
 | `deploy/start.sh` | Runs the built host. |
@@ -72,7 +72,7 @@ a command line: `PGHOST PGPORT PGUSER PGDATABASE` and `PGPASSWORD` or
 
 ## Roles
 
-`migrate.sh` creates the `aevor` schema, the migration ledger and the NOLOGIN
+`migrate.sh` (Strata creates the `aevor` schema) creates the migration ledger and the NOLOGIN
 `aevor_purger` role (needs `CREATEROLE`, or create the role first). It never
 creates a login or a password. Create these yourself:
 
@@ -94,20 +94,20 @@ AEVOR__DATABASE='...' deploy/start.sh &    # then:
 AEVOR_HEALTH_WAIT=60 deploy/healthcheck.sh http://127.0.0.1:5088
 ```
 
-Migration rules:
+Migration rules (DF-AEVOR-2026-0022; procedures in [database.md](database.md)):
 
-- Baseline: the files in `db/strata.json` (room table, tables, indexes,
-  routines, triggers). Later changes: add `db/migrations/NNNN_name.sql`, applied
-  after the baseline in name order. Each file runs in its own transaction with
-  its ledger row (`aevor_deploy.schema_migration`): a failing file changes
-  nothing, and a repeat run applies nothing twice.
-- A baseline or migration file edited after it was applied is **refused**,
-  naming the file. Because `db/` is a Strata project (desired state), a Strata
-  change to an existing object must also ship as a `db/migrations` file.
+- The schema is whatever `db/schema/**` declares, and **Strata applies it**:
+  `strata plan` is read-only; `strata apply --confirm` runs the whole plan in one
+  transaction, so a failure changes nothing and a rerun is the retry. Evolve the
+  schema by editing the declared file, not by adding SQL.
+- A plan the gate marks requires-approval (a new database always is: the
+  append-only trigger) is applied only when `AEVOR_STRATA_APPROVE` equals the plan
+  id `migrate.sh --check` printed. `--allow-drops` is never used.
+- Data transformations are `db/migrations/NNNN_name.sql`, retry-safe, run once
+  after the Strata step in one transaction with their ledger row
+  (`aevor_deploy.schema_migration`); one edited after it ran is **refused**.
 - **A backup is taken before any migration of a database that holds data**; if
   the backup fails, nothing is migrated.
-- A database with an `aevor` schema but no ledger (not made by this tool) is
-  refused rather than guessed at.
 - Event payloads are never rewritten; an event-shape change adds an upcaster
   (AV-080, `Schema.EventSchemaVersion`).
 
@@ -158,15 +158,16 @@ to `main`, against PostgreSQL 16 and Chromium, and fails on any miss:
 - the host refuses to start with no database, with a short salt (export on, or
   a salt set without the switch), and with a malformed limit; each names the
   setting, none prints a connection string or salt;
-- a fresh database migrates (20 files, the fault log and purge migrations included, with an INSERT-only application role), a second run applies nothing, and no
+- a fresh database migrates through Strata (refused without approval of the plan, applied with it, with an INSERT-only application role), a second run applies nothing, and no
   backup is taken of an empty database;
 - the host answers `/health` and `/health/ready`, serves the page, the
   WebAssembly runtime and `/api` from one origin, sends no CORS headers, and
   the real page, driven in Chromium, creates a room that reaches PostgreSQL
   without calling any other origin;
 - a room created through the API; an upgrade to a rebuilt artifact with a
-  pending migration takes a backup first, applies it once, rolls a failing file
-  back completely, refuses an edited applied file; the room's events are
+  pending data step takes a backup first, applies it once, rolls a failing step
+  back completely, refuses an edited applied step, and evolves the schema by editing
+  a declared file through Strata; the room's events are
   byte-identical after the upgrade;
 - `/api/metrics` answers 401 without the operator token (or with a wrong one)
   and 200 with it; a metrics token shorter than 32 characters is refused at
@@ -195,8 +196,8 @@ Generate one with, for example, `openssl rand -hex 24`. `/health` and
 person with `curl`) holds the token; there is one token and no rotation
 mechanism beyond restarting the host with a new value.
 
-**The fault log** is a table, `aevor.fault_log`, added by
-`db/migrations/0001_fault_log.sql`. When the host runs on PostgreSQL
+**The fault log** is a table, `aevor.fault_log`, declared by
+`db/schema/aevor/tables/fault_log.sql`. When the host runs on PostgreSQL
 (`Aevor:Store` is not `memory`), Aegis's sink writes each fault to it (AV-157);
 local practice mode stores nothing. A row holds only: `occurred_at`,
 `fault_type` (the exception's .NET type name), `error_code` (an `AEVOR.*` code),
@@ -209,11 +210,11 @@ credentials and gameplay content are never stored (AV-061, AV-078); the
 nowhere in the table. `room_id` is included because the host already logs the
 raw request path, room id included, for an unhandled error; it is a random
 identifier, not a credential, and lets an operator find the room that was
-affected. A fault outside any request has no route, status or room. Purging a room (AV-065) also deletes its fault-log rows, and the purge report counts them as `fault_log` (`0002_purge_fault_log.sql`).
+affected. A fault outside any request has no route, status or room. Purging a room (AV-065) also deletes its fault-log rows, and the purge report counts them as `fault_log` (`routines/purge_room.sql`, `room_scope.sql`).
 
 The table is **bounded by row count**: after every insert,
 `aevor.fault_log_cap()` keeps the newest 10000 rows and deletes the rest. To
-change the number, add a migration that replaces the function. A fault write
+change the number, edit the declared function `routines/fault_log_cap.sql`. A fault write
 that fails (database down, timeout of 3 s) is swallowed, never fails a request,
 and is counted in `/api/metrics` as `fault log write failed`. The application
 role may `INSERT` into the table and do nothing else with it (`deploy/sql/grants.sql`);
