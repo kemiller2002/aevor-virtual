@@ -87,6 +87,7 @@ module Evolve =
                           State = Occupied
                           CredentialGeneration = 1 }
                     ) }
+        | GameMasterNamed(seat, name) -> seatEvent state seat (fun s -> { s with DisplayName = name })
         | SeatRemoved seat -> seatEvent state seat (fun s -> { s with State = Removed })
         | SeatRecovered(seat, generation) ->
             seatEvent state seat (fun s ->

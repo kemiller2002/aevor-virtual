@@ -96,7 +96,7 @@ let private expectAccepted outcome =
 /// Sets up a started room with a GM and two players.
 let start (h: Harness) =
     for e in
-        [ envelope gm (CreateRoom("Night one", rules))
+        [ envelope gm (CreateRoom("Night one", rules, None))
           envelope ada (ClaimSeat "Ada")
           envelope bo (ClaimSeat "Bo") ] do
         admit h e |> expectAccepted

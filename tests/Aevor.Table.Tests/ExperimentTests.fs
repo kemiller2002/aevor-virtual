@@ -237,7 +237,7 @@ let ``a notebook entry is private until its author shares it (AV-145)`` () =
 
 [<Fact>]
 let ``a note links only evidence its author was given, and sharing grants no access to it (AV-145)`` () =
-    let room = step (step (step [] gm (CreateRoom("n", Presets.starterRevision))) ada (ClaimSeat "Ada")) ben (ClaimSeat "Ben")
+    let room = step (step (step [] gm (CreateRoom("n", Presets.starterRevision, None))) ada (ClaimSeat "Ada")) ben (ClaimSeat "Ben")
     let events = step room gm (LaunchScenario(Scenarios.starter.Ref, [ "first", ada; "second", ben ]))
     let telegram = HandoutId "telegram"
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run events ada (AddNotebookEntry("see telegram", NoteEntry, [ telegram ]))))

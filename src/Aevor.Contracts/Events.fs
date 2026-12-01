@@ -52,8 +52,9 @@ type RoomEvent =
     | PhysicalOrderUnknown of PileId
     | PhysicalPileConfirmed of PileId * remaining: CardCopyId list
     | ScenarioLaunched of ScenarioRef * gmNotes: string
-    /// A handout's full content, server-side only until portions are
-    /// revealed (AV-142).
+    /// A handout's full content for game masters: the event is delivered to
+    /// `GameMasters` only (since PR #38) so a GM can reveal from it; players
+    /// receive only revealed portions, through `HandoutRevealed` (AV-142).
     | HandoutPrepared of Handout
     | HandoutRevealed of HandoutId * HandoutPortion * Audience
     | SceneChanged of SceneField * text: string
@@ -95,6 +96,11 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// The display name the creating game master chose, recorded right after
+    /// `RoomCreated` when `CreateRoom` carries one (AV-001, WI-0061). Without
+    /// it the creator's seat keeps the default label "Game master". Table
+    /// audience, like every other seat name.
+    | GameMasterNamed of seat: SeatId * displayName: string
     /// An encounter's initiative order (AV-037). Table audience.
     | TurnOrderSet of EncounterId * order: EntityId list
     /// A turn begins, with its deadline when the package times turns and the

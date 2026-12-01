@@ -17,11 +17,11 @@ Statuses:
 
 | Stage | tested | partial | untested | open | deferred | total |
 |---|---|---|---|---|---|---|
-| pilot | 103 | 5 | 8 | 3 | 0 | 119 |
+| pilot | 106 | 5 | 5 | 3 | 0 | 119 |
 | experiments | 27 | 2 | 0 | 0 | 12 | 41 |
 | campaign | 4 | 1 | 0 | 0 | 0 | 5 |
 
-**Pilot release:** 16 of 119 pilot requirements are not yet `tested`; they are listed first below.
+**Pilot release:** 13 of 119 pilot requirements are not yet `tested`; they are listed first below.
 
 ## Release conditions outside single requirements
 
@@ -38,8 +38,6 @@ Statuses:
 | ID | Package | Status | Evidence | What remains |
 |---|---|---|---|---|
 | AV-008 | A EQ-085 WI-0002 | partial | — | Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play. |
-| AV-030 | A EQ-086 WI-0004 | untested | DrawRulesTests, DealPlanTests (hand limit, empty deck, reshuffle) without naming it | Add a named test, including the interface's explanation of an unavailable draw (A, C). |
-| AV-031 | A EQ-086 WI-0004 | untested | ReactionTests (cards against a completed roll) without naming it | Add a named test for play against an unresolved action and the recorded change (A). |
 | AV-037 | A EQ-086 WI-0004 | open | — | No turn order is enforced, so conversational order holds by default; optional initiative and timers are not built. Product question: does the pilot need any of the optional mechanisms? |
 | AV-038 | A EQ-086 WI-0004 | open | — | No compact creature reference or shared group resource pool on main (A for the model, C for the view). |
 | AV-044 | E EQ-090 WI-0012 | partial | `Aevor.Persistence.Tests/LatencyTests.fs`, `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` | p95 under 2 s measured in-process over loopback (LatencyTests, both stores) and delivery lag is now monitored per read (OperationsTests); the measurement on real phones and networks with one GM and six players remains (EQ-090). Captured as WI-0074. |
@@ -49,7 +47,6 @@ Statuses:
 | AV-085 | C EQ-088 WI-0008 | untested | — | Aevor brand compiled by Forma; no recorded visual review against the period-identity rule (C, Visual Engineering). |
 | AV-086 | C EQ-088 WI-0008 | untested | — | No test for display/body face roles or the 1/7/6/9 numeral check at the smallest size (C). |
 | AV-091 | C EQ-088 WI-0008 | untested | — | No spec names card-kind treatments or identical face-down backs (C). |
-| AV-113 | A EQ-086 WI-0004 | untested | DealPlanTests (rounds, recipient order, shortages) without naming it | Add a named test including resuming an unfinished deal (A). |
 | AV-155 | C EQ-088 WI-0008 | partial | — | Forma and the compiled Aevor theme are in use; Percepta not adopted (WI-0067), Communication Engineering blocked (WI-0068), echelon-theme package installed but not consumed. |
 | AV-160 | B EQ-087 WI-0006 | untested | — | Conditional: no staff or author sign-in surface ships in the pilot (Fides deferred); the guest invitation and seat recovery paths are tested under AV-004/AV-005. |
 | AV-161 | E EQ-090 WI-0012 | partial | — | Dokimos gates .NET build and test evidence bound to the pull request head; browser, accessibility and Percepta checks are not Dokimos evidence (Dokimos ingests TRX only: framework gap) and remain unverified there; no baseline accepted yet. Captured as WI-0075. |
@@ -58,7 +55,7 @@ Statuses:
 
 | ID | Stage | Package | Status | Evidence (tests naming it) | Note |
 |---|---|---|---|---|---|
-| AV-001 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs`, `browser/journeys.spec.js` | GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061). |
+| AV-001 | P | A EQ-086 WI-0004 | tested | `Aevor.Session.Tests/CodecTests.fs`, `Aevor.Table.Tests/DeciderTests.fs`, `browser/journeys.spec.js` | GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061). |
 | AV-002 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `browser/journeys.spec.js` |  |
 | AV-003 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/AccessTests.fs` |  |
 | AV-004 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/AccessTests.fs`, `Aevor.Session.Tests/AccessTests.fs`, `Aevor.Table.Tests/SeatDecisionTests.fs` |  |
@@ -87,8 +84,8 @@ Statuses:
 | AV-027 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
 | AV-028 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-029 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/CardTableTests.fs` |  |
-| AV-030 | P | A EQ-086 WI-0004 | untested | DrawRulesTests, DealPlanTests (hand limit, empty deck, reshuffle) without naming it | Add a named test, including the interface's explanation of an unavailable draw (A, C). |
-| AV-031 | P | A EQ-086 WI-0004 | untested | ReactionTests (cards against a completed roll) without naming it | Add a named test for play against an unresolved action and the recorded change (A). |
+| AV-030 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DealAndReactionTests.fs` | Domain refusals and DrawShort reasons carry the explanation (DealAndReactionTests); the client renders the refusal explanation (C). |
+| AV-031 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DealAndReactionTests.fs`, `Aevor.Table.Tests/Harness.fs` | Card reactions against an unresolved action record the submission and, at resolution, the card's move (DealAndReactionTests). |
 | AV-032 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-033 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/ExperimentTests.fs` |  |
 | AV-034 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/EncounterCharacterTests.fs` |  |
@@ -170,9 +167,9 @@ Statuses:
 | AV-110 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DrawDecisionTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-111 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/DealPlanTests.fs`, `Aevor.Rules.Tests/DrawRulesTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
 | AV-112 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/DealPlanTests.fs`, `Aevor.Rules.Tests/DrawRulesTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
-| AV-113 | P | A EQ-086 WI-0004 | untested | DealPlanTests (rounds, recipient order, shortages) without naming it | Add a named test including resuming an unfinished deal (A). |
+| AV-113 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DealAndReactionTests.fs`, `Aevor.Table.Tests/Harness.fs` | Rounds and complete-each-hand in stable seat order, shortage allocation and resuming an unfinished occurrence (DealAndReactionTests). |
 | AV-114 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/DealPlanTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` |  |
-| AV-115 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/DrawDecisionTests.fs` +1 |  |
+| AV-115 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Persistence.Tests/StoreTests.fs`, `Aevor.Session.Tests/PipelineTests.fs`, `Aevor.Table.Tests/DealAndReactionTests.fs` +2 |  |
 | AV-116 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs`, `App.Engine.Tests/ClientTests.fs`, `browser/server-table.spec.js` +1; browser/server-table.spec.js drives the GM offer and the recipient's keep through the real host (WI-0071, PR #38) |  |
 | AV-117 | E | A EQ-086 WI-0005 | tested | `Aevor.Table.Tests/BuildBonusTests.fs`, `Aevor.Table.Tests/Harness.fs` |  |
 | AV-118 | E | A EQ-086 WI-0005 | tested | `Aevor.Foundation.Tests/ArchitectureTests.fs`, `Aevor.Rules.Tests/PackageToolsTests.fs` |  |
@@ -189,8 +186,8 @@ Statuses:
 | AV-129 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/CheckpointTests.fs`, `Aevor.Session.Tests/ClientSyncTests.fs` |  |
 | AV-130 | E | B EQ-087 WI-0007 | tested | `Aevor.Persistence.Tests/RecoveryFileTests.fs` |  |
 | AV-131 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
-| AV-132 | P | A EQ-086 WI-0004 | tested | `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js`; browser/server-table.spec.js: a card reaction, a pass and a Resolve spend survive through the real host (WI-0072, PR #38) | The client cannot yet close a window with a GM ruling when intentions compete. |
-| AV-133 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
+| AV-132 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/ReactionHostTests.fs`, `Aevor.Rules.Tests/ReactionResourceTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js` +1; browser/server-table.spec.js: a card reaction, a pass and a Resolve spend survive through the real host (WI-0072, PR #38) | The client cannot yet close a window with a GM ruling when intentions compete. |
+| AV-133 | P | A EQ-086 WI-0004 | tested | `Aevor.Persistence.Tests/ReactionHostTests.fs`, `Aevor.Table.Tests/ReactionTests.fs`, `browser/server-table.spec.js`, `browser/table-extras.spec.js` |  |
 | AV-134 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-135 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/Harness.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs` |  |
 | AV-136 | P | A EQ-086 WI-0004 | tested | `Aevor.Table.Tests/DeciderTests.fs` |  |

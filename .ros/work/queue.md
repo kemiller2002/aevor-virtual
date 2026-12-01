@@ -24,8 +24,17 @@
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | complete |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | complete |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
+| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
+| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
+| WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | complete | eq-086, eq-088, package-a, package-c, integration-defect | high |
+| WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | complete | eq-085, eq-088, package-a, package-c, integration-defect | high |
+| WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | complete | eq-088, package-c, integration-defect | high |
+| WI-0073 | EQ-090: Firefox and WebKit in CI and an end-to-end spec of reactions and the scene against the real host | complete | eq-090, package-e | high |
+| WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | complete |  | medium |
+| WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
+| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0060 | Rules-definitions endpoint: serve the room's pinned rules package so the client stops copying the starter package (Catalogue.fs) | captured | eq-087, eq-088, integration-limit | high |
-| WI-0061 | contract: CreateRoom carries the GM's display name | captured | eq-087, eq-088, contract, integration-limit | medium |
+| WI-0061 | contract: CreateRoom carries the GM's display name | complete | eq-087, eq-088, contract, integration-limit | medium |
 | WI-0062 | Deployment: page and /api on one origin (deploy/), no CORS | captured | eq-090, package-e, deploy, integration-limit | high |
 | WI-0063 | AV-024: degrees of success as rules-package data, not free text | captured | eq-085, package-a, stage-e, integration-limit | medium |
 | WI-0064 | AV-148: deck-list snapshot | captured | eq-085, eq-087, package-a, stage-e, integration-limit | medium |
@@ -34,19 +43,11 @@
 | WI-0067 | contract: declare Percepta in conditor.json and wire its experience checks into CI and Dokimos | captured | eq-090, package-e, contract, echelon | medium |
 | WI-0068 | Install communication-engineering through Conditor from a session with read access | captured | eq-090, package-e, echelon | low |
 | WI-0069 | Run Strata's plan/apply gate in the PostgreSQL CI job | captured | eq-087, package-b, echelon | medium |
-| WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | complete | eq-086, eq-088, package-a, package-c, integration-defect | high |
-| WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | complete | eq-085, eq-088, package-a, package-c, integration-defect | high |
-| WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | complete | eq-088, package-c, integration-defect | high |
-| WI-0073 | EQ-090: Firefox and WebKit in CI and an end-to-end spec of reactions and the scene against the real host | complete | eq-090, package-e | high |
 | WI-0074 | AV-044 residual: measure acceptance-to-render on real phones and networks (1 GM + 6 players) | captured | eq-090, package-e, residual | high |
 | WI-0075 | AV-161 residual: browser and accessibility evidence in Dokimos; accept the first baseline | captured | eq-090, package-e, residual | medium |
-| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
-| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
-| WI-0092 | contract: reopen an ended session (ReopenSession, SessionReopened, Ended to Paused) needed by WI-0007 for AV-081 | complete |  | medium |
-| WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
-| WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |
+| WI-0110 | Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133) | complete |  | medium |
+| WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
 | WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
 | WI-0112 | contract: optional turn order, creature capabilities and group pools (AV-037, AV-038) | complete |  | medium |
-| WI-0113 | Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038) | ready |  | medium |
-| WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
+| WI-0113 | Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038) | active |  | medium |
