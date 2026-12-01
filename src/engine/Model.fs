@@ -106,6 +106,9 @@ type Draft =
       PossessionCard: string
       AdvanceOwner: string
       AdvanceChoice: string
+      /// A player's drop, not yet sent (AV-042): the item, and how many ("" = none).
+      DropItem: string
+      DropQuantity: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -218,6 +221,8 @@ module Model =
           PossessionCard = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
+          DropItem = ""
+          DropQuantity = ""
           Research =
             { Scopes = None
               Experience = None
