@@ -552,10 +552,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T01:49:18Z",
-      "updatedAt": "2026-12-01T01:49:18Z",
+      "updatedAt": "2026-12-01T01:49:31Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
