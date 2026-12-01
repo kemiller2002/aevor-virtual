@@ -134,7 +134,7 @@ const exchange = async ({ gm, ann, bo }) => {
       .sort();
     const sequences = new Map();
     for (const d of who.deliveries.filter((x) => /\/events\?/.test(x.url) && x.status === 200)) {
-      for (const e of JSON.parse(d.body).Events) sequences.set(e.Sequence, e.Event.kind);
+      for (const e of JSON.parse(d.body).Events) sequences.set(e.Sequence, e.Event?.kind ?? "(withheld)");
     }
     seen[name] = {
       lines,
