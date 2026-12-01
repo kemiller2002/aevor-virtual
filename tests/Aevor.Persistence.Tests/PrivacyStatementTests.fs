@@ -42,6 +42,7 @@ let ``the statement's visibility and deletion claims hold at the table (AV-064)`
     // Private notes: only the author. Flags and debriefs: the author and GMs.
     ada.Command(AddNotebookEntry("ada private note", NoteEntry, [])) |> accepted |> ignore
     ada.Command(RecordConsent { Scopes = [ ShareFlags; ShareDebrief; ShareTiming; ShareInExport ]; Experience = None }) |> accepted |> ignore
+    gm.Command EndSession |> accepted |> ignore
     ada.Command(SubmitDebrief "ada debrief text") |> accepted |> ignore
     let bodies (device: Device) = (device.Events Sequence.zero).Body
     Assert.Contains("ada private note", bodies ada)

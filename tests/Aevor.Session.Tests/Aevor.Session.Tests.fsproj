@@ -10,6 +10,7 @@
     <Compile Include="Fixture.fs" />
     <Compile Include="PipelineTests.fs" />
     <Compile Include="ProjectionTests.fs" />
+    <Compile Include="DebriefTests.fs" />
     <Compile Include="MultiClientTests.fs" />
     <Compile Include="FaultTests.fs" />
     <Compile Include="CodecTests.fs" />

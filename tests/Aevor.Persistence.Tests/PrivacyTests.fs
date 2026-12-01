@@ -115,3 +115,23 @@ let ``operational metrics count outcomes and refusals without naming rooms, seat
 
     for forbidden in [ room; seat; "Ada"; "universal-"; "personal:"; gm.Credential ] do
         Assert.DoesNotContain(forbidden, reply.Body)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``a private break request is seen by all but its issuer is known only to the requester (AV-136)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, players, _ = table server [ "Ada"; "Bo" ]
+    let ada, bo = players[0], players[1]
+    ada.Command RequestBreak |> accepted |> ignore
+
+    let breakFor (device: Device) =
+        (decode<CatchUpResponse> (device.Events Sequence.zero)).Events
+        |> List.filter (fun e -> e.Event = Some BreakRequested)
+        |> List.exactlyOne
+
+    Assert.Equal(None, (breakFor bo).Issuer)
+    Assert.Equal(None, (breakFor gm).Issuer)
+    Assert.Equal(Some ada.Seat, (breakFor ada).Issuer)
+    // The snapshot and history path hides it too.
+    let snapshot = decode<Snapshot<ProjectedEvent list>> (bo.Send(HttpMethod.Get, bo.RoomPath "/snapshot"))
+    Assert.DoesNotContain(snapshot.View, fun e -> e.Event = Some BreakRequested && e.Issuer.IsSome)
