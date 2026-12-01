@@ -3005,7 +3005,27 @@
       "updatedAt": "2026-12-01T18:53:16Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185317352Z-7a3af491"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "38835abbb12928deb4633c85",
+        "recordedAt": "2026-12-01T18:53:24Z",
+        "executionId": "EXE-20261201T185317352Z-7a3af491",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-degree-scenario-contract",
+        "commit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
+        "remoteCommit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "summary": "Contract shapes pushed",
+        "nextAction": "Feature PRs after merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "WI-0231",
@@ -3016,7 +3036,27 @@
       "updatedAt": "2026-12-01T18:53:19Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185320078Z-f1e7b520"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "ced21a90c2519f45d0fb82bf",
+        "recordedAt": "2026-12-01T18:53:28Z",
+        "executionId": "EXE-20261201T185320078Z-f1e7b520",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-degree-scenario-contract",
+        "commit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
+        "remoteCommit": "c781748869c1ff948f16bc5961b1755783e5405b",
+        "summary": "Contract shapes pushed",
+        "nextAction": "Feature PR after #91 and this merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
