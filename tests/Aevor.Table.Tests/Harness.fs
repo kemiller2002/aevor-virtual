@@ -146,10 +146,10 @@ let tighter =
         BasedOn = Some Presets.starterRevision
         Resources = Presets.starter.Resources |> List.map (fun r -> { r with Maximum = 2; Starting = 2 }) }
 
-/// Revision 3 of the starter without the cards the table already holds.
+/// Revision 8 of the starter without the cards the table already holds (3 is the shipped offer-rule revision).
 let withoutCards =
     { Presets.starter with
-        Revision = nextRevision "aevor-starter" 3
+        Revision = nextRevision "aevor-starter" 8
         BasedOn = Some Presets.starterRevision
         Cards = Presets.starter.Cards |> List.filter (fun c -> c.CardType <> "universal")
         Decks = Presets.starter.Decks |> List.filter (fun d -> d.Id = "encounter")

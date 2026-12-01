@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T19:04:21.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T22:22:49.0000000+00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1941,7 +1941,7 @@
         },
         "remoteBranch": "claude/aevor-ui3-spend-check",
         "remoteCommit": "45eb2f4fff46fec0627952ab816d75dd5185d006",
-        "summary": "Spend assertions target Ann\u0027s row before and after resolve",
+        "summary": "Spend assertions target Ann's row before and after resolve",
         "nextAction": "Complete WI-0144 and open the PR",
         "verification": {
           "status": "verified",
@@ -2564,7 +2564,7 @@
         },
         "remoteBranch": "claude/aevor-r7-scripted-split",
         "remoteCommit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
-        "summary": "Scripted.fs split into ScriptedState.fs (type \u002B event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
+        "summary": "Scripted.fs split into ScriptedState.fs (type + event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
         "nextAction": "Record WI-0181 completion evidence and mark PR #72 ready only if the owner asks; do not merge.",
         "verification": {
           "status": "verified",
@@ -2677,7 +2677,7 @@
         },
         "remoteBranch": "claude/aevor-r8-operations",
         "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
-        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink \u002B migration \u002B tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
         "nextAction": "open draft PR, wait for CI",
         "verification": {
           "status": "verified",
@@ -3005,7 +3005,7 @@
         },
         "remoteBranch": "claude/aevor-r11-ci-deps-lock",
         "remoteCommit": "48a119ffe552750bc87fc8957f72323365717bcf",
-        "summary": "install-browser-deps.sh: setsid\u002Bkill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
+        "summary": "install-browser-deps.sh: setsid+kill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
         "nextAction": "open PR, CI",
         "verification": {
           "status": "verified",
@@ -3097,45 +3097,45 @@
       "completedAt": "2026-12-01T15:07:03Z"
     },
     {
-      "id": "WI-0232",
+      "id": "WI-0235",
       "type": "task",
       "state": "complete",
       "semanticState": "complete",
       "evidence": [
         {
           "type": "implementation",
-          "path": "src/Aevor.Table/AdvancementDecisions.fs"
+          "path": "tools/dev/rehearse-upgrade.sh"
         },
         {
           "type": "tests",
-          "path": "tests/Aevor.Table.Tests/AdvancementChoiceTests.fs"
+          "path": "tools/dev/rehearse-upgrade.sh"
         }
       ],
-      "updatedAt": "2026-12-01T19:04:21Z",
+      "updatedAt": "2026-12-01T18:37:12Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T182239335Z-d27422a7"
+        "EXE-20261201T183036112Z-ebbc9271"
       ],
       "latestCheckpoint": {
-        "id": "fa47ae4545200307dab5b975",
-        "recordedAt": "2026-12-01T19:04:15Z",
-        "executionId": "EXE-20261201T182239335Z-d27422a7",
+        "id": "157badb18079f689651c81f7",
+        "recordedAt": "2026-12-01T18:37:08Z",
+        "executionId": "EXE-20261201T183036112Z-ebbc9271",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-advancement-feature",
-        "commit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "branch": "claude/aevor-r11-strata-upstream",
+        "commit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-advancement-feature",
-        "remoteCommit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
-        "summary": "Feature merged with main; full build and tests green",
-        "nextAction": "Open feature PR, complete WI-0232",
+        "remoteBranch": "claude/aevor-r11-strata-upstream",
+        "remoteCommit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
+        "summary": "Upstream reports #39 #40 filed; rehearsal linked",
+        "nextAction": "merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
       },
-      "completedAt": "2026-12-01T19:04:21Z"
+      "completedAt": "2026-12-01T18:37:12Z"
     },
     {
       "id": "WI-0204",
@@ -3177,47 +3177,6 @@
         }
       },
       "completedAt": "2026-12-01T18:13:31Z"
-    },
-    {
-      "id": "WI-0235",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "tools/dev/rehearse-upgrade.sh"
-        },
-        {
-          "type": "tests",
-          "path": "tools/dev/rehearse-upgrade.sh"
-        }
-      ],
-      "updatedAt": "2026-12-01T18:37:12Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T183036112Z-ebbc9271"
-      ],
-      "latestCheckpoint": {
-        "id": "157badb18079f689651c81f7",
-        "recordedAt": "2026-12-01T18:37:08Z",
-        "executionId": "EXE-20261201T183036112Z-ebbc9271",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-strata-upstream",
-        "commit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-r11-strata-upstream",
-        "remoteCommit": "ba55c2eddab6c7cd1fae41365cf756549c922671",
-        "summary": "Upstream reports #39 #40 filed; rehearsal linked",
-        "nextAction": "merge",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T18:37:12Z"
     },
     {
       "id": "WI-0240",
@@ -3281,6 +3240,47 @@
       "telemetryExecutionIds": [
         "EXE-20261201T182213857Z-8ee054ff"
       ]
+    },
+    {
+      "id": "WI-0232",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/AdvancementDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/AdvancementChoiceTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:04:21Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T182239335Z-d27422a7"
+      ],
+      "latestCheckpoint": {
+        "id": "fa47ae4545200307dab5b975",
+        "recordedAt": "2026-12-01T19:04:15Z",
+        "executionId": "EXE-20261201T182239335Z-d27422a7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-advancement-feature",
+        "commit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-advancement-feature",
+        "remoteCommit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "summary": "Feature merged with main; full build and tests green",
+        "nextAction": "Open feature PR, complete WI-0232",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T19:04:21Z"
     },
     {
       "id": "WI-0234",
@@ -3436,6 +3436,99 @@
           "mechanism": "git-remote-observation"
         }
       }
+    },
+    {
+      "id": "WI-0243",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T22:22:49Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T222250106Z-3543c990"
+      ]
+    },
+    {
+      "id": "WI-0228",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/PackageManifest.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests/PackageManifestTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:42:21Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T184205176Z-697049da"
+      ],
+      "latestCheckpoint": {
+        "id": "f7a1a14b94db5dc25671e73a",
+        "recordedAt": "2026-12-01T18:42:15Z",
+        "executionId": "EXE-20261201T184205176Z-697049da",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-package-immutability",
+        "commit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-package-immutability",
+        "remoteCommit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "summary": "Implemented and tested",
+        "nextAction": "Open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:42:21Z"
+    },
+    {
+      "id": "WI-0230",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/PackageConfiguration.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/DefaultRulesTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:42:26Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T184206781Z-e3a47edb"
+      ],
+      "latestCheckpoint": {
+        "id": "376ad7de4d69e02ce4253ac6",
+        "recordedAt": "2026-12-01T18:42:18Z",
+        "executionId": "EXE-20261201T184206781Z-e3a47edb",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-package-immutability",
+        "commit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-package-immutability",
+        "remoteCommit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "summary": "Implemented and tested",
+        "nextAction": "Open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:42:26Z"
     }
   ]
 }

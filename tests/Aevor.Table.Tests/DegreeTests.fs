@@ -135,7 +135,7 @@ let private newer =
             Degrees = [ { Id = "all"; Label = "Everything"; Summary = "A newer table."; AtLeast = None; AtMost = None } ] }
 
     { Presets.starterR2 with
-        Revision = { Presets.starterR2.Revision with Revision = 3 }
+        Revision = { Presets.starterR2.Revision with Revision = 5 }
         DegreeTables = newTable :: Presets.starterR2.DegreeTables.Tail }
 
 [<Fact>]
@@ -145,7 +145,7 @@ let ``a newer table published afterwards changes neither a stored roll nor a roo
     let before = (state after).Rolls.Values |> Seq.exactlyOne
     Assert.Equal(Some "partial", before.Degree |> Option.map _.Id)
 
-    // Replaying the log, and deciding a later roll, with revision 3 published.
+    // Replaying the log, and deciding a later roll, with revision 5 published.
     let catalog (r: PackageRevision) = if r = newer.Revision then Some newer else Presets.find r
     let env = envelope ada (preset "2d6-check" [ 4; 5 ] Table)
 
