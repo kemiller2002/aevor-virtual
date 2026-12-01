@@ -1766,6 +1766,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0211",
+      "title": "Strata-supported database update path and upgrade rehearsal",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:48:39Z",
+      "updatedAt": "2026-12-01T13:48:40Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0210",
       "title": "Local developer entry point and mock mode for the real UI",
       "description": null,
