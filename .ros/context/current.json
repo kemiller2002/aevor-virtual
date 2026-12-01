@@ -1428,6 +1428,47 @@
       "completedAt": "2026-12-01T03:33:41Z"
     },
     {
+      "id": "WI-0105",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/postgres-store.yml"
+        },
+        {
+          "type": "tests",
+          "path": ".github/workflows/postgres-store.yml"
+        }
+      ],
+      "updatedAt": "2026-12-01T04:06:30Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T040627619Z-1d0ca78c"
+      ],
+      "latestCheckpoint": {
+        "id": "ab84cb8ccd6a53fa7edfb4dc",
+        "recordedAt": "2026-12-01T04:06:29Z",
+        "executionId": "EXE-20261201T040627619Z-1d0ca78c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ci-pg-output",
+        "commit": "2d6d67d9e4138a6cc985f3e413098bf78c01fffc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ci-pg-output",
+        "remoteCommit": "2d6d67d9e4138a6cc985f3e413098bf78c01fffc",
+        "summary": "status captured; output always printed",
+        "nextAction": "Complete WI-0105",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T04:06:30Z"
+    },
+    {
       "id": "WI-0111",
       "type": "task",
       "state": "complete",
@@ -1473,45 +1514,49 @@
       "completedAt": "2026-12-01T03:46:43Z"
     },
     {
-      "id": "WI-0105",
+      "id": "WI-0112",
       "type": "task",
       "state": "complete",
       "semanticState": "complete",
       "evidence": [
         {
           "type": "implementation",
-          "path": ".github/workflows/postgres-store.yml"
+          "path": "src/Aevor.Contracts/RulesPackage.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Contracts/Events.fs"
         },
         {
           "type": "tests",
-          "path": ".github/workflows/postgres-store.yml"
+          "path": "tests/Aevor.Session.Tests/CodecTests.fs"
         }
       ],
-      "updatedAt": "2026-12-01T04:06:30Z",
+      "updatedAt": "2026-12-01T03:51:11Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T040627619Z-1d0ca78c"
+        "EXE-20261201T034713963Z-711dfbc0"
       ],
       "latestCheckpoint": {
-        "id": "ab84cb8ccd6a53fa7edfb4dc",
-        "recordedAt": "2026-12-01T04:06:29Z",
-        "executionId": "EXE-20261201T040627619Z-1d0ca78c",
+        "id": "9538de15086d033b43c9323b",
+        "recordedAt": "2026-12-01T03:51:09Z",
+        "executionId": "EXE-20261201T034713963Z-711dfbc0",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-ci-pg-output",
-        "commit": "2d6d67d9e4138a6cc985f3e413098bf78c01fffc",
+        "branch": "claude/aevor-pilot-contract-turns-creatures",
+        "commit": "5da0c8c43cfd04115167f2c18c8a8f6d59248037",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-ci-pg-output",
-        "remoteCommit": "2d6d67d9e4138a6cc985f3e413098bf78c01fffc",
-        "summary": "status captured; output always printed",
-        "nextAction": "Complete WI-0105",
+        "remoteBranch": "claude/aevor-pilot-contract-turns-creatures",
+        "remoteCommit": "5da0c8c43cfd04115167f2c18c8a8f6d59248037",
+        "summary": "Turn/creature/group contract pushed",
+        "nextAction": "Implementation PR stacked on it",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
       },
-      "completedAt": "2026-12-01T04:06:30Z"
+      "completedAt": "2026-12-01T03:51:11Z"
     }
   ]
 }

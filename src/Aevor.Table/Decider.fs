@@ -131,6 +131,11 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
+        // Contract only (WI-0112): decided by the implementation that follows.
+        | SetTurnOrder _
+        | EndTurn _
+        | AddCreature _
+        | FormGroup _ -> Error(Guards.invalid "This table does not support that command yet.")
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->

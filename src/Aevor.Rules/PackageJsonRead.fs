@@ -230,6 +230,7 @@ module PackageJsonRead =
                 { Subject = str a p "subject"
                   Source = str a p "source"
                   Permission = choice p "permission" (str a p "permission") [ "permitted", Permitted; "restricted", Restricted; "unknown", PermissionUnknown ] })
+          Capabilities = []
           Decks = list root "$" "decks" readDeck
           DrawRules = list root "$" "drawRules" readRule
           Settings =
@@ -252,7 +253,8 @@ module PackageJsonRead =
                     (if bool' policy "$.settings.reactionPolicy" "priorityDeclared" then
                          Some(list policy "$.settings.reactionPolicy" "priority" (fun _ e -> asText e))
                      else
-                         None) } } }
+                         None) }
+              Turns = TurnPolicy.conversational } }
 
     /// Reads a package, or says which field is wrong.
     let parse (json: string) : Result<RulesPackage, string> =
