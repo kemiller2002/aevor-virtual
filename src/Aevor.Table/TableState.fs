@@ -15,7 +15,10 @@ type Character =
       /// A creature's package capabilities, active or not (AV-038).
       Capabilities: CapabilityDefinition list
       /// The group whose pool and conditions it shares (AV-038).
-      Group: EntityId option }
+      Group: EntityId option
+      /// What the character holds: card definitions of the pinned package,
+      /// in the order gained (AV-042).
+      Possessions: CardDefinitionId list }
 
 /// Entities that share the `Pooled` resources and the group's conditions
 /// (AV-038). The group is itself an entity in `Characters`, which holds the

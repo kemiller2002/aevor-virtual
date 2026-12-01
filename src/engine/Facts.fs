@@ -261,6 +261,10 @@ module Facts =
             let change = after - before
             let direction = if change >= 0 then "up" else "down"
             Some $"{Catalogue.resourceLabel resource} is {after} (was {before}, {direction} {abs change})."
+        | PossessionChanged(entity, item, held) ->
+            let name = cards item |> Option.map _.Name |> Option.defaultValue "an item"
+            let verb = if held then "now has" else "no longer has"
+            Some $"{ownerLabel facts entity} {verb} {name}."
         | DeckListSnapshotted(entity, advancement, session, _, after, revision) ->
             let copies = after |> List.sumBy _.Copies
             let (PackageId package) = revision.Package

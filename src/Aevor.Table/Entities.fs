@@ -25,7 +25,8 @@ module Entities =
           Abilities = []
           Occupation = None
           Capabilities = capabilities
-          Group = None }
+          Group = None
+          Possessions = [] }
 
     let groupOf (state: TableState) (id: EntityId) =
         state.Characters

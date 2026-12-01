@@ -853,10 +853,10 @@
         "integration-limit"
       ],
       "priority": "low",
-      "status": "captured",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T00:53:06Z",
-      "updatedAt": "2026-12-01T00:53:06Z",
+      "updatedAt": "2026-12-01T10:30:39Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

@@ -94,7 +94,7 @@ module TableExtrasDecisions =
                                   { Name = c.Name
                                     Resources = package.Resources |> List.map (fun r -> r.Id, TableState.balance package c r.Id)
                                     Conditions = c.Conditions |> Map.filter (fun _ e -> e = Lasting) |> Map.keys |> List.ofSeq
-                                    Possessions = [] } ]
+                                    Possessions = c.Possessions |> List.map (fun (CardDefinitionId id) -> id) } ]
                       Consequences =
                         state.Choices.Values
                         |> Seq.filter (fun c -> c.Kind = UnresolvedOutcome && c.Resolution.IsNone)

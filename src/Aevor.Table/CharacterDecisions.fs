@@ -80,6 +80,35 @@ module CharacterDecisions =
 
                 Ok [ Guards.decided audience (EventCorrected(target, explanation, disclosed)) ])
 
+    /// A game master gives a character a possession or takes it away
+    /// (AV-042). A possession is a card of the pinned package. It is the
+    /// owner's to see, with the game masters; the table does not receive it.
+    let changePossession
+        (catalog: DrawDecisions.Catalog)
+        (state: TableState)
+        (issuer: SeatId)
+        (entity: EntityId)
+        (item: CardDefinitionId)
+        (held: bool)
+        =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () -> Guards.package catalog state)
+        |> Result.bind (fun package ->
+            match state.Characters |> Map.tryFind entity with
+            | None -> Error(Guards.invalid "That character does not exist.")
+            | Some _ when not (package.Cards |> List.exists (fun c -> c.Id = item)) ->
+                Error(Guards.invalid "That possession is not defined in this table's rules.")
+            | Some c when held && List.contains item c.Possessions -> Error(Guards.invalid "The character already has that possession.")
+            | Some c when not held && not (List.contains item c.Possessions) -> Error(Guards.invalid "The character does not have that possession.")
+            | Some c ->
+                let audience =
+                    match c.Owner with
+                    | Some owner -> SeatsAndGameMasters(set [ owner ])
+                    | None -> GameMasters
+
+                Ok [ Guards.decided audience (PossessionChanged(entity, item, held)) ])
+
     /// A game master hands a character to another seat (AV-109).
     let changeController (state: TableState) (issuer: SeatId) (entity: EntityId) (seat: SeatId) =
         Guards.requireGameMaster state issuer

@@ -136,7 +136,7 @@ module Decider =
         | DeclareBlindPlaytest packet -> ResearchDecisions.declareBlind state envelope.Issuer packet
         | RecordAuthorAssistance note -> ResearchDecisions.assistance state envelope.Issuer note
         | ObserveDecision(subject, seconds) -> ResearchDecisions.observe state envelope.Issuer subject seconds
-        | ChangePossession _ -> Error(Refusal.illegal "Possessions" "they are not available in this build yet")
+        | ChangePossession(entity, item, held) -> CharacterDecisions.changePossession catalog state envelope.Issuer entity item held
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
