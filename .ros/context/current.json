@@ -3345,7 +3345,27 @@
       "updatedAt": "2026-12-01T18:56:17Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185619243Z-b90e97d7"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "b2aad1bbf22bf3ecd8eb864e",
+        "recordedAt": "2026-12-01T21:23:16Z",
+        "executionId": "EXE-20261201T185619243Z-b90e97d7",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-handoff-effects-contract",
+        "commit": "5432fee7c6a9cca0fb786a1919ebb930abfb08de",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-handoff-effects-contract",
+        "remoteCommit": "5432fee7c6a9cca0fb786a1919ebb930abfb08de",
+        "summary": "Contract: handoff policy for injuries, resources and consequences, effects events, preview shape, host-only ApplyHandoffEffects, DF-AEVOR-2026-0017 v1.1.0",
+        "nextAction": "Feature PR after the contract merges; then aevor-starter r5",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
