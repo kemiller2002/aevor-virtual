@@ -104,7 +104,7 @@ module Update =
 
         if name = "" then { model with Problem = "Name the session before creating the room." }, []
         elif gm = "" && model.Practice then { model with Problem = "Choose the display name the table will see for you." }, []
-        elif not model.Practice then { model with Problem = "" } |> Remote.createRoom name, []
+        elif not model.Practice then { model with Problem = "" } |> Remote.createRoom name gm, []
         else
             let model, id = Model.mint "table" model
             let room = RoomId id

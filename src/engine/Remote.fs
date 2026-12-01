@@ -32,8 +32,11 @@ module Remote =
 
     // -- Requests ------------------------------------------------------------
 
-    let createRoom (name: string) (model: Model) =
-        ask PCreate "POST" "/rooms" (Some(Codec.encode ({ Name = name; Rules = starter }: CreateRoomBody))) model
+    /// The GM's display name travels with the room; an empty one is left out
+    /// and the server labels the seat "Game master" (AV-001).
+    let createRoom (name: string) (gmName: string) (model: Model) =
+        let body: CreateRoomBody = { Name = name; Rules = starter; DisplayName = (if gmName = "" then None else Some gmName) }
+        ask PCreate "POST" "/rooms" (Some(Codec.encode body)) model
 
     let joinRoom (room: RoomId) (invite: string) (name: string) (model: Model) =
         let (RoomId r) = room

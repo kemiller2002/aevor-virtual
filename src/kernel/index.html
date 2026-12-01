@@ -103,13 +103,11 @@
           <label for="session-name">Session name</label>
           <input class="aevor-input" id="session-name" type="text" autocomplete="off" data-event="sessionName" data-bind-value="sessionNameValue">
         </div>
-        <template data-if="practice">
-          <div class="aevor-field">
-            <label for="gm-name">Your display name</label>
-            <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" data-event="gmName" data-bind-value="gmNameValue">
-            <p class="aevor-hint">The table sees this name beside your actions.</p>
-          </div>
-        </template>
+        <div class="aevor-field">
+          <label for="gm-name">Your display name</label>
+          <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" aria-describedby="gm-name-hint" data-event="gmName" data-bind-value="gmNameValue">
+          <p class="aevor-hint" id="gm-name-hint" data-text="gmNameHint"></p>
+        </div>
         <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
         <button type="submit" class="aevor-button aevor-button--primary" id="create-submit">Create the room</button>
       </form>

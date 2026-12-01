@@ -175,3 +175,24 @@ let ``AV-064 a real table reads the host's privacy statement on start and projec
 let ``AV-064 the practice table asks the host for nothing`` () =
     let _, requests = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Query = "?practice" }, None))
     Assert.Empty(https requests)
+let ``AV-001 the GM's chosen display name travels with the new room, and an empty one is left out`` () =
+    let create name =
+        let model, _ = initialize "#/create"
+        let model, _ = event model "sessionName" "Night"
+        let model, _ = event model "gmName" name
+        let _, requests = event model "createRoom" ""
+        let _, _, url, body = https requests |> List.exactlyOne
+        Assert.EndsWith("/api/rooms", url)
+        Codec.decode<CreateRoomBody> body.Value
+
+    Assert.Equal(Ok { Name = "Night"; Rules = starter; DisplayName = Some "Marlowe" }, create "  Marlowe ")
+    Assert.Equal(Ok { Name = "Night"; Rules = starter; DisplayName = None }, create "   ")
+
+[<Fact>]
+let ``AV-001 GameMasterNamed renames the creator's seat and keeps its game master role`` () =
+    let gm = SeatId "seat-gm"
+    let line n event : ProjectedEvent = { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some gm; Audience = Some Table; Event = Some event }
+    let facts =
+        Facts.ofEvents gm [ line 1L (RoomCreated("Night", starter, gm)); line 2L (GameMasterNamed(gm, "Marlowe")) ]
+    Assert.Equal("Marlowe", Facts.seatName facts gm)
+    Assert.True(Facts.isGameMaster facts gm)

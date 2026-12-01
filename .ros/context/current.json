@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T05:48:01.000Z",
+  "updatedAt": "2026-12-01T05:48:01.0000000\u002B00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1785,6 +1785,47 @@
         }
       },
       "completedAt": "2026-12-01T05:48:01.000Z"
+    },
+    {
+      "id": "WI-0140",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Remote.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-identity.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T05:39:38.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T052929222Z-3a5d6afe"
+      ],
+      "latestCheckpoint": {
+        "id": "c2c5d13831b73a5bf5b57c76",
+        "recordedAt": "2026-12-01T05:39:34.000Z",
+        "executionId": "EXE-20261201T052929222Z-3a5d6afe",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ui3-gm-name",
+        "commit": "3d0bac1a134ba3cd73f57a9e67f325c05f3fd4dd",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ui3-gm-name",
+        "remoteCommit": "3d0bac1a134ba3cd73f57a9e67f325c05f3fd4dd",
+        "summary": "GM display name sent on create and shown from GameMasterNamed; unit and browser tests pass",
+        "nextAction": "Complete WI-0140 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T05:39:38.000Z"
     }
   ]
 }

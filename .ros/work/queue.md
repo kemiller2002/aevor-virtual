@@ -57,4 +57,5 @@
 | WI-0131 | Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded | complete |  | medium |
 | WI-0132 | Scenario launch control for the GM (AV-137, WI-0070 scope) | complete |  | medium |
 | WI-0133 | Close a reaction window with a GM ruling when intentions compete (AV-132) | active |  | medium |
+| WI-0140 | Client: the GM's chosen display name at real tables (AV-001) | complete |  | medium |
 | WI-0141 | Client: show the participant privacy statement before joining and at the table (AV-064) | complete |  | medium |
