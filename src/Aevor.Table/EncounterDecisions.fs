@@ -50,7 +50,10 @@ module EncounterDecisions =
 
             let exchange = ExchangeId $"ex-{encounter.Exchanges + 1}"
             let (ExchangeId e) = exchange
-            let advanced = closing @ [ Guards.decided Table (ExchangeAdvanced(id, exchange)) ]
+            let advanced =
+                TableExtrasDecisions.expire state UntilEndOfExchange
+                @ closing
+                @ [ Guards.decided Table (ExchangeAdvanced(id, exchange)) ]
             advanced @ draws catalog context state issuer StartOfExchange $"{raw}/{e}" advanced)
 
     let finish (state: TableState) (issuer: SeatId) (id: EncounterId) (outcome: string) =
@@ -60,4 +63,8 @@ module EncounterDecisions =
             if System.String.IsNullOrWhiteSpace outcome then
                 Error(Guards.invalid "Record the outcome to end the encounter.")
             else
-                Ok [ Guards.decided Table (EncounterEnded(id, outcome)) ])
+                Ok(
+                    TableExtrasDecisions.expire state UntilEndOfExchange
+                    @ TableExtrasDecisions.expire state UntilEndOfEncounter
+                    @ [ Guards.decided Table (EncounterEnded(id, outcome)) ]
+                ))

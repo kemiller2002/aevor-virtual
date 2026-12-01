@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "aevor-virtual",
-  "nextSeq": 16,
+  "nextSeq": 17,
   "items": [
     {
       "id": "WI-0001",
@@ -35,10 +35,10 @@
         "implementation-package"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:01.657Z",
-      "updatedAt": "2026-11-30T22:51:09Z",
+      "updatedAt": "2026-12-01T00:09:03Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -61,10 +61,10 @@
         "implementation-package"
       ],
       "priority": "medium",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:02.026Z",
-      "updatedAt": "2026-11-30T22:51:02.026Z",
+      "updatedAt": "2026-12-01T00:14:24Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -87,10 +87,10 @@
         "implementation-package"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:02.380Z",
-      "updatedAt": "2026-11-30T22:51:09Z",
+      "updatedAt": "2026-12-01T00:09:03Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -113,10 +113,10 @@
         "implementation-package"
       ],
       "priority": "medium",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:02.703Z",
-      "updatedAt": "2026-11-30T22:51:02.703Z",
+      "updatedAt": "2026-12-01T00:14:24Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -367,6 +367,69 @@
       "attachments": [],
       "createdAt": "2026-11-30T23:28:06Z",
       "updatedAt": "2026-11-30T23:28:50Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0016",
+      "title": "UI: reaction windows, card offers, handouts and scene view (AV-131..133, AV-116, AV-142..144)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-30T23:54:51.601Z",
+      "updatedAt": "2026-12-01T00:02:23Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0041",
+      "title": "Aevor: carry a scenario's encounter references through launch (AV-137 residual)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:07:35Z",
+      "updatedAt": "2026-12-01T00:07:35Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0042",
+      "title": "Aevor: changing-controller opening-deal policy and command (AV-109 residual)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T00:07:35Z",
+      "updatedAt": "2026-12-01T00:07:35Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
