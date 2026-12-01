@@ -2729,7 +2729,27 @@
       "updatedAt": "2026-12-01T16:04:16Z",
       "telemetryExecutionIds": [
         "EXE-20261201T160417609Z-bcca109c"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "97c0a10cbc209dc7b93c7eba",
+        "recordedAt": "2026-12-01T16:04:38Z",
+        "executionId": "EXE-20261201T160417609Z-bcca109c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ci-browser-deps",
+        "commit": "5cc06f61c3fb17d705654a5c821af39587d1e5bc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ci-browser-deps",
+        "remoteCommit": "5cc06f61c3fb17d705654a5c821af39587d1e5bc",
+        "summary": "Added tools/ci/install-browser-deps.sh and apt archive cache to other-browsers; pushed",
+        "nextAction": "open draft PR, confirm CI shows cache/retry path",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
