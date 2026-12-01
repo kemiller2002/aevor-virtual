@@ -66,6 +66,8 @@ jobs:
           tools/ci/retry.sh sudo apt-get install -y -qq postgresql-client-16
           ls /usr/lib/postgresql; /usr/lib/postgresql/16/bin/pg_dump --version
 
+      - uses: ./.github/actions/install-strata
+
       - name: The scripts parse
         run: for f in deploy/*.sh; do bash -n "$f"; done
 
@@ -122,7 +124,7 @@ jobs:
           echo "$output"
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           passed=$(echo "$output" | grep -c '^PASS ' || true)
-          if [ "$passed" -lt 39 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
+          if [ "$passed" -lt 44 ] || ! echo "$output" | grep -q 'deploy e2e passed'; then
             echo "::error::Only $passed checks passed, or the run did not finish."; exit 1
           fi
           if echo "$output" | grep -q '^SKIP '; then

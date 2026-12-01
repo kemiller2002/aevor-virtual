@@ -33,23 +33,3 @@ CREATE TABLE aevor.fault_log (
     CONSTRAINT fault_log_correlation_size CHECK (char_length(correlation_id) BETWEEN 1 AND 100),
     CONSTRAINT fault_log_room_size CHECK (room_id IS NULL OR char_length(room_id) <= 100)
 );
-
--- SECURITY DEFINER so the purge runs as the table's owner: the application
--- role may INSERT and nothing else, yet the table stays bounded.
-CREATE FUNCTION aevor.fault_log_cap() RETURNS trigger
-    LANGUAGE plpgsql
-    SECURITY DEFINER
-    SET search_path = pg_catalog, aevor
-AS $$
-BEGIN
-    DELETE FROM aevor.fault_log
-     WHERE fault_id IN (SELECT fault_id FROM aevor.fault_log ORDER BY fault_id DESC OFFSET 10000);
-    RETURN NULL;
-END;
-$$;
-
-REVOKE ALL ON FUNCTION aevor.fault_log_cap() FROM PUBLIC;
-
-CREATE TRIGGER fault_log_cap
-    AFTER INSERT ON aevor.fault_log
-    FOR EACH STATEMENT EXECUTE FUNCTION aevor.fault_log_cap();

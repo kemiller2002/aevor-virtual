@@ -12,5 +12,6 @@ AS $$
         'credentials', (SELECT count(*) FROM aevor.seat_credential WHERE room_id = p_room),
         'invites', (SELECT count(*) FROM aevor.room_invite WHERE room_id = p_room),
         'recoveries', (SELECT count(*) FROM aevor.seat_recovery WHERE room_id = p_room),
+        'fault_log', (SELECT count(*) FROM aevor.fault_log WHERE room_id = p_room),
         'forks', (SELECT count(*) FROM aevor.room_lineage WHERE parent_room_id = p_room));
 $$;
