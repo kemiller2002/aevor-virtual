@@ -147,6 +147,9 @@
     },
     "AV-009": {
       "note": "The ready-to-play starter is shipped as three published revisions whose content is pinned by SHA-256 in packages/manifest.json: revision 1 as first published, revision 2 (degrees) and revision 3 (revision 1 plus the game master's offer rule, which had been added to revision 1 in place). A test (PackageManifestTests) rejects any change to a published revision or a shipped package missing from the manifest, and classifies a room pinned to revision 1 as having used the offer rule only when its events show an offer, otherwise ambiguous and left as saved (decision 12, DF-AEVOR-2026-0014). The default starter revision for new rooms is the manifest's defaultStarter (revision 2), validated at start-up and before every room is created (decision 14, DefaultRulesTests, SettingsTests). What already complied: revisions were immutable by convention and the default was a code constant; this sprint made both enforced."
+    },
+    "AV-137": {
+      "note": "A scenario declares the revisions it is compatible with and what it requires of the rules (resources, decks, draw rules, cards, capabilities); launch refuses an undeclared revision and a declared one that lost anything required, naming it, before any event is written. The revision 1 starter scenario runs on revisions 2 and 3 because it declares them and they pass; ancestry alone no longer decides (decision 13, DF-AEVOR-2026-0014; ScenarioCompatibilityTests, ScenarioTests). The launched ScenarioRef and the room's pinned revision are immutable and each revision's digest is pinned in packages/manifest.json. What already complied: launch validated the scenario's resources against the room's package; this sprint replaced the revision-match and ancestry rule with declared, validated compatibility."
     }
   }
 }
