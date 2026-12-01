@@ -88,3 +88,53 @@ let ``AV-008 a card the served rules do not hold is asked for once, and its name
     // Asked once per unknown card: a later empty page asks nothing more.
     let _, requests = answer model next 200 (Codec.encode { page with Events = [] })
     Assert.DoesNotContain(https requests, fun (_, _, u, _) -> u.EndsWith "/rules")
+
+// -- The GM's "Reveal its card" button (AV-029, WI-0150) -------------
+
+let private flag (model: Model) name = Project.view model |> List.exists (fun (k, v) -> k = name && v = View.Value(View.Flag true))
+
+let private encounterDeck id : DeckDefinition =
+    { Id = id; Label = "Encounter deck"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "p-1"; Copies = 1 } ] }
+
+/// The game master of room r1 (seat-9) with an encounter running and the pinned package served.
+let private mid (decks: DeckDefinition list) =
+    let model, requests = joined ()
+    let rulesId, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
+    let model, _ = answer model rulesId 200 (Codec.encode ({ Package = { package with Decks = decks }; Complete = true }: RoomRules))
+    let read, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
+    let page =
+        { Events =
+            [ line 1L (RoomCreated("Gallery night", package.Revision, SeatId "seat-9")); line 2L SessionStarted; line 3L (EncounterStarted(EncounterId "e", "Ambush")) ]
+          Next = { Room = RoomId "r1"; After = Sequence 3L }
+          SnapshotRequired = false }
+    let model, requests = answer model read 200 (Codec.encode page)
+    // The caught-up read finds nothing new: the table is reconciled and may act.
+    let next, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
+    answer model next 200 (Codec.encode { page with Events = [] }) |> fst
+
+[<Fact>]
+let ``AV-029 Reveal its card sends the pinned package's encounter deck, not a built-in id`` () =
+    let model = mid [ encounterDeck "gallery-encounters"; { encounterDeck "personal" with Kind = PersonalDeck(SeatId "") } ]
+    Assert.True(flag model "canRevealCard")
+    let _, requests = event model "revealEncounterCard" ""
+    let _, _, _, body = https requests |> List.find (fun (_, m, u, _) -> m = "POST")
+    match Codec.decode<SubmitBody> body.Value with
+    | Ok sent -> Assert.Equal(RevealEncounterCard(PileId "gallery-encounters"), sent.Command)
+    | Error e -> failwith $"{e}"
+
+[<Fact>]
+let ``AV-029 a package without an encounter deck offers no reveal and sends nothing`` () =
+    let model = mid [ { encounterDeck "personal" with Kind = PersonalDeck(SeatId "") } ]
+    Assert.False(flag model "canRevealCard")
+    let _, requests = event model "revealEncounterCard" ""
+    Assert.Empty(https requests)
+
+[<Fact>]
+let ``AV-029 the practice table keeps its reveal`` () =
+    let model, _ = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Hash = "#/create"; Query = "practice" }, None))
+    Assert.True(model.Practice)
+    let model, _ = event model "sessionName" "Night"
+    let model, _ = event model "gmName" "Marlowe"
+    let model, _ = event model "createRoom" ""
+    let model, _ = event model "startEncounter" ""
+    Assert.True(flag model "canRevealCard")

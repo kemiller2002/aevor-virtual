@@ -25,6 +25,9 @@ type Scripted =
 module Scripted =
     let private gm = SeatId "seat-gm"
     let gameMasterSeat = gm
+    /// The practice table's encounter deck, standing in for the package's.
+    let encounterPile = PileId "encounter"
+
     let private pile (SeatId seat) = PileId $"deck-{seat}"
     let private epoch = DateTimeOffset(2026, 10, 1, 18, 0, 0, TimeSpan.Zero)
     let private revision = { Package = PackageId "aevor-reference"; Revision = 1 }
