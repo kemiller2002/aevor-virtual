@@ -11,6 +11,7 @@
     <Compile Include="ArchitectureTests.fs" />
     <Compile Include="CapabilityInventoryTests.fs" />
     <Compile Include="SchemaTests.fs" />
+    <Compile Include="ReadinessTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Persistence/Aevor.Persistence.fsproj" />

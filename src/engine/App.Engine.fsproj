@@ -18,9 +18,14 @@
     <ProjectReference Include="../Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The theme packs (Forma brand manifests): validated before activation (AV-103). -->
+    <EmbeddedResource Include="../../brand/*.brand.json" LogicalName="brand/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="Operational.fs" />
     <Compile Include="View.fs" />
     <Compile Include="Json.fs" />
+    <Compile Include="Theming.fs" />
     <Compile Include="Protocol.fs" />
     <Compile Include="Routes.fs" />
     <Compile Include="Domain.fs" />
@@ -34,6 +39,7 @@
     <Compile Include="Remote.fs" />
     <Compile Include="Update.fs" />
     <Compile Include="Extras.fs" />
+    <Compile Include="Printing.fs" />
     <Compile Include="Project.fs" />
     <Compile Include="Runtime.fs" />
   </ItemGroup>

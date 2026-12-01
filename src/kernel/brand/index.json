@@ -6,6 +6,18 @@
       "name": "Aevor Virtual",
       "source": "aevor.brand.json",
       "css": "aevor.css"
+    },
+    {
+      "id": "lanternlit",
+      "name": "Lanternlit",
+      "source": "lanternlit.brand.json",
+      "css": "lanternlit.css"
+    },
+    {
+      "id": "slate-hall",
+      "name": "Slate Hall",
+      "source": "slate-hall.brand.json",
+      "css": "slate-hall.css"
     }
   ]
 }

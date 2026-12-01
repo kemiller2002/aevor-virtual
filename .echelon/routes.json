@@ -64,6 +64,23 @@
     },
     {
       "guards": [],
+      "name": "print",
+      "params": [
+        {
+          "default": null,
+          "in": "path",
+          "name": "room",
+          "required": true,
+          "type": "string",
+          "values": null
+        }
+      ],
+      "pattern": "/room/{room:string}/print",
+      "requires": [],
+      "returnTarget": true
+    },
+    {
+      "guards": [],
       "name": "signIn",
       "params": [
         {
