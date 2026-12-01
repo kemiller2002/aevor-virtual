@@ -161,7 +161,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install npm dependencies
-        run: npm ci
+        run: tools/ci/retry.sh npm ci
       - name: Resolve the installed Playwright version
         id: playwright
         run: echo "version=$(node -p "require('./node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
