@@ -22,10 +22,21 @@ type RecoveryPort =
       /// Imports a file as the given new room.
       Import: RoomId -> string -> string -> Async<Result<RoomId, string>> }
 
+/// Forks and the privileged purge (AV-065, AV-149, AV-150); PostgreSQL only.
+type RoomFamilyPort =
+    { Lineage: RoomId -> Async<Aevor.Persistence.Lineage option>
+      Fork: Aevor.Persistence.Lineage -> string -> Aevor.Table.TableState -> Async<unit>
+      Scope: RoomId -> Async<Map<string, int64>>
+      /// None when no purge connection is configured.
+      Purge: (RoomId -> SeatId -> Async<Result<Map<string, int64>, string>>) option }
+
 /// Everything the HTTP layer needs, composed once at startup.
 type SessionHost =
     { Pipeline: Pipeline.Dependencies
       Recovery: RecoveryPort option
+      Family: RoomFamilyPort option
+      /// The rules revisions this host can play (forks and imports check it).
+      Available: PackageRevision -> bool
       Monitor: Monitor
       Access: AccessStore
       Limits: Limits
@@ -73,6 +84,8 @@ module Composition =
               MaxConflictRetries = 3
               CheckpointEvery = 100L }
           Recovery = None
+          Family = None
+          Available = Aevor.Rules.Presets.find >> Option.isSome
           Monitor = Monitor()
           Access = access
           Limits = limits
@@ -80,6 +93,15 @@ module Composition =
 
     let production store checkpoints access aegis =
         host store checkpoints access Decider.decide (context (fun () -> DateTimeOffset.UtcNow)) aegis
+
+/// The room-family port over PostgreSQL.
+[<RequireQualifiedAccess>]
+module Family =
+    let port (source: Npgsql.NpgsqlDataSource) (purger: Npgsql.NpgsqlDataSource option) : RoomFamilyPort =
+        { Lineage = Aevor.Persistence.Lineage.ofRoom source
+          Fork = Aevor.Persistence.Lineage.create source
+          Scope = Aevor.Persistence.Purge.scope source
+          Purge = purger |> Option.map Aevor.Persistence.Purge.run }
 
 /// The recovery-file port over PostgreSQL (AV-130).
 [<RequireQualifiedAccess>]

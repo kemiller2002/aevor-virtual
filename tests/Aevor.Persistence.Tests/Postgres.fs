@@ -60,6 +60,10 @@ let private admin (cs: string) (sql: string) =
     use cmd = new NpgsqlCommand(sql, connection)
     cmd.ExecuteNonQuery() |> ignore
 
+/// A login in aevor_purger, for the purge path's tests.
+[<Literal>]
+let PurgeLogin = "aevor_test_purger"
+
 let private run = Guid.NewGuid().ToString("N").Substring(0, 8)
 
 let private template =
@@ -73,9 +77,23 @@ let private template =
          use create = new NpgsqlCommand("CREATE SCHEMA aevor", connection)
          create.ExecuteNonQuery() |> ignore
 
+         // The purge role and a login in it (DF-AEVOR-2026-0012); roles are
+         // cluster-wide, so they are created once and reused.
+         admin
+             cs
+             $"""DO $$BEGIN
+                   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aevor_purger') THEN CREATE ROLE aevor_purger NOLOGIN; END IF;
+                   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{PurgeLogin}') THEN
+                     CREATE ROLE {PurgeLogin} LOGIN PASSWORD '{PurgeLogin}' IN ROLE aevor_purger;
+                   END IF;
+                 END$$"""
+
          for file in schemaFiles () do
              use cmd = new NpgsqlCommand(File.ReadAllText file, connection)
              cmd.ExecuteNonQuery() |> ignore
+
+         use usage = new NpgsqlCommand("GRANT USAGE ON SCHEMA aevor TO aevor_purger", connection)
+         usage.ExecuteNonQuery() |> ignore
 
          AppDomain.CurrentDomain.ProcessExit.Add(fun _ ->
              NpgsqlConnection.ClearAllPools()
@@ -94,11 +112,18 @@ type Database() =
 
     let source = NpgsqlDataSource.Create(withDatabase cs name)
 
+    let purger =
+        NpgsqlDataSource.Create(
+            NpgsqlConnectionStringBuilder(withDatabase cs name, Username = PurgeLogin, Password = PurgeLogin).ConnectionString
+        )
+
     member _.Source = source
+    member _.Purger = purger
     member _.ConnectionString = withDatabase cs name
 
     interface IDisposable with
         member _.Dispose() =
             source.Dispose()
+            purger.Dispose()
             NpgsqlConnection.ClearAllPools()
             admin cs $"DROP DATABASE IF EXISTS {name} WITH (FORCE)"

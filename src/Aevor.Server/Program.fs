@@ -53,6 +53,7 @@ module Application =
         |> ignore
 
         Endpoints.map host app
+        FamilyEndpoints.map host app
         app
 
     /// `Aevor:Database` (environment AEVOR__DATABASE) is the PostgreSQL
@@ -73,14 +74,21 @@ module Application =
         | _, connection when connection <> "" ->
             let source = NpgsqlDataSource.Create connection
 
+            let purger =
+                match setting "Aevor:PurgeDatabase" with
+                | "" -> None
+                | purge -> Some(NpgsqlDataSource.Create purge)
+
             let host =
                 Composition.production
-                    (PostgresEventStore.create source now)
+                    (Lineage.store source (PostgresEventStore.create source now))
                     (PostgresCheckpoints.create source now)
                     (PostgresAccessStore.create source now)
                     aegis
 
-            { host with Recovery = Some(Recovery.port source (Presets.find >> Option.isSome)) }
+            { host with
+                Recovery = Some(Recovery.port source (Presets.find >> Option.isSome))
+                Family = Some(Family.port source purger) }
         | _ -> invalidOp "Set Aevor:Database (AEVOR__DATABASE) to the PostgreSQL connection string, or Aevor:Store=memory for practice."
 
 module Program =
