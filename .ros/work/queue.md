@@ -23,3 +23,4 @@
 | WI-0040 | Pin Conditor 0.10.31 in CI (download retry for transient 618 release-asset errors) | complete |  | high |
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | complete |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | complete |  | medium |
+| WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
