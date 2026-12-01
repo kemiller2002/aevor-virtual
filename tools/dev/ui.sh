@@ -27,14 +27,15 @@ dev_ui_mock() {
   # A mock host never sees a database setting, whatever .env holds.
   start_host "mock" "$port" "$log" -u AEVOR__DATABASE AEVOR__STORE=memory AEVOR__MOCK=1
 
-  if [ -n "$scenario" ] && ! curl -fsS -o /dev/null "$base/api/mock/scenarios/$scenario/state"; then
-    stop_host
-    die "no mock scenario is named '$scenario'. Scenarios: $(curl -fsS "$base/api/mock/scenarios" 2>/dev/null | python3 -c 'import json,sys; print(", ".join(s["Key"] for s in json.load(sys.stdin)))' 2>/dev/null || echo 'see docs/development/local.md')"
+  local known
+  known="$(curl -fsS "$base/api/mock/scenarios" | python3 -c 'import json,sys; print(" ".join(s["Key"] for s in json.load(sys.stdin)))')"
+  if [ -n "$scenario" ]; then
+    case " $known " in *" $scenario "*) ;; *) stop_host; die "no mock scenario is named '$scenario'. Scenarios: $known" ;; esac
   fi
   echo
   echo "Mock table is running: a mock environment, not a real session. Log: $log"
   local shown
-  for shown in ${scenario:-table reactions offer faults phone}; do
+  for shown in ${scenario:-$known}; do
     echo
     echo "  $shown"
     echo "    GM     $base/?mock=$shown&seat=gm"
