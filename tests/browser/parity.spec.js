@@ -71,16 +71,16 @@ test.afterAll(() => {
 
 /** The ordinary host: the GM creates the room, the players join from its link. */
 const realTable = async (browser) => {
-  // A deal visits seats in seat-id order. The mock's ids are fixed (Ann before Bo, who also joined in that
+  // A deal visits seats in seat-id order (src/Aevor.Rules/DrawRules.fs:115, `sortBy _.Seat`). The mock's ids are fixed (Ann before Bo, who also joined in that
   // order); the real host's are random. Open the room again until its two players' ids sort as they joined,
-  // so both tables deal in the same order and the delivered events can be compared in full. (Expected: two
-  // tries; the chance of eight misses is 1 in 256.)
-  for (let attempt = 1; attempt <= 8; attempt += 1) {
+  // so both tables deal in the same order and the delivered events can be compared in full. Bounded: each try
+  // succeeds with probability 1/2, so twenty misses (1 in a million) would mean a real defect, not luck.
+  for (let attempt = 1; attempt <= 20; attempt += 1) {
     const table = await realTableOnce(browser);
     if (table.a.seat < table.b.seat) return table;
     for (const who of [table.gm, table.a, table.b]) await who.context.close();
   }
-  throw new Error("the real host dealt eight rooms whose seat ids sorted against their join order");
+  throw new Error("the real host created twenty rooms whose seat ids sorted against their join order; seat ids should be random, so this is a defect, not bad luck");
 };
 
 const realTableOnce = async (browser) => {
