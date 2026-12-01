@@ -896,6 +896,27 @@
       },
       "source": "package-e",
       "sourceReference": null
+    },
+    {
+      "id": "WI-0103",
+      "title": "Theme-pack browser test: axe sampled mid-transition and images checked before loading",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T02:32:23Z",
+      "updatedAt": "2026-12-01T02:32:24Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
     }
   ]
 }

@@ -40,3 +40,4 @@
 | WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
 | WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
 | WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
+| WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | ready |  | medium |
