@@ -73,4 +73,6 @@
 | WI-0172 | Debrief control (AV-067) | complete |  | medium |
 | WI-0180 | Game master possession and advancement controls (AV-042, AV-148) | complete |  | medium |
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
-| WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | ready |  | medium |
+| WI-0205 | Decision 6: accept final debriefs only after the session ends | active |  | medium |
+| WI-0206 | Research-ethics questions E1-E7: decisions, tests and protective fixes | active |  | medium |
+| WI-0207 | Resolve five gameplay questions: creature capability visibility, rules filter, group leaving, initiative subject, mid-encounter reveals (DF-AEVOR-2026-0020) | active |  | medium |
