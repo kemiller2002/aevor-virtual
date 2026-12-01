@@ -83,6 +83,42 @@ let ``roles are granted and revoked by a GM only`` () =
     Assert.False((seatOf (step granted gm (RevokeRole(ben, CoGameMaster))) ben).Roles.Contains CoGameMaster)
 
 [<Fact>]
+let ``a co-GM runs the table but cannot change roles or remove the game master (AV-007)`` () =
+    let events = step (started [ ada; ben ]) gm (GrantRole(ben, CoGameMaster))
+    // The co-GM keeps GM powers over the table...
+    Assert.True((run events ben CloseAdmission).IsOk)
+    Assert.True((run events ben (RemoveSeat ada)).IsOk)
+    // ...but not over the roles that define who is in charge.
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ben (GrantRole(ben, GameMaster))))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ben (GrantRole(ada, CoGameMaster))))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ben (RevokeRole(ben, CoGameMaster))))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run events ben (RemoveSeat gm)))
+
+[<Fact>]
+let ``an observer-only seat watches: it may leave, ask for a break and keep private notes, nothing else (AV-007)`` () =
+    let events = started [ ada; ben ]
+    let watching = step (step events gm (GrantRole(ben, Observer))) gm (RevokeRole(ben, Player))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (AddCharacter("Hero", Some ben))))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (RollDice { Expression = { Groups = [ { Count = 1; Sides = 6 } ]; Modifier = 0; Operation = None }; Audience = Table; ManualFaces = None })))
+    Assert.Equal(RejectionCode.notAuthorized, refusalCode (run watching ben (GrantRole(ben, CoGameMaster))))
+    Assert.True((run watching ben (SetReminder "ask about the lantern")).IsOk)
+    Assert.True((run watching ben RequestBreak).IsOk)
+    Assert.True((run watching ben (RemoveSeat ben)).IsOk)
+    // Observing alongside playing, or with a GM role, restricts nothing.
+    let both = step events gm (GrantRole(ben, Observer))
+    Assert.True((run both ben (AddCharacter("Hero", Some ben))).IsOk)
+
+[<Fact>]
+let ``game master duty passes to another seat and never lapses by accident (AV-007)`` () =
+    let events = started [ ada; ben ]
+    Assert.Equal(RejectionCode.lastGameMaster, refusalCode (run events gm (RevokeRole(gm, GameMaster))))
+    Assert.Equal(RejectionCode.lastGameMaster, refusalCode (run events gm (RemoveSeat gm)))
+    let handed = step events gm (GrantRole(ada, GameMaster))
+    let left = step handed gm (RevokeRole(gm, GameMaster))
+    Assert.False((seatOf left gm).Roles.Contains GameMaster)
+    Assert.Equal(RejectionCode.lastGameMaster, refusalCode (run left ada (RevokeRole(ada, GameMaster))))
+
+[<Fact>]
 let ``seat changes are refused once the session has ended`` () =
     let ended = step (started [ ada ]) gm EndSession
     Assert.Equal(RejectionCode.illegalTransition, refusalCode (run ended gm (RecoverSeat ada)))
