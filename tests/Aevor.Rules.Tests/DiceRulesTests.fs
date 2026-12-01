@@ -12,7 +12,8 @@ let private expression groups modifier =
 let private request expr manual =
     { Expression = expr
       Audience = Table
-      ManualFaces = manual }
+      ManualFaces = manual
+      Preset = None }
 
 let private seat = SeatId "seat-1"
 

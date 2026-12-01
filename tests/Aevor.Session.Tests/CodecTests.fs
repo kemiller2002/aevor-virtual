@@ -141,24 +141,71 @@ let ``degrees, deck-list snapshots and possessions survive the codec; a roll sto
           Total = 9
           Interpretation = None
           Degree = Some { Id = "partial"; Label = "Partial success" }
+          Preset = Some { Id = "check"; Rules = rev; DegreeTable = Some "t" }
           Source = ServerSampled
           Replaces = None }
 
     roundTrip roll
     roundTrip (DiceRolled roll)
+    roundTrip (OpposedResolved { First = RollId "r1"; Second = RollId "r2"; Margin = -3; Degree = Some { Id = "lost"; Label = "Lost" } })
+    roundTrip (ResolveOpposed(RollId "r1", RollId "r2"))
     roundTrip (ChangePossession(entity, card, true))
     roundTrip (PossessionChanged(entity, card, false))
     roundTrip (DeckListSnapshotted(entity, "sharpen", 2, [ { Card = card; Copies = 1 } ], [ { Card = card; Copies = 2 } ], rev))
 
-    // An event stored before `Degree` existed has no such property.
-    let stored = (Codec.encode { roll with Degree = None }).Replace(",\"Degree\":null", "").Replace("\"Degree\":null,", "")
+    // An event stored before `Degree` and `Preset` existed has neither property.
+    let plain = { roll with Degree = None; Preset = None }
+    let stored = Codec.encode plain
     Assert.DoesNotContain("Degree", stored)
+    Assert.DoesNotContain("Preset", stored)
 
     match Codec.decode<DiceResult> stored with
-    | Ok back -> Assert.Equal(None, back.Degree)
+    | Ok back -> Assert.Equal(plain, back)
     | Error problem -> failwith problem
 
+    // ... and re-encodes to the same bytes.
+    Assert.Equal(stored, (match Codec.decode<DiceResult> stored with Ok back -> Codec.encode back | Error p -> failwith p))
+
     // The same holds for the event that carries it.
-    let event = Codec.encode (DiceRolled { roll with Degree = None })
+    let event = Codec.encode (DiceRolled plain)
     Assert.DoesNotContain("Degree", event)
-    roundTrip (DiceRolled { roll with Degree = None })
+    Assert.DoesNotContain("Preset", event)
+    roundTrip (DiceRolled plain)
+
+    // A roll request from a client that knows no presets decodes as a plain roll.
+    let request: RollRequest = { Expression = roll.Expression; Audience = Table; ManualFaces = None; Preset = None }
+    let sent = Codec.encode request
+    Assert.DoesNotContain("Preset", sent)
+
+    match Codec.decode<RollRequest> sent with
+    | Ok back -> Assert.Equal(request, back)
+    | Error problem -> failwith problem
+
+    roundTrip { request with Preset = Some "check" }
+
+
+[<Fact>]
+let ``a deck change survives the codec: the command, the scheduled and applied events (AV-148)`` () =
+    let rev = { Package = PackageId "starter"; Revision = 3 }
+    let entity = EntityId "c1"
+    let lantern = CardDefinitionId "lantern"
+    let rope = CardDefinitionId "rope"
+    let entry card copies : DeckEntry = { Card = card; Copies = copies }
+    let choice = { Add = [ entry lantern 1 ]; Remove = []; Swap = [ { Out = rope; In = lantern; Copies = 1 } ] }
+    roundTrip (AdvanceCharacterWithDeck(entity, "sharpen", choice))
+    roundTrip (AdvanceCharacterWithDeck(entity, "sharpen", { Add = []; Remove = []; Swap = [] }))
+    roundTrip (DeckChangeScheduled(entity, "sharpen", 2, [ entry lantern 1 ], [ entry rope 1 ], rev))
+
+    for timing in [ NextSession; ApplyImmediately ] do
+        roundTrip (
+            DeckChangeApplied(
+                entity,
+                "sharpen",
+                2,
+                timing,
+                [ { Copy = { Id = CardCopyId "deck:ada#x1"; Definition = lantern }; Pile = PileId "deck:ada" } ],
+                [ { Copy = { Id = CardCopyId "deck:ada#4"; Definition = rope }; From = InHand(SeatId "ada") } ],
+                [ entry rope 1 ],
+                rev
+            )
+        )

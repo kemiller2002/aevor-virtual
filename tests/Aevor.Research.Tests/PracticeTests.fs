@@ -12,7 +12,7 @@ let private roll =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = Table
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 let private practised () =
     let start = started practiceRoom [ ada ]

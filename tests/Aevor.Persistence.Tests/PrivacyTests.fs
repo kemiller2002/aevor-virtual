@@ -16,7 +16,7 @@ let private privateRoll =
     RollDice
         { Expression = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 37; Operation = None }
           Audience = GameMasters
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``another seat's traffic, snapshot and history carry no private content (AV-061)`` (backend: Backend) =
@@ -104,7 +104,7 @@ let ``operational metrics count outcomes and refusals without naming rooms, seat
     stranger.Room <- created.Room
     stranger.Credential <- "not-a-credential"
     stranger.Events Sequence.zero |> ignore
-    let reply = gm.Send(HttpMethod.Get, "/api/metrics")
+    let reply = gm.Metrics()
     let metrics = decode<Map<string, int64>> reply
     Assert.True(metrics["command accepted"] >= 2L)
     Assert.Equal(1L, metrics[$"command rejected {RejectionCode.notAuthorized}"])

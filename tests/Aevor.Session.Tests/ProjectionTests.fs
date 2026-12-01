@@ -76,3 +76,31 @@ let ``a deck-list snapshot and a possession reach the owner and the GM and no ot
         Assert.True(other.Event.IsNone)
         Assert.Equal(None, other.Audience)
         Assert.DoesNotContain("lantern", Codec.encode other)
+
+[<Fact>]
+let ``a scheduled and an applied deck change reach the owner and the GM and no other player (AV-148, AV-061)`` () =
+    let rev = { Package = PackageId "p"; Revision = 1 }
+    let owner = SeatsAndGameMasters(set [ ada ])
+    let secret = CardDefinitionId "secret-lantern"
+    let entry card copies : DeckEntry = { Card = card; Copies = copies }
+
+    let stored (event: RoomEvent) =
+        { Room = room
+          Sequence = Sequence 9L
+          EventId = EventId(System.Guid.NewGuid())
+          CausedBy = CommandId(System.Guid.NewGuid())
+          Issuer = ada
+          RecordedAt = System.DateTimeOffset.UnixEpoch
+          Audience = owner
+          Event = event }
+
+    for event in
+        [ DeckChangeScheduled(EntityId "c1", "sharpen", 2, [ entry secret 1 ], [], rev)
+          DeckChangeApplied(EntityId "c1", "sharpen", 2, NextSession, [ { Copy = { Id = CardCopyId "x#1"; Definition = secret }; Pile = PileId "x" } ], [], [], rev) ] do
+        let e = stored event
+        Assert.True((Projection.project (viewer ada [ Player ]) e).Event.IsSome)
+        Assert.True((Projection.project (viewer gm [ GameMaster ]) e).Event.IsSome)
+        let other = Projection.project (viewer (SeatId "cy") [ Player ]) e
+        Assert.True(other.Event.IsNone)
+        Assert.Equal(None, other.Audience)
+        Assert.DoesNotContain("secret-lantern", Codec.encode other)

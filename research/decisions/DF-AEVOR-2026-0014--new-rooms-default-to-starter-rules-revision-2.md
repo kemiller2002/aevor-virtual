@@ -1,0 +1,58 @@
+---
+id: DF-AEVOR-2026-0014
+title: New rooms default to starter rules revision 2; the server resolves the default, the client omits the revision, and every existing room keeps its pinned rules
+status: accepted
+version: 1.0.0
+created: 2026-12-01
+updated: 2026-12-01
+owners:
+  - aevor-virtual
+review_cycle: on-trigger
+supersedes: []
+superseded_by: []
+related_documents:
+  - docs/requirements.md
+  - research/decisions/DF-AEVOR-2026-0008--mechanics-as-package-data-and-injected-randomness.md
+  - research/decisions/DF-AEVOR-2026-0015--degrees-of-success-are-opt-in-per-dice-preset.md
+tags: [rules-package, room-creation, defaults]
+provenance:
+  contributions:
+    EXE-20261201T132006208Z-0c35e802:
+      operations: [created]
+      at: 2026-12-01T13:40:50Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Owner decision 2026-12-01"
+---
+# DF-AEVOR-2026-0014 — New rooms default to starter rules revision 2
+
+- **Date:** 2026-12-01
+- **Status:** accepted
+- **Work item:** WI-0200 (decision), WI-0201 (contract carrier)
+- **Requirements:** AV-001, AV-008, AV-024
+
+## Context
+
+The owner question (sprint log, 2026-12-01): "should degree scales belong to a dice preset rather than every roll, and should new rooms default to starter r2 (the client pins r1)". The client's create-room call was hard-coded to revision 1, so a revision published for new play was reachable only by a hand-written API request. The server did not check that the revision named at creation exists.
+
+## Decision (owner, verbatim)
+
+"Default new rooms to starter rules revision 2."
+
+1. **One authoritative setting.** `Presets.defaultStarter` in `Aevor.Rules` names the revision a room gets when its creator does not choose one. The server alone resolves it; no client, test fixture or document repeats the number.
+2. **The client omits the revision** when the game master accepts the default. The create-room body's `Rules` becomes optional; a body that names a revision (every older client) is read as before.
+3. **An explicit selection is honored** when the installation supports the revision. An unsupported one is refused with a 400 that lists the supported revisions; before this decision it was accepted and produced a room with no readable rules.
+4. **The resolved revision is persisted at creation** in `RoomCreated`. Nothing re-resolves it afterwards: existing rooms, checkpoints, replays and resumed sessions keep their pinned rules, and the default can move again without touching them.
+5. **Failure is actionable and early.** If the resolved revision cannot be loaded, creation returns 503 with a message that names the revision and says to choose another supported revision or ask the host operator; no command is admitted, so no room, seat, credential or invite exists.
+
+## Consequences
+
+New rooms play under revision 2: the three plain presets are unchanged and two preset rolls carry degrees (DF-AEVOR-2026-0015). Revision 1 is untouched and still selectable by an explicit request. A future default is a one-line change to the setting plus a new revision; it never edits a shipped revision.
+
+## Revisit when
+
+Rooms need a per-installation default other than the shipped starter, or the create-room flow offers a revision picker.
