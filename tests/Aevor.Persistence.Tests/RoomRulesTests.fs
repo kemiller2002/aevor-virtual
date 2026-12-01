@@ -120,6 +120,8 @@ let ``AV-008 a player reads a creature capability definition only once the table
     gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
     Assert.Equal<string list>([ "bite" ], ids ada)
 
+let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
 [<Fact>]
 let ``AV-148 a player reads the advancement options of her own character, with deck rules free of a game master's cards`` () =
     let personalCard = CardDefinitionId "own-1"
