@@ -74,7 +74,7 @@ type RoomEvent =
     | ReminderSet of SeatId * text: string
     | CarryOverSaved of CarryOver
     | CharacterBuilt of EntityId * occupation: string * abilities: string list
-    | CharacterAdvanced of EntityId * advancement: string * before: (string * int) list * after: (string * int) list * PackageRevision
+    | CharacterAdvanced of EntityId * advancement: string * grants: string list * before: (string * int) list * after: (string * int) list * PackageRevision
     | EventCorrected of EventId * explanation: string * alreadyDisclosed: bool
 
 /// The stored and delivered form of an event. `Audience` is decided by the
