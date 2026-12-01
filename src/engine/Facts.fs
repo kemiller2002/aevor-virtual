@@ -146,6 +146,8 @@ type Facts =
       Groups: GroupFact list
       /// Each entity's own active conditions (AV-038, AV-039).
       Conditions: Map<EntityId, Set<string>>
+      /// What each character holds, from PossessionChanged: the game master's and the owner's to know (AV-042).
+      Possessions: Map<EntityId, CardDefinitionId list>
       Research: ResearchFacts }
 
 [<RequireQualifiedAccess>]
@@ -178,6 +180,7 @@ module Facts =
           Creatures = []
           Groups = []
           Conditions = Map.empty
+          Possessions = Map.empty
           Research = noResearch }
 
     let seatName (facts: Facts) (seat: SeatId) =
@@ -395,6 +398,10 @@ module Facts =
             | ConditionChanged(entity, condition, active, _) ->
                 let now = facts.Conditions.TryFind entity |> Option.defaultValue Set.empty
                 { facts with Conditions = facts.Conditions.Add(entity, (if active then now.Add condition else now.Remove condition)) }
+            | PossessionChanged(entity, item, held) ->
+                let now = facts.Possessions.TryFind entity |> Option.defaultValue []
+                let next = if held then now @ (if List.contains item now then [] else [ item ]) else now |> List.filter ((<>) item)
+                { facts with Possessions = facts.Possessions.Add(entity, next) }
             | TurnOrderSet(encounter, order) ->
                 { facts with Turn = Some { Encounter = encounter; Order = order; Current = None; Deadline = None; Prompt = None } }
             | TurnStarted(encounter, entity, deadline, prompt) ->

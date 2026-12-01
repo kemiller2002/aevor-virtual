@@ -101,6 +101,11 @@ type Draft =
       GroupName: string
       GroupMembers: EntityId list
       GroupPooled: string list
+      /// The game master's choices for a possession and an advancement, not yet sent (AV-042, AV-148): character, card, advancement ("" = none).
+      PossessionOwner: string
+      PossessionCard: string
+      AdvanceOwner: string
+      AdvanceChoice: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -209,6 +214,10 @@ module Model =
           GroupName = ""
           GroupMembers = []
           GroupPooled = []
+          PossessionOwner = ""
+          PossessionCard = ""
+          AdvanceOwner = ""
+          AdvanceChoice = ""
           Research =
             { Scopes = None
               Experience = None

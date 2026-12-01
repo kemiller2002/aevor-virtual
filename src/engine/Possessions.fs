@@ -1,0 +1,103 @@
+namespace Aevor.Engine
+
+open System
+open Aevor.Contracts
+open Aevor.Engine.Protocol
+open Aevor.Engine.View
+
+/// The game master's two character controls at a real table: giving or taking
+/// a possession (AV-042) and advancing a character (AV-148). Each is a
+/// command the host decides; the client only chooses from what the pinned
+/// package defines and shows what the facts already say. The engine refuses
+/// the event for anyone but a game master without asking the host, and a
+/// practice table (whose scripted server runs neither command) shows no
+/// control at all.
+[<RequireQualifiedAccess>]
+module Possessions =
+    let handles =
+        set [ "pickPossessionOwner"; "pickPossessionCard"; "givePossession"; "takePossession"
+              "pickAdvanceOwner"; "pickAdvancement"; "advanceCharacter" ]
+
+    let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
+
+    /// The controls exist for a game master at a real table only.
+    let shown (model: Model) = not model.Practice && model.Seat.IsSome && isGm model
+
+    /// Characters, not creatures: only a character carries possessions or advances.
+    let private characters (facts: Facts) =
+        facts.Characters |> List.filter (fun c -> not (facts.Creatures |> List.exists (fun x -> x.Id = c.Id)))
+
+    let private decline (model: Model) (why: string) = { model with Standing = Declined why }, []
+
+    let private change (model: Model) (held: bool) =
+        let d = model.Draft
+
+        if String.IsNullOrWhiteSpace d.PossessionOwner || String.IsNullOrWhiteSpace d.PossessionCard then
+            decline model "Choose a character and a card first."
+        else
+            let verb = if held then "Give a possession" else "Take a possession away"
+            Act.guarded model verb (ChangePossession(EntityId d.PossessionOwner, CardDefinitionId d.PossessionCard, held))
+
+    let private advance (model: Model) =
+        let d = model.Draft
+
+        if (Package.advancements model).IsEmpty then decline model "The rules package defines no advancements."
+        elif String.IsNullOrWhiteSpace d.AdvanceOwner || String.IsNullOrWhiteSpace d.AdvanceChoice then
+            decline model "Choose a character and an advancement first."
+        else
+            Act.guarded model "Advance a character" (AdvanceCharacter(EntityId d.AdvanceOwner, d.AdvanceChoice))
+
+    let update (model: Model) (name: string) (value: string) : Model * Request list =
+        let draft f = { model with Draft = f model.Draft }, []
+
+        if not (shown model) then
+            decline model "Only a game master can change possessions or advance a character."
+        else
+            match name with
+            | "pickPossessionOwner" -> draft (fun d -> { d with PossessionOwner = value })
+            | "pickPossessionCard" -> draft (fun d -> { d with PossessionCard = value })
+            | "givePossession" -> change model true
+            | "takePossession" -> change model false
+            | "pickAdvanceOwner" -> draft (fun d -> { d with AdvanceOwner = value })
+            | "pickAdvancement" -> draft (fun d -> { d with AdvanceChoice = value })
+            | "advanceCharacter" -> advance model
+            | _ -> model, []
+
+    let private choices (picked: string) (options: (string * string) list) =
+        Items [ for key, label in options -> [ "key", Text key; "label", Text label; "picked", Flag(key = picked) ] ]
+
+    let private cardName (model: Model) (id: CardDefinitionId) =
+        let (CardDefinitionId raw) = id
+        Package.card model id |> Option.map _.Name |> Option.defaultValue raw
+
+    let view (model: Model) : ViewState =
+        let on = shown model
+        let facts = model.Facts
+        let d = model.Draft
+        let real = not model.Practice && model.Seat.IsSome
+        let held' (c: CharacterFact) = facts.Possessions.TryFind c.Id |> Option.defaultValue []
+        // A game master lists every character; anyone else only characters the facts show holding something (their own: the event audience).
+        let who = if on then characters facts else []
+        let listed = if on then who else (if real then characters facts |> List.filter (held' >> List.isEmpty >> not) else [])
+        let people = [ for c in who -> (let (EntityId k) = c.Id in k), Facts.ownerLabel facts c.Id ]
+        let cards = if on then [ for c in Package.cards model -> (let (CardDefinitionId k) = c.Id in k), c.Name ] else []
+        let advancements = if on then Package.advancements model else []
+
+        let held (c: CharacterFact) =
+            match held' c with
+            | [] -> "Holds nothing the table has recorded."
+            | items -> "Holds: " + (items |> List.map (cardName model) |> String.concat ", ") + "."
+
+        [ "showPossessions", Value(Flag(on || not listed.IsEmpty))
+          "showAdvancement", Value(Flag on)
+          "possessionPeople", choices d.PossessionOwner people
+          "possessionCards", choices d.PossessionCard cards
+          "possessionRows",
+          Items [ for c in listed -> [ "key", Text(let (EntityId k) = c.Id in k); "name", Text(Facts.ownerLabel facts c.Id); "held", Text(held c) ] ]
+          "noPossessionCharacters", Value(Flag(on && who.IsEmpty))
+          "canChangePossession", Value(Flag(on && not who.IsEmpty && not cards.IsEmpty))
+          "advancePeople", choices d.AdvanceOwner people
+          "advancements", choices d.AdvanceChoice advancements
+          "hasAdvancements", Value(Flag(on && not advancements.IsEmpty && not who.IsEmpty))
+          "noAdvancements", Value(Flag(on && advancements.IsEmpty))
+          "advanceNeedsCharacter", Value(Flag(on && not advancements.IsEmpty && who.IsEmpty)) ]

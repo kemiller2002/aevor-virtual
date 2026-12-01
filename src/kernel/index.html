@@ -290,6 +290,42 @@
         </section>
       </template>
 
+      <!-- 1d. Possessions (AV-042) and advancement (AV-148): the game master's controls at a real table; the host decides. -->
+      <template data-if="showPossessions">
+        <section class="aevor-section" id="section-possessions" aria-labelledby="h-possessions">
+          <header><h2 id="h-possessions">Possessions</h2></header>
+          <template data-if="noPossessionCharacters"><p class="aevor-empty">No character has joined the table yet.</p></template>
+          <ul class="aevor-list" id="possession-list" aria-label="What each character holds">
+            <template data-each="possessionRows" data-key="key"><li class="aevor-window"><strong data-text="name"></strong> <span data-text="held"></span></li></template>
+          </ul>
+          <template data-if="canChangePossession">
+            <div class="aevor-field" id="possession-form" role="group" aria-labelledby="h-possessions">
+              <label for="possession-owner">Character</label>
+              <select class="aevor-input" id="possession-owner" data-event="pickPossessionOwner"><option value="">Choose a character</option><template data-each="possessionPeople" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <label for="possession-card">Card</label>
+              <select class="aevor-input" id="possession-card" data-event="pickPossessionCard"><option value="">Choose a card</option><template data-each="possessionCards" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <div class="aevor-actions"><button type="button" class="aevor-button" id="give-possession" data-event="givePossession" data-bind-aria-disabled="rollBlocked">Give</button><button type="button" class="aevor-button" id="take-possession" data-event="takePossession" data-bind-aria-disabled="rollBlocked">Take away</button></div>
+            </div>
+          </template>
+        </section>
+      </template>
+      <template data-if="showAdvancement">
+        <section class="aevor-section" id="section-advancement" aria-labelledby="h-advancement">
+          <header><h2 id="h-advancement">Advance a character</h2></header>
+          <template data-if="noAdvancements"><p class="aevor-hint" id="no-advancements">This rules package defines no advancements, so there is nothing to advance to.</p></template>
+          <template data-if="advanceNeedsCharacter"><p class="aevor-hint">No character has joined the table yet.</p></template>
+          <template data-if="hasAdvancements">
+            <div class="aevor-field" id="advance-form" role="group" aria-labelledby="h-advancement">
+              <label for="advance-owner">Character</label>
+              <select class="aevor-input" id="advance-owner" data-event="pickAdvanceOwner"><option value="">Choose a character</option><template data-each="advancePeople" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <label for="advance-choice">Advancement</label>
+              <select class="aevor-input" id="advance-choice" data-event="pickAdvancement"><option value="">Choose an advancement</option><template data-each="advancements" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+              <div class="aevor-actions"><button type="button" class="aevor-button" id="advance-character" data-event="advanceCharacter" data-bind-aria-disabled="rollBlocked">Advance</button></div>
+            </div>
+          </template>
+        </section>
+      </template>
+
       <!-- 1a. Launching the scenario: the game master's, once, before play (AV-137). -->
       <template data-if="canLaunch">
         <section class="aevor-section" id="section-scenario" aria-labelledby="h-scenario">

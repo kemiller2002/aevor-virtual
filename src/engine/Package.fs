@@ -63,6 +63,13 @@ module Package =
         | None when model.Practice -> Scripted.capabilities
         | None -> []
 
+    /// The advancements the pinned package defines (AV-148), as (id, label).
+    /// The rehearsal package defines none.
+    let advancements (model: Model) =
+        match served model with
+        | Some package -> package.Advancements |> List.map (fun a -> a.Id, a.Label)
+        | None -> []
+
     /// The resources a group may pool (AV-038).
     let resources (model: Model) =
         match served model with
