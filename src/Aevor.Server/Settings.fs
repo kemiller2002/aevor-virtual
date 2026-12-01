@@ -1,0 +1,73 @@
+namespace Aevor.Server
+
+open System
+open System.IO
+
+/// The configuration a deployment must supply, checked before anything is
+/// composed (AV-079, WI-0062). A problem names the setting and what is wrong
+/// with it, never its value: a connection string holds a password and an
+/// export salt is a secret, and a refusal is read in logs and terminals.
+module Settings =
+    let private truthy (value: string) =
+        match value.Trim().ToLowerInvariant() with
+        | "1"
+        | "true"
+        | "on"
+        | "yes" -> true
+        | _ -> false
+
+    let private limits =
+        [ "DisplayName"; "RoomName"; "SeatsPerRoom"; "RequestBytes"; "RecoveryFileBytes"; "PageSize" ]
+
+    /// `ExportSalt` set, or `Aevor:Research:Export` switched on, means the
+    /// operator intends research export; either way the salt must then be
+    /// usable, rather than export being switched off without a word.
+    let researchExportOn (setting: string -> string) =
+        truthy (setting "Aevor:Research:Export") || not (String.IsNullOrWhiteSpace(setting "Aevor:Research:ExportSalt"))
+
+    [<Literal>]
+    let private DatabaseKey = "Aevor:Database"
+
+    [<Literal>]
+    let private SaltKey = "Aevor:Research:ExportSalt"
+
+    [<Literal>]
+    let private SiteKey = "Aevor:Site:Root"
+
+    let private env (key: string) = key.Replace(":", "__").ToUpperInvariant()
+
+    let private named (key: string) = $"{key} ({env key})"
+
+    let private positive (value: string) =
+        match Int64.TryParse value with
+        | true, n -> n > 0L
+        | _ -> false
+
+    /// Every reason the host must not start, each naming one setting.
+    let problems (setting: string -> string) : string list =
+        let database =
+            match setting "Aevor:Store", setting "Aevor:Database" with
+            | "memory", _ -> []
+            | _, connection when not (String.IsNullOrWhiteSpace connection) -> []
+            | _ -> [ $"{named DatabaseKey} is missing: it is the PostgreSQL connection string" ]
+
+        let salt =
+            if researchExportOn setting && (Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")).IsNone then
+                [ $"{named SaltKey} is missing or shorter than 16 characters, and research export is on" ]
+            else
+                []
+
+        let numbers =
+            limits
+            |> List.map (fun name -> $"Aevor:Limits:{name}")
+            |> List.filter (fun key ->
+                let value = setting key
+                not (String.IsNullOrWhiteSpace value) && not (positive value))
+            |> List.map (fun key -> $"{named key} must be a positive whole number")
+
+        let site =
+            match setting "Aevor:Site:Root" with
+            | root when String.IsNullOrWhiteSpace root || Directory.Exists root -> []
+            | _ -> [ $"{named SiteKey} does not name an existing directory" ]
+
+        database @ salt @ numbers @ site
