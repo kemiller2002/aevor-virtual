@@ -46,3 +46,4 @@
 | WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
 | WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |
+| WI-0111 | GM display name: host and domain record the name CreateRoom carries (AV-001) | ready |  | medium |
