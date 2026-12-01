@@ -203,3 +203,18 @@ let ``AV-148 the deck cards a seat has seen are only those of events projected t
     let project seat roles = [ Projection.project { Seat = SeatId seat; Roles = set roles } event ]
     Assert.Equal<Set<CardDefinitionId>>(set [ CardDefinitionId "own-1"; CardDefinitionId "own-2" ], RoomRules.seenBy (project "ada" [ Player ]))
     Assert.Empty(RoomRules.seenBy (project "ben" [ Player ]))
+
+[<Fact>]
+let ``seenBy names the card of every item instance a seat's projection holds or watched move`` () =
+    let fact name : ItemFact = { Item = ItemId name; Definition = CardDefinitionId $"card-{name}"; Quantity = 1; Condition = None }
+    let line event : ProjectedEvent =
+        { Sequence = Sequence 1L; CausedBy = CommandId System.Guid.Empty; Issuer = None; Audience = None; Event = Some event }
+    let ada, bob = EntityId "ada", EntityId "bob"
+    let seen =
+        RoomRules.seenBy
+            [ line (PossessionGranted(fact "a", ada))
+              line (PossessionDropped(fact "b", ada, SeatId "ada", None))
+              line (PossessionRecovered(fact "c", ada, SeatId "ada"))
+              line (PossessionTransferred(fact "d", ada, bob, SeatId "ada"))
+              line (PossessionsDisclosed(ada, [ fact "e"; fact "f" ])) ]
+    Assert.Equal<Set<CardDefinitionId>>(set ([ "a"; "b"; "c"; "d"; "e"; "f" ] |> List.map (fun n -> CardDefinitionId $"card-{n}")), seen)
