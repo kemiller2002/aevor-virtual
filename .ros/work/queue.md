@@ -87,7 +87,7 @@
 | WI-0212 | Release path for the database artifact: build once, sign, promote to staging then production with Strata | complete |  | medium |
 | WI-0213 | CI: make other-browsers OS dependency install robust (apt archive cache, bounded retries) | complete |  | medium |
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
-| WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | ready |  | medium |
+| WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | complete |  | medium |
 | WI-0229 | Scenario compatibility declared and validated (decision 13) | captured |  | medium |
-| WI-0230 | Default starter revision from version-controlled configuration (decision 14) | ready |  | medium |
+| WI-0230 | Default starter revision from version-controlled configuration (decision 14) | complete |  | medium |
 | WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | captured |  | medium |
