@@ -32,6 +32,7 @@
     <Compile Include="Catalogue.fs" />
     <Compile Include="ClientSync.fs" />
     <Compile Include="Facts.fs" />
+    <Compile Include="ScriptedState.fs" />
     <Compile Include="Scripted.fs" />
     <Compile Include="ServerWire.fs" />
     <Compile Include="SummaryWire.fs" />
