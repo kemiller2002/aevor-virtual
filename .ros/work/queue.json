@@ -558,10 +558,10 @@
         "integration-defect"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T01:06:59Z",
-      "updatedAt": "2026-12-01T02:33:27Z",
+      "updatedAt": "2026-12-01T02:33:54Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -585,10 +585,10 @@
         "integration-defect"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T01:07:00Z",
-      "updatedAt": "2026-12-01T02:33:27Z",
+      "updatedAt": "2026-12-01T02:33:55Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -610,10 +610,10 @@
         "integration-defect"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T01:07:00Z",
-      "updatedAt": "2026-12-01T02:33:27Z",
+      "updatedAt": "2026-12-01T02:33:57Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
