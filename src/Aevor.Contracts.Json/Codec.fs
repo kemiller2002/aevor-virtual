@@ -1,4 +1,4 @@
-namespace Aevor.Session
+namespace Aevor.Contracts
 
 open System.Text.Json
 open System.Text.Json.Serialization

@@ -11,9 +11,9 @@
     {
       "system": "conditor",
       "status": "pinned",
-      "version": "0.10.30",
+      "version": "0.10.31",
       "conditorManaged": false,
-      "canonicalSource": "kemiller2002/conditor release v0.10.30 (native binary; not a release-set component)",
+      "canonicalSource": "kemiller2002/conditor release v0.10.31 (native binary; not a release-set component)",
       "surface": "Bootstrap and clean-checkout verification of pinned capabilities",
       "contract": "conditor.json schemaVersion 1; .conditor/lock.json",
       "consumingEntryPoint": "conditor init / conditor verify --manifest conditor.json",

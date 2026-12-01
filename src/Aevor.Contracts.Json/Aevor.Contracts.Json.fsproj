@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The one JSON encoding of the shared contracts (DF-AEVOR-2026-0010): the
+       server writes it and the browser engine reads it, so the wire shape is
+       defined once. Kept apart from Aevor.Contracts so the contracts stay free
+       of package references (docs/architecture/README.md). -->
+  <PropertyGroup>
+    <AssemblyName>Aevor.Contracts.Json</AssemblyName>
+    <RootNamespace>Aevor.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Codec.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FSharp.SystemTextJson" />
+  </ItemGroup>
+</Project>
