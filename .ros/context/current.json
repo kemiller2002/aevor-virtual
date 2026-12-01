@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T06:51:29Z",
+  "updatedAt": "2026-12-01T07:13:29.000Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -1953,13 +1953,51 @@
     {
       "id": "WI-0060",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T06:51:29Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/RoomRules.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/engine/Package.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/RoomRulesTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-rules.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T07:13:29.000Z",
       "telemetryExecutionIds": [
         "EXE-20261201T065129748Z-92d5b544"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "534fa634e8a5e04d2507114b",
+        "recordedAt": "2026-12-01T07:13:28.000Z",
+        "executionId": "EXE-20261201T065129748Z-92d5b544",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ui3-rules",
+        "commit": "ba16e6d0a61045d90d4e7b2605f5359d31c86e91",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ui3-rules",
+        "remoteCommit": "ba16e6d0a61045d90d4e7b2605f5359d31c86e91",
+        "summary": "Rules endpoint served per seat; client reads it, names cards and shows package version",
+        "nextAction": "Complete WI-0060 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T07:13:29.000Z"
     }
   ]
 }
