@@ -19,6 +19,31 @@ module Creation =
         && name.Length <= limit
         && not (name |> Seq.exists Char.IsControl)
 
+    /// The revision a new room is pinned to, or the problem to answer before
+    /// any room exists (DF-AEVOR-2026-0014). An explicit revision must be one
+    /// the host can load; an omitted one is the starter default, and if that
+    /// cannot be loaded the creator is told what to do instead.
+    let resolveRules (host: SessionHost) (requested: PackageRevision option) : Result<PackageRevision, int * string * string> =
+        let supported =
+            Aevor.Rules.Presets.builtIn
+            |> List.map _.Revision
+            |> List.filter host.Available
+            |> List.map (fun r -> let (PackageId id) = r.Package in $"{id} revision {r.Revision}")
+            |> String.concat ", "
+
+        let supported = if supported = "" then "none" else supported
+
+        match requested with
+        | Some revision when host.Available revision -> Ok revision
+        | Some revision ->
+            let (PackageId id) = revision.Package
+            Error(400, RejectionCode.invalidInput, $"The rules {id} revision {revision.Revision} are not available on this server. Choose one of: {supported}.")
+        | None when host.Available Aevor.Rules.Presets.defaultStarter -> Ok Aevor.Rules.Presets.defaultStarter
+        | None ->
+            let default' = Aevor.Rules.Presets.defaultStarter
+            let (PackageId id) = default'.Package
+            Error(503, "rules-unavailable", $"The default rules ({id} revision {default'.Revision}) could not be loaded, so no room was created. Choose a supported revision explicitly ({supported}) or ask the host operator to restore them.")
+
     let private createWith (newRoom: SessionHost -> RoomId) (host: SessionHost) (ctx: HttpContext) : Task =
         task {
             match! Http.bodyWith Wire.decodeCreateRoom ctx host.Limits.RequestBytes with
@@ -28,6 +53,9 @@ module Creation =
             | Some request when not (request.DisplayName |> Option.forall (validName host.Limits.DisplayName)) ->
                 do! Http.invalid ctx $"A display name is 1 to {host.Limits.DisplayName} characters."
             | Some request ->
+              match resolveRules host request.Rules with
+              | Error(status, code, message) -> do! Http.problem ctx status code message
+              | Ok rules ->
                 let room = newRoom host
                 let seat = SeatId $"seat-{host.NewId()}"
 
@@ -37,7 +65,7 @@ module Creation =
                       Issuer = seat
                       CredentialGeneration = 1
                       BasedOn = Sequence.zero
-                      Command = CreateRoom(request.Name, request.Rules, request.DisplayName |> Option.map (fun n -> n.Trim())) }
+                      Command = CreateRoom(request.Name, rules, request.DisplayName |> Option.map (fun n -> n.Trim())) }
 
                 match! run (Pipeline.admit host.Pipeline creation) with
                 | Error fault -> do! Http.fault ctx fault

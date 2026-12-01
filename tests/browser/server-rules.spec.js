@@ -11,6 +11,9 @@ test("AV-008 the pinned package's name and version show in play, and its cards n
   const rulesReads = [];
   ann.page.on("response", async (r) => r.url().endsWith("/rules") && rulesReads.push(await r.json()));
 
+  // DF-AEVOR-2026-0014: the create-room flow does not pin a revision; the server resolves its default.
+  const creates = [];
+  gm.page.on("request", (r) => r.method() === "POST" && r.url().endsWith("/api/rooms") && creates.push(r.postData() ?? ""));
   await ready(gm.page, "#/create");
   await gm.page.getByLabel("Session name").fill("Gallery night");
   await gm.page.getByRole("button", { name: "Create the room" }).click();
@@ -23,7 +26,9 @@ test("AV-008 the pinned package's name and version show in play, and its cards n
   await ann.page.getByRole("button", { name: "Take a seat" }).click();
   await expect(ann.page.getByText("Ann, Player")).toBeVisible();
 
-  const label = "Rules: Aevor starter (provisional) (aevor-starter, revision 1)";
+  expect(creates).toHaveLength(1);
+  expect(Object.keys(JSON.parse(creates[0])).sort()).toEqual(["DisplayName", "Name"]);
+  const label = "Rules: Aevor starter (provisional) (aevor-starter, revision 2)";
   for (const who of [gm, ann]) await expect(who.page.locator("#package-label")).toHaveText(label, { timeout: 15_000 });
   await standingBar(ann.page, "#screen-table > header");
 
