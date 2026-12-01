@@ -9,7 +9,7 @@
 | WI-0004 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: pilot (P) requirements | complete | eq-086, package-a, stage-p, implementation-package | high |
 | WI-0005 | EQ-086 Table gameplay domain: rooms, dice, decks, draws, characters, encounters, reactions, handouts: experiments and campaign (E, C) requirements | active | eq-086, package-a, stage-ec, implementation-package | medium |
 | WI-0006 | EQ-087 Persistence, synchronization, offline storage and access control: pilot (P) requirements | complete | eq-087, package-b, stage-p, implementation-package | high |
-| WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | ready | eq-087, package-b, stage-ec, implementation-package | medium |
+| WI-0007 | EQ-087 Persistence, synchronization, offline storage and access control: experiments and campaign (E, C) requirements | active | eq-087, package-b, stage-ec, implementation-package | medium |
 | WI-0008 | EQ-088 User interface, accessibility and the Aevor theme: pilot (P) requirements | complete | eq-088, package-c, stage-p, implementation-package | high |
 | WI-0009 | EQ-088 User interface, accessibility and the Aevor theme: experiments and campaign (E, C) requirements | captured | eq-088, package-c, stage-ec, implementation-package | medium |
 | WI-0010 | EQ-089 Playtest evidence, practice and research: pilot (P) requirements | ready | eq-089, package-d, stage-p, implementation-package | high |
@@ -22,3 +22,4 @@
 | WI-0040 | Pin Conditor 0.10.31 in CI (download retry for transient 618 release-asset errors) | complete |  | high |
 | WI-0041 | Aevor: carry a scenario's encounter references through launch (AV-137 residual) | captured |  | medium |
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
+| WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
