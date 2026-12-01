@@ -96,18 +96,24 @@ const realTable = async (browser) => {
     await who.page.getByLabel("Your display name").fill(name);
     await who.page.getByRole("button", { name: "Take a seat" }).click();
     await expect(who.page.getByRole("heading", { level: 1, name: "Parity table" })).toBeVisible();
+    who.name = name;
+    who.seat = await who.page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith("aevor.seat."))[1].split("|")[0]);
     players.push(who);
   }
-  return { gm, ann: players[0], bo: players[1] };
+  // A deal visits seats in seat-id order, and the real host's seat ids are random while the mock's are fixed.
+  // So the players are compared by that order (first dealt, second dealt), not by the name they happened to
+  // choose; each side's names are replaced by their role below. Event order itself is compared in full.
+  players.sort((x, y) => (x.seat < y.seat ? -1 : 1));
+  return { gm, a: players[0], b: players[1], names: [players[0].name, players[1].name] };
 };
 
 const mockTable = async (browser, request) => {
   expect((await request.post(`${mockOrigin}/api/mock/scenarios/lobby/reset`)).status()).toBe(200);
-  return { gm: await mockSeat(browser, "lobby", "gm"), ann: await mockSeat(browser, "lobby", "p1"), bo: await mockSeat(browser, "lobby", "p2") };
+  return { gm: await mockSeat(browser, "lobby", "gm"), a: await mockSeat(browser, "lobby", "p1"), b: await mockSeat(browser, "lobby", "p2"), names: ["Ann", "Bo"] };
 };
 
 /** Deal, play a card, reveal; then what each seat sees and was delivered. */
-const exchange = async ({ gm, ann, bo }) => {
+const exchange = async ({ gm, a: ann, b: bo, names }) => {
   const hand = (who) => who.page.locator("#section-hand .aevor-card-button");
   await gm.page.getByRole("button", { name: "Start the session" }).click();
   await expect(gm.page.locator("#section-history")).toContainText("The session started.", { timeout: 15_000 });
@@ -122,14 +128,14 @@ const exchange = async ({ gm, ann, bo }) => {
     await expect(who.page.locator("#section-history")).toContainText("started the encounter", { timeout: 15_000 });
     await expect(who.page.locator("#section-encounter")).toContainText("Encounter card", { timeout: 15_000 });
   }
-  await expect(bo.page.locator("#section-history")).toContainText("Ann played", { timeout: 15_000 });
+  await expect(bo.page.locator("#section-history")).toContainText(`${names[0]} played`, { timeout: 15_000 });
 
   const seen = {};
-  for (const [name, who] of Object.entries({ gm, ann, bo })) {
+  for (const [name, who] of Object.entries({ gm, first: ann, second: bo })) {
     // Card numbers come from a shuffle; the order seats are dealt in comes from seat ids. Neither is the application's meaning.
     const lines = (await who.page.locator("#section-history").innerText())
       .split("\n")
-      .map((l) => l.trim().replace(/(Provisional (?:card|encounter) )\d+/g, "$1N").replace(/(Placeholder (?:encounter )?effect )\d+/g, "$1N"))
+      .map((l) => l.trim().replaceAll(names[0], "First").replaceAll(names[1], "Second").replace(/(Provisional (?:card|encounter) )\d+/g, "$1N").replace(/(Placeholder (?:encounter )?effect )\d+/g, "$1N"))
       .filter((l) => l !== "" && !l.startsWith("Room "))
       .sort();
     const sequences = new Map();
@@ -142,12 +148,6 @@ const exchange = async ({ gm, ann, bo }) => {
       encounter: (await who.page.locator("#section-encounter .aevor-card--encounter .aevor-card__type").innerText()).trim(),
       kinds: [...sequences.entries()].sort((a, b) => a[0] - b[0]).map(([, kind]) => kind)
     };
-    // Order is part of what a player sees, so it is compared, but only among what the seat can see. A deal
-    // visits the seats in seat-id order, and the real host's seat ids are random while the mock's are fixed:
-    // where another seat's withheld group falls among a seat's own events is not the application's meaning.
-    // The seat's visible events keep their order; the withheld ones are compared by count.
-    seen[name].withheld = seen[name].kinds.filter((k) => k === "(withheld)").length;
-    seen[name].kinds = seen[name].kinds.filter((k) => k !== "(withheld)");
   }
   return seen;
 };
@@ -161,14 +161,13 @@ test("the same exchange gives each seat the same visible result and event kinds 
   await expect(real.gm.page.locator("#mock-banner")).toHaveCount(0);
   const onReal = await exchange(real);
 
-  for (const seat of ["gm", "ann", "bo"]) {
+  for (const seat of ["gm", "first", "second"]) {
     expect(onMock[seat].hand, `${seat} hand`).toBe(onReal[seat].hand);
     expect(onMock[seat].encounter, `${seat} encounter`).toBe(onReal[seat].encounter);
     expect(onMock[seat].lines, `${seat} visible events`).toEqual(onReal[seat].lines);
     expect(onMock[seat].kinds, `${seat} delivered event kinds, in order`).toEqual(onReal[seat].kinds);
-    expect(onMock[seat].withheld, `${seat} withheld events`).toBe(onReal[seat].withheld);
   }
   // A seat's private deals are its own: the players saw fewer events than the GM.
-  expect(onReal.ann.kinds.length).toBeLessThanOrEqual(onReal.gm.kinds.length);
-  for (const who of [...Object.values(mock), ...Object.values(real)]) await who.context.close();
+  expect(onReal.first.kinds.length).toBeLessThanOrEqual(onReal.gm.kinds.length);
+  for (const who of [mock.gm, mock.a, mock.b, real.gm, real.a, real.b]) await who.context.close();
 });
