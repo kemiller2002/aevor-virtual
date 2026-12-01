@@ -156,3 +156,104 @@ let ``a newer table published afterwards changes neither a stored roll nor a roo
     Assert.Equal(Some "partial", (match later with Ok r -> r | Error e -> failwith e.Explanation).Degree |> Option.map _.Id)
     Assert.Equal(before, (Decider.fold after).Rolls.Values |> Seq.exactlyOne)
     Assert.Equal(Presets.starterR2.Revision, (Decider.fold after).Rules.Value)
+
+// -- Opposed checks (AV-023, AV-024) ------------------------------------------
+
+let private rolls events = (state events).Rolls
+
+/// Two rolls in one room: ada's under `adaPreset` with `a`, ben's plain with `b`.
+let private pair adaPreset (a: int list) (b: int list) =
+    let events = startedOn Presets.starterR2.Revision [ ada; ben ]
+    let first = step events ada (RollDice { Expression = twoD6; Audience = Table; ManualFaces = Some a; Preset = adaPreset })
+    let both = step first ben (plain b Table)
+    let owned seat = (state both).RollOwners |> Map.toList |> List.find (fun (_, owner) -> owner = seat) |> fst
+    both, owned ada, owned ben
+
+let private opposed events = events |> List.pick (fun (e: EventEnvelope) -> match e.Event with OpposedResolved r -> Some r | _ -> None)
+
+[<Fact>]
+let ``an unresolved opposed roll has no degree until the comparison is known, then the degree is on the outcome event (AV-024)`` () =
+    let events, first, second = pair (Some "2d6-contest") [ 6; 6 ] [ 3; 3 ]
+    Assert.Equal(None, (rolls events).[first].Degree)
+    let result = step events ada (ResolveOpposed(first, second)) |> added events |> opposed
+    Assert.Equal(6, result.Margin)
+    Assert.Equal(Some { Id = "clear"; Label = "Clear win" }, result.Degree)
+    // The rolls themselves are not edited.
+    let after = step events ada (ResolveOpposed(first, second))
+    Assert.Equal(None, (rolls after).[first].Degree)
+    Assert.Equal(Some result, (state after).Opposed.TryFind first)
+
+[<Fact>]
+let ``opposed margin boundaries: -1 lost, 0 stalemate, 1 and 3 narrow, 4 clear (AV-024)`` () =
+    // The second roll is always 8 (4 + 4).
+    let degree a =
+        let events, first, second = pair (Some "2d6-contest") a [ 4; 4 ]
+        let r = step events ada (ResolveOpposed(first, second)) |> added events |> opposed
+        r.Margin, r.Degree |> Option.map _.Id
+
+    Assert.Equal((-1, Some "lost"), degree [ 3; 4 ])
+    Assert.Equal((0, Some "even"), degree [ 4; 4 ])
+    Assert.Equal((1, Some "narrow"), degree [ 4; 5 ])
+    Assert.Equal((3, Some "narrow"), degree [ 5; 6 ])
+    Assert.Equal((4, Some "clear"), degree [ 6; 6 ])
+    Assert.Equal((-6, Some "lost"), degree [ 1; 1 ])
+
+[<Fact>]
+let ``a plain first roll, or a roll-total preset, is compared with a margin and no degree (AV-024)`` () =
+    for preset in [ None; Some "2d6-check"; Some "2d6" ] do
+        let events, first, second = pair preset [ 6; 6 ] [ 3; 3 ]
+        let r = step events ada (ResolveOpposed(first, second)) |> added events |> opposed
+        Assert.Equal(6, r.Margin)
+        Assert.Equal(None, r.Degree)
+
+[<Fact>]
+let ``a comparison is refused for the same roll, a missing roll, a repeat, a stranger and a roll the issuer cannot read (AV-021, AV-024)`` () =
+    let events, first, second = pair (Some "2d6-contest") [ 6; 6 ] [ 3; 3 ]
+    let code issuer command = refusalCode (run events issuer command)
+    Assert.Equal(RejectionCode.invalidInput, code ada (ResolveOpposed(first, first)))
+    Assert.Equal(RejectionCode.invalidInput, code ada (ResolveOpposed(first, RollId "nope")))
+    Assert.Equal(RejectionCode.notAuthorized, code ben (ResolveOpposed(first, second)))
+
+    let once = step events ada (ResolveOpposed(first, second))
+    Assert.Equal(RejectionCode.illegalTransition, refusalCode (run once gm (ResolveOpposed(first, second))))
+
+    // A GM-only roll cannot be compared by a player, and does not say it exists.
+    let hidden = step events gm (RollDice { Expression = twoD6; Audience = GameMasters; ManualFaces = Some [ 1; 1 ]; Preset = None })
+    let secret = (state hidden).Rolls |> Map.toList |> List.map snd |> List.find (fun r -> r.Faces |> List.map _.Face = [ 1; 1 ])
+    Assert.Equal(RejectionCode.invalidInput, refusalCode (run hidden ada (ResolveOpposed(first, secret.Roll))))
+
+[<Fact>]
+let ``the outcome goes only to the audience both rolls share (AV-021, AV-060)`` () =
+    let events, first, second = pair (Some "2d6-contest") [ 6; 6 ] [ 3; 3 ]
+    Assert.Equal(Table, (step events ada (ResolveOpposed(first, second)) |> added events |> List.exactlyOne).Audience)
+
+    // ada's roll is personal; ben's is the table's: the margin is for ada and no one else, GM included.
+    let events = startedOn Presets.starterR2.Revision [ ada; ben ]
+    let mine = step events ada (RollDice { Expression = twoD6; Audience = Seats(set [ ada ]); ManualFaces = Some [ 6; 6 ]; Preset = Some "2d6-contest" })
+    let both = step mine ben (plain [ 3; 3 ] Table)
+    let byFaces f = (state both).Rolls |> Map.toList |> List.map snd |> List.find (fun r -> r.Faces |> List.map _.Face = f)
+    let outcome = step both ada (ResolveOpposed((byFaces [ 6; 6 ]).Roll, (byFaces [ 3; 3 ]).Roll)) |> added both |> List.exactlyOne
+    Assert.Equal(Seats(set [ ada ]), outcome.Audience)
+    Assert.False(Audience.admits { Seat = ben; Roles = set [ Player ] } outcome.Audience)
+
+[<Fact>]
+let ``a newer table published afterwards does not re-interpret an unresolved opposed roll (AV-024)`` () =
+    let events, first, second = pair (Some "2d6-contest") [ 4; 5 ] [ 4; 4 ]
+    let contest = { (Presets.starterR2.DegreeTables |> List.find (fun t -> t.Id = "contest")) with Degrees = [ { Id = "all"; Label = "Everything"; Summary = ""; AtLeast = None; AtMost = None } ] }
+    let published = { newer with DegreeTables = [ contest ] }
+    let catalog (r: PackageRevision) = if r = published.Revision then Some published else Presets.find r
+
+    let decide cat =
+        Decider.decideWith cat (Harness.contextFor events) (Decider.fold events) (envelope ada (ResolveOpposed(first, second)))
+        |> Result.map (List.pick (fun d -> match d.Event with OpposedResolved r -> Some r | _ -> None))
+        |> function Ok r -> r | Error e -> failwith e.Explanation
+
+    let before = decide Presets.find
+    let withNewer = decide catalog
+    Assert.Equal(Some "narrow", before.Degree |> Option.map _.Id)
+    Assert.Equal(before, withNewer)
+    Assert.Equal(Presets.starterR2.Revision, (Decider.fold events).Rolls.[first].Preset.Value.Rules)
+
+    // Once stored, the outcome keeps its degree whatever the catalog says.
+    let stored = step events ada (ResolveOpposed(first, second))
+    Assert.Equal(Some before, (Decider.fold stored).Opposed.TryFind first)

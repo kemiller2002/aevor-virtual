@@ -92,15 +92,20 @@ let ``AV-148 the history says a deck list was kept, with its session and rules r
 
 [<Fact>]
 let ``AV-024 a roll row shows the package's degree label only when the roll has one`` () =
-    let result degree : DiceResult =
+    let result degree preset : DiceResult =
         { Roll = RollId "r1"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
           Faces = [ { Sides = 6; Face = 4 }; { Sides = 6; Face = 5 } ]; Modifier = 0; Total = 9; Interpretation = None
-          Degree = degree; Preset = None; Source = ServerSampled; Replaces = None }
-    let row degree =
+          Degree = degree; Preset = preset; Source = ServerSampled; Replaces = None }
+    let row degree preset =
         let m = Model.initial (match Routes.define () with Ok r -> r | Error e -> failwithf "%A" e) page
-        let facts = Facts.ofEvents (SeatId "gm") [ line 1L (DiceRolled(result degree)) ]
+        let facts = Facts.ofEvents (SeatId "gm") [ line 1L (DiceRolled(result degree preset)) ]
         rows { m with Facts = facts } "rolls" |> List.exactlyOne
     let flag (r: (string * View.Scalar) list) name = List.find (fst >> (=) name) r |> snd
-    Assert.Equal(View.Flag true, flag (row (Some { Id = "partial"; Label = "Success at a cost" })) "hasDegree")
-    Assert.Equal("Degree: Success at a cost", field (row (Some { Id = "partial"; Label = "Success at a cost" })) "degree")
-    Assert.Equal(View.Flag false, flag (row None) "hasDegree")
+    let partial = Some { Id = "partial"; Label = "Success at a cost" }
+    let preset = Some { Id = "check"; Rules = { Package = PackageId "p"; Revision = 2 }; DegreeTable = Some "t" }
+    Assert.Equal(View.Flag true, flag (row partial preset) "hasDegree")
+    Assert.Equal("Degree: Success at a cost", field (row partial preset) "degree")
+    Assert.Equal(View.Flag false, flag (row None preset) "hasDegree")
+    // A plain roll shows no degree, whatever a stored value says.
+    Assert.Equal(View.Flag false, flag (row partial None) "hasDegree")
+    Assert.Equal(View.Flag false, flag (row None None) "hasDegree")

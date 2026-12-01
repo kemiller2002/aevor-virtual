@@ -78,8 +78,8 @@ module Project =
               "who", Text(if r.Issuer = Some me then "You" else who)
               "total", Text(string r.Result.Total)
               "faces", Text $"Faces: {faces}"
-              "hasDegree", Flag r.Result.Degree.IsSome
-              "degree", Text(r.Result.Degree |> Option.map (fun d -> $"Degree: {d.Label}") |> Option.defaultValue "")
+              "hasDegree", Flag(r.Result.Degree.IsSome && r.Result.Preset.IsSome)
+              "degree", Text(r.Result.Degree |> Option.filter (fun _ -> r.Result.Preset.IsSome) |> Option.map (fun d -> $"Degree: {d.Label}") |> Option.defaultValue "")
               "modifier", Text(if r.Result.Modifier = 0 then "Modifier: none" else sprintf "Modifier: %+d" r.Result.Modifier)
               "audience", Text(Catalogue.audienceName (names facts) me r.Audience)
               "audienceCode", Text(Catalogue.audienceCode kind)
@@ -216,7 +216,14 @@ module Project =
         let reason = Play.blocked model |> Option.defaultValue ""
         let blocked = reason <> ""
         let d = model.Draft
-        let preset = Catalogue.tryPreset d.Preset |> Option.defaultValue Catalogue.presets.Head
+        let degreePresets = Package.degreePresets model
+        let degree = degreePresets |> List.tryFind (fun p -> p.Id = d.Preset)
+
+        let previewLabel =
+            match degree with
+            | Some p -> p.Label
+            | None -> (Catalogue.tryPreset d.Preset |> Option.defaultValue Catalogue.presets.Head).Label
+
         let kind = Catalogue.audienceKind (match d.AudienceChoice with | "gm" -> GameMasters | "me" -> Seats Set.empty | _ -> Table)
         let me = model.Seat |> Option.defaultValue (SeatId "")
 
@@ -233,10 +240,12 @@ module Project =
           flag "hasBlockReason" blocked
           flag "presetD6" (d.Preset = "2d6")
           flag "presetD20" (d.Preset = "d20")
+          flag "hasDegreePresets" (not degreePresets.IsEmpty)
+          "degreePresets", Items(degreePresets |> List.map (fun p -> [ "key", Text p.Id; "label", Text p.Label; "checked", Flag(d.Preset = p.Id) ]))
           flag "audPublic" (d.AudienceChoice = "public")
           flag "audMe" (d.AudienceChoice = "me")
           flag "audGm" (d.AudienceChoice = "gm")
-          text "rollPreview" $"Roll {preset.Label}. Visible to: {Catalogue.audienceMark kind} {Catalogue.audienceName (names model.Facts) me audience}."
+          text "rollPreview" $"Roll {previewLabel}. Visible to: {Catalogue.audienceMark kind} {Catalogue.audienceName (names model.Facts) me audience}."
           text "previewCode" (Catalogue.audienceCode kind) ]
 
     let private chrome (model: Model) =
