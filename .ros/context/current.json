@@ -2582,7 +2582,27 @@
       "updatedAt": "2026-12-01T13:23:54Z",
       "telemetryExecutionIds": [
         "EXE-20261201T132355889Z-fa06e730"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "1da26f7b331f363b0b01d188",
+        "recordedAt": "2026-12-01T13:45:20Z",
+        "executionId": "EXE-20261201T132355889Z-fa06e730",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-item-contract",
+        "commit": "f67c97a6cea6aa094a95b12f59b476844a559077",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-item-contract",
+        "remoteCommit": "f67c97a6cea6aa094a95b12f59b476844a559077",
+        "summary": "Contract: item instances, ItemLedger fold, handoff and drop shapes, package item rules, DF-AEVOR-2026-0017; all tests green",
+        "nextAction": "Handoff feature PR after the contract merges",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
