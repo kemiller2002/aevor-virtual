@@ -71,6 +71,7 @@
         <h2 id="route-create">Run a table</h2>
         <p>Create a private room, name the session and send the join link.</p>
         <a class="aevor-button aevor-button--primary" id="create-link" href="#/create">Create a room</a>
+        <p class="aevor-hint">Want to try it alone first? <a id="practice-link" href="?practice#/create">Practice at a table of your own</a>. Nothing is saved and nobody else can join.</p>
       </section>
       <section class="aevor-section" aria-labelledby="route-join">
         <h2 id="route-join">Join a table</h2>
@@ -97,11 +98,13 @@
           <label for="session-name">Session name</label>
           <input class="aevor-input" id="session-name" type="text" autocomplete="off" data-event="sessionName" data-bind-value="sessionNameValue">
         </div>
-        <div class="aevor-field">
-          <label for="gm-name">Your display name</label>
-          <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" data-event="gmName" data-bind-value="gmNameValue">
-          <p class="aevor-hint">The table sees this name beside your actions.</p>
-        </div>
+        <template data-if="practice">
+          <div class="aevor-field">
+            <label for="gm-name">Your display name</label>
+            <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" data-event="gmName" data-bind-value="gmNameValue">
+            <p class="aevor-hint">The table sees this name beside your actions.</p>
+          </div>
+        </template>
         <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
         <button type="submit" class="aevor-button aevor-button--primary" id="create-submit">Create the room</button>
       </form>
@@ -424,6 +427,8 @@
         <section class="aevor-section aevor-section--end" id="group-session" aria-labelledby="h-session">
           <header><h2 id="h-session">Session</h2></header>
           <div class="aevor-actions">
+            <template data-if="canStartSession"><button type="button" class="aevor-button aevor-button--primary" id="start-session" data-event="startSession">Start the session</button></template>
+            <template data-if="canDealOpening"><button type="button" class="aevor-button" id="deal-opening" data-event="dealOpening">Deal the opening hands</button></template>
             <template data-if="isActive"><button type="button" class="aevor-button" data-event="pauseSession">Pause the session</button></template>
             <template data-if="isPaused"><button type="button" class="aevor-button aevor-button--primary" data-event="resumeSession">Resume the session</button></template>
             <button type="button" class="aevor-button aevor-button--danger" data-event="askEndSession">End the session</button>
@@ -460,7 +465,7 @@
     </details>
 
     <!-- The scripted table's own controls: removed when the shared server replaces it. -->
-    <details class="aevor-rehearsal" id="rehearsal">
+    <template data-if="practice"><details class="aevor-rehearsal" id="rehearsal">
       <summary>Rehearsal table controls</summary>
       <p class="aevor-hint">This table is scripted in your browser until the shared server is connected. These controls stand in for other people and for the network.</p>
       <div class="aevor-actions">
@@ -480,7 +485,7 @@
         <button type="button" class="aevor-button" data-event="rehearseReconnect">Reconnect</button>
         <button type="button" class="aevor-button" data-event="rehearseRefuseNext">Refuse my next action</button>
       </div>
-    </details>
+    </details></template>
   </div>
 </div>
 

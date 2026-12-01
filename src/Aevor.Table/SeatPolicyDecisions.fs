@@ -28,10 +28,19 @@ module SeatPolicyDecisions =
             | None -> []
         | _ -> []
 
-    /// A reclaimed seat keeps its hand unless the package says to redeal.
-    let afterRecover (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (seat: SeatId) (generation: int) : Decided list =
+    /// Returns the seat's hand to the discard piles and deals the opening
+    /// hand again, under an occurrence that makes its awards unique (AV-109).
+    /// Does nothing unless the package's policy asks for a redeal.
+    let private redeal
+        (catalog: DrawDecisions.Catalog)
+        (context: DecisionContext)
+        (state: TableState)
+        (seat: SeatId)
+        (tag: string)
+        (policyOf: RulesPackage -> ReclaimPolicy)
+        : Decided list =
         match Guards.package catalog state with
-        | Ok package when package.Settings.Seats.Reclaim = RedealOpening && state.State = Active ->
+        | Ok package when policyOf package = RedealOpening && state.State = Active ->
             match openingOccurrence package state with
             | None -> []
             | Some occurrence ->
@@ -48,5 +57,14 @@ module SeatPolicyDecisions =
                           | None -> () ]
 
                 let working = Evolve.speculate seat state returned
-                returned @ DrawDecisions.award context package working seat OpeningDeal $"{occurrence}#reclaim-{generation}" (Some [ seat ])
+                returned @ DrawDecisions.award context package working seat OpeningDeal $"{occurrence}#{tag}" (Some [ seat ])
         | _ -> []
+
+    /// A reclaimed seat keeps its hand unless the package says to redeal.
+    let afterRecover (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (seat: SeatId) (generation: int) : Decided list =
+        redeal catalog context state seat $"reclaim-{generation}" (fun p -> p.Settings.Seats.Reclaim)
+
+    /// A seat that takes over a character keeps its hand unless the package
+    /// says to redeal. The sequence number keeps each change's awards unique.
+    let afterControllerChange (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (seat: SeatId) : Decided list =
+        redeal catalog context state seat $"controller-{Sequence.value state.Sequence}" (fun p -> p.Settings.Seats.ControllerChange)

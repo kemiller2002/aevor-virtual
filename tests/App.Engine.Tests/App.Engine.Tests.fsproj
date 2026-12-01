@@ -5,12 +5,14 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/engine/App.Engine.fsproj" />
+    <ProjectReference Include="../../src/Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj" />
     <PackageReference Include="EchelonFoundry.Aegis.Core" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="EngineTests.fs" />
     <Compile Include="RouteTests.fs" />
     <Compile Include="ClientTests.fs" />
+    <Compile Include="RemoteTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

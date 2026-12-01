@@ -135,7 +135,8 @@ for (const [name, label] of [["light", "Light"], ["dark", "Dark"], ["high", "Hig
 
 test.describe("audience labels in grayscale (AV-092)", () => {
   for (const [name, label] of [["light", "Light"], ["dark", "Dark"], ["high", "High contrast"]]) {
-    test(`public, personal and GM-only stay distinct with all colour removed: ${name}`, async ({ page }) => {
+    test(`public, personal and GM-only stay distinct with all colour removed: ${name}`, async ({ page, browserName }) => {
+      test.skip(browserName !== "chromium", "colour removal is emulated through Chromium's DevTools protocol");
       await createRoom(page);
       await choose(page, label);
       const cdp = await page.context().newCDPSession(page);

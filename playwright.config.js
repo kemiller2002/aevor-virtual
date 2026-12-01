@@ -25,13 +25,35 @@ export default defineConfig({
   timeout: 60_000,
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
   use: { baseURL: origin, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions } }],
-  webServer: {
-    stdout: "ignore",
-    stderr: "ignore",
-    command: `python3 -m http.server ${port} --bind 127.0.0.1`,
-    url: `${origin}/src/kernel/index.html`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000
-  }
+  // Chromium always; `AEVOR_BROWSERS=firefox,webkit` adds the others (the
+  // server spec runs once, in Chromium).
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions } },
+    ...(process.env.AEVOR_BROWSERS ?? "")
+      .split(",")
+      .filter((name) => ["firefox", "webkit"].includes(name))
+      .map((name) => ({ name, testIgnore: /server\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
+  ],
+  webServer: [
+    {
+      command: `python3 -m http.server ${port} --bind 127.0.0.1`,
+      url: `${origin}/src/kernel/index.html`,
+      stdout: "ignore",
+      stderr: "ignore",
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000
+    },
+    // The real session host, over the in-memory event store: the same
+    // pipeline, access and visibility rules as the PostgreSQL store, with
+    // nothing to provision. tests/browser/server.spec.js drives it.
+    {
+      command: "dotnet run --project src/Aevor.Server/Aevor.Server.fsproj -c Release --no-launch-profile",
+      url: "http://127.0.0.1:5088/health",
+      env: { ASPNETCORE_URLS: "http://127.0.0.1:5088", Aevor__Store: "memory", DOTNET_NOLOGO: "1" },
+      stdout: "ignore",
+      stderr: "ignore",
+      reuseExistingServer: !process.env.CI,
+      timeout: 180_000
+    }
+  ]
 });

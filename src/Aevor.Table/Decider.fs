@@ -124,10 +124,11 @@ module Decider =
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
-        | ChangeController _ ->
-            Error
-                { Code = "AEVOR.NOT_IMPLEMENTED"
-                  Explanation = "That command is not implemented yet." }
+        | ChangeController(entity, seat) ->
+            CharacterDecisions.changeController state envelope.Issuer entity seat
+            |> Result.map (fun changed ->
+                let after = Evolve.speculate envelope.Issuer state changed
+                changed @ SeatPolicyDecisions.afterControllerChange catalog context after seat)
 
     /// As `decideIn` with the scenarios shipped in this build.
     let decideWith

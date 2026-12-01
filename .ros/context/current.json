@@ -75,6 +75,266 @@
       "completedAt": "2026-11-30T23:14:49.000Z"
     },
     {
+      "id": "WI-0002",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table"
+        },
+        {
+          "type": "implementation",
+          "path": "packages"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:09:03Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T232023348Z-7d1c3ab7",
+        "EXE-20261201T000851054Z-88a8edf6"
+      ],
+      "latestCheckpoint": {
+        "id": "18d159ccce8ca3e172b99398",
+        "recordedAt": "2026-12-01T00:08:53Z",
+        "executionId": "EXE-20261201T000851054Z-88a8edf6",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-a-complete-pilot",
+        "commit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-a-complete-pilot",
+        "remoteCommit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "summary": "Pilot scope delivered in merged PRs #5, #6, #8, #11; residuals captured as WI-0041 and WI-0042",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:09:03Z"
+    },
+    {
+      "id": "WI-0003",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T00:14:24Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T001425299Z-693598df"
+      ]
+    },
+    {
+      "id": "WI-0004",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table"
+        },
+        {
+          "type": "implementation",
+          "path": "packages"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:09:03Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T232023561Z-0c09b58d",
+        "EXE-20261201T000854319Z-0c0bdf53"
+      ],
+      "latestCheckpoint": {
+        "id": "b15c13a56df6d3f455bb7cb1",
+        "recordedAt": "2026-12-01T00:08:56Z",
+        "executionId": "EXE-20261201T000854319Z-0c0bdf53",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-a-complete-pilot",
+        "commit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-a-complete-pilot",
+        "remoteCommit": "40885d14646f0b03014601d33dfa560715c4838e",
+        "summary": "Pilot scope delivered in merged PRs #5, #6, #8, #11; residuals captured as WI-0041 and WI-0042",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T00:09:03Z"
+    },
+    {
+      "id": "WI-0005",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T00:14:24Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T001425422Z-91266b67"
+      ]
+    },
+    {
+      "id": "WI-0006",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Session/Pipeline.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Persistence/PostgresEventStore.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/engine/ClientSync.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/MultiClientTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Session.Tests/PipelineTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-30T23:54:55Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T231917871Z-e6a6790f"
+      ],
+      "latestCheckpoint": {
+        "id": "0c50150faec85fff73cf1733",
+        "recordedAt": "2026-11-30T23:51:56Z",
+        "executionId": "EXE-20261130T231917871Z-e6a6790f",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-session",
+        "commit": "3ba9cabd6972066c737f97631bcbd8fee496942a",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-session",
+        "remoteCommit": "3ba9cabd6972066c737f97631bcbd8fee496942a",
+        "summary": "Server host, PostgreSQL store, credentials, checkpoints, backup, ClientSync and tests pushed",
+        "nextAction": "Open draft PR, watch CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-30T23:54:55Z",
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
+    },
+    {
+      "id": "WI-0007",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-11-30T23:55:32Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T235533328Z-e9321a36"
+      ],
+      "latestCheckpoint": {
+        "id": "33abe44adff01dba7d25ecdb",
+        "recordedAt": "2026-12-01T00:30:48Z",
+        "executionId": "EXE-20261130T235533328Z-e9321a36",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-ec",
+        "commit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-ec",
+        "remoteCommit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "summary": "PR #18 green at 939d877 (AV-130, AV-051, AV-080, AV-078, AV-044)",
+        "nextAction": "AV-082 capacity; AV-065 deletion and AV-149/150 forks need contract decisions",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0008",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Update.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/journeys.spec.js"
+        }
+      ],
+      "updatedAt": "2026-11-30T23:49:42Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T232232022Z-f3d94b0f"
+      ],
+      "latestCheckpoint": {
+        "id": "2579f35e2c3bbff3469448fe",
+        "recordedAt": "2026-11-30T23:49:41Z",
+        "executionId": "EXE-20261130T232232022Z-f3d94b0f",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-c-ui",
+        "commit": "614f514742067d59da57dd292373b10933f30bfe",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-c-ui",
+        "remoteCommit": "614f514742067d59da57dd292373b10933f30bfe",
+        "summary": "First playable screens, Aevor theme, engine and browser tests pushed",
+        "nextAction": "Complete WI-0008; open PR; start WI-0009",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-30T23:49:42Z"
+    },
+    {
       "id": "WI-0014",
       "type": "task",
       "state": "complete",
@@ -161,213 +421,6 @@
       "completedAt": "2026-11-30T23:28:50Z"
     },
     {
-      "id": "WI-0002",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Rules"
-        },
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Table"
-        },
-        {
-          "type": "implementation",
-          "path": "packages"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Rules.Tests"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Table.Tests"
-        }
-      ],
-      "updatedAt": "2026-12-01T00:09:03Z",
-      "telemetryExecutionIds": [
-        "EXE-20261130T232023348Z-7d1c3ab7",
-        "EXE-20261201T000851054Z-88a8edf6"
-      ],
-      "latestCheckpoint": {
-        "id": "18d159ccce8ca3e172b99398",
-        "recordedAt": "2026-12-01T00:08:53Z",
-        "executionId": "EXE-20261201T000851054Z-88a8edf6",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-a-complete-pilot",
-        "commit": "40885d14646f0b03014601d33dfa560715c4838e",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-a-complete-pilot",
-        "remoteCommit": "40885d14646f0b03014601d33dfa560715c4838e",
-        "summary": "Pilot scope delivered in merged PRs #5, #6, #8, #11; residuals captured as WI-0041 and WI-0042",
-        "nextAction": "Complete the work item",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T00:09:03Z"
-    },
-    {
-      "id": "WI-0004",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Rules"
-        },
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Table"
-        },
-        {
-          "type": "implementation",
-          "path": "packages"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Rules.Tests"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Table.Tests"
-        }
-      ],
-      "updatedAt": "2026-12-01T00:09:03Z",
-      "telemetryExecutionIds": [
-        "EXE-20261130T232023561Z-0c09b58d",
-        "EXE-20261201T000854319Z-0c0bdf53"
-      ],
-      "latestCheckpoint": {
-        "id": "b15c13a56df6d3f455bb7cb1",
-        "recordedAt": "2026-12-01T00:08:56Z",
-        "executionId": "EXE-20261201T000854319Z-0c0bdf53",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-a-complete-pilot",
-        "commit": "40885d14646f0b03014601d33dfa560715c4838e",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-a-complete-pilot",
-        "remoteCommit": "40885d14646f0b03014601d33dfa560715c4838e",
-        "summary": "Pilot scope delivered in merged PRs #5, #6, #8, #11; residuals captured as WI-0041 and WI-0042",
-        "nextAction": "Complete the work item",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-01T00:09:03Z"
-    },
-    {
-      "id": "WI-0008",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "src/engine/Update.fs"
-        },
-        {
-          "type": "tests",
-          "path": "tests/browser/journeys.spec.js"
-        }
-      ],
-      "updatedAt": "2026-11-30T23:49:42Z",
-      "telemetryExecutionIds": [
-        "EXE-20261130T232232022Z-f3d94b0f"
-      ],
-      "latestCheckpoint": {
-        "id": "2579f35e2c3bbff3469448fe",
-        "recordedAt": "2026-11-30T23:49:41Z",
-        "executionId": "EXE-20261130T232232022Z-f3d94b0f",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-c-ui",
-        "commit": "614f514742067d59da57dd292373b10933f30bfe",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-c-ui",
-        "remoteCommit": "614f514742067d59da57dd292373b10933f30bfe",
-        "summary": "First playable screens, Aevor theme, engine and browser tests pushed",
-        "nextAction": "Complete WI-0008; open PR; start WI-0009",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-11-30T23:49:42Z"
-    },
-    {
-      "id": "WI-0006",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Server"
-        },
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Session/Pipeline.fs"
-        },
-        {
-          "type": "implementation",
-          "path": "src/Aevor.Persistence/PostgresEventStore.fs"
-        },
-        {
-          "type": "implementation",
-          "path": "src/engine/ClientSync.fs"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Persistence.Tests/MultiClientTests.fs"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Aevor.Session.Tests/PipelineTests.fs"
-        }
-      ],
-      "updatedAt": "2026-11-30T23:54:55Z",
-      "telemetryExecutionIds": [
-        "EXE-20261130T231917871Z-e6a6790f"
-      ],
-      "latestCheckpoint": {
-        "id": "0c50150faec85fff73cf1733",
-        "recordedAt": "2026-11-30T23:51:56Z",
-        "executionId": "EXE-20261130T231917871Z-e6a6790f",
-        "repository": "aevor-virtual",
-        "branch": "claude/aevor-b-session",
-        "commit": "3ba9cabd6972066c737f97631bcbd8fee496942a",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/aevor-virtual"
-        },
-        "remoteBranch": "claude/aevor-b-session",
-        "remoteCommit": "3ba9cabd6972066c737f97631bcbd8fee496942a",
-        "summary": "Server host, PostgreSQL store, credentials, checkpoints, backup, ClientSync and tests pushed",
-        "nextAction": "Open draft PR, watch CI",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
-    },
-    {
       "id": "WI-0016",
       "type": "task",
       "state": "complete",
@@ -409,57 +462,45 @@
       "completedAt": "2026-12-01T00:02:23Z"
     },
     {
-      "id": "WI-0003",
+      "id": "WI-0017",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:14:24Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Remote.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:30:53Z",
       "telemetryExecutionIds": [
-        "EXE-20261201T001425299Z-693598df"
-      ]
-    },
-    {
-      "id": "WI-0005",
-      "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T00:14:24Z",
-      "telemetryExecutionIds": [
-        "EXE-20261201T001425422Z-91266b67"
-      ]
-    },
-    {
-      "id": "WI-0007",
-      "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-11-30T23:55:32Z",
-      "telemetryExecutionIds": [
-        "EXE-20261130T235533328Z-e9321a36"
+        "EXE-20261201T002422637Z-ff5db159"
       ],
       "latestCheckpoint": {
-        "id": "33abe44adff01dba7d25ecdb",
-        "recordedAt": "2026-12-01T00:30:48Z",
-        "executionId": "EXE-20261130T235533328Z-e9321a36",
+        "id": "932edf6a4620cebe8d6d2499",
+        "recordedAt": "2026-12-01T00:30:53Z",
+        "executionId": "EXE-20261201T002422637Z-ff5db159",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-b-ec",
-        "commit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
+        "branch": "claude/aevor-c-transport",
+        "commit": "1d0a8af18ecb9be23f863c4c8e78476421900e28",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-b-ec",
-        "remoteCommit": "939d877b0d27ae2f09b7a5bf1dcd22955bd7d96b",
-        "summary": "PR #18 green at 939d877 (AV-130, AV-051, AV-080, AV-078, AV-044)",
-        "nextAction": "AV-082 capacity; AV-065 deletion and AV-149/150 forks need contract decisions",
+        "remoteBranch": "claude/aevor-c-transport",
+        "remoteCommit": "1d0a8af18ecb9be23f863c4c8e78476421900e28",
+        "summary": "Real transport, e2e against Kestrel, cross-browser runs",
+        "nextAction": "Complete WI-0017; open PR",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T00:30:53Z"
     },
     {
       "id": "WI-0040",

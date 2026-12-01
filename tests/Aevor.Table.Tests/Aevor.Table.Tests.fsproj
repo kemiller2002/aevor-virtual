@@ -22,6 +22,7 @@
     <Compile Include="ExperimentTests.fs" />
     <Compile Include="BuildBonusTests.fs" />
     <Compile Include="ResearchDecisionTests.fs" />
+    <Compile Include="ControllerTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />

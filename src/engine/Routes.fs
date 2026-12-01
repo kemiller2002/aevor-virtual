@@ -19,7 +19,7 @@ type Place =
     /// A game master creates a room (AV-001).
     | Create
     /// The canonical join link (AV-002).
-    | Join of RoomId
+    | Join of RoomId * invite: string option
     /// The table: the player or GM view, chosen by the seat's roles.
     | Room of RoomId
 
@@ -43,7 +43,9 @@ module Routes =
         match place with
         | Landing -> { Route = "home"; Params = Map.empty; Query = Map.empty }
         | Create -> { Route = "create"; Params = Map.empty; Query = Map.empty }
-        | Join room -> named "join" room
+        | Join(room, invite) ->
+            let target = named "join" room
+            { target with Query = invite |> Option.map (fun i -> Map [ "invite", Value.Text i ]) |> Option.defaultValue Map.empty }
         | Room room -> named "table" room
 
     let private ofMatch (matched: Match) : Result<Place, string> =
@@ -57,7 +59,9 @@ module Routes =
         match matched.Route with
         | "home" -> Ok Landing
         | "create" -> Ok Create
-        | "join" -> room () |> Result.map Join
+        | "join" ->
+            let invite = match matched.Query.TryFind "invite" with | Some(Value.Text i) when i <> "" -> Some i | _ -> None
+            room () |> Result.map (fun r -> Join(r, invite))
         | "table" -> room () |> Result.map Room
         | route -> Error $"unmapped route {route}"
 
@@ -67,7 +71,7 @@ module Routes =
         RouteTable.define
             [ Route.create "home" ""
               Route.create "create" "create"
-              Route.create "join" "join/{room}"
+              { Route.create "join" "join/{room}" with Query = [ QueryParam.optional "invite" ParamType.String ] }
               Route.create "table" "room/{room}"
               { Route.create "signIn" "sign-in" with
                   ReturnTarget = false
