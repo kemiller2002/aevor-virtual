@@ -39,8 +39,14 @@ module Decider =
         (envelope: CommandEnvelope)
         : Result<Decided list, Refusal> =
         match envelope.Command with
-        | CreateRoom(name, rules, _) when state.Room.IsNone ->
-            Ok [ { Audience = Table; Event = RoomCreated(name, rules, envelope.Issuer) } ]
+        | CreateRoom(_, _, Some gameMaster) when state.Room.IsNone && System.String.IsNullOrWhiteSpace gameMaster ->
+            Error(Guards.invalid "Choose a display name, or leave it out to be shown as Game master.")
+        | CreateRoom(name, rules, gameMaster) when state.Room.IsNone ->
+            // The creator's chosen name, a Table fact like every seat name (WI-0061).
+            Ok(
+                { Audience = Table; Event = RoomCreated(name, rules, envelope.Issuer) }
+                :: (gameMaster |> Option.map (fun n -> { Audience = Table; Event = GameMasterNamed(envelope.Issuer, n.Trim()) }) |> Option.toList)
+            )
         | CreateRoom _ -> Error(Refusal.illegal "Creating a room" "it already exists")
         | StartSession ->
             room state envelope.Issuer RoomLifecycle.Start SessionStarted

@@ -49,6 +49,7 @@
 | WI-0110 | Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133) | complete |  | medium |
 | WI-0130 | Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144) | complete |  | medium |
 | WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
-| WI-0112 | contract: optional turn order, creature capabilities and group pools (AV-037, AV-038) | complete |  | medium |
 | WI-0105 | CI: postgres-store prints test output when tests fail | complete |  | medium |
+| WI-0111 | GM display name: host and domain record the name CreateRoom carries (AV-001) | complete |  | medium |
+| WI-0112 | contract: optional turn order, creature capabilities and group pools (AV-037, AV-038) | complete |  | medium |
 | WI-0113 | Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038) | complete |  | medium |

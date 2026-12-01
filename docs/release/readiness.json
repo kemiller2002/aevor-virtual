@@ -11,7 +11,7 @@
   ],
   "requirements": {
     "AV-001": {
-      "note": "GM display name not carried by CreateRoom; client shows 'Game master' (WI-0061)."
+      "note": "The GM's chosen display name travels on CreateRoom and is recorded as GameMasterNamed (WI-0061, CreationTests); the client sends it and shows it (C)."
     },
     "AV-008": {
       "status": "partial",
