@@ -1,0 +1,69 @@
+name: Release database self-test
+
+# Exercises the database release path without any real secret, host or key
+# (WI-0212, DF-AEVOR-2026-0022): a temporary key pair made in the job, and
+# disposable PostgreSQL 16 databases standing in for staging and production.
+# tools/release/selftest.sh runs the same db-artifact.sh and db-target.sh the
+# release workflow runs, and asserts: approval stops a fresh deploy until its
+# plan id is named; an additive upgrade needs none; staging and production get
+# the same digest; tampered, unsigned and wrongly signed artifacts are rejected
+# with the target unchanged; a failed deployment rolls back and the chain stops
+# before production; drift reports differs, indeterminate and not-compared
+# apart. check-release-workflow.py then proves the real release workflow's job
+# graph is what makes "failed staging never starts production" true.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aevor
+          POSTGRES_PASSWORD: aevor
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aevor"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: aevor
+      PGPASSWORD: aevor
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned Strata (Conditor) and verify its identity
+        uses: ./.github/actions/install-strata
+      - name: The release workflow's graph and approval rules
+        run: |
+          set -euo pipefail
+          python3 tools/release/check-release-workflow.py
+          python3 tools/release/check-release-workflow.py --self-check
+      - name: Release path against disposable databases
+        shell: bash
+        run: |
+          set -uo pipefail
+          status=0
+          out=$(tools/release/selftest.sh 2>&1) || status=$?
+          echo "$out"
+          # A self-test that did not run its assertions must not pass quietly.
+          ran=$(echo "$out" | grep -cE '^ok ' || true)
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          if [ "$ran" -lt 40 ]; then echo "::error::Only $ran assertions ran."; exit 1; fi

@@ -8,6 +8,9 @@ It is exercised end to end, locally and in CI, by
 [`deploy.yml`](../../.github/workflows/deploy.yml)). The owner's part is listed
 under [What remains for the owner](#what-remains-for-the-owner).
 
+The signed, promoted database release (staging, then production) is
+[release.md](release.md).
+
 ## Shape
 
 One process, one origin. The ASP.NET host serves the static client (set

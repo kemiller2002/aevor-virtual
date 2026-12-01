@@ -2710,6 +2710,47 @@
       ]
     },
     {
+      "id": "WI-0212",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/release/db-target.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/release/selftest.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T15:07:03Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T145604955Z-70a18130"
+      ],
+      "latestCheckpoint": {
+        "id": "ccb07e2934f02184ad31622e",
+        "recordedAt": "2026-12-01T15:07:01Z",
+        "executionId": "EXE-20261201T145604955Z-70a18130",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-release",
+        "commit": "91f004ebcc21fb11fcf42b4bacef9b3c4ccef6e9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-release",
+        "remoteCommit": "91f004ebcc21fb11fcf42b4bacef9b3c4ccef6e9",
+        "summary": "Release workflow, CI artifact build, self-test, docs implemented; pushed",
+        "nextAction": "Open draft PR, watch CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T15:07:03Z"
+    },
+    {
       "id": "WI-0211",
       "type": "task",
       "state": "complete",

@@ -12,6 +12,8 @@ and resumes without losing anything that was committed.
 - **Who owns what:** [`docs/OWNERSHIP.md`](docs/OWNERSHIP.md). Shared contracts change only by
   an explicit contract PR.
 - **First playable milestone:** [`docs/acceptance/FIRST-PLAYABLE.md`](docs/acceptance/FIRST-PLAYABLE.md).
+- **Releasing the database:** [`docs/operations/release.md`](docs/operations/release.md) (build once,
+  sign, promote the same bytes to staging, then production, with Strata).
 - **Echelon capabilities:** [`docs/architecture/capability-inventory.md`](docs/architecture/capability-inventory.md)
   (Conditor-pinned echelon-current 1.43.0).
 - **Agents:** [`AGENTS.md`](AGENTS.md) (Praxis contract) and [`BOOTSTRAP.md`](BOOTSTRAP.md);
