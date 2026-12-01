@@ -18,14 +18,10 @@
       "note": "Rooms pin a package revision; the client reads card names from a copy of the starter package, not the pinned one (WI-0060). No test names the version shown in play."
     },
     "AV-030": {
-      "status": "untested",
-      "evidence": "DrawRulesTests, DealPlanTests (hand limit, empty deck, reshuffle) without naming it",
-      "note": "Add a named test, including the interface's explanation of an unavailable draw (A, C)."
+      "note": "Domain refusals and DrawShort reasons carry the explanation (DealAndReactionTests); the client renders the refusal explanation (C)."
     },
     "AV-031": {
-      "status": "untested",
-      "evidence": "ReactionTests (cards against a completed roll) without naming it",
-      "note": "Add a named test for play against an unresolved action and the recorded change (A)."
+      "note": "Card reactions against an unresolved action record the submission and, at resolution, the card's move (DealAndReactionTests)."
     },
     "AV-037": {
       "status": "open",
@@ -78,9 +74,7 @@
       "note": "Changing-controller opening deal is WI-0042 (PR #22, open)."
     },
     "AV-113": {
-      "status": "untested",
-      "evidence": "DealPlanTests (rounds, recipient order, shortages) without naming it",
-      "note": "Add a named test including resuming an unfinished deal (A)."
+      "note": "Rounds and complete-each-hand in stable seat order, shortage allocation and resuming an unfinished occurrence (DealAndReactionTests)."
     },
     "AV-137": {
       "status": "partial",

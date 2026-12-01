@@ -184,7 +184,25 @@ let redealController =
         Revision = revision "redeal-controller"
         Settings = withSeats { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RedealOpening } }
 
-let private known = [ redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// Three copies in a shared supply and an opening deal of two each, in rounds
+/// or completing each hand (AV-113).
+let sharedDeal order =
+    { Presets.starter with
+        Revision = revision (match order with OneCardPerRound -> "shared-rounds" | CompleteEachHand -> "shared-hands")
+        Cards = [ card "s1"; card "s2"; card "s3" ]
+        Decks =
+          [ { Id = "supply"; Label = "Supply"; Kind = SharedDeck; Custody = DigitalCustody
+              Entries = [ "s1"; "s2"; "s3" ] |> List.map (fun c -> { Card = CardDefinitionId c; Copies = 1 }) } ]
+        DrawRules = [ { rule "deal" OpeningDeal "supply" (Fixed 2) PartialFulfilment DrawToCapacity with DealOrder = order } ] }
+
+/// Only game masters may react (AV-031: a card affects an outcome only when
+/// the package permits).
+let gmReactions =
+    { Presets.starter with
+        Revision = revision "gm-reactions"
+        Settings = { Presets.starter.Settings with ReactionPolicy = { WhoMayReact = "game-masters"; Priority = None } } }
+
+let private known = [ sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
