@@ -229,7 +229,7 @@ let step events issuer command = run events issuer command |> ok
 
 /// A started room on the starter preset with the given seats claimed.
 let startedOn (revision: PackageRevision) (seats: SeatId list) =
-    let created = step [] gm (CreateRoom("Night one", revision))
+    let created = step [] gm (CreateRoom("Night one", revision, None))
 
     seats
     |> List.fold (fun events seat -> step events seat (ClaimSeat $"{seat}")) created
