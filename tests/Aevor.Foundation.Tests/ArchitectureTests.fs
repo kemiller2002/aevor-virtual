@@ -11,17 +11,18 @@ open Aevor.Tests
 let private allowed =
     Map.ofList
         [ "src/Aevor.Contracts/Aevor.Contracts.fsproj", ([], [])
+          "src/Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj", ([ "Aevor.Contracts" ], [ "FSharp.SystemTextJson" ])
           "src/Aevor.Rules/Aevor.Rules.fsproj", ([ "Aevor.Contracts" ], [])
           "src/Aevor.Table/Aevor.Table.fsproj", ([ "Aevor.Contracts"; "Aevor.Rules" ], [])
           "src/Aevor.Session/Aevor.Session.fsproj",
-          ([ "Aevor.Contracts"; "Aevor.Rules"; "Aevor.Table" ], [ "EchelonFoundry.Aegis.Core"; "FSharp.SystemTextJson" ])
+          ([ "Aevor.Contracts"; "Aevor.Contracts.Json"; "Aevor.Rules"; "Aevor.Table" ], [ "EchelonFoundry.Aegis.Core" ])
           "src/Aevor.Persistence/Aevor.Persistence.fsproj",
           ([ "Aevor.Contracts"; "Aevor.Session" ], [ "EchelonFoundry.Aegis.Core"; "Npgsql" ])
           "src/Aevor.Server/Aevor.Server.fsproj",
           ([ "Aevor.Contracts"; "Aevor.Rules"; "Aevor.Table"; "Aevor.Session"; "Aevor.Persistence" ],
            [ "EchelonFoundry.Aegis.Core" ])
           "src/engine/App.Engine.fsproj",
-          ([ "Aevor.Contracts" ], [ "EchelonFoundry.Aegis.Core"; "EchelonFoundry.Limen.Routing"; "EchelonFoundry.Limen.Contract"; "EchelonFoundry.Limen.Guest"; "EchelonFoundry.Limen.Store" ]) ]
+          ([ "Aevor.Contracts"; "Aevor.Contracts.Json" ], [ "EchelonFoundry.Aegis.Core"; "EchelonFoundry.Limen.Routing"; "EchelonFoundry.Limen.Contract"; "EchelonFoundry.Limen.Guest"; "EchelonFoundry.Limen.Store" ]) ]
 
 let private name (x: XName) = x.LocalName
 

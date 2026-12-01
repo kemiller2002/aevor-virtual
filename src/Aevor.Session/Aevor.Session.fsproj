@@ -10,7 +10,6 @@
   <ItemGroup>
     <Compile Include="HostRandom.fs" />
     <Compile Include="Ports.fs" />
-    <Compile Include="Codec.fs" />
     <Compile Include="Projection.fs" />
     <Compile Include="Faults.fs" />
     <Compile Include="Access.fs" />
@@ -21,11 +20,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <ProjectReference Include="../Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj" />
     <ProjectReference Include="../Aevor.Rules/Aevor.Rules.fsproj" />
     <ProjectReference Include="../Aevor.Table/Aevor.Table.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="EchelonFoundry.Aegis.Core" />
-    <PackageReference Include="FSharp.SystemTextJson" />
   </ItemGroup>
 </Project>
