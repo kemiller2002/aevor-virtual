@@ -259,6 +259,13 @@ module PackageValidation =
           yield! decks package
           yield! drawRules package
           yield! reactions package
+          yield! duplicates "capabilities" (package.Capabilities |> List.map _.Id)
+          match package.Settings.Turns.TimerSeconds with
+          | Some s when s < 1 -> yield problem "settings.turns.timerSeconds" InvalidRange "A turn timer must be at least 1 second."
+          | _ -> ()
+          match package.Settings.Turns.NarrativePrompt with
+          | Some p when System.String.IsNullOrWhiteSpace p -> yield problem "settings.turns.narrativePrompt" InvalidRange "A narrative prompt needs text; omit it for none."
+          | _ -> ()
           yield! extras package ]
 
     /// As `validate`, and also checks that the declared base revision is one

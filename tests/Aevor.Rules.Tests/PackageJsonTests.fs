@@ -62,7 +62,8 @@ let ``every optional field round-trips`` () =
                 HandLimit = None
                 PublicHandCounts = false
                 PublicDiscardFaces = false
-                ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] } } }
+                ReactionPolicy = { WhoMayReact = "game-masters"; Priority = Some [ "play-card"; "spend" ] }
+                Turns = TurnPolicy.conversational } }
 
     Assert.Equal(package, parsed (PackageJson.write package))
 
@@ -87,3 +88,20 @@ let ``bad input is an error naming the field, never an exception (AV-012)`` () =
     expectError (json.Replace("\"custody\": \"digital\"", "\"custody\": \"magic\"")) "custody"
     expectError (json.Replace("\"name\": \"Aevor starter (provisional)\"", "\"name\": 5")) "$.name"
     expectError "[]" "wrong kind"
+
+[<Fact>]
+let ``turn policy and capabilities round-trip; the default writes nothing new (AV-037, AV-038)`` () =
+    let package =
+        { Presets.starter with
+            Capabilities = [ { Id = "bite"; Label = "Bite"; Summary = "2 harm"; SuppressedBy = [ "muzzled" ] }; { Id = "nose"; Label = "Nose"; Summary = "Tracks"; SuppressedBy = [] } ]
+            Settings =
+                { Presets.starter.Settings with
+                    Turns = { Order = Initiative; TimerSeconds = Some 45; NarrativePrompt = Some "What do you do?" } } }
+
+    let json = PackageJson.write package
+    Assert.Equal(package, parsed json)
+    Assert.Contains("\"order\":\"initiative\"", json.Replace(" ", ""))
+    let untimed = { package with Settings = { package.Settings with Turns = { Order = Initiative; TimerSeconds = None; NarrativePrompt = None } } }
+    Assert.Equal(untimed, parsed (PackageJson.write untimed))
+    Assert.DoesNotContain("turns", PackageJson.write Presets.starter)
+    Assert.DoesNotContain("capabilities", PackageJson.write Presets.starter)

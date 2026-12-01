@@ -1043,27 +1043,6 @@
       "sourceReference": null
     },
     {
-      "id": "WI-0131",
-      "title": "Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded",
-      "description": null,
-      "tags": [],
-      "priority": "medium",
-      "status": "complete",
-      "attachments": [],
-      "createdAt": "2026-12-01T03:32:50Z",
-      "updatedAt": "2026-12-01T03:48:02Z",
-      "createdBy": "unknown",
-      "createdByActor": {
-        "kind": "agent",
-        "id": "anthropic/claude-code",
-        "provider": "anthropic",
-        "model": "unknown",
-        "runtime": "claude-code"
-      },
-      "source": "manual",
-      "sourceReference": null
-    },
-    {
       "id": "WI-0130",
       "title": "Readiness reflects PR 22, 32, 38 evidence (AV-109, AV-137, AV-116, AV-132, AV-142, AV-143, AV-144)",
       "description": null,
@@ -1094,6 +1073,153 @@
       "attachments": [],
       "createdAt": "2026-12-01T03:20:04Z",
       "updatedAt": "2026-12-01T03:21:01Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0131",
+      "title": "Browser specs for AV-058, AV-086, AV-091; focus stays in place when a card is closed, played or discarded",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:32:50Z",
+      "updatedAt": "2026-12-01T03:48:02Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0110",
+      "title": "Named tests for AV-030, AV-031, AV-113 and closing a reaction window with a ruling (AV-132, AV-133)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:26:16Z",
+      "updatedAt": "2026-12-01T03:30:14Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0114",
+      "title": "Participant statement: what is saved, who sees it, retention and deletion (AV-064)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T04:10:58Z",
+      "updatedAt": "2026-12-01T04:17:54Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0105",
+      "title": "CI: postgres-store prints test output when tests fail",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T04:06:26Z",
+      "updatedAt": "2026-12-01T04:06:30Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0111",
+      "title": "GM display name: host and domain record the name CreateRoom carries (AV-001)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:34:08Z",
+      "updatedAt": "2026-12-01T03:46:43Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0112",
+      "title": "contract: optional turn order, creature capabilities and group pools (AV-037, AV-038)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:47:12Z",
+      "updatedAt": "2026-12-01T03:51:11Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0113",
+      "title": "Optional initiative, turn timer and narrative prompt; compact creature reference and shared group pools (AV-037, AV-038)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T03:56:17Z",
+      "updatedAt": "2026-12-01T04:09:50Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

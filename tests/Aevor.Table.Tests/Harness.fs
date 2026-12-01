@@ -14,10 +14,10 @@ let ben = SeatId "ben"
 let cy = SeatId "cy"
 let at = DateTimeOffset(2026, 11, 30, 20, 0, 0, TimeSpan.Zero)
 
-let private context (events: EventEnvelope list) =
+let private contextAt (now: DateTimeOffset) (events: EventEnvelope list) =
     let counter = ref 0
 
-    { Now = at
+    { Now = now
       Random = RandomSource.deterministic (uint64 events.Length + 11UL)
       NewId =
         fun () ->
@@ -184,18 +184,52 @@ let redealController =
         Revision = revision "redeal-controller"
         Settings = withSeats { LateJoin = DealOpeningOnJoin; Reclaim = RetainHand; ControllerChange = RedealOpening } }
 
-let private known = [ redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// Three copies in a shared supply and an opening deal of two each, in rounds
+/// or completing each hand (AV-113).
+let sharedDeal order =
+    { Presets.starter with
+        Revision = revision (match order with OneCardPerRound -> "shared-rounds" | CompleteEachHand -> "shared-hands")
+        Cards = [ card "s1"; card "s2"; card "s3" ]
+        Decks =
+          [ { Id = "supply"; Label = "Supply"; Kind = SharedDeck; Custody = DigitalCustody
+              Entries = [ "s1"; "s2"; "s3" ] |> List.map (fun c -> { Card = CardDefinitionId c; Copies = 1 }) } ]
+        DrawRules = [ { rule "deal" OpeningDeal "supply" (Fixed 2) PartialFulfilment DrawToCapacity with DealOrder = order } ] }
+
+/// Only game masters may react (AV-031: a card affects an outcome only when
+/// the package permits).
+let gmReactions =
+    { Presets.starter with
+        Revision = revision "gm-reactions"
+        Settings = { Presets.starter.Settings with ReactionPolicy = { WhoMayReact = "game-masters"; Priority = None } } }
+
+/// Initiative order with a 30-second timer and a mandatory prompt, and two
+/// creature capabilities (AV-037, AV-038).
+let initiative =
+    { Presets.starter with
+        Revision = revision "initiative"
+        Capabilities =
+          [ { Id = "bite"; Label = "Bite"; Summary = "2 harm at close range"; SuppressedBy = [ "muzzled" ] }
+            { Id = "howl"; Label = "Howl"; Summary = "Calls the pack"; SuppressedBy = [ "muzzled"; "silenced" ] }
+            { Id = "keen-nose"; Label = "Keen nose"; Summary = "Tracks by scent"; SuppressedBy = [] } ]
+        Settings =
+          { Presets.starter.Settings with
+              Turns = { Order = Initiative; TimerSeconds = Some 30; NarrativePrompt = Some "What does your character do?" } } }
+
+let private known = [ initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
 
-/// The full event list after the command, or its refusal.
-let run (events: EventEnvelope list) (issuer: SeatId) (command: RoomCommand) : Result<EventEnvelope list, Refusal> =
+/// The full event list after the command decided at `now`, or its refusal.
+let runAt (now: DateTimeOffset) (events: EventEnvelope list) (issuer: SeatId) (command: RoomCommand) : Result<EventEnvelope list, Refusal> =
     let state = Decider.fold events
     let env = envelope issuer command
 
-    Decider.decideWith catalog (context events) state env
+    Decider.decideWith catalog (contextAt now events) state env
     |> Result.map (append events issuer env.CommandId)
+
+/// The full event list after the command, or its refusal.
+let run events issuer command = runAt at events issuer command
 
 let ok =
     function

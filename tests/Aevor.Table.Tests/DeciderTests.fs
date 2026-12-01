@@ -123,3 +123,13 @@ let ``a recorded GM name renames the creator's seat and keeps its role (AV-001, 
     let named = Decider.evolve (Decider.fold created) { (List.last created) with Sequence = Sequence 2L; Event = GameMasterNamed(gm, "Mara") }
     Assert.Equal("Mara", named.Seats[gm].DisplayName)
     Assert.True(Role.isGameMaster named.Seats[gm].Roles)
+
+[<Fact>]
+let ``creating a room under a chosen GM name records it for the table (AV-001, WI-0061)`` () =
+    let events = run [] gm (CreateRoom("Night one", rules, Some " Mara ")) |> ok
+    Assert.Equal<RoomEvent list>([ RoomCreated("Night one", rules, gm); GameMasterNamed(gm, "Mara") ], events |> List.map _.Event)
+    Assert.All(events, fun e -> Assert.Equal(Table, e.Audience))
+    let state = Decider.fold events
+    Assert.Equal("Mara", state.Seats[gm].DisplayName)
+    Assert.True(Role.isGameMaster state.Seats[gm].Roles)
+    Assert.Equal(RejectionCode.invalidInput, (match run [] gm (CreateRoom("Night one", rules, Some "  ")) with Error r -> r.Code | Ok _ -> "accepted"))

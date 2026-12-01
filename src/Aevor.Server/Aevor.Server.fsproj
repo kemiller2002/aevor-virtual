@@ -12,9 +12,11 @@
     <Compile Include="Composition.fs" />
     <Compile Include="PracticeRouting.fs" />
     <Compile Include="Http.fs" />
+    <Compile Include="Creation.fs" />
     <Compile Include="Endpoints.fs" />
     <Compile Include="Family.fs" />
     <Compile Include="Campaign.fs" />
+    <Compile Include="Privacy.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
