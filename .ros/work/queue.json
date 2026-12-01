@@ -571,10 +571,10 @@
         "package-e"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T01:07:01Z",
-      "updatedAt": "2026-12-01T01:07:01Z",
+      "updatedAt": "2026-12-01T01:20:11Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
