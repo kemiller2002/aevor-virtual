@@ -1519,10 +1519,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T09:13:01Z",
-      "updatedAt": "2026-12-01T09:13:01Z",
+      "updatedAt": "2026-12-01T09:22:00Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
