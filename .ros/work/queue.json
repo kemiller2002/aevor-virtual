@@ -35,10 +35,10 @@
         "implementation-package"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:01.657Z",
-      "updatedAt": "2026-11-30T22:51:09Z",
+      "updatedAt": "2026-12-01T00:09:03Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
@@ -87,10 +87,10 @@
         "implementation-package"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T22:51:02.380Z",
-      "updatedAt": "2026-11-30T22:51:09Z",
+      "updatedAt": "2026-12-01T00:09:03Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

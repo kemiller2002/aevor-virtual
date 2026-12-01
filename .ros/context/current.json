@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T00:02:23Z",
+  "updatedAt": "2026-12-01T00:09:03Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -163,10 +163,31 @@
     {
       "id": "WI-0002",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-11-30T23:32:00Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table"
+        },
+        {
+          "type": "implementation",
+          "path": "packages"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:09:03Z",
       "telemetryExecutionIds": [
         "EXE-20261130T232023348Z-7d1c3ab7",
         "EXE-20261201T000851054Z-88a8edf6"
@@ -190,15 +211,37 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T00:09:03Z"
     },
     {
       "id": "WI-0004",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-11-30T23:32:00Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table"
+        },
+        {
+          "type": "implementation",
+          "path": "packages"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests"
+        }
+      ],
+      "updatedAt": "2026-12-01T00:09:03Z",
       "telemetryExecutionIds": [
         "EXE-20261130T232023561Z-0c09b58d",
         "EXE-20261201T000854319Z-0c0bdf53"
@@ -222,7 +265,8 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T00:09:03Z"
     },
     {
       "id": "WI-0008",
