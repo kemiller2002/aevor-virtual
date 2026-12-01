@@ -238,3 +238,19 @@ let ``a player whose package serves her no option and who has nothing waiting se
     // The same player with an option served to her sees it.
     let served = happened (seated (set [ Player ]) [ advancement "scout" "Scout" ]) [ CharacterAdded(ann, "Ann", Some seat) ]
     Assert.True(flag served "showAdvancement")
+
+[<Fact>]
+let ``a game master advances past the rules only with a reason, and a player has no such control (AV-148, decision 16)`` () =
+    let model = gm [ advancement "scout" "Scout" ]
+    Assert.True(flag model "canOverrideAdvancement")
+    let picked = chose model [ "pickAdvanceOwner", "c1"; "pickAdvancement", "scout" ]
+    let none, requests = click picked "overrideAdvancement"
+    Assert.Empty(https requests)
+    Assert.Equal(Declined "Give a reason for advancing past the rules.", none.Standing)
+    let sent' = click (chose picked [ "pickOverrideReason", "Trained off-screen." ]) "overrideAdvancement" |> fst
+    Assert.Equal<RoomCommand list>([ OverrideAdvancement(ann, "scout", { Add = []; Remove = []; Swap = [] }, "Trained off-screen.") ], sent sent')
+    let player = happened (seated (set [ Player ]) [ advancement "scout" "Scout" ]) [ CharacterAdded(ann, "Ann", Some seat) ]
+    Assert.False(flag player "canOverrideAdvancement")
+    let refused, requests = click (chose player [ "pickAdvanceOwner", "c1"; "pickAdvancement", "scout"; "pickOverrideReason", "x" ]) "overrideAdvancement"
+    Assert.Empty(https requests)
+    Assert.Empty(sent refused)

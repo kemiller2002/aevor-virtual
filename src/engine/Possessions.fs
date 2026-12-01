@@ -17,7 +17,8 @@ module Possessions =
     let handles =
         set [ "pickPossessionOwner"; "pickPossessionCard"; "givePossession"; "takePossession"
               "pickAdvanceOwner"; "pickAdvancement"; "pickAdvanceDeck"; "advanceCharacter"
-              "pickAdvanceRequest"; "pickAdvanceReason"; "approveAdvancement"; "rejectAdvancement" ]
+              "pickAdvanceRequest"; "pickAdvanceReason"; "approveAdvancement"; "rejectAdvancement"
+              "pickOverrideReason"; "overrideAdvancement" ]
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
@@ -91,6 +92,18 @@ module Possessions =
             | Some choice -> Act.guarded model "Advance a character" (AdvanceCharacterWithDeck(owner, d.AdvanceChoice, choice))
             | None -> Act.guarded model "Advance a character" (AdvanceCharacter(owner, d.AdvanceChoice))
 
+    /// A game master's recorded bypass of eligibility and approval: the same choices as an advancement, and a reason.
+    let private overrideAdvance (model: Model) =
+        let d = model.Draft
+
+        if String.IsNullOrWhiteSpace d.AdvanceOwner || String.IsNullOrWhiteSpace d.AdvanceChoice then
+            decline model "Choose a character and an advancement first."
+        elif String.IsNullOrWhiteSpace d.OverrideReason then
+            decline model "Give a reason for advancing past the rules."
+        else
+            let choice = deckChoice d.AdvanceDeck |> Option.defaultValue { Add = []; Remove = []; Swap = [] }
+            Act.guarded model "Override an advancement" (OverrideAdvancement(EntityId d.AdvanceOwner, d.AdvanceChoice, choice, d.OverrideReason.Trim()))
+
     let update (model: Model) (name: string) (value: string) : Model * Request list =
         let draft f = { model with Draft = f model.Draft }, []
 
@@ -123,6 +136,8 @@ module Possessions =
             match name with
             | "pickAdvanceRequest" -> draft (fun d -> { d with AdvanceRequest = value })
             | "pickAdvanceReason" -> draft (fun d -> { d with AdvanceReason = value })
+            | "pickOverrideReason" -> draft (fun d -> { d with OverrideReason = value })
+            | "overrideAdvancement" -> overrideAdvance model
             | "pickPossessionOwner" -> draft (fun d -> { d with PossessionOwner = value })
             | "pickPossessionCard" -> draft (fun d -> { d with PossessionCard = value })
             | "givePossession" -> change model true
@@ -174,6 +189,8 @@ module Possessions =
           "advancePeople", choices d.AdvanceOwner advPeople
           "advanceRequests", choices d.AdvanceRequest (if on then waiting |> List.map label else [])
           "advanceReason", Value(Text d.AdvanceReason)
+          "overrideReason", Value(Text d.OverrideReason)
+          "canOverrideAdvancement", Value(Flag(on && not advancements.IsEmpty && not who.IsEmpty))
           "canDecideAdvancements", Value(Flag(on && not waiting.IsEmpty))
           "advanceWaiting", Items [ for r in waiting -> [ "key", Text(fst (label r)); "text", Text("Waiting for a game master: " + snd (label r)) ] ]
           "hasAdvanceWaiting", Value(Flag(real && not on && not waiting.IsEmpty))

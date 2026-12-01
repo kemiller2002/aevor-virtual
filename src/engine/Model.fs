@@ -117,6 +117,8 @@ type Draft =
       /// The waiting advancement a game master has picked to approve or reject, and the reason for a rejection (AV-148, decision 16).
       AdvanceRequest: string
       AdvanceReason: string
+      /// The reason a game master gives for advancing past the rules (AV-148, decision 16).
+      OverrideReason: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -241,6 +243,7 @@ module Model =
           AdvanceDeck = ""
           AdvanceRequest = ""
           AdvanceReason = ""
+          OverrideReason = ""
           Research =
             { Scopes = None
               Experience = None

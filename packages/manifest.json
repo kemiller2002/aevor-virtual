@@ -23,6 +23,13 @@
       "file": "aevor-starter.r3.json",
       "sha256": "92b84ac2c98548e084d59d40ef80baa65e0b5eb1726d9fdf618572e86fb2563d",
       "note": "Revision 1 plus the game master's offer rule (decision 12)."
+    },
+    {
+      "package": "aevor-advancement-demo",
+      "revision": 1,
+      "file": "aevor-advancement-demo.r1.json",
+      "sha256": "407f5de65ba43886b24c31b05b2af42bd3788e66ff7b6a1318ad942ab9b4b058",
+      "note": "Starter revision 2 plus one advancement (second-wind: unlocked by Resolve, waits for the game master, swaps a card at the next session) so the advancement choice can be driven in a browser (decision 16, WI-0242). Not the default."
     }
   ],
   "superseded": [

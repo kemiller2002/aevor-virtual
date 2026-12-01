@@ -240,8 +240,37 @@ module Presets =
                         AtLeast = Some 4
                         AtMost = None } ] } ] }
 
+    /// A rules package for showing advancement choices at a real table
+    /// (AV-148, decision 16): starter revision 2 plus one advancement, which
+    /// waits for the game master and swaps one card of the player's deck for
+    /// another at the next session. It is not the default; a room is created
+    /// with it on request.
+    let advancementDemo: RulesPackage =
+        { starterR2 with
+            Revision = { Package = PackageId "aevor-advancement-demo"; Revision = 1 }
+            BasedOn = Some starterRevision
+            Name = "Aevor advancement demo (provisional)"
+            Advancements =
+              [ { Id = "second-wind"
+                  Label = "Second wind"
+                  Requires = []
+                  Grants = [ "second-wind" ]
+                  ResourceChanges = []
+                  Unlocks = [ ResourceUnlock("resolve", 1) ]
+                  Approval = GameMasterApproval
+                  Deck =
+                    Some
+                      { Additions = []
+                        Removals = []
+                        Swaps = [ { Out = CardDefinitionId "universal-1"; In = CardDefinitionId "universal-2"; Copies = 1 } ]
+                        RequiresCards = []
+                        RequiresAdvancements = []
+                        MinSize = None
+                        MaxSize = None
+                        Timing = NextSession } } ] }
+
     /// Every package this build ships, by revision.
-    let builtIn: RulesPackage list = [ starter; starterR2; starterR3 ]
+    let builtIn: RulesPackage list = [ starter; starterR2; starterR3; advancementDemo ]
 
     let find (revision: PackageRevision) : RulesPackage option =
         builtIn |> List.tryFind (fun p -> p.Revision = revision)
