@@ -46,4 +46,4 @@
 | WI-0101 | CI: retry every transient download inside installers via ~/.curlrc (HTTP 618) | complete |  | medium |
 | WI-0102 | CI: retry whole npm installs; npm treats HTTP 618 as final | complete |  | medium |
 | WI-0103 | Theme-pack browser test: axe sampled mid-transition and images checked before loading | complete |  | medium |
-| WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | ready |  | medium |
+| WI-0104 | Pin Conditor 0.10.32 in CI (install.sh retries transient downloads) | complete |  | medium |
