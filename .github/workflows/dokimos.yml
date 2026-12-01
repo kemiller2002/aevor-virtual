@@ -38,6 +38,10 @@ jobs:
       - name: Test (TRX captured as evidence)
         continue-on-error: true
         run: dotnet test --configuration Release --no-build --logger trx --results-directory artifacts/dokimos/test-results
+      - name: Retry transient downloads in every curl call (HTTP 618)
+        # Installers run their own curl without --retry-all-errors; ~/.curlrc
+        # makes them retry GitHub's intermittent release-asset 618 (jwt:expired).
+        run: printf 'retry = 5\nretry-delay = 3\nretry-all-errors\n' >> "$HOME/.curlrc"
       - uses: kemiller2002/dokimos/actions/quality-gate@fecbe0c51dda4d87a78e43a034c38c00e6045c7b
         with:
           version: 0.11.1
