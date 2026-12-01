@@ -25,6 +25,7 @@
 | WI-0042 | Aevor: changing-controller opening-deal policy and command (AV-109 residual) | captured |  | medium |
 | WI-0043 | contract: room lineage (forks) and privileged room purge (needed by WI-0007) | complete |  | high |
 | WI-0090 | contract: friction flags, flag explanations and debriefs (needed by WI-0010) | complete |  | high |
+| WI-0091 | EQ-087: GM-only session summary endpoint over HTTP and practice rooms routed to in-memory stores (AV-138, AV-060; uses SessionSummary from WI-0010) | complete |  | medium |
 | WI-0070 | Handouts unreachable against the real host: the GM never receives HandoutPrepared | captured | eq-086, eq-088, package-a, package-c, integration-defect | high |
 | WI-0071 | Offers fail against the real host: the starter preset has no GM offer rule | captured | eq-085, eq-088, package-a, package-c, integration-defect | high |
 | WI-0072 | Resolve spend in a reaction fails against the real host: wrong entity and resource id | captured | eq-088, package-c, integration-defect | high |

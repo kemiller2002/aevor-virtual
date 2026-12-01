@@ -7,11 +7,17 @@ open Microsoft.AspNetCore.Http
 open Aevor.Contracts
 open Aevor.Table
 open Aevor.Session
+open Aevor.Research
 
 /// Forks, lineage and deletion over HTTP (AV-065, AV-149, AV-150;
 /// DF-AEVOR-2026-0011, 0012).
 module FamilyEndpoints =
     let private run = Endpoints.run
+
+    /// A practice room is held in memory only (AV-138): it has no durable
+    /// family, so forks, lineage and deletion see no store for it.
+    let private familyOf (host: SessionHost) (room: RoomId) =
+        if Practice.isPractice room then None else host.Family
 
     let private unavailable (ctx: HttpContext) =
         Http.problem ctx 501 "AEVOR.FAMILY.UNAVAILABLE" "Forks and deletion need the durable store."
@@ -66,7 +72,7 @@ module FamilyEndpoints =
     let fork (host: SessionHost) (ctx: HttpContext) : Task =
         Endpoints.gameMaster host ctx (fun access ->
             task {
-                match host.Family with
+                match familyOf host access.Room with
                 | None -> do! unavailable ctx
                 | Some family ->
                     match! Http.body<Wire.Fork> ctx host.Limits.RequestBytes with
@@ -160,7 +166,7 @@ module FamilyEndpoints =
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
-                match host.Family with
+                match familyOf host access.Room with
                 | None -> do! unavailable ctx
                 | Some family ->
                     let! found = run (family.Lineage access.Room)
@@ -186,7 +192,7 @@ module FamilyEndpoints =
     let deletionScope (host: SessionHost) (ctx: HttpContext) : Task =
         Endpoints.gameMaster host ctx (fun access ->
             task {
-                match host.Family with
+                match familyOf host access.Room with
                 | None -> do! unavailable ctx
                 | Some family ->
                     let! counts = run (family.Scope access.Room)
@@ -197,7 +203,7 @@ module FamilyEndpoints =
     let delete (host: SessionHost) (ctx: HttpContext) : Task =
         Endpoints.gameMaster host ctx (fun access ->
             task {
-                match host.Family |> Option.bind (fun f -> f.Purge |> Option.map (fun p -> f, p)) with
+                match familyOf host access.Room |> Option.bind (fun f -> f.Purge |> Option.map (fun p -> f, p)) with
                 | None -> do! unavailable ctx
                 | Some(family, purge) ->
                     match! Http.body<Wire.ConfirmDeletion> ctx host.Limits.RequestBytes with
