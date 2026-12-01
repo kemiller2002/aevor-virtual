@@ -46,6 +46,9 @@ type Standing =
 type ResearchDraft =
     { /// The scopes ticked and not yet recorded; None shows the recorded choice.
       Scopes: ConsentScope list option
+      /// The experience being chosen, not yet recorded: Some None is "prefer not to say";
+      /// None shows the recorded one (AV-068, AV-072).
+      Experience: Experience option option
       Note: string
       PassageKind: PassageKind
       PassageRef: string
@@ -206,6 +209,7 @@ module Model =
           GroupPooled = []
           Research =
             { Scopes = None
+              Experience = None
               Note = ""
               PassageKind = RulePassage
               PassageRef = ""

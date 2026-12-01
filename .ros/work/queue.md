@@ -68,4 +68,5 @@
 | WI-0162 | Client screens for research consent, one-action flags, uncertainty flag, blind mode and observed decisions (AV-068, AV-140, AV-141, AV-151, AV-071; Package C) | complete | research | medium |
 | WI-0163 | Simulation input catalogue and consumer for outcome mapping (AV-073 gap; no Echelon system provides it yet) | abandoned | research | medium |
 | WI-0164 | Research export refuses until a secret salt is configured (no guessable default) | complete |  | medium |
+| WI-0170 | Consent screen: optional experience choice (AV-068, AV-072) | complete |  | medium |
 | WI-0171 | GM session summary screen (AV-067) | complete |  | medium |

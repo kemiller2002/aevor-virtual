@@ -115,8 +115,7 @@
       "note": "SessionSummary.build serves a game master, only, the summary (SummaryTests). The table's Session summary section reads GET /api/rooms/{room}/summary on request and shows exchanges, encounter outcomes, flags with explanations, uncertainties, the blind declaration, rulings with corrections, rules revisions and debriefs; a player has no control and the host refuses her, and a practice table has none (WI-0171, browser/server-summary.spec.js, App.Engine.Tests/SummaryTests.fs)."
     },
     "AV-068": {
-      "status": "partial",
-      "note": "RecordConsent records scope per seat; flags, debriefs, timing and export honour the latest consent and a decline never blocks play (ResearchDecisionTests, ExperimentTests, PracticeTests). The Research section records and withdraws consent in the host's own wording from /api/privacy, and a seat that has not agreed is told plainly that nothing was recorded while play carries on (server-research.spec.js, ResearchTests). The optional experience self-description has no control yet."
+      "note": "RecordConsent records scope per seat; flags, debriefs, timing and export honour the latest consent and a decline never blocks play (ResearchDecisionTests, ExperimentTests, PracticeTests). The Research section records and withdraws consent in the host's own wording from /api/privacy, and a seat that has not agreed is told plainly that nothing was recorded while play carries on (server-research.spec.js, ResearchTests). The optional experience (Newcomer, Familiar, Veteran, or not said) is a radio group on the consent screen, kept when consent is renewed or withdrawn and shown only to its own seat (WI-0170, server-experience.spec.js, ResearchTests)."
     },
     "AV-069": {
       "note": "GET /api/rooms/{room}/research-export returns versioned JSON events, participant and session CSVs and a data dictionary, with pseudonyms, only for consenting seats (ExperimentTests, SummaryPracticeTests)."
