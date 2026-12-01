@@ -7,6 +7,12 @@ type ReactionIntent =
     | SpendResource of entity: EntityId * resource: string * amount: int
     | Pass
 
+/// What a participant found hard at the table (AV-066): they did not
+/// understand something, or something got in the way.
+type FrictionKind =
+    | Confusion
+    | Friction
+
 /// The commands a client may submit for a room. They are intentions: the
 /// session host authorizes them against the issuing seat and the rules decide
 /// them; nothing here is trusted because a client sent it (AV-060).
@@ -100,6 +106,14 @@ type RoomCommand =
     | AdvanceCharacter of EntityId * advancement: string
     /// A game master hands a character to another seat (AV-109).
     | ChangeController of EntityId * SeatId
+    // Playtest evidence (WI-0010)
+    /// A participant flags confusion or friction in one action; the host links
+    /// it to the current exchange and the pinned rules revision (AV-066).
+    | FlagFriction of FrictionKind
+    /// The flagging participant explains a flag later, optionally (AV-066).
+    | ExplainFlag of FlagId * text: string
+    /// A participant's optional debrief of the session (AV-067).
+    | SubmitDebrief of text: string
 
 /// What a client sends. `CommandId` is generated on the device before the
 /// first attempt and reused on every retry, so the host can return the
