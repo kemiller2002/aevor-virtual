@@ -79,7 +79,7 @@ type CapturedLogs() =
 let aegis = Faults.configure [ Aegis.Sinks.noOp ]
 
 /// A running server on a loopback port over the given stores.
-type Server(stores: Stores, ?wrap: EventStore -> EventStore, ?researchSalt: string) =
+type Server(stores: Stores, ?wrap: EventStore -> EventStore, ?researchSalt: string, ?available: PackageRevision -> bool) =
     let logs = new CapturedLogs()
     let builder = WebApplication.CreateBuilder()
 
@@ -95,7 +95,7 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore, ?researchSalt: stri
                 stores.Database
                 |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
             Family = stores.Database |> Option.map (fun d -> Family.port d.Source (Some d.Purger))
-            Available = TestRules.catalog >> Option.isSome
+            Available = (fun r -> (TestRules.catalog >> Option.isSome) r && (defaultArg available (fun _ -> true)) r)
             Packages = TestRules.catalog
             ResearchSalt = Composition.researchSaltFrom (defaultArg researchSalt Server.TestResearchSalt) }
 
@@ -183,7 +183,7 @@ let rules = TestRules.revision
 /// The GM creates a room; the returned invite is shared with the players.
 let createRoom (gm: Device) =
     let reply =
-        gm.Send(HttpMethod.Post, "/api/rooms", Codec.encode ({ Name = "Night one"; Rules = rules; DisplayName = None }: Wire.CreateRoom))
+        gm.Send(HttpMethod.Post, "/api/rooms", Codec.encode ({ Name = "Night one"; Rules = Some rules; DisplayName = None }: Wire.CreateRoom))
 
     let created = decode<Wire.RoomCreated> reply
     gm.Room <- created.Room
