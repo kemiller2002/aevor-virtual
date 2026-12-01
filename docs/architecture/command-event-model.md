@@ -62,6 +62,16 @@ deck list before and after an advancement with the session and rules revision (A
 character's owner and game masters only. The contract PR adds the shapes; the table refuses
 `ChangePossession` until the feature PR decides it.
 
+Deck changes by advancement (WI-0202, DF-AEVOR-2026-0016): `Advancement.Deck` is an optional
+`DeckChangeRule` in the package (permitted additions, removals and swaps, required cards and
+earlier advancements, minimum and maximum deck size, and a timing: `NextSession` by default or
+`ApplyImmediately` as the package's explicit in-session rule); a package without it keeps its
+JSON byte for byte. `AdvanceCharacterWithDeck` carries the player's `DeckChoice`.
+`DeckChangeScheduled` records a pending change and the session it takes effect in;
+`DeckChangeApplied` records every copy created and retired with the zone it left. Both reach
+the character's owner and game masters only. The contract PR adds the shapes; the table
+refuses `AdvanceCharacterWithDeck` until the feature PR decides it.
+
 ## Catch-up (src/Aevor.Session/Projection.fs)
 
 `catchUp viewer cursor limit events` returns the viewer's projection of every event with a

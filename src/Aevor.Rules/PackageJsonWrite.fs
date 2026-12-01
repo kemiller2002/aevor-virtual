@@ -184,6 +184,45 @@ module PackageJsonWrite =
         audience w "visibility" r.Visibility
         w.WriteEndObject()
 
+    let private cardEntries (w: Utf8JsonWriter) (name: string) (entries: DeckEntry list) =
+        w.WriteStartArray name
+
+        for e in entries do
+            w.WriteStartObject()
+            text w "card" (let (CardDefinitionId id) = e.Card in id)
+            w.WriteNumber("copies", e.Copies)
+            w.WriteEndObject()
+
+        w.WriteEndArray()
+
+    /// An advancement's deck rule (AV-148). Written only when present, so a
+    /// package without one keeps its JSON byte for byte; empty lists and absent
+    /// bounds are left out the same way.
+    let private deckRule (w: Utf8JsonWriter) (rule: DeckChangeRule) =
+        w.WriteStartObject "deck"
+
+        if not rule.Additions.IsEmpty then cardEntries w "additions" rule.Additions
+        if not rule.Removals.IsEmpty then cardEntries w "removals" rule.Removals
+
+        if not rule.Swaps.IsEmpty then
+            w.WriteStartArray "swaps"
+
+            for s in rule.Swaps do
+                w.WriteStartObject()
+                text w "out" (let (CardDefinitionId id) = s.Out in id)
+                text w "in" (let (CardDefinitionId id) = s.In in id)
+                w.WriteNumber("copies", s.Copies)
+                w.WriteEndObject()
+
+            w.WriteEndArray()
+
+        if not rule.RequiresCards.IsEmpty then cardEntries w "requiresCards" rule.RequiresCards
+        if not rule.RequiresAdvancements.IsEmpty then strings w "requiresAdvancements" rule.RequiresAdvancements
+        rule.MinSize |> Option.iter (fun n -> w.WriteNumber("minSize", n))
+        rule.MaxSize |> Option.iter (fun n -> w.WriteNumber("maxSize", n))
+        text w "timing" (match rule.Timing with NextSession -> "nextSession" | ApplyImmediately -> "applyImmediately")
+        w.WriteEndObject()
+
     let write (package: RulesPackage) : string =
         let buffer = ArrayBufferWriter<byte>()
         use w = new Utf8JsonWriter(buffer, JsonWriterOptions(Indented = true))
@@ -298,6 +337,7 @@ module PackageJsonWrite =
                 strings w "requires" a.Requires
                 strings w "grants" a.Grants
                 pairs w "resourceChanges" a.ResourceChanges
+                a.Deck |> Option.iter (deckRule w)
                 w.WriteEndObject()
 
             w.WriteEndArray()

@@ -74,6 +74,34 @@ module PackageJsonRead =
             let names = options |> List.map fst |> String.concat ", "
             bad $"{path}.{name}" $"'{value}' is not one of {names}"
 
+    let private readEntries (el: JsonElement) path name : DeckEntry list =
+        optList el path name (fun p e ->
+            { Card = CardDefinitionId(str e p "card")
+              Copies = int' e p "copies" })
+
+    /// An advancement's optional deck rule (AV-148).
+    let private readDeckRule (path: string) (el: JsonElement) : DeckChangeRule =
+        let bound (name: string) =
+            match el.TryGetProperty name with
+            | true, _ -> Some(int' el path name)
+            | _ -> None
+
+        { Additions = readEntries el path "additions"
+          Removals = readEntries el path "removals"
+          Swaps =
+            optList el path "swaps" (fun p s ->
+                { Out = CardDefinitionId(str s p "out")
+                  In = CardDefinitionId(str s p "in")
+                  Copies = int' s p "copies" })
+          RequiresCards = readEntries el path "requiresCards"
+          RequiresAdvancements = strs el path "requiresAdvancements"
+          MinSize = bound "minSize"
+          MaxSize = bound "maxSize"
+          Timing =
+            match el.TryGetProperty "timing" with
+            | true, _ -> choice path "timing" (str el path "timing") [ "nextSession", NextSession; "applyImmediately", ApplyImmediately ]
+            | _ -> NextSession }
+
     let private readRevision (el: JsonElement) path : PackageRevision =
         { Package = PackageId(str el path "id")
           Revision = int' el path "revision" }
@@ -238,7 +266,12 @@ module PackageJsonRead =
                   Label = str a p "label"
                   Requires = strs a p "requires"
                   Grants = strs a p "grants"
-                  ResourceChanges = readPairs a p "resourceChanges" })
+                  ResourceChanges = readPairs a p "resourceChanges"
+                  Deck =
+                    match a.TryGetProperty "deck" with
+                    | true, d when d.ValueKind = JsonValueKind.Object -> Some(readDeckRule $"{p}.deck" d)
+                    | true, _ -> bad $"{p}.deck" "must be an object"
+                    | _ -> None })
           Attributions =
             optList root "$" "attributions" (fun p a ->
                 { Subject = str a p "subject"
