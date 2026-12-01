@@ -231,6 +231,22 @@ let ``item and handoff events and commands, and a state holding items, survive t
     roundTrip { built with Items = items; Campaign = Some(CampaignId "r0"); Handoffs = Map.ofList [ handoff.Id, { Handoff = handoff; ClaimedBy = Some(RoomId "r1") } ]; InitializedFrom = Some(handoff.Id, room) }
 
 [<Fact>]
+let ``text review commands and events survive the codec (DF-AEVOR-2026-0019 item 3)`` () =
+    let review =
+        { Text = FlagExplanationText(FlagId "f1")
+          Version = "ab12"
+          Reviewer = "reviewer-1"
+          Scope = ResearchExportText ShareFlags
+          Outcome = RevisionRequested
+          At = System.DateTimeOffset.UnixEpoch }
+
+    for text in [ FlagExplanationText(FlagId "f1"); DebriefText ada; ObservationText(EventId(System.Guid.NewGuid())) ] do
+        roundTrip (ReviseText(text, "revised"))
+        roundTrip (TextRevised(text, ada, "revised"))
+        roundTrip (ReviewText { review with Text = text })
+        roundTrip (TextReviewed { review with Text = text; Outcome = Approved })
+
+[<Fact>]
 let ``a deck change survives the codec: the command, the scheduled and applied events (AV-148)`` () =
     let rev = { Package = PackageId "starter"; Revision = 3 }
     let entity = EntityId "c1"

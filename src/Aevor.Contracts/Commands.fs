@@ -37,6 +37,42 @@ type ConsentScope =
     | ShareTiming
     | ShareInExport
 
+/// A passage of free text a participant wrote that a research export could
+/// carry (DF-AEVOR-2026-0019 item 3). A reference names the passage, not one
+/// version of it: the author can revise it, and each revision has its own
+/// version hash.
+type TextRef =
+    | FlagExplanationText of FlagId
+    | DebriefText of SeatId
+    /// The subject a game master wrote when observing a decision: the id is
+    /// the `DecisionObserved` event's.
+    | ObservationText of EventId
+
+/// What the designated reviewer decided about one version of a passage.
+/// `RevisionRequested` asks the author for a revised version; nothing is ever
+/// redacted automatically (DF-AEVOR-2026-0019 item 3).
+type ReviewOutcome =
+    | Approved
+    | Omitted
+    | RevisionRequested
+
+/// The export an approval is bound to. An approval for one scope says nothing
+/// about another.
+type ReviewScope = ResearchExportText of ConsentScope
+
+/// The designated reviewer's decision, bound to the exact version they read
+/// (DF-AEVOR-2026-0019 item 3). `Version` is the lowercase SHA-256 hex of the
+/// passage's UTF-8 text, so an edit gives a different version and the earlier
+/// approval no longer applies. `Reviewer` is the identifier the host
+/// configures and the consent statement names; it is never a seat.
+type TextReview =
+    { Text: TextRef
+      Version: string
+      Reviewer: string
+      Scope: ReviewScope
+      Outcome: ReviewOutcome
+      At: System.DateTimeOffset }
+
 /// How familiar a participant says they are with the game (AV-072). Optional
 /// and self-described.
 type Experience =
@@ -224,6 +260,15 @@ type RoomCommand =
     | ExplainFlag of FlagId * text: string
     /// A participant's optional debrief of the session (AV-067).
     | SubmitDebrief of text: string
+    /// The author revises a passage of their own free text (an explanation or
+    /// a debrief), for example after the reviewer asked for a revised version.
+    /// The revision is a new version; an earlier approval does not carry over
+    /// (DF-AEVOR-2026-0019 item 3).
+    | ReviseText of TextRef * text: string
+    /// The designated reviewer records a decision about one version of an
+    /// author's text. Host only: the reviewer is not a seat, and no seat's
+    /// credential can issue it (DF-AEVOR-2026-0019 item 3).
+    | ReviewText of TextReview
     // Experiments (WI-0011)
     /// A participant records, changes or withdraws research consent and its
     /// scope; an empty scope is a decline (AV-068).

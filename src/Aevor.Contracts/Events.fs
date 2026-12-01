@@ -161,6 +161,14 @@ type RoomEvent =
     /// An optional debrief by one participant, for them and game masters
     /// (AV-067).
     | DebriefSubmitted of seat: SeatId * text: string
+    /// An author revised a passage of their own free text; the revision is a
+    /// new version and replaces the text everywhere the room reads it
+    /// (DF-AEVOR-2026-0019 item 3). Seat and game masters.
+    | TextRevised of TextRef * seat: SeatId * text: string
+    /// The designated reviewer's decision about one version of an author's
+    /// text, bound to that version, the reviewer, the time and the export
+    /// scope (DF-AEVOR-2026-0019 item 3). The author and game masters.
+    | TextReviewed of TextReview
     /// A seat's research consent as of now; the latest one per seat counts
     /// (AV-068). Visible to the seat and game masters.
     | ConsentRecorded of SeatId * ResearchConsent

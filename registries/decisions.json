@@ -815,6 +815,20 @@
             "created"
           ],
           "reason": "WI-0206 research ethics"
+        },
+        "EXE-20261201T182422157Z-b50d3357": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T18:28:07Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "WI-0220..WI-0225 owner decisions 3-9 recorded"
         }
       }
     },
@@ -840,7 +854,7 @@
     ],
     "title": "Research ethics: what the existing consent, retention and deletion decisions answer for seven open questions, and what stays with the owner",
     "updated": "2026-12-01",
-    "version": "1.0.0"
+    "version": "2.0.0"
   },
   {
     "created": "2026-12-01",
