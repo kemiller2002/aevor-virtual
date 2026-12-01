@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T18:50:59Z",
+  "updatedAt": "2026-12-01T19:03:00Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3040,13 +3040,43 @@
     {
       "id": "WI-0240",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T18:50:59Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "db/schema/aevor/routines/fault_log_expire.sql"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/FaultLogSchemaTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:03:00Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185102206Z-19226dd0"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "53142e657557a11ab6caf029",
+        "recordedAt": "2026-12-01T19:02:57Z",
+        "executionId": "EXE-20261201T185102206Z-19226dd0",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ops-contract",
+        "commit": "a02f6dc7f1a004d1b66731645358003d41ea964f",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ops-contract",
+        "remoteCommit": "a02f6dc7f1a004d1b66731645358003d41ea964f",
+        "summary": "Schema contract for fault-log correlation/expiry; tests and e2e pass; pushed",
+        "nextAction": "open contract PR, wait for CI and merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T19:03:00Z"
     }
   ]
 }
