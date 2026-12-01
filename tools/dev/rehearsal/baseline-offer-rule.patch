@@ -1,0 +1,32 @@
+# TEST-ONLY seeding patch for the baseline commit (never committed there).
+# The shipped starter package at the baseline has no rule with an offer policy;
+# the current aevor-starter r1 does ("offer", keep 1 of 3). Adding that same rule
+# lets the baseline host leave a real outstanding draw choice (AV-116) in the
+# database before the upgrade. See docs/operations/database.md, "Upgrade rehearsal".
+diff --git a/src/Aevor.Rules/Presets.fs b/src/Aevor.Rules/Presets.fs
+index 52b782b..52278e4 100644
+--- a/src/Aevor.Rules/Presets.fs
++++ b/src/Aevor.Rules/Presets.fs
+@@ -122,7 +122,21 @@ module Presets =
+                 Bonuses = []
+                 Cost = None
+                 Replacement = None
+-                Visibility = Table } ]
++                Visibility = Table }
++              { Id = "offer"
++                Occasion = GameMasterAward
++                Source = "personal"
++                Quantity = Fixed 3
++                Mandatory = false
++                Shortage = PartialFulfilment
++                HandLimit = DrawToCapacity
++                DealOrder = CompleteEachHand
++                Uses = None
++                Offer = Some { Keep = 1; Remainder = BottomOfSource }
++                Bonuses = []
++                Cost = None
++                Replacement = None
++                Visibility = SeatsAndGameMasters Set.empty } ]
+           Settings =
+             { Seats =
+                 { LateJoin = DealOpeningOnJoin

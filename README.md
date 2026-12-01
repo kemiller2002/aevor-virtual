@@ -12,6 +12,8 @@ and resumes without losing anything that was committed.
 - **Who owns what:** [`docs/OWNERSHIP.md`](docs/OWNERSHIP.md). Shared contracts change only by
   an explicit contract PR.
 - **First playable milestone:** [`docs/acceptance/FIRST-PLAYABLE.md`](docs/acceptance/FIRST-PLAYABLE.md).
+- **Releasing the database:** [`docs/operations/release.md`](docs/operations/release.md) (build once,
+  sign, promote the same bytes to staging, then production, with Strata).
 - **Echelon capabilities:** [`docs/architecture/capability-inventory.md`](docs/architecture/capability-inventory.md)
   (Conditor-pinned echelon-current 1.43.0).
 - **Agents:** [`AGENTS.md`](AGENTS.md) (Praxis contract) and [`BOOTSTRAP.md`](BOOTSTRAP.md);
@@ -29,8 +31,20 @@ python3 tools/requirements/generate-catalog.py --check
 conditor verify --manifest conditor.json   # pinned capabilities (CI: Conditor verify)
 ```
 
-The schema in `db/` is a Strata project: `strata plan --project db --connection ...` against
-PostgreSQL 16.
+### Local database (optional: building and the mocked UI need none of it)
+
+The schema in `db/` is a Strata 0.1.1 project (DF-AEVOR-2026-0022). With PostgreSQL 16 running and a
+login that can create databases (`PGUSER`, and `PGPASSWORD` or `PGPASSFILE`; nothing is read from the repository):
+
+```bash
+./dev db create          # creates aevor_dev (local only)
+./dev db plan            # read-only: Strata's plan and its plan id
+./dev db apply [--approve <plan id>]   # backup if it holds data, apply, second plan must be empty, data steps
+./dev db verify          # 0 changes proposed and every room's sequence matches its events
+```
+
+The same commands work on a fresh database and on one holding saved rooms; running `apply` twice changes
+nothing. Procedures, failure recovery and the upgrade rehearsal: [docs/operations/database.md](docs/operations/database.md).
 
 ## Layout
 

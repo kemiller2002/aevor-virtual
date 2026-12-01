@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T14:24:28.0000000\u002B00:00",
+  "updatedAt": "2026-12-01T16:57:13.0000000+00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1941,7 +1941,7 @@
         },
         "remoteBranch": "claude/aevor-ui3-spend-check",
         "remoteCommit": "45eb2f4fff46fec0627952ab816d75dd5185d006",
-        "summary": "Spend assertions target Ann\u0027s row before and after resolve",
+        "summary": "Spend assertions target Ann's row before and after resolve",
         "nextAction": "Complete WI-0144 and open the PR",
         "verification": {
           "status": "verified",
@@ -2564,7 +2564,7 @@
         },
         "remoteBranch": "claude/aevor-r7-scripted-split",
         "remoteCommit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
-        "summary": "Scripted.fs split into ScriptedState.fs (type \u002B event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
+        "summary": "Scripted.fs split into ScriptedState.fs (type + event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
         "nextAction": "Record WI-0181 completion evidence and mark PR #72 ready only if the owner asks; do not merge.",
         "verification": {
           "status": "verified",
@@ -2646,7 +2646,7 @@
         },
         "remoteBranch": "claude/aevor-r8-operations",
         "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
-        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink \u002B migration \u002B tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
         "nextAction": "open draft PR, wait for CI",
         "verification": {
           "status": "verified",
@@ -2720,6 +2720,140 @@
       ]
     },
     {
+      "id": "WI-0211",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/dev/db.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/dev/rehearse-upgrade.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:55:47Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T134843435Z-4c37b3dd"
+      ],
+      "latestCheckpoint": {
+        "id": "8ac53a0dec14bf0ee8aff525",
+        "recordedAt": "2026-12-01T14:55:43Z",
+        "executionId": "EXE-20261201T134843435Z-4c37b3dd",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-strata-db",
+        "commit": "bbf37dd328e4e5504f9d695283aff771f73db946",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-strata-db",
+        "remoteCommit": "bbf37dd328e4e5504f9d695283aff771f73db946",
+        "summary": "Strata path implemented; rehearsal 51 PASS; e2e green",
+        "nextAction": "merge #82 then feature PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T14:55:47Z"
+    },
+    {
+      "id": "WI-0210",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:47:09Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T134710871Z-91d430d6"
+      ]
+    },
+    {
+      "id": "WI-0213",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/ci/install-browser-deps.sh"
+        },
+        {
+          "type": "tests",
+          "path": ".github/workflows/build-and-test.yml"
+        }
+      ],
+      "updatedAt": "2026-12-01T16:11:09Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T160417609Z-bcca109c"
+      ],
+      "latestCheckpoint": {
+        "id": "97c0a10cbc209dc7b93c7eba",
+        "recordedAt": "2026-12-01T16:04:38Z",
+        "executionId": "EXE-20261201T160417609Z-bcca109c",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ci-browser-deps",
+        "commit": "5cc06f61c3fb17d705654a5c821af39587d1e5bc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ci-browser-deps",
+        "remoteCommit": "5cc06f61c3fb17d705654a5c821af39587d1e5bc",
+        "summary": "Added tools/ci/install-browser-deps.sh and apt archive cache to other-browsers; pushed",
+        "nextAction": "open draft PR, confirm CI shows cache/retry path",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T16:11:09Z"
+    },
+    {
+      "id": "WI-0214",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/ci/install-browser-deps.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/ci/test-install-browser-deps.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T16:57:13Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T164825092Z-5f543915"
+      ],
+      "latestCheckpoint": {
+        "id": "d3761e0b6c34766092f7d4bc",
+        "recordedAt": "2026-12-01T16:48:29Z",
+        "executionId": "EXE-20261201T164825092Z-5f543915",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-ci-deps-lock",
+        "commit": "48a119ffe552750bc87fc8957f72323365717bcf",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-ci-deps-lock",
+        "remoteCommit": "48a119ffe552750bc87fc8957f72323365717bcf",
+        "summary": "install-browser-deps.sh: setsid+kill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
+        "nextAction": "open PR, CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T16:57:13Z"
+    },
+    {
       "id": "WI-0200",
       "type": "task",
       "state": "complete",
@@ -2759,6 +2893,47 @@
         }
       },
       "completedAt": "2026-12-01T13:57:19Z"
+    },
+    {
+      "id": "WI-0212",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tools/release/db-target.sh"
+        },
+        {
+          "type": "tests",
+          "path": "tools/release/selftest.sh"
+        }
+      ],
+      "updatedAt": "2026-12-01T15:07:03Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T145604955Z-70a18130"
+      ],
+      "latestCheckpoint": {
+        "id": "ccb07e2934f02184ad31622e",
+        "recordedAt": "2026-12-01T15:07:01Z",
+        "executionId": "EXE-20261201T145604955Z-70a18130",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r10-release",
+        "commit": "91f004ebcc21fb11fcf42b4bacef9b3c4ccef6e9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r10-release",
+        "remoteCommit": "91f004ebcc21fb11fcf42b4bacef9b3c4ccef6e9",
+        "summary": "Release workflow, CI artifact build, self-test, docs implemented; pushed",
+        "nextAction": "Open draft PR, watch CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T15:07:03Z"
     }
   ]
 }
