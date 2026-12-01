@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Aevor.Contracts/Aevor.Contracts.fsproj" />
+    <Project Path="src/Aevor.Contracts.Json/Aevor.Contracts.Json.fsproj" />
     <Project Path="src/Aevor.Rules/Aevor.Rules.fsproj" />
     <Project Path="src/Aevor.Table/Aevor.Table.fsproj" />
     <Project Path="src/Aevor.Session/Aevor.Session.fsproj" />

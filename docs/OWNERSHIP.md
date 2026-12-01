@@ -20,6 +20,7 @@ item). Requirement allocation: `tools/requirements/allocation.py`, rendered in
 | Path | What it fixes |
 |---|---|
 | `src/Aevor.Contracts/` | ids, roles, audience, dice, cards, rules-package schema, commands, events, outcomes, sync, `RandomSource` |
+| `src/Aevor.Contracts.Json/` | the one JSON `Codec` of the contracts, written by the server and read by the browser engine |
 | `.echelon/state-model.json` and `src/Aevor.Table/Lifecycles.fs` | legal room, seat, card and reaction transitions (Ordo, AV-153) |
 | `tests/Aevor.Table.Tests/StateModelTests.fs` | the sweep that holds them together |
 | `db/schema/` baseline tables and `src/Aevor.Persistence/Schema.fs` | durable record shape (AV-158) |
