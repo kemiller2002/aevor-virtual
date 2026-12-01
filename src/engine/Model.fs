@@ -106,6 +106,9 @@ type Draft =
       PossessionCard: string
       AdvanceOwner: string
       AdvanceChoice: string
+      /// A player's drop, not yet sent (AV-042): the item, and how many ("" = none).
+      DropItem: string
+      DropQuantity: string
       /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
       AdvanceDeck: string
       Research: ResearchDraft }
@@ -220,6 +223,8 @@ module Model =
           PossessionCard = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
+          DropItem = ""
+          DropQuantity = ""
           AdvanceDeck = ""
           Research =
             { Scopes = None
