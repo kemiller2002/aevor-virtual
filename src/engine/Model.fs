@@ -88,6 +88,7 @@ type Purpose =
     | PRead
     | PAsk of CommandId
     | PSnapshot
+    | PPrivacy
 
 /// The real session server (AV-154). Absent at a practice table, where the
 /// scripted table answers instead (AV-138).
@@ -132,6 +133,10 @@ type Model =
       Now: System.DateTimeOffset
       /// A countdown wake-up is scheduled.
       Ticking: bool
+      /// The host's participant statement (AV-064): None until it arrives;
+      /// `PrivacyFailed` when it could not be read.
+      Privacy: ServerWire.PrivacyStatement option
+      PrivacyFailed: bool
       /// Requests the engine will ask of the browser with its next reply.
       Outbox: Request list }
 
@@ -185,6 +190,8 @@ module Model =
           Remote = { Credential = None; Invite = None; InFlight = Map.empty; Envelopes = Map.empty; Polling = false; Resuming = false }
           Now = System.DateTimeOffset.MinValue
           Ticking = false
+          Privacy = None
+          PrivacyFailed = false
           Outbox = [] }
 
     /// The next correlation id the engine mints (the one place one is made).

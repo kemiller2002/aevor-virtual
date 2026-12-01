@@ -1746,6 +1746,47 @@
       "completedAt": "2026-12-01T04:09:50Z"
     },
     {
+      "id": "WI-0141",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Project.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-privacy.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-01T05:48:01.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T054056713Z-395a43e4"
+      ],
+      "latestCheckpoint": {
+        "id": "64c700e019ab306ddab90680",
+        "recordedAt": "2026-12-01T05:48:00.000Z",
+        "executionId": "EXE-20261201T054056713Z-395a43e4",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-ui3-privacy",
+        "commit": "3b8d170c1545e812e8bf1ffecdef6570c9866c8c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-ui3-privacy",
+        "remoteCommit": "3b8d170c1545e812e8bf1ffecdef6570c9866c8c",
+        "summary": "Privacy statement fetched and shown on landing, join and table; tests pass",
+        "nextAction": "Complete WI-0141 and open the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T05:48:01.000Z"
+    },
+    {
       "id": "WI-0140",
       "type": "task",
       "state": "complete",
