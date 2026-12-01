@@ -55,7 +55,7 @@ let stores (backend: Backend) =
     | Postgres ->
         let database = new Postgres.Database()
 
-        { Events = PostgresEventStore.create database.Source now
+        { Events = Lineage.store database.Source (PostgresEventStore.create database.Source now)
           Access = PostgresAccessStore.create database.Source now
           Checkpoints = PostgresCheckpoints.create database.Source now
           Database = Some database }
@@ -93,7 +93,9 @@ type Server(stores: Stores, ?wrap: EventStore -> EventStore) =
         { Composition.host store stores.Checkpoints stores.Access TestRules.decide (Composition.context now) aegis with
             Recovery =
                 stores.Database
-                |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome)) }
+                |> Option.map (fun d -> Recovery.port d.Source (TestRules.catalog >> Option.isSome))
+            Family = stores.Database |> Option.map (fun d -> Family.port d.Source (Some d.Purger))
+            Available = TestRules.catalog >> Option.isSome }
 
     let app = Application.build builder host
     do app.StartAsync().Wait()
