@@ -14,6 +14,17 @@ related_documents:
   - docs/requirements.md
   - docs/architecture/authorization-and-visibility.md
 tags: [campaign, access, archive]
+provenance:
+  contributions:
+    EXE-20261130T235533328Z-e9321a36:
+      operations: [created]
+      at: 2026-12-01T01:41:22.080Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
 ---
 # DF-AEVOR-2026-0013 — A campaign is a room and its forks; ownership is the GameMaster role, archive is the ended state, and resumption reopens it
 
