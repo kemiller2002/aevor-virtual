@@ -290,7 +290,27 @@
       "updatedAt": "2026-11-30T23:55:32Z",
       "telemetryExecutionIds": [
         "EXE-20261130T235533328Z-e9321a36"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "1367f94ddb4b6f5de6f5c351",
+        "recordedAt": "2026-12-01T00:06:39Z",
+        "executionId": "EXE-20261130T235533328Z-e9321a36",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-b-ec",
+        "commit": "4a1617880a5292fe94d1d8b14581e88b40dea8b1",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-b-ec",
+        "remoteCommit": "4a1617880a5292fe94d1d8b14581e88b40dea8b1",
+        "summary": "AV-130 recovery files, AV-051 replay, AV-080 fixture and version check, AV-078 metrics, AV-044 latency pushed",
+        "nextAction": "Open PR; then AV-065 (needs deletion decision), AV-082 capacity",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
