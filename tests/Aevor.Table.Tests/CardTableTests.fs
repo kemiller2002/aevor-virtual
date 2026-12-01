@@ -68,8 +68,3 @@ let ``revealing is the GM's, needs an encounter and the encounter deck`` () =
     Assert.Equal(RejectionCode.notAuthorized, refusalCode (run encounter ada (RevealEncounterCard(PileId "encounter"))))
     Assert.Equal(RejectionCode.wrongSourceZone, refusalCode (run (dealt [ ada ] |> fun e -> step e gm (StartEncounter "x")) gm (RevealEncounterCard(PileId "personal:ada"))))
     Assert.Equal(RejectionCode.invalidInput, refusalCode (run encounter gm (RevealEncounterCard(PileId "ghost"))))
-
-[<Fact>]
-let ``offers are not part of the pilot`` () =
-    let events = started [ ada ]
-    Assert.Equal("AEVOR.NOT_IMPLEMENTED", refusalCode (run events gm (KeepOffered(OfferId "o", []))))

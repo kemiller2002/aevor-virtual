@@ -16,6 +16,10 @@
     <Compile Include="DiceDecisions.fs" />
     <Compile Include="DrawDecisions.fs" />
     <Compile Include="CardDecisions.fs" />
+    <Compile Include="OfferDecisions.fs" />
+    <Compile Include="PhysicalDecisions.fs" />
+    <Compile Include="ScenarioDecisions.fs" />
+    <Compile Include="SeatPolicyDecisions.fs" />
     <Compile Include="CharacterDecisions.fs" />
     <Compile Include="EncounterDecisions.fs" />
     <Compile Include="ReactionDecisions.fs" />
