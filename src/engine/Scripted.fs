@@ -2,34 +2,16 @@ namespace Aevor.Engine
 
 open System
 open Aevor.Contracts
-
-/// The rehearsal table: a scripted stand-in for the shared session server,
-/// speaking the `Aevor.Contracts` command, outcome and projection types, so the
-/// client is built against the real wire shapes before Package B's server
-/// lands. It is a transport double, not a rules engine (the rules live in
-/// Aevor.Rules and Aevor.Table): it decides just enough to give the client
-/// accepted, rejected, pending and recovered outcomes. Replacing it with an
-/// Http transport changes `Submit` and `CatchUp` only.
-type Scripted =
-    { Room: RoomId
-      Log: EventEnvelope list
-      Rolls: int
-      Copies: int
-      Seats: int
-      RefuseNext: bool
-      /// The browser's clock when the latest command was sent: the scripted
-      /// table's stand-in for server time, for turn deadlines only.
-      Clock: DateTimeOffset }
+open ScriptedState
 
 [<RequireQualifiedAccess>]
+[<CompilationRepresentation(CompilationRepresentationFlags.ModuleSuffix)>]
 module Scripted =
     let private gm = SeatId "seat-gm"
     let gameMasterSeat = gm
     /// The practice table's encounter deck, standing in for the package's.
     let encounterPile = PileId "encounter"
 
-    let private pile (SeatId seat) = PileId $"deck-{seat}"
-    let private epoch = DateTimeOffset(2026, 10, 1, 18, 0, 0, TimeSpan.Zero)
     let private revision = { Package = PackageId "aevor-reference"; Revision = 1 }
 
     /// The rehearsal package's name, shown in play (AV-008).
@@ -51,86 +33,6 @@ module Scripted =
           { Id = "pounce"; Label = "Pounce"; Summary = "Closes the distance and knocks a target down."; SuppressedBy = [ "prone" ] }
           { Id = "howl"; Label = "Howl"; Summary = "Calls the rest of the pack."; SuppressedBy = [ "silenced" ] } ]
 
-    let private sequenceOf (log: EventEnvelope list) =
-        log |> List.tryLast |> Option.map (fun e -> Sequence.value e.Sequence) |> Option.defaultValue 0L
-
-    let private append (s: Scripted) (command: CommandId) (issuer: SeatId) (events: (Audience * RoomEvent) list) =
-        let start = sequenceOf s.Log
-
-        let added =
-            events
-            |> List.mapi (fun i (audience, event) ->
-                let n = start + int64 i + 1L
-
-                { Room = s.Room
-                  Sequence = Sequence n
-                  EventId = EventId(Guid(int n, 0s, 0s, Array.zeroCreate 8))
-                  CausedBy = command
-                  Issuer = issuer
-                  RecordedAt = epoch.AddMinutes(float n)
-                  Audience = audience
-                  Event = event })
-
-        { s with Log = s.Log @ added }, added
-
-    let private events (s: Scripted) = s.Log |> List.map _.Event
-
-    let private rolesOf (s: Scripted) (seat: SeatId) =
-        let granted =
-            events s |> List.fold (fun roles e -> match e with | RoleGranted(x, r) when x = seat -> Set.add r roles | _ -> roles) Set.empty
-
-        if granted.IsEmpty then Set.singleton Player else granted
-
-    let private seatPresent (s: Scripted) (seat: SeatId) =
-        events s |> List.exists (function | SeatClaimed(x, _) -> x = seat | _ -> false)
-
-    let private roomState (s: Scripted) =
-        events s
-        |> List.fold
-            (fun state e ->
-                match e with
-                | SessionStarted
-                | SessionResumed -> Active
-                | SessionPaused _ -> Paused
-                | SessionEnded -> Ended
-                | _ -> state)
-            Open
-
-    let private admissionOpen (s: Scripted) =
-        events s |> List.fold (fun open' e -> match e with | AdmissionClosed -> false | AdmissionReopened -> true | _ -> open') true
-
-    let private handOf (s: Scripted) (seat: SeatId) =
-        events s
-        |> List.fold
-            (fun hand e ->
-                match e with
-                | CardMoved(copy, _, InHand x) when x = seat -> hand @ [ copy ]
-                | CardMoved(copy, InHand x, _) when x = seat -> hand |> List.filter (fun c -> c.Id <> copy.Id)
-                | _ -> hand)
-            []
-
-    let private drawn (s: Scripted) (seat: SeatId) =
-        events s |> List.filter (function | CardMoved(_, InPile p, InHand x) -> x = seat && p = pile seat | _ -> false) |> List.length
-
-    let private balance (s: Scripted) (entity: EntityId) (resource: string) =
-        // A group's pool starts at the package's starting value, as on the host.
-        let start = if events s |> List.exists (function | GroupFormed(g, _, _, pooled) -> g = entity && List.contains resource pooled | _ -> false) then 3 else 0
-        events s
-        |> List.fold (fun v e -> match e with | ResourceAdjusted(x, r, _, after) when x = entity && r = resource -> after | _ -> v) start
-
-    let private refusal (s: Scripted) code text =
-        Rejected { Code = code; Explanation = text; Current = Sequence(sequenceOf s.Log) }
-
-    let private accepted (command: CommandId) (added: EventEnvelope list) =
-        Accepted
-            { CommandId = command
-              First = (List.head added).Sequence
-              Last = (List.last added).Sequence }
-
-    let private publicLog (s: Scripted) (command: CommandId) =
-        match s.Log |> List.filter (fun e -> e.CausedBy = command) with
-        | [] -> None
-        | found -> Some(accepted command found)
 
     /// A table that has started: the game master's seat, the session open.
     let create (room: RoomId) (name: string) (gmName: string) =
