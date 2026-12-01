@@ -3436,6 +3436,88 @@
           "mechanism": "git-remote-observation"
         }
       }
+    },
+    {
+      "id": "WI-0228",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/PackageManifest.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests/PackageManifestTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:42:21Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T184205176Z-697049da"
+      ],
+      "latestCheckpoint": {
+        "id": "f7a1a14b94db5dc25671e73a",
+        "recordedAt": "2026-12-01T18:42:15Z",
+        "executionId": "EXE-20261201T184205176Z-697049da",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-package-immutability",
+        "commit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-package-immutability",
+        "remoteCommit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "summary": "Implemented and tested",
+        "nextAction": "Open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:42:21Z"
+    },
+    {
+      "id": "WI-0230",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Server/PackageConfiguration.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/DefaultRulesTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T18:42:26Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T184206781Z-e3a47edb"
+      ],
+      "latestCheckpoint": {
+        "id": "376ad7de4d69e02ce4253ac6",
+        "recordedAt": "2026-12-01T18:42:18Z",
+        "executionId": "EXE-20261201T184206781Z-e3a47edb",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-package-immutability",
+        "commit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-package-immutability",
+        "remoteCommit": "a15e7a27fe47cbe3bcc55af6ae977de688e34eab",
+        "summary": "Implemented and tested",
+        "nextAction": "Open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T18:42:26Z"
     }
   ]
 }
