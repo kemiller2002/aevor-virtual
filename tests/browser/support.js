@@ -45,6 +45,19 @@ export const watch = (page) => {
   return problems;
 };
 
+/**
+ * Clicks a control once the table has caught up with the events just sent by
+ * another seat. After any page of events the client holds shared actions back
+ * until an empty catch-up confirms it is current (AV-126) and marks the control
+ * `aria-disabled` with its reason; a click in that gap is declined ("Catching up
+ * with the table"), which is the intended behaviour but loses a click made at
+ * machine speed. A person would see the control disabled and click again.
+ */
+export const clickWhenReady = async (locator) => {
+  await expect(locator).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
+  await locator.click();
+};
+
 /** Opens the page and waits for the engine to have projected its first view. */
 export const open = async (page, hash = "") => {
   await page.goto(`${home}${hash}`);
