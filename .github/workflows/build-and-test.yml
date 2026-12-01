@@ -63,10 +63,10 @@ jobs:
         shell: bash
         run: |
           if [ -f package-lock.json ]; then
-            npm ci
+            tools/ci/retry.sh npm ci
           else
             echo "::warning::package-lock.json is not committed; installing without a lockfile. Commit it so every run installs the same tree."
-            npm install --no-audit --no-fund
+            tools/ci/retry.sh npm install --no-audit --no-fund
           fi
 
       - name: Type-check the browser kernel
@@ -161,7 +161,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install npm dependencies
-        run: npm ci
+        run: tools/ci/retry.sh npm ci
       - name: Resolve the installed Playwright version
         id: playwright
         run: echo "version=$(node -p "require('./node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"

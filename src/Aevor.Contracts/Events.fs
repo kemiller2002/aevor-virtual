@@ -18,6 +18,7 @@ type RoomEvent =
     | SessionPaused of lastSaved: DateTimeOffset
     | SessionResumed
     | SessionEnded
+    | SessionReopened
     | BreakRequested
     | SeatClaimed of SeatId * displayName: string
     | AdmissionClosed

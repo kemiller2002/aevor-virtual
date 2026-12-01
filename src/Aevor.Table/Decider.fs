@@ -50,6 +50,7 @@ module Decider =
             |> Result.map (fun paused -> paused @ PhysicalDecisions.markUnknown state)
         | ResumeSession -> room state envelope.Issuer RoomLifecycle.Resume SessionResumed
         | EndSession -> room state envelope.Issuer RoomLifecycle.End SessionEnded
+        | ReopenSession -> room state envelope.Issuer RoomLifecycle.Reopen SessionReopened
         | RequestBreak ->
             // Requester identity stays out of shared views (AV-136): the
             // event names no seat and its envelope issuer is projected away.

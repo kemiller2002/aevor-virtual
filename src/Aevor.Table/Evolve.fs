@@ -73,6 +73,7 @@ module Evolve =
         | SessionPaused _
         | BreakRequested -> { state with State = Paused }
         | SessionEnded -> { state with State = Ended }
+        | SessionReopened -> { state with State = Paused }
         | AdmissionClosed -> { state with AdmissionOpen = false }
         | AdmissionReopened -> { state with AdmissionOpen = true }
         | SeatClaimed(seat, name) ->
