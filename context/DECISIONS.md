@@ -15,3 +15,4 @@ table is a navigation view, not a replacement for those records.
 | 2026-11-30 | Strata-managed PostgreSQL event store | accepted | AV-158 | DF-AEVOR-2026-0007 |
 | 2026-11-30 | Mechanics as package data; injected randomness | accepted | AV-010, AV-016, AV-077 | DF-AEVOR-2026-0008 |
 | 2026-11-30 | Echelon capability adoption and deferrals | accepted | AV-152 | DF-AEVOR-2026-0009 |
+| 2026-12-01 | Schema updates go through Strata; one reviewed path applies them | accepted | AV-079, AV-080, AV-158 | DF-AEVOR-2026-0022 |
