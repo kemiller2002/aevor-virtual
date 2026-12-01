@@ -123,7 +123,7 @@
     },
     "AV-071": {
       "status": "partial",
-      "note": "Timing.build keeps action gaps, observed decisions and server latency apart and marks pauses, interruptions and missing observations; the host does not yet record per-command latency, so it reports Missing (WI-0161). Observed decisions need a screen (WI-0162)."
+      "note": "Timing.build keeps action gaps, observed decisions and server latency apart and marks pauses, interruptions and missing observations; the host times every command from receipt to commit in the Monitor and GET /api/rooms/{room}/timing reports the host-wide median, p95 and worst, or Missing until a command has been timed (OperationsTests, both stores). Observed decisions need a screen (WI-0162)."
     },
     "AV-072": {
       "note": "Compare.by groups sessions by scenario, package, experience and group size with sample sizes, denominators and shared notes (ExperimentTests). Domain function only; no screen or endpoint yet."

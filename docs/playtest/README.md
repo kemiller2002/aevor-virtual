@@ -13,7 +13,7 @@
 | AV-068 consent and its scope before optional research data; play continues on decline | `RecordConsent`; `ResearchDecisions.fs`; `Consent.fs` | `ExperimentTests.fs`, `ResearchDecisionTests.fs` |
 | AV-069 versioned JSON, CSV summaries, pseudonyms, data dictionary | `Export.fs`; `GET /api/rooms/{room}/research-export` (refused with 503 until the host sets `Aevor:Research:ExportSalt`, a secret of at least 16 characters; there is no default) | `ExperimentTests.fs`, `SummaryPracticeTests.fs` |
 | AV-070 counts, never drawn against held but unused | `Counts.fs` | `ExperimentTests.fs` |
-| AV-071 latency, action gaps and observed decisions kept apart | `Timing.fs`, `ObserveDecision` | `ExperimentTests.fs` |
+| AV-071 latency, action gaps and observed decisions kept apart | `Timing.fs`, `ObserveDecision`; host `Monitor.CommandTimed`; `GET /api/rooms/{room}/timing` (GM only; latency is host-wide, numbers only) | `ExperimentTests.fs`, `Aevor.Persistence.Tests/OperationsTests.fs` |
 | AV-072 comparison with sample sizes and denominators | `Compare.fs` | `ExperimentTests.fs` |
 | AV-073 outcome to simulation input mapping | `Simulation.fs`, `research/playtest/simulation-inputs.json` | `ExperimentTests.fs` |
 | AV-140 blind playtest and assisted run | `DeclareBlindPlaytest`, `RecordAuthorAssistance`; summary `Blind` | `ExperimentTests.fs` |
@@ -22,7 +22,7 @@
 
 Research recording needs the seat's consent: without it a flag, explanation, debrief or observation is declined with a plain explanation and play is unaffected; an uncertainty still records its ruling. The latest consent counts, so a withdrawal removes that seat from the summary, timing and export. Export, counts and comparison read the host's whole stream but publish only aggregates, pseudonyms and text the seat shared. Practice rooms (`practice-` ids) are never counted, summarised, exported or compared.
 
-Gaps recorded: per-command server latency is not recorded by the host (WI-0161, Package B); the simulation and its input catalogue do not exist in any Echelon system, so `simulation-inputs.json` is a provisional placeholder (WI-0160); the client screens for consent, flags, blind mode, uncertainty and observed decisions are Package C (WI-0162).
+Gaps recorded: the simulation and its input catalogue do not exist in any Echelon system, so `simulation-inputs.json` is a provisional placeholder (WI-0160); the client screens for consent, flags, blind mode, uncertainty and observed decisions are Package C (WI-0162).
 
 Rules: a flag or debrief reaches only its author's seat and game masters; the summary is built from events the viewer's audience admits and only a game master may ask; a room whose id starts `practice-` is never counted and has no summary.
 

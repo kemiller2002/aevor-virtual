@@ -1,6 +1,7 @@
 namespace Aevor.Server
 
 open System
+open System.Diagnostics
 open System.Threading.Tasks
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
@@ -120,6 +121,8 @@ module Endpoints =
 
     let submit (host: SessionHost) (ctx: HttpContext) : Task =
         task {
+            let received = Stopwatch.GetTimestamp()
+
             match! Http.seat host ctx with
             | None -> ()
             | Some access ->
@@ -128,7 +131,10 @@ module Endpoints =
                 | Some request ->
                     let command = envelope access request.CommandId request.BasedOn request.Command
 
-                    match! run (Pipeline.execute host.Pipeline command) with
+                    let! executed = run (Pipeline.execute host.Pipeline command)
+                    host.Monitor.CommandTimed (Stopwatch.GetElapsedTime received).TotalMilliseconds
+
+                    match executed with
                     | Error fault ->
                         host.Monitor.Count $"fault {Faults.code fault}"
                         do! Http.fault ctx fault
@@ -350,6 +356,28 @@ module Endpoints =
                     | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
         }
 
+    /// The game master's timing report (AV-071): action gaps and observed
+    /// decisions of the seats that agreed to share timing, with the host's
+    /// recent per-command latency. Latency is host-wide and names no room.
+    let timing (host: SessionHost) (ctx: HttpContext) : Task =
+        task {
+            match! Http.seat host ctx with
+            | None -> ()
+            | Some access ->
+                let! state = run (load host access.Room)
+
+                match Pipeline.viewerOf state access.Seat with
+                | None -> do! Http.forbidden ctx
+                | Some viewer ->
+                    let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
+
+                    match Timing.report (host.Monitor.CommandLatencies()) viewer events with
+                    | Ok built -> do! Http.respond ctx 200 built
+                    | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
+                        do! Http.problem ctx 403 refusal.Code refusal.Explanation
+                    | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
+        }
+
     /// The game master's research export (AV-069): versioned JSON events and
     /// CSV summaries of the seats that agreed to share, under pseudonyms. It
     /// reads the whole stream on the host; nothing that is not consented to
@@ -466,6 +494,7 @@ module Endpoints =
         on "POST" "/api/rooms" Creation.createRoom
         on "POST" "/api/practice" Creation.createPractice
         on "GET" "/api/rooms/{room}/summary" summary
+        on "GET" "/api/rooms/{room}/timing" timing
         on "GET" "/api/rooms/{room}/research-export" researchExport
         on "POST" "/api/resumable" resumable
         on "POST" "/api/rooms/{room}/join" join
