@@ -160,7 +160,25 @@ let sharedHand =
           Presets.starter.Decks
           @ [ { Id = "hand"; Label = "Shared hand"; Kind = NamedPile "hand"; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "universal-1"; Copies = 1 } ] } ] }
 
-let private known = [ tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+/// Occupations, an advancement, and draws with a bonus, a cost and a
+/// replacement (AV-117, AV-147, AV-148).
+let builds =
+    { Presets.starter with
+        Revision = revision "builds"
+        Occupations =
+          [ { Id = "scout"; Label = "Scout"; Abilities = [ "tracking"; "stealth" ]; Allocations = [ "resolve", 4 ]
+              Requires = [ "tracking" ]; Conflicts = [ "brawling" ]; StartingDeck = Some "personal" } ]
+        Advancements =
+          [ { Id = "keen-eye"; Label = "Keen eye"; Requires = [ "tracking" ]; Grants = [ "marksmanship" ]; ResourceChanges = [ "resolve", 1 ] }
+            { Id = "master-tracker"; Label = "Master tracker"; Requires = [ "marksmanship"; "stealth" ]; Grants = [ "mastery" ]; ResourceChanges = [] } ]
+        DrawRules =
+          Presets.starter.DrawRules
+          @ [ { rule "bonus-draw" PlayerRequested "personal" (Fixed 1) PartialFulfilment DrawToCapacity with
+                  Bonuses = [ { Id = "low"; Condition = HandAtMost 0; Extra = 2; Priority = 1 } ]
+                  Cost = Some { Resource = "resolve"; Amount = 1 } }
+              { rule "fallback" PlayerRequested "encounter" (Fixed 1) PartialFulfilment DrawToCapacity with Id = "fallback" } ] }
+
+let private known = [ builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
