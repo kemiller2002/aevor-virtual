@@ -25,6 +25,9 @@ let private contextAt (now: DateTimeOffset) (events: EventEnvelope list) =
             $"id-{events.Length}-{counter.Value}"
       DiceLimits = DiceRules.defaultLimits }
 
+/// The decision context a command would get against `events` (for tests that choose their own catalog).
+let contextFor (events: EventEnvelope list) = contextAt at events
+
 let envelope issuer command =
     { CommandId = CommandId(Guid.NewGuid())
       Room = room
@@ -287,7 +290,7 @@ let roll audience =
     RollDice
         { Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 1; Operation = None }
           Audience = audience
-          ManualFaces = None }
+          ManualFaces = None; Preset = None }
 
 /// Every listed seat agrees to all research recording (AV-068).
 let consenting (seats: SeatId list) (events: EventEnvelope list) =

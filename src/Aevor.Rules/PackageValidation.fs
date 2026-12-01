@@ -273,27 +273,45 @@ module PackageValidation =
                   let (CardDefinitionId id) = c.Id
                   yield problem $"cards[{id}]" InvalidRange "A text-only card has no art." ]
 
-    /// Degrees of success (AV-024): each needs a label and a sensible range,
-    /// and no two may cover the same total, so a roll reaches at most one.
-    let private degrees (package: RulesPackage) =
+    /// Degree tables (AV-024, DF-AEVOR-2026-0015): a table has at least one
+    /// degree; each degree needs a label and a sensible range; no two degrees
+    /// of one table may cover the same value, so a value reaches at most one;
+    /// and a preset may name only a table the package defines.
+    let private degreeTables (package: RulesPackage) =
         let low (d: DegreeDefinition) = d.AtLeast |> Option.defaultValue System.Int32.MinValue
         let high (d: DegreeDefinition) = d.AtMost |> Option.defaultValue System.Int32.MaxValue
 
-        [ for d in package.Degrees do
-              let field = $"degrees[{d.Id}]"
+        [ yield! duplicates "degreeTables" (package.DegreeTables |> List.map _.Id)
 
-              if System.String.IsNullOrWhiteSpace d.Label then
-                  yield problem field InvalidRange "A degree needs a label."
+          for t in package.DegreeTables do
+              let field = $"degreeTables[{t.Id}]"
 
-              if low d > high d then
-                  yield problem field InvalidRange $"At least {low d} is above at most {high d}."
+              if System.String.IsNullOrWhiteSpace t.Label then
+                  yield problem field InvalidRange "A degree table needs a label."
 
-          for (a, b) in List.allPairs package.Degrees package.Degrees |> List.filter (fun (a, b) -> a.Id < b.Id) do
-              if low a <= high b && low b <= high a then
-                  yield problem "degrees" InvalidRange $"'{a.Id}' and '{b.Id}' cover the same totals."
+              if t.Degrees.IsEmpty then
+                  yield problem field InvalidRange "A degree table needs at least one degree."
 
-          if not package.Degrees.IsEmpty && package.Degrees |> List.forall (fun d -> d.AtLeast.IsNone && d.AtMost.IsNone) && package.Degrees.Length > 1 then
-              yield problem "degrees" InvalidRange "Only one degree may have no threshold." ]
+              yield! duplicates $"{field}.degrees" (t.Degrees |> List.map _.Id)
+
+              for d in t.Degrees do
+                  if System.String.IsNullOrWhiteSpace d.Label then
+                      yield problem $"{field}.degrees[{d.Id}]" InvalidRange "A degree needs a label."
+
+                  if low d > high d then
+                      yield problem $"{field}.degrees[{d.Id}]" InvalidRange $"At least {low d} is above at most {high d}."
+
+              for (a, b) in List.allPairs t.Degrees t.Degrees |> List.filter (fun (a, b) -> a.Id < b.Id) do
+                  if low a <= high b && low b <= high a then
+                      yield problem $"{field}.degrees" InvalidRange $"'{a.Id}' and '{b.Id}' cover the same values."
+
+          let tables = package.DegreeTables |> List.map _.Id |> Set.ofList
+
+          for preset in package.DicePresets do
+              match preset.DegreeTable with
+              | Some table when not (tables.Contains table) ->
+                  yield problem $"dicePresets[{preset.Id}].degreeTable" MissingReference $"Degree table '{table}' is not defined in this package."
+              | _ -> () ]
 
     /// Every problem found; an empty list means the package may be activated.
     let validate (package: RulesPackage) : PackageProblem list =
@@ -311,8 +329,7 @@ module PackageValidation =
           yield! drawRules package
           yield! reactions package
           yield! duplicates "capabilities" (package.Capabilities |> List.map _.Id)
-          yield! duplicates "degrees" (package.Degrees |> List.map _.Id)
-          yield! degrees package
+          yield! degreeTables package
           match package.Settings.Turns.TimerSeconds with
           | Some s when s < 1 -> yield problem "settings.turns.timerSeconds" InvalidRange "A turn timer must be at least 1 second."
           | _ -> ()

@@ -2574,6 +2574,78 @@
       "completedAt": "2026-12-01T11:54:02Z"
     },
     {
+      "id": "WI-0201",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:20:05Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T132006208Z-0c35e802"
+      ],
+      "latestCheckpoint": {
+        "id": "22b708b4501968970761bf42",
+        "recordedAt": "2026-12-01T13:42:04Z",
+        "executionId": "EXE-20261201T132006208Z-0c35e802",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r9-degree-contract",
+        "commit": "e857bfecdda97f318206f7ab984408c4acf371fa",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r9-degree-contract",
+        "remoteCommit": "e857bfecdda97f318206f7ab984408c4acf371fa",
+        "summary": "Contract shapes, schema, r2 reshape, DF-0014/0015 pushed",
+        "nextAction": "Open contract PR; then feature PRs",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
+    },
+    {
+      "id": "WI-0190",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Session/FaultLog.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/FaultLogTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T13:40:10Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T131341461Z-ce3c58b4"
+      ],
+      "latestCheckpoint": {
+        "id": "1216a7dc34bd912837ef4e59",
+        "recordedAt": "2026-12-01T13:40:07Z",
+        "executionId": "EXE-20261201T131341461Z-ce3c58b4",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r8-operations",
+        "commit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r8-operations",
+        "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "nextAction": "open draft PR, wait for CI",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T13:40:10Z"
+    },
+    {
       "id": "WI-0202",
       "type": "task",
       "state": "complete",
@@ -2645,6 +2717,17 @@
       "updatedAt": "2026-12-01T13:19:41Z",
       "telemetryExecutionIds": [
         "EXE-20261201T131942226Z-701ce8c3"
+      ]
+    },
+    {
+      "id": "WI-0211",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-01T13:48:42Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T134843435Z-4c37b3dd"
       ]
     }
   ]

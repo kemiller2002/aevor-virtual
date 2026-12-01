@@ -8,7 +8,7 @@ let private expression groups modifier op = { Groups = groups; Modifier = modifi
 let private seat = SeatId "a"
 
 let private manual op groups modifier faces =
-    let request = { Expression = expression groups modifier op; Audience = Table; ManualFaces = Some faces }
+    let request = { Expression = expression groups modifier op; Audience = Table; ManualFaces = Some faces; Preset = None }
     DiceRules.roll DiceRules.defaultLimits (RandomSource.deterministic 1UL) seat (RollId "r") request
 
 let private ok = function Ok r -> r | Error e -> failwith e
@@ -54,7 +54,7 @@ let ``mixed dice combine groups of different sizes (AV-023)`` () =
 let ``exploding dice add dice up to the cap and no further (AV-023)`` () =
     // A deterministic source: explode with a cap of 2 never adds more than 2.
     for seed in 1UL .. 40UL do
-        let request = { Expression = expression [ { Count = 3; Sides = 2 } ] 0 (Some "explode:2"); Audience = Table; ManualFaces = None }
+        let request = { Expression = expression [ { Count = 3; Sides = 2 } ] 0 (Some "explode:2"); Audience = Table; ManualFaces = None; Preset = None }
         let r = DiceRules.roll DiceRules.defaultLimits (RandomSource.deterministic seed) seat (RollId "r") request |> ok
         Assert.InRange(r.Faces.Length, 3, 5)
         Assert.Equal(r.Faces |> List.sumBy _.Face, r.Total)
@@ -63,7 +63,7 @@ let ``exploding dice add dice up to the cap and no further (AV-023)`` () =
 let ``a die showing its highest face explodes`` () =
     let one = RandomSource.deterministic 1UL
     let all = { NextBelow = fun bound -> bound - 1 }
-    let request = { Expression = expression [ { Count = 1; Sides = 4 } ] 0 (Some "explode:3"); Audience = Table; ManualFaces = None }
+    let request = { Expression = expression [ { Count = 1; Sides = 4 } ] 0 (Some "explode:3"); Audience = Table; ManualFaces = None; Preset = None }
     let r = DiceRules.roll DiceRules.defaultLimits all seat (RollId "r") request |> ok
     Assert.Equal(4, r.Faces.Length)
     Assert.Equal(16, r.Total)
@@ -72,7 +72,7 @@ let ``a die showing its highest face explodes`` () =
 [<Fact>]
 let ``manual faces cannot be entered for exploding dice and bad bounds are refused`` () =
     Assert.True((manual (Some "explode:2") [ { Count = 1; Sides = 6 } ] 0 [ 6 ]).IsError)
-    let huge = { Expression = expression four 0 (Some "explode:500"); Audience = Table; ManualFaces = None }
+    let huge = { Expression = expression four 0 (Some "explode:500"); Audience = Table; ManualFaces = None; Preset = None }
     Assert.True((DiceRules.roll DiceRules.defaultLimits (RandomSource.deterministic 1UL) seat (RollId "r") huge).IsError)
     Assert.True((DiceRules.roll DiceRules.defaultLimits (RandomSource.deterministic 1UL) seat (RollId "r") { huge with Expression = expression four 0 (Some "keep-highest-3") }).IsError)
 
@@ -85,5 +85,5 @@ let ``opposed checks report the winner, margin or a tie (AV-023)`` () =
 
 [<Fact>]
 let ``a package may now preset a supported operation and still validate (AV-012)`` () =
-    let preset = { Id = "keep"; Label = "Keep"; Expression = expression four 0 (Some "keep-highest:3") }
+    let preset = { Id = "keep"; Label = "Keep"; Expression = expression four 0 (Some "keep-highest:3"); DegreeTable = None }
     Assert.Empty(PackageValidation.validate { Presets.starter with DicePresets = [ preset ] })

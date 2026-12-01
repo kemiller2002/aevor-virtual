@@ -1619,6 +1619,69 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0201",
+      "title": "Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "--actor-kind",
+      "updatedAt": "2026-12-01T13:20:04Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0200",
+      "title": "Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:19:55Z",
+      "updatedAt": "2026-12-01T13:19:55Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0190",
+      "title": "Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:13:35Z",
+      "updatedAt": "2026-12-01T13:40:10Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0202",
       "title": "Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016)",
       "description": null,
@@ -1691,6 +1754,27 @@
       "attachments": [],
       "createdAt": "2026-12-01T13:19:38Z",
       "updatedAt": "2026-12-01T13:19:40Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0211",
+      "title": "Strata-supported database update path and upgrade rehearsal",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-01T13:48:39Z",
+      "updatedAt": "2026-12-01T13:48:40Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

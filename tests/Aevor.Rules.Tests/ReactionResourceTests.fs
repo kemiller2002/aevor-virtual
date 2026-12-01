@@ -74,7 +74,7 @@ let ``dice expressions describe themselves and unsupported operations are refuse
 [<Fact>]
 let ``a reroll links to the original and both survive (AV-022)`` () =
     let e = { Groups = [ { Count = 1; Sides = 20 } ]; Modifier = 0; Operation = None }
-    let request = { Expression = e; Audience = Table; ManualFaces = None }
+    let request = { Expression = e; Audience = Table; ManualFaces = None; Preset = None }
     let source = RandomSource.deterministic 1UL
     let first = DiceRules.roll DiceRules.defaultLimits source (SeatId "a") (RollId "r1") request |> Result.defaultWith failwith
     let again = DiceRules.roll DiceRules.defaultLimits source (SeatId "a") (RollId "r2") request |> Result.map (DiceRules.linkTo first.Roll) |> Result.defaultWith failwith

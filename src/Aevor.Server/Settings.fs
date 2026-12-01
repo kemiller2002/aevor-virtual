@@ -34,6 +34,9 @@ module Settings =
     [<Literal>]
     let private SiteKey = "Aevor:Site:Root"
 
+    [<Literal>]
+    let private MetricsTokenKey = "Aevor:Operations:MetricsToken"
+
     let private env (key: string) = key.Replace(":", "__").ToUpperInvariant()
 
     let private named (key: string) = $"{key} ({env key})"
@@ -70,4 +73,12 @@ module Settings =
             | root when String.IsNullOrWhiteSpace root || Directory.Exists root -> []
             | _ -> [ $"{named SiteKey} does not name an existing directory" ]
 
-        database @ salt @ numbers @ site
+        // Set but too short is refused rather than treated as off: a deployment
+        // that meant to protect /api/metrics must not silently lose it.
+        let metrics =
+            match setting MetricsTokenKey with
+            | token when String.IsNullOrWhiteSpace token || (Composition.metricsTokenFrom token).IsSome -> []
+            | _ ->
+                [ $"{named MetricsTokenKey} is shorter than {Composition.MinimumMetricsTokenLength} characters; leave it unset to turn /api/metrics off" ]
+
+        database @ salt @ numbers @ site @ metrics
