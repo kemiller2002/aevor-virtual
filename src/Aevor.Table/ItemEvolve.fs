@@ -30,6 +30,7 @@ module ItemEvolve =
           Resources = Map.empty
           Conditions = Map.empty
           Abilities = []
+          Advancements = []
           Occupation = None
           Capabilities = []
           Group = None
