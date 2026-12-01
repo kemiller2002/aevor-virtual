@@ -13,9 +13,21 @@ open Npgsql
 /// message can echo a parameter, and parameters hold gameplay content.
 [<RequireQualifiedAccess>]
 module Database =
-    let await (task: Task<'T>) = Async.AwaitTask task
-    let awaitUnit (task: Task) = Async.AwaitTask task
-    let awaitValue (task: ValueTask<'T>) = Async.AwaitTask(task.AsTask())
+    /// Async.AwaitTask reports a faulted task as an AggregateException; the
+    /// driver's own exception is unwrapped so the classification below and
+    /// the callers' SqlState checks see it.
+    let private unwrapped (work: Async<'T>) : Async<'T> =
+        async {
+            try
+                return! work
+            with :? AggregateException as ae when ae.InnerExceptions.Count = 1 ->
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw ae.InnerExceptions[0]
+                return Unchecked.defaultof<'T>
+        }
+
+    let await (task: Task<'T>) = unwrapped (Async.AwaitTask task)
+    let awaitUnit (task: Task) = unwrapped (Async.AwaitTask task)
+    let awaitValue (task: ValueTask<'T>) = unwrapped (Async.AwaitTask(task.AsTask()))
 
     /// A failure of the connection or the server's availability, as opposed
     /// to a defect (a bad statement, a violated constraint).

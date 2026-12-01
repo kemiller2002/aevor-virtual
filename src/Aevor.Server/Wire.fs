@@ -66,6 +66,37 @@ module Wire =
           InviteId: InviteId
           Invite: string }
 
+    /// A fork of this room at a sequence, with the experimental change it
+    /// tries (AV-149).
+    type Fork = { At: Sequence; Change: string }
+
+    type RoomForked =
+        { Room: RoomId
+          Parent: RoomId
+          Boundary: Sequence
+          Seat: SeatId
+          Credential: string
+          InviteId: InviteId
+          Invite: string }
+
+    /// A room's place in its family, for exports and analysis (AV-150).
+    type LineageView =
+        { Room: RoomId
+          Parent: RoomId option
+          Boundary: Sequence option
+          Change: string option
+          /// Events this room stores itself; shared history is counted once,
+          /// in the parent.
+          OwnEvents: int64 }
+
+    /// What deleting the room removes (AV-065), shown before execution and
+    /// sent back unchanged to confirm.
+    type DeletionScope =
+        { Counts: Map<string, int64>
+          Notes: string list }
+
+    type ConfirmDeletion = { Counts: Map<string, int64> }
+
     /// The versions this server speaks (AV-080). A client sends its wire
     /// version in the `X-Aevor-Wire` header; another version is refused with
     /// 426 and `AEVOR.CLIENT.INCOMPATIBLE`, never misread.
