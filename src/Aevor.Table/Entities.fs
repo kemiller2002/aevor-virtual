@@ -26,6 +26,7 @@ module Entities =
           Occupation = None
           Capabilities = capabilities
           Group = None
+          Advancements = []
           Possessions = [] }
 
     let groupOf (state: TableState) (id: EntityId) =

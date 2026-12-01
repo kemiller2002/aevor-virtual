@@ -129,35 +129,45 @@ module Lineage =
 /// The privileged purge path (AV-065, DF-AEVOR-2026-0012).
 [<RequireQualifiedAccess>]
 module Purge =
-    /// What a purge of the room would remove, per table, plus dependent forks.
-    let scope (source: NpgsqlDataSource) (RoomId room) : Async<Map<string, int64>> =
+    /// What a purge of the room would remove, per table, plus dependent forks,
+    /// and the fault-log rows carrying the room's operational correlation id
+    /// (None: the host has no key, so none are linked to the room).
+    let scope (source: NpgsqlDataSource) (correlate: RoomId -> string option) (RoomId room) : Async<Map<string, int64>> =
         async {
             let! rows =
                 Database.single
                     source
-                    (fun c -> Database.command c None "SELECT aevor.room_scope(@room)::text" |> Database.parameter "room" room)
-                    (Database.query (fun r -> r.GetString 0))
+                    (fun c ->
+                        Database.command c None "SELECT aevor.room_scope(@room)::text, aevor.fault_log_scope(@corr)"
+                        |> Database.parameter "room" room
+                        |> Database.nullable "corr" (correlate (RoomId room)))
+                    (Database.query (fun r -> r.GetString 0, r.GetInt64 1))
+
+            let json, faults = List.head rows
 
             return
-                match Codec.decode<Map<string, int64>> (List.head rows) with
-                | Ok counts -> counts
+                match Codec.decode<Map<string, int64>> json with
+                | Ok counts -> counts.Add("fault_log", faults)
                 | Error problem -> raise (IO.InvalidDataException problem)
         }
 
-    /// Runs the purge on a connection whose login is in aevor_purger.
-    let run (purger: NpgsqlDataSource) (RoomId room) (SeatId requestedBy) : Async<Result<Map<string, int64>, string>> =
+    /// Runs the purge on a connection whose login is in aevor_purger. The room
+    /// and its fault-log rows go in one statement, so both or neither.
+    let run (purger: NpgsqlDataSource) (correlate: RoomId -> string option) (RoomId room) (SeatId requestedBy) : Async<Result<Map<string, int64>, string>> =
         async {
             try
                 let! rows =
                     Database.single
                         purger
                         (fun c ->
-                            Database.command c None "SELECT aevor.purge_room(@room, @by)::text"
+                            Database.command c None "SELECT aevor.purge_room(@room, @by)::text, aevor.purge_fault_log(@corr)"
                             |> Database.parameter "room" room
-                            |> Database.parameter "by" requestedBy)
-                        (Database.query (fun r -> r.GetString 0))
+                            |> Database.parameter "by" requestedBy
+                            |> Database.nullable "corr" (correlate (RoomId room)))
+                        (Database.query (fun r -> r.GetString 0, r.GetInt64 1))
 
-                return Codec.decode<Map<string, int64>> (List.head rows)
+                let json, faults = List.head rows
+                return Codec.decode<Map<string, int64>> json |> Result.map (fun counts -> counts.Add("fault_log", faults))
             with
             | :? PostgresException as p when p.SqlState = "42501" -> return Error "This host is not authorized to purge rooms."
             | :? PostgresException as p when p.SqlState = "2BP01" -> return Error "Forks of this room still share its history; delete them first."

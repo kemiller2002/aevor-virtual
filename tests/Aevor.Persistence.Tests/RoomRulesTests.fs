@@ -7,6 +7,7 @@ open System.Net.Http
 open Xunit
 open Aevor.Contracts
 open Aevor.Server
+open Aevor.Session
 open Aevor.Tests
 open Aevor.Persistence.Tests.Harness
 
@@ -156,3 +157,48 @@ let ``item 10 an unrevealed capability is absent from every read path a player u
     gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
     for body in [ ada.Send(HttpMethod.Get, ada.RoomPath "/events?after=0"); ada.Send(HttpMethod.Get, ada.RoomPath "/snapshot") ] do
         Assert.Contains("Bite", body)
+
+let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
+[<Fact>]
+let ``AV-148 a player reads the advancement options of her own character, with deck rules free of a game master's cards`` () =
+    let personalCard = CardDefinitionId "own-1"
+    let secret = CardDefinitionId "gm-secret"
+    let card (CardDefinitionId id as definition) = { Id = definition; Name = id; CardType = "t"; Effect = "e"; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
+    let rule: DeckChangeRule =
+        { Additions = [ entry "own-1" 1; entry "gm-secret" 1 ]; Removals = []; Swaps = [ { Out = personalCard; In = secret; Copies = 1 } ]
+          RequiresCards = []; RequiresAdvancements = []; MinSize = None; MaxSize = None; Timing = NextSession }
+    let advancement id requires : Advancement = { Id = id; Label = id; Requires = requires; Grants = []; ResourceChanges = []; Deck = Some rule; Unlocks = []; Approval = NoApproval }
+    let package =
+        { TestRules.initiativePackage with
+            Cards = [ card personalCard; card secret ]
+            Decks =
+              [ { Id = "p"; Label = "P"; Kind = PersonalDeck(SeatId ""); Custody = DigitalCustody; Entries = [ entry "own-1" 2 ] }
+                { Id = "g"; Label = "G"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ entry "gm-secret" 1 ] } ]
+            DrawRules = []
+            Advancements = [ advancement "mine" [ "tracking" ]; advancement "other" [ "brawling" ] ] }
+
+    let served = RoomRules.forSeat package false Set.empty Set.empty (set [ "tracking" ]) Set.empty
+    Assert.Equal<string list>([ "mine" ], served.Advancements |> List.map _.Id)
+    let rule' = served.Advancements.Head.Deck.Value
+    Assert.Equal<DeckEntry list>([ entry "own-1" 1 ], rule'.Additions)
+    Assert.Empty rule'.Swaps
+    Assert.DoesNotContain(served.Cards, fun c -> c.Id = secret)
+    Assert.Contains(served.Cards, fun c -> c.Id = personalCard)
+    // A seat with no character sees none; an advancement already taken stays readable; a game master reads all.
+    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty Set.empty Set.empty).Advancements
+    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty Set.empty (set [ "other" ])).Advancements |> List.map _.Id)
+    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty Set.empty Set.empty).Advancements)
+
+[<Fact>]
+let ``AV-148 the deck cards a seat has seen are only those of events projected to it`` () =
+    let rev = { Package = PackageId "p"; Revision = 1 }
+    let own = SeatId "ada"
+    let owner = SeatsAndGameMasters(set [ own ])
+    let stored (event: RoomEvent) : EventEnvelope =
+        { Room = RoomId "r"; Sequence = Sequence 1L; EventId = EventId(System.Guid.NewGuid()); CausedBy = CommandId(System.Guid.NewGuid()); Issuer = own
+          RecordedAt = System.DateTimeOffset.UnixEpoch; Audience = owner; Event = event }
+    let event = stored (DeckChangeScheduled(EntityId "c1", "trade", 2, [ entry "own-1" 1 ], [ entry "own-2" 1 ], rev))
+    let project seat roles = [ Projection.project { Seat = SeatId seat; Roles = set roles } event ]
+    Assert.Equal<Set<CardDefinitionId>>(set [ CardDefinitionId "own-1"; CardDefinitionId "own-2" ], RoomRules.seenBy (project "ada" [ Player ]))
+    Assert.Empty(RoomRules.seenBy (project "ben" [ Player ]))
