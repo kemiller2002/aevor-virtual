@@ -119,6 +119,16 @@ module Settings =
             | _ ->
                 [ $"{named MetricsTokenKey} is shorter than {Composition.MinimumMetricsTokenLength} characters; leave it unset to turn /api/metrics off" ]
 
+        // The default starter revision is release configuration in
+        // packages/manifest.json (DF-AEVOR-2026-0014): it must name a shipped
+        // package whose content still matches its published digest, or the
+        // host would accept rooms it cannot play.
+        let packages =
+            match PackageConfiguration.defaultStarter () with
+            | Ok _ -> []
+            | Error problem -> [ $"packages/manifest.json: {problem}" ]
+
+
         // The operational correlation key: unset means no room correlation is
         // recorded; set but too short is refused rather than silently weak.
         let correlation =
@@ -127,4 +137,4 @@ module Settings =
             | _ ->
                 [ $"{named CorrelationKeyKey} is shorter than {OperationalCorrelation.MinimumKeyLength} characters; leave it unset to record no room correlation" ]
 
-        database @ mock @ salt @ reviewer @ numbers @ site @ metrics @ correlation
+        database @ mock @ salt @ reviewer @ numbers @ site @ metrics @ packages @ correlation

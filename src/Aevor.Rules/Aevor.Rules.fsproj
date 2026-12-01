@@ -17,6 +17,7 @@
     <Compile Include="PackageJsonWrite.fs" />
     <Compile Include="PackageJsonRead.fs" />
     <Compile Include="PackageJson.fs" />
+    <Compile Include="PackageManifest.fs" />
     <Compile Include="PackageTools.fs" />
     <Compile Include="BuildRules.fs" />
     <Compile Include="DeckRules.fs" />
