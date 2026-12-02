@@ -163,8 +163,22 @@ resumed="$(api none POST /api/resumable "{\"Credentials\":[\"$gm\"],\"Query\":nu
 jq -e --arg r "$room" '.. | strings | select(. == $r)' <<<"$resumed" >/dev/null && pass "the current host lists the saved room as resumable" || { echo "$resumed" | head -c 300 >&2; fail "resumable"; }
 st="$(api "$ada" GET "/api/rooms/$room/status")"
 [ "$(jq -r '.Rules.Package' <<<"$st")" = aevor-starter ] && [ "$(jq -r '.Rules.Revision' <<<"$st")" = 1 ] && [ "$(jq -r .State <<<"$st")" = Active ] && pass "room resumed: identity $room, rules revision aevor-starter r1, state Active, sequence $(jq -r .Sequence <<<"$st")" || fail "status after upgrade"
-for who in gm ada ben; do snap "${!who}" >"$work/after-$who.json"; cmp -s "$work/before-$who.json" "$work/after-$who.json" || fail "$who's projected state changed across the upgrade"; done
-pass "every seat's projected state (events in order, hands, offer) is byte-identical before and after"
+# The "before" snapshot is read from the baseline host and the "after" from the
+# current one. The current host's projected events carry one intended addition
+# (DF-AEVOR-2026-0015, decision 15): an EventId on every event the seat may
+# read (null on a hidden one, like its other fields). Compare like with like by
+# dropping exactly that field from both sides
+# and nothing else: every other field of every event, the order, the hands and
+# the offer must still be byte-identical. The EventId itself is checked below.
+norm_snapshot() { jq -S '.View |= map(del(.EventId))' "$1"; }
+for who in gm ada ben; do
+  snap "${!who}" >"$work/after-$who.json"
+  [ "$(norm_snapshot "$work/before-$who.json" | sha256sum)" = "$(norm_snapshot "$work/after-$who.json" | sha256sum)" ] || fail "$who's projected state changed across the upgrade"
+  # The new field is present exactly on the events the seat may read, and the baseline sent none.
+  jq -e '[.View[] | ((.Event != null) == (.EventId != null))] | all' "$work/after-$who.json" >/dev/null || fail "$who: EventId is not present exactly on visible events"
+  jq -e '[.View[] | .EventId != null] | any | not' "$work/before-$who.json" >/dev/null || fail "$who: the baseline sent an EventId"
+done
+pass "every seat's projected state (events in order, hands, offer) is identical before and after, apart from the EventId now sent on the events the seat may read"
 cmd="$(uuid)"; keepjson="{\"kind\":\"KeepOffered\",\"fields\":{\"Item1\":\"$offer_id\",\"keep\":[\"$keep\"]}}"
 r1="$(sub "$ada" "$cmd" "$(seq)" "$keepjson")"; n1="$(seq)"
 [ "$(jq -r .kind <<<"$r1")" = Accepted ] && pass "the outstanding draw is finished after the upgrade (accepted, sequence $n1)" || { echo "$r1" >&2; fail "keep offered"; }
