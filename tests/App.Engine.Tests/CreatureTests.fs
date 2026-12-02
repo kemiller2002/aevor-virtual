@@ -24,7 +24,7 @@ let private shown (row: (string * View.Scalar) list) =
           if (List.find (fst >> (=) $"skip{n}") row |> snd) = View.Flag false then yield field row $"capability{n}" ]
 
 let private line n event : ProjectedEvent =
-    { Sequence = Sequence n; CausedBy = CommandId System.Guid.Empty; Issuer = Some(SeatId "gm"); Audience = Some Table; Event = Some event }
+    { Sequence = Sequence n; CausedBy = CommandId System.Guid.Empty; Issuer = Some(SeatId "gm"); Audience = Some Table; Event = Some event; EventId = None }
 
 [<Fact>]
 let ``AV-038 the reference lists only capabilities that neither the creature's nor its group's conditions suppress`` () =
