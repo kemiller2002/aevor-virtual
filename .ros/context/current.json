@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-02T00:31:29Z",
+  "updatedAt": "2026-12-02T00:58:19Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3727,10 +3727,19 @@
     {
       "id": "WI-0224",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-02T00:31:29Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/ExportRegister.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/CustodyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-02T00:58:19Z",
       "telemetryExecutionIds": [
         "EXE-20261202T003132173Z-afcf42a4"
       ],
@@ -3753,7 +3762,8 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-02T00:58:19Z"
     }
   ]
 }
