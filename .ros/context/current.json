@@ -3264,33 +3264,43 @@
     {
       "id": "WI-0232",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T18:22:38Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/AdvancementDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/AdvancementChoiceTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:04:21Z",
       "telemetryExecutionIds": [
         "EXE-20261201T182239335Z-d27422a7"
       ],
       "latestCheckpoint": {
-        "id": "9f9de70bc11b0407ccfe9dd9",
-        "recordedAt": "2026-12-01T18:34:44Z",
+        "id": "fa47ae4545200307dab5b975",
+        "recordedAt": "2026-12-01T19:04:15Z",
         "executionId": "EXE-20261201T182239335Z-d27422a7",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-advancement-contract",
-        "commit": "40c3b469d57fa1c9fe83352470817941859a999e",
+        "branch": "claude/aevor-r11-advancement-feature",
+        "commit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-advancement-contract",
-        "remoteCommit": "40c3b469d57fa1c9fe83352470817941859a999e",
-        "summary": "Contract PR pushed",
-        "nextAction": "Feature: eligibility, approval flow, client",
+        "remoteBranch": "claude/aevor-r11-advancement-feature",
+        "remoteCommit": "5a1848af4a8cc8a111aebb6e99402e2a8c6b0b09",
+        "summary": "Feature merged with main; full build and tests green",
+        "nextAction": "Open feature PR, complete WI-0232",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T19:04:21Z"
     },
     {
       "id": "WI-0234",

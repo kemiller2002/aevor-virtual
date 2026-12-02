@@ -28,6 +28,7 @@
     <Compile Include="ItemControlsTests.fs" />
     <Compile Include="ItemDropTests.fs" />
     <Compile Include="DeckChangeTests.fs" />
+    <Compile Include="AdvancementChoiceTests.fs" />
     <Compile Include="DegreeTests.fs" />
     <Compile Include="ResearchDecisionTests.fs" />
     <Compile Include="ControllerTests.fs" />
