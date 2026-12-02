@@ -8,6 +8,7 @@ open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
 open Aevor.Contracts
 open Aevor.Session
+open Aevor.Table
 
 /// Starting the next room of a campaign from a committed handoff (AV-042;
 /// DF-AEVOR-2026-0017). The handoff is claimed once in its source room, which
@@ -103,7 +104,14 @@ module HandoffEndpoints =
 
                                             match! step host target seat 1 (commandId "initialize" handoff target) after (InitializeFromHandoff committed.Handoff) with
                                             | Error e -> return Error e
-                                            | Ok _ -> return Ok()
+                                            | Ok _ ->
+                                                // The effects the package's policy recorded travel with the handoff; applied once (DF-AEVOR-2026-0017 v1.1.0).
+                                                match source.HandoffEffects |> Map.tryFind handoff with
+                                                | None -> return Ok()
+                                                | Some effects ->
+                                                    match! step host target seat 1 (commandId "effects" handoff target) after (ApplyHandoffEffects effects) with
+                                                    | Error e -> return Error e
+                                                    | Ok _ -> return Ok()
                                 }
 
                             match! run start with
@@ -129,5 +137,26 @@ module HandoffEndpoints =
                                         : Wire.RoomFromHandoff)
             })
 
+    /// GET /api/rooms/{room}/handoff-preview?characters=a,b: what confirming
+    /// would record, computed by the same function the commit uses.
+    let preview (host: SessionHost) (ctx: HttpContext) : Task =
+        Endpoints.gameMaster host ctx (fun access ->
+            task {
+                let chosen =
+                    (string ctx.Request.Query["characters"]).Split(',', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
+                    |> Array.map EntityId
+                    |> List.ofArray
+
+                match! run (Endpoints.notCampaign host access.Room) with
+                | true -> do! unavailable ctx 422 "Only the room that continues the campaign hands its characters on."
+                | false ->
+                    let! state = run (Endpoints.load host access.Room)
+
+                    match HandoffDecisions.preview host.Packages state access.Seat access.Room chosen with
+                    | Ok shown -> do! Http.respond ctx 200 shown
+                    | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation
+            })
+
     let map (host: SessionHost) (app: WebApplication) =
         app.MapMethods("/api/rooms/{room}/handoffs/{handoff}/room", [ "POST" ], RequestDelegate(startRoom host)) |> ignore
+        app.MapMethods("/api/rooms/{room}/handoff-preview", [ "GET" ], RequestDelegate(preview host)) |> ignore

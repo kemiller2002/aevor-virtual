@@ -99,7 +99,7 @@
 | WI-0223 | Decision 7 (E3): mixed-consent session metrics | complete |  | medium |
 | WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
 | WI-0225 | Decision 9: versioned export with fork lineage | complete |  | medium |
-| WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | active |  | medium |
+| WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | complete |  | medium |
 | WI-0243 | server-summary: a completed request reported as ERR_ABORTED is not an app failure | active |  | medium |
 | WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | complete |  | medium |
 | WI-0229 | Scenario compatibility declared and validated (decision 13) | active |  | medium |
