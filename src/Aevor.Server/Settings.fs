@@ -35,6 +35,8 @@ module Settings =
     [<Literal>]
     let private SiteKey = "Aevor:Site:Root"
 
+    let mockOn (setting: string -> string) = truthy (setting "Aevor:Mock")
+
     [<Literal>]
     let private MetricsTokenKey = "Aevor:Operations:MetricsToken"
 
@@ -98,6 +100,17 @@ module Settings =
             | root when String.IsNullOrWhiteSpace root || Directory.Exists root -> []
             | _ -> [ $"{named SiteKey} does not name an existing directory" ]
 
+        // The mock table keeps everything in memory and answers with fixed
+        // credentials; beside a real store it could write mock rooms to it or
+        // serve a real room to a known token (WI-0210, DF-AEVOR-2026-0021).
+        let mockName = named "Aevor:Mock"
+
+        let mock =
+            if mockOn setting && (setting "Aevor:Store" <> "memory" || not (String.IsNullOrWhiteSpace(setting "Aevor:Database"))) then
+                [ $"{mockName} needs Aevor:Store=memory and no Aevor:Database: mock mode never touches PostgreSQL" ]
+            else
+                []
+
         // Set but too short is refused rather than treated as off: a deployment
         // that meant to protect /api/metrics must not silently lose it.
         let metrics =
@@ -105,6 +118,16 @@ module Settings =
             | token when String.IsNullOrWhiteSpace token || (Composition.metricsTokenFrom token).IsSome -> []
             | _ ->
                 [ $"{named MetricsTokenKey} is shorter than {Composition.MinimumMetricsTokenLength} characters; leave it unset to turn /api/metrics off" ]
+
+        // The default starter revision is release configuration in
+        // packages/manifest.json (DF-AEVOR-2026-0014): it must name a shipped
+        // package whose content still matches its published digest, or the
+        // host would accept rooms it cannot play.
+        let packages =
+            match PackageConfiguration.defaultStarter () with
+            | Ok _ -> []
+            | Error problem -> [ $"packages/manifest.json: {problem}" ]
+
 
         // The operational correlation key: unset means no room correlation is
         // recorded; set but too short is refused rather than silently weak.
@@ -114,4 +137,4 @@ module Settings =
             | _ ->
                 [ $"{named CorrelationKeyKey} is shorter than {OperationalCorrelation.MinimumKeyLength} characters; leave it unset to record no room correlation" ]
 
-        database @ salt @ reviewer @ numbers @ site @ metrics @ correlation
+        database @ mock @ salt @ reviewer @ numbers @ site @ metrics @ packages @ correlation

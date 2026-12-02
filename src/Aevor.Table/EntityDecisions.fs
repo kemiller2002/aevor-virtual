@@ -107,7 +107,35 @@ module EntityDecisions =
                 Error(Guards.invalid "Each capability is given once.")
             else
                 let definitions = capabilities |> List.map (fun c -> package.Capabilities |> List.find (fun d -> d.Id = c))
-                Ok [ Guards.decided Table (CreatureAdded(EntityId(context.NewId ()), name.Trim(), definitions)) ])
+                // The table learns the name; the capabilities are the game master's until revealed
+                // (DF-AEVOR-2026-0020).
+                let id = EntityId(context.NewId ())
+                Ok [ Guards.decided Table (CreatureIntroduced(id, name.Trim()))
+                     Guards.decided GameMasters (CreatureCapabilitiesSet(id, definitions)) ])
+
+    /// A game master shows the table one capability of a creature, because the
+    /// table has observed it (AV-038). Nothing is un-disclosed (AV-050).
+    let revealCapability (state: TableState) (issuer: SeatId) (entity: EntityId) (capability: string) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () ->
+            state.Characters
+            |> Map.tryFind entity
+            |> Option.bind (fun c -> c.Capabilities |> List.tryFind (fun d -> d.Id = capability))
+            |> function
+                | Some definition -> Ok [ Guards.decided Table (CapabilityRevealed(entity, definition)) ]
+                | None -> Error(Guards.invalid "That creature does not have that capability."))
+
+    /// A game master shows selected seats one capability (owner decision 10).
+    /// The event is the table-wide one; only its audience differs.
+    let revealCapabilityTo (state: TableState) (issuer: SeatId) (entity: EntityId) (capability: string) (seats: Set<SeatId>) =
+        let unknown = seats |> Set.filter (fun s -> state.Seats |> Map.tryFind s |> Option.forall (fun x -> x.State = Removed))
+
+        if seats.IsEmpty then Error(Guards.invalid "Choose at least one seat to show the capability to.")
+        elif not unknown.IsEmpty then Error(Guards.invalid "Every chosen seat must be at this table.")
+        else
+            revealCapability state issuer entity capability
+            |> Result.map (List.map (fun d -> { d with Audience = SeatsAndGameMasters seats }))
 
     /// A game master forms a group sharing the pooled resources and the
     /// group's conditions. An entity belongs to at most one group.
@@ -128,3 +156,61 @@ module EntityDecisions =
                 Error(Guards.invalid "Every pooled resource must be defined in the package.")
             else
                 Ok [ Guards.decided Table (GroupFormed(EntityId(context.NewId ()), name.Trim(), members, List.distinct pooled)) ])
+
+    let private turnHolds (state: TableState) (group: EntityId) =
+        state.Turns |> Option.exists (fun t -> List.contains group t.Order)
+
+    /// A game master ends a group (AV-038). Members keep their own balances
+    /// and conditions; the pool and the group's conditions end with it. A group
+    /// in a running initiative order stays until the encounter's turns end.
+    let disbandGroup (state: TableState) (issuer: SeatId) (group: EntityId) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () ->
+            if not (state.Groups.ContainsKey group) then Error(Guards.invalid "That group does not exist.")
+            elif turnHolds state group then Error(Guards.invalid "That group is in the initiative order; end the encounter's turns first.")
+            else Ok [ Guards.decided Table (GroupDisbanded group) ])
+
+    /// A game master takes one member out of a group; a group left empty ends.
+    let removeFromGroup (state: TableState) (issuer: SeatId) (group: EntityId) (removed: EntityId) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> Guards.notPaused state)
+        |> Result.bind (fun () ->
+            match state.Groups |> Map.tryFind group with
+            | None -> Error(Guards.invalid "That group does not exist.")
+            | Some g when not (List.contains removed g.Members) -> Error(Guards.invalid "That entity is not in the group.")
+            | Some g when g.Members.Length = 1 -> disbandGroup state issuer group
+            | Some _ -> Ok [ Guards.decided Table (GroupMemberRemoved(group, removed)) ])
+
+
+    /// A player takes their own character out of its group (owner decision 11).
+    /// Only where the pinned package permits it; never while the group or the
+    /// character holds a turn or has a spend waiting in an unresolved reaction
+    /// window; never as the last member (a game master ends the group). The pool
+    /// stays with the group, so the shared balance does not move. A game master
+    /// removes a member with `RemoveFromGroup`; both record the issuer.
+    let leaveGroup (catalog: DrawDecisions.Catalog) (state: TableState) (issuer: SeatId) (group: EntityId) (entity: EntityId) =
+        Guards.requireSeat state issuer
+        |> Result.bind (fun _ -> Guards.requireActive state)
+        |> Result.bind (fun () -> Guards.package catalog state)
+        |> Result.bind (fun package ->
+            let owned = state.Characters |> Map.tryFind entity |> Option.bind _.Owner = Some issuer
+
+            let waiting =
+                state.ReactionWindows.Values
+                |> Seq.exists (fun w ->
+                    w.Status <> ReactionLifecycle.Resolved
+                    && w.Intentions |> List.exists (function | _, SpendResource(e, _, _) -> e = entity || e = group | _ -> false))
+
+            match state.Groups |> Map.tryFind group with
+            | _ when not package.Settings.Groups.PlayersMayLeave ->
+                Error(Guards.refuse RejectionCode.notAuthorized "This table's rules do not let players leave a group. Ask the game master to take your character out.")
+            | None -> Error(Guards.invalid "That group does not exist.")
+            | Some g when not (List.contains entity g.Members) -> Error(Guards.invalid "That character is not in the group.")
+            | Some _ when not owned -> Error(Guards.refuse RejectionCode.wrongOwner "You can only take a character you play out of a group.")
+            | Some _ when turnHolds state group || state.Turns |> Option.exists (fun t -> List.contains entity t.Order) ->
+                Error(Guards.invalid "The group or your character is in the running initiative order. Wait until the turns end.")
+            | Some _ when waiting ->
+                Error(Guards.invalid "You have a spend waiting in an open reaction window. Settle it before leaving the group.")
+            | Some g when g.Members.Length = 1 -> Error(Guards.invalid "You are the last member. Ask the game master to end the group.")
+            | Some _ -> Ok [ Guards.decided Table (GroupMemberRemoved(group, entity)) ])

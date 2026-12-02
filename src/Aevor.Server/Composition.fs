@@ -64,6 +64,9 @@ type SessionHost =
       /// `Aevor:Research:ExportSalt`. None until a deployment sets one: the
       /// export is refused rather than hashed with a value anyone could guess.
       ResearchSalt: string option
+      /// Set only by the mock table (`Aevor:Mock`, WI-0210): the host says so
+      /// at GET /api/version, and the page shows a mock-environment banner.
+      Mock: string option
       /// The operator's bearer token for /api/metrics, from
       /// `Aevor:Operations:MetricsToken`. None leaves the endpoint off (404).
       MetricsToken: string option
@@ -146,6 +149,7 @@ module Composition =
           Access = access
           Limits = limits
           ResearchSalt = None
+          Mock = None
           MetricsToken = None
           Reviewer = None
           Custody = None

@@ -135,12 +135,13 @@ module Decider =
         | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
-        | AdvanceCharacterWithDeck(entity, advancement, choice) -> BuildDecisions.advance catalog context state envelope.Issuer entity advancement choice
-        | ApproveAdvancement _
-        | RejectAdvancement _
-        | OverrideAdvancement _ -> Error(Refusal.illegal "Advancement approval" "it is not available in this build yet")
+        | AdvanceCharacterWithDeck(entity, advancement, choice) -> AdvancementDecisions.choose catalog context state envelope.Issuer entity advancement choice
+        | ApproveAdvancement id -> AdvancementDecisions.approve catalog context state envelope.Issuer id
+        | RejectAdvancement(id, reason) -> AdvancementDecisions.reject state envelope.Issuer id reason
+        | OverrideAdvancement(entity, advancement, choice, reason) ->
+            AdvancementDecisions.overrideBy catalog context state envelope.Issuer entity advancement choice reason
         | AdvanceCharacter(entity, advancement) ->
-            BuildDecisions.advance catalog context state envelope.Issuer entity advancement { Add = []; Remove = []; Swap = [] }
+            AdvancementDecisions.choose catalog context state envelope.Issuer entity advancement { Add = []; Remove = []; Swap = [] }
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
@@ -158,19 +159,20 @@ module Decider =
         | RecoverPossession(item, quantity, target) -> ItemDecisions.recover catalog state envelope.Issuer item quantity target
         | TransferPossession(item, from, target, quantity) -> ItemDecisions.transfer catalog state envelope.Issuer item from target quantity
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
-        | CommitHandoff _
-        | ClaimHandoff _
-        | InitializeFromHandoff _
-        | RuleOnHeldPossession _ -> Error(Refusal.illegal "That handoff command" "the host does not decide it yet")
+        | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
+        | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
+        | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
+        | ApplyHandoffEffects _ -> Error(Refusal.illegal "Applying a handoff's effects" "the host does not decide it yet")
+        | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration
         | AddCreature(name, capabilities) -> EntityDecisions.addCreature catalog context state envelope.Issuer name capabilities
         | FormGroup(name, members, pooled) -> EntityDecisions.formGroup catalog context state envelope.Issuer name members pooled
-        | RevealCapabilityTo _
-        | LeaveGroup _
-        | RevealCapability _
-        | DisbandGroup _
-        | RemoveFromGroup _ -> Error(Refusal.illegal "Revealing a capability and ending a group" "they are not available in this build yet")
+        | RevealCapability(entity, capability) -> EntityDecisions.revealCapability state envelope.Issuer entity capability
+        | RevealCapabilityTo(entity, capability, seats) -> EntityDecisions.revealCapabilityTo state envelope.Issuer entity capability seats
+        | DisbandGroup group -> EntityDecisions.disbandGroup state envelope.Issuer group
+        | RemoveFromGroup(group, removed) -> EntityDecisions.removeFromGroup state envelope.Issuer group removed
+        | LeaveGroup(group, entity) -> EntityDecisions.leaveGroup catalog state envelope.Issuer group entity
         | ChangeController(entity, seat) ->
             CharacterDecisions.changeController state envelope.Issuer entity seat
             |> Result.map (fun changed ->

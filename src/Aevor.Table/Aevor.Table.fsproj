@@ -25,10 +25,12 @@
     <Compile Include="CardMoveDecisions.fs" />
     <Compile Include="DeckDecisions.fs" />
     <Compile Include="BuildDecisions.fs" />
+    <Compile Include="AdvancementDecisions.fs" />
     <Compile Include="ChoiceDecisions.fs" />
     <Compile Include="RulesTransition.fs" />
     <Compile Include="ItemDecisions.fs" />
     <Compile Include="CharacterDecisions.fs" />
+    <Compile Include="HandoffDecisions.fs" />
     <Compile Include="TableExtrasDecisions.fs" />
     <Compile Include="ResearchDecisions.fs" />
     <Compile Include="TextReviewDecisions.fs" />

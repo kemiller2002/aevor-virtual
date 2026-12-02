@@ -380,6 +380,33 @@ module PackageJsonWrite =
 
             w.WriteEndArray()
 
+        match package.Handoff with
+        | Some policy ->
+            let action =
+                function
+                | Carry -> "carry"
+                | Reset -> "reset"
+                | Expire -> "expire"
+                | Transform into -> "transform:" + into
+
+            w.WriteStartObject "handoff"
+            text w "injuries" (action policy.Injuries)
+
+            if not policy.Resources.IsEmpty then
+                w.WriteStartArray "resources"
+
+                for r in policy.Resources do
+                    w.WriteStartObject()
+                    text w "resource" r.Resource
+                    text w "action" (action r.Action)
+                    w.WriteEndObject()
+
+                w.WriteEndArray()
+
+            text w "consequences" (action policy.Consequences)
+            w.WriteEndObject()
+        | None -> ()
+
         if not package.Items.IsEmpty then
             w.WriteStartArray "items"
 

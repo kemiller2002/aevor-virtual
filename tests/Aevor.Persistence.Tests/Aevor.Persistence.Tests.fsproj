@@ -25,6 +25,7 @@
     <Compile Include="GrantTests.fs" />
     <Compile Include="FamilyTests.fs" />
     <Compile Include="CampaignTests.fs" />
+    <Compile Include="HandoffHostTests.fs" />
     <Compile Include="SummaryPracticeTests.fs" />
     <Compile Include="ReviewHostTests.fs" />
     <Compile Include="FamilyResearchTests.fs" />
@@ -41,6 +42,7 @@
     <Compile Include="TurnsCreaturesHostTests.fs" />
     <Compile Include="CreationTests.fs" />
     <Compile Include="RoomRulesTests.fs" />
+    <Compile Include="MockModeTests.fs" />
     <Compile Include="DefaultRulesTests.fs" />
   </ItemGroup>
   <ItemGroup>

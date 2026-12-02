@@ -281,28 +281,6 @@
       "visibility": {
         "type": "table"
       }
-    },
-    {
-      "id": "offer",
-      "occasion": "gameMasterAward",
-      "source": "personal",
-      "quantity": {
-        "type": "fixed",
-        "value": 3
-      },
-      "mandatory": false,
-      "shortage": "partial",
-      "handLimit": "drawToCapacity",
-      "dealOrder": "completeEachHand",
-      "uses": null,
-      "offer": {
-        "keep": 1,
-        "remainder": "bottomOfSource"
-      },
-      "visibility": {
-        "type": "seatsAndGameMasters",
-        "seats": []
-      }
     }
   ],
   "settings": {

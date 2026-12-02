@@ -225,6 +225,7 @@ a { color: var(--forma-color-accent-primary); text-underline-offset: 0.2em; }
 .aevor-prefs summary, .aevor-rehearsal summary { cursor: pointer; font-weight: 600; min-block-size: max(44px, var(--aevor-target)); display: flex; align-items: center; }
 .aevor-rehearsal { border-style: dashed; }
 .aevor-banner { background: var(--forma-color-surface-inverse); color: var(--forma-color-text-inverse); padding: var(--aevor-space-2) var(--aevor-gutter); text-align: center; font-size: var(--aevor-size-small); margin-inline: calc(var(--aevor-gutter) * -1); }
+.aevor-banner--mock { font-weight: 700; margin-block-end: var(--aevor-space-2); border-block-end: 0.25rem dashed currentColor; }
 
 /* ---- Motion (AV-100) ---- */
 @media (prefers-reduced-motion: reduce) {

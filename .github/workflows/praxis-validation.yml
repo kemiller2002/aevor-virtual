@@ -27,6 +27,14 @@ jobs:
           fetch-depth: 0
       # ./praxis installs and runs the Praxis version this project pins; it
       # needs only a POSIX shell and curl (no Node.js, npm or .NET).
+      # An unresolved merge conflict left in a tracked file (it once reached main in
+      # .ros/work/queue.md, where nothing else noticed it).
+      - name: No conflict markers in tracked files
+        run: |
+          if git grep -nE '^(<<<<<<<|>>>>>>>)( |$)'; then
+            echo "::error::Unresolved merge conflict markers are committed (listed above)."
+            exit 1
+          fi
       - run: ./praxis registry check
       - run: ./praxis validate
         env:

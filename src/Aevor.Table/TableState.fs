@@ -33,6 +33,14 @@ type PendingDeckChange =
       Additions: DeckEntry list
       Removals: DeckEntry list }
 
+/// A player's advancement waiting for a game master (AV-148, decision 16).
+type PendingAdvancement =
+    { Id: AdvancementRequestId
+      Entity: EntityId
+      Advancement: string
+      Choice: DeckChoice
+      RequestedBy: SeatId }
+
 /// Why a copy left its deck for good: it stays in `Cards` (zone
 /// `RemovedFromPlay`) so the history keeps it, and never returns to play.
 type DeckRetirement =
@@ -192,6 +200,12 @@ type TableState =
       Handoffs: Map<HandoffId, CommittedHandoff>
       /// The handoff and source room this room was initialized from, once.
       InitializedFrom: (HandoffId * RoomId) option
+      /// What each committed handoff's policy did to injuries, resources and consequences.
+      HandoffEffects: Map<HandoffId, HandoffEffects>
+      /// The injuries this room carried in, by their kept identity: the character and the condition.
+      CarriedInjuries: Map<string, EntityId * string>
+      /// The handoff whose effects this room applied, once.
+      EffectsApplied: HandoffId option
       Flags: Map<FlagId, Flag>
       /// Each seat's debrief (AV-067).
       Debriefs: Map<SeatId, string>
@@ -205,6 +219,8 @@ type TableState =
       Sessions: int
       /// Deck changes waiting for their session, oldest first (AV-148).
       PendingDeck: PendingDeckChange list
+      /// Advancements waiting for a game master's answer, oldest first (AV-148).
+      PendingAdvancements: PendingAdvancement list
       /// Copies retired from a deck by an advancement (AV-148).
       Retired: Map<CardCopyId, DeckRetirement>
       /// The running turn when an encounter uses initiative order (AV-037).
@@ -252,6 +268,9 @@ module TableState =
           Campaign = None
           Handoffs = Map.empty
           InitializedFrom = None
+          HandoffEffects = Map.empty
+          CarriedInjuries = Map.empty
+          EffectsApplied = None
           Flags = Map.empty
           Debriefs = Map.empty
           Consents = Map.empty
@@ -259,6 +278,7 @@ module TableState =
           Groups = Map.empty
           Sessions = 0
           PendingDeck = []
+          PendingAdvancements = []
           Retired = Map.empty
           Turns = None
           Sequence = Sequence.zero }
