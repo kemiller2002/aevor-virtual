@@ -49,6 +49,7 @@
     <Compile Include="Turns.fs" />
     <Compile Include="Creatures.fs" />
     <Compile Include="Possessions.fs" />
+    <Compile Include="Comparisons.fs" />
     <Compile Include="Dropping.fs" />
     <Compile Include="Research.fs" />
     <Compile Include="Handing.fs" />

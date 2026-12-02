@@ -23,6 +23,13 @@
       "file": "aevor-starter.r3.json",
       "sha256": "92b84ac2c98548e084d59d40ef80baa65e0b5eb1726d9fdf618572e86fb2563d",
       "note": "Revision 1 plus the game master's offer rule (decision 12)."
+    },
+    {
+      "package": "aevor-starter",
+      "revision": 4,
+      "file": "aevor-starter.r4.json",
+      "sha256": "38ba9470f909071e619bd446ee690d1c5b5b8bd502161471f072a7fb4c403f28",
+      "note": "Revision 2 plus a preset that settles against a fixed difficulty (decision 15). Not the default."
     }
   ],
   "superseded": [

@@ -15,6 +15,7 @@ open Aevor.Engine.ServerWire
 let private page = { Origin = "https://example.org"; Path = "/app/"; Query = ""; Hash = "" }
 let private initialize hash = Update.step None (Initialize(1, [ "Navigation"; "Storage"; "Clipboard"; "Http" ], { page with Hash = hash }, None))
 let private event (model: Model) name value = Update.step (Some model) (Event(name, None, Some value, None))
+let private eventKey (model: Model) name key value = Update.step (Some model) (Event(name, Some key, Some value, None))
 let private https (requests: Request list) = requests |> List.choose (function | Http(id, m, url, _, body) -> Some(id, m, url, body) | _ -> None)
 let private answer (model: Model) id status body = Update.step (Some model) (HttpResult(id, HttpSucceeded(status, body)))
 let private text (model: Model) name = Project.view model |> List.pick (fun (k, v) -> match v with | View.Value(View.Text t) when k = name -> Some t | _ -> None)
@@ -101,20 +102,22 @@ let private encounterDeck id : DeckDefinition =
     { Id = id; Label = "Encounter deck"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "p-1"; Copies = 1 } ] }
 
 /// The game master of room r1 (seat-9) with an encounter running and the pinned package served.
-let private midOf (served: RulesPackage) =
+let private midWith (served: RulesPackage) (extra: ProjectedEvent list) =
     let model, requests = joined ()
     let rulesId, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
     let model, _ = answer model rulesId 200 (Codec.encode ({ Package = served; Complete = true }: RoomRules))
     let read, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
     let page =
         { Events =
-            [ line 1L (RoomCreated("Gallery night", package.Revision, SeatId "seat-9")); line 2L SessionStarted; line 3L (EncounterStarted(EncounterId "e", "Ambush")) ]
-          Next = { Room = RoomId "r1"; After = Sequence 3L }
+            [ line 1L (RoomCreated("Gallery night", package.Revision, SeatId "seat-9")); line 2L SessionStarted; line 3L (EncounterStarted(EncounterId "e", "Ambush")) ] @ extra
+          Next = { Room = RoomId "r1"; After = Sequence(3L + int64 extra.Length) }
           SnapshotRequired = false }
     let model, requests = answer model read 200 (Codec.encode page)
     // The caught-up read finds nothing new: the table is reconciled and may act.
     let next, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
     answer model next 200 (Codec.encode { page with Events = [] }) |> fst
+
+let private midOf (served: RulesPackage) = midWith served []
 
 let private mid (decks: DeckDefinition list) = midOf { package with Decks = decks }
 
@@ -194,10 +197,10 @@ let private rolled (model: Model) =
     | other -> failwith $"{other}"
 
 [<Fact>]
-let ``AV-024 the table offers only the presets with a degree table on the roll total, and a plain roll names no preset`` () =
+let ``AV-024 the table offers the presets that name a degree table, and a plain roll names no preset`` () =
     let model = midOf withPresets
     let offered = Project.view model |> List.pick (fun (k, v) -> if k = "degreePresets" then (match v with View.Items rows -> Some rows | _ -> None) else None)
-    Assert.Equal<string list>([ "check" ], offered |> List.map (fun r -> match List.find (fst >> (=) "key") r |> snd with View.Text t -> t | _ -> ""))
+    Assert.Equal<string list>([ "check"; "contest" ], offered |> List.map (fun r -> match List.find (fst >> (=) "key") r |> snd with View.Text t -> t | _ -> ""))
     Assert.True(flag model "hasDegreePresets")
     Assert.Equal(None, (rolled model).Preset)
 
@@ -212,4 +215,110 @@ let ``AV-024 the table offers only the presets with a degree table on the roll t
 [<Fact>]
 let ``AV-024 a package with no degree tables offers none, and the practice table has none`` () =
     Assert.False(flag (midOf package) "hasDegreePresets")
-    Assert.False(flag (midOf { withPresets with DegreeTables = [ tableOf "m" OpposedMargin ]; DicePresets = [ presetOf "contest" (Some "m") ] }) "hasDegreePresets")
+    // A preset on an opposed table is rolled like any other, and compared afterwards (decision 15).
+    Assert.True(flag (midOf { withPresets with DegreeTables = [ tableOf "m" OpposedMargin ]; DicePresets = [ presetOf "contest" (Some "m") ] }) "hasDegreePresets")
+
+// -- Opposed comparisons and fixed difficulties (decision 15) ----------------
+
+let private withTarget =
+    { withPresets with
+        DicePresets = withPresets.DicePresets @ [ presetOf "versus" (Some "d") ]
+        DegreeTables = withPresets.DegreeTables @ [ tableOf "d" TargetMargin ] }
+
+let private result id (preset: string option) total : DiceResult =
+    { Roll = RollId id
+      Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+      Faces = [ { Sides = 6; Face = total - 1 }; { Sides = 6; Face = 1 } ]
+      Modifier = 0
+      Total = total
+      Interpretation = None
+      Degree = None
+      Preset =
+        preset |> Option.map (fun p -> { Id = p; Rules = package.Revision; DegreeTable = withTarget.DicePresets |> List.find (fun x -> x.Id = p) |> _.DegreeTable })
+      Source = ServerSampled
+      Replaces = None }
+
+/// seat-9 (the game master) has made three rolls: a contest preset roll, a check, a versus roll, and a plain one.
+let private rollsModel (extra: ProjectedEvent list) =
+    midWith
+        withTarget
+        ([ line 4L (DiceRolled(result "r-contest" (Some "contest") 9))
+           line 5L (DiceRolled(result "r-check" (Some "check") 8))
+           line 6L (DiceRolled(result "r-versus" (Some "versus") 7))
+           line 7L (DiceRolled(result "r-plain" None 6)) ]
+         @ extra)
+
+let private rowOf (model: Model) (sequence: int64) =
+    Project.view model
+    |> List.pick (fun (k, v) -> if k = "rolls" then (match v with View.Items rows -> Some rows | _ -> None) else None)
+    |> List.find (fun r -> List.find (fst >> (=) "key") r |> snd = View.Text(string sequence))
+
+let private rowFlag (row: (string * View.Scalar) list) name = List.find (fst >> (=) name) row |> snd = View.Flag true
+let private rowText (row: (string * View.Scalar) list) name = match List.find (fst >> (=) name) row |> snd with View.Text t -> t | _ -> ""
+
+let private submitted (requests: Request list) =
+    let _, _, _, body = https requests |> List.find (fun (_, m, _, _) -> m = "POST")
+    match Codec.decode<SubmitBody> body.Value with
+    | Ok sent -> sent.Command
+    | Error e -> failwith $"{e}"
+
+[<Fact>]
+let ``decision 15 each control appears only on a roll whose preset declares it; plain and roll-total rolls stay as they were`` () =
+    let model = rollsModel []
+    Assert.True(rowFlag (rowOf model 4L) "canCompare")
+    Assert.False(rowFlag (rowOf model 4L) "canTarget")
+    Assert.True(rowFlag (rowOf model 6L) "canTarget")
+    Assert.False(rowFlag (rowOf model 6L) "canCompare")
+
+    for sequence in [ 5L; 7L ] do
+        Assert.False(rowFlag (rowOf model sequence) "canCompare")
+        Assert.False(rowFlag (rowOf model sequence) "canTarget")
+
+    // With one roll there is nothing to compare with yet.
+    let alone = midWith withTarget [ line 4L (DiceRolled(result "r-contest" (Some "contest") 9)) ]
+    Assert.False(rowFlag (rowOf alone 4L) "canCompare")
+
+[<Fact>]
+let ``decision 15 comparing two rolls sends both roll ids once the roller has chosen the other roll`` () =
+    let model = rollsModel []
+    let started, _ = eventKey model "startCompare" "4" ""
+    Assert.True(flag started "comparing")
+    // Nothing chosen: declined in words, nothing sent.
+    let declined, none = event started "confirmCompare" ""
+    Assert.Empty(https none)
+    Assert.Equal(Declined "Choose the roll to compare it with.", declined.Standing)
+
+    let chosen, _ = event started "compareWith" "7"
+    let _, requests = event chosen "confirmCompare" ""
+    Assert.Equal(ResolveOpposed(RollId "r-contest", RollId "r-plain"), submitted requests)
+
+[<Fact>]
+let ``decision 15 a fixed difficulty needs a whole-number target and goes to the audience the game master chose`` () =
+    let model = rollsModel []
+    let started, _ = eventKey model "startTarget" "6" ""
+    Assert.True(flag started "targeting")
+    let bad, none = event (fst (event started "targetValue" "nine")) "confirmTarget" ""
+    Assert.Empty(https none)
+    Assert.Equal(Declined "Enter the target as a whole number.", bad.Standing)
+
+    let typed, _ = event started "targetValue" " 9 "
+    let _, toGm = event typed "confirmTarget" ""
+    Assert.Equal(ResolveAgainstTarget(RollId "r-versus", 9, GameMasters), submitted toGm)
+
+    let open', _ = event typed "targetAudience" "table"
+    let _, toTable = event open' "confirmTarget" ""
+    Assert.Equal(ResolveAgainstTarget(RollId "r-versus", 9, Table), submitted toTable)
+
+[<Fact>]
+let ``decision 15 a settled roll shows its outcome and offers no control again; the latest settlement shows after a correction`` () =
+    let opposed = OpposedResolved { First = RollId "r-contest"; Second = RollId "r-plain"; Margin = 3; Degree = Some { Id = "narrow"; Label = "Narrow win" } }
+    let target1 = TargetResolved { Roll = RollId "r-versus"; Target = 9; Margin = -2; Degree = Some { Id = "missed"; Label = "Missed" } }
+    let target2 = TargetResolved { Roll = RollId "r-versus"; Target = 5; Margin = 2; Degree = Some { Id = "cleared"; Label = "Made it" } }
+    let model = rollsModel [ line 8L opposed; line 9L target1 ]
+    Assert.Equal("Compared with another roll: margin +3. Degree: Narrow win.", rowText (rowOf model 4L) "settlement")
+    Assert.False(rowFlag (rowOf model 4L) "canCompare")
+    Assert.Equal("Against target 9: margin -2. Degree: Missed.", rowText (rowOf model 6L) "settlement")
+    Assert.False(rowFlag (rowOf model 6L) "canTarget")
+
+    let corrected = rollsModel [ line 8L opposed; line 9L target1; line 10L target2 ]
+    Assert.Equal("Against target 5: margin +2. Degree: Made it.", rowText (rowOf corrected 6L) "settlement")
