@@ -3387,33 +3387,43 @@
     {
       "id": "WI-0229",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T18:53:16Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/ScenarioRules.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Rules.Tests/ScenarioCompatibilityTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T19:03:28Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185317352Z-7a3af491"
       ],
       "latestCheckpoint": {
-        "id": "5e820e8fa88f4f598eb5c53e",
-        "recordedAt": "2026-12-01T18:53:53Z",
+        "id": "c51c237fb86a06400f283a0b",
+        "recordedAt": "2026-12-01T19:03:25Z",
         "executionId": "EXE-20261201T185317352Z-7a3af491",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-degree-scenario-contract",
-        "commit": "efc3fcb7269a94d666be097e39944f3d82912dab",
+        "branch": "claude/aevor-r11-scenario-validation",
+        "commit": "422ed8633ed31d2d6ae9bf941bfa87f9d6110d4b",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-degree-scenario-contract",
-        "remoteCommit": "efc3fcb7269a94d666be097e39944f3d82912dab",
-        "summary": "Contract shapes pushed",
-        "nextAction": "Feature PR after merge",
+        "remoteBranch": "claude/aevor-r11-scenario-validation",
+        "remoteCommit": "422ed8633ed31d2d6ae9bf941bfa87f9d6110d4b",
+        "summary": "Decision 13 implemented and tested",
+        "nextAction": "Open PR after #96 and #99 merge",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T19:03:28Z"
     },
     {
       "id": "WI-0231",

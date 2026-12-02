@@ -102,7 +102,7 @@
 | WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | complete |  | medium |
 | WI-0243 | server-summary: a completed request reported as ERR_ABORTED is not an app failure | active |  | medium |
 | WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | complete |  | medium |
-| WI-0229 | Scenario compatibility declared and validated (decision 13) | active |  | medium |
+| WI-0229 | Scenario compatibility declared and validated (decision 13) | complete |  | medium |
 | WI-0230 | Default starter revision from version-controlled configuration (decision 14) | complete |  | medium |
 | WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | active |  | medium |
 | WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
