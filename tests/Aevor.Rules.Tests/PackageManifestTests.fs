@@ -59,13 +59,13 @@ let ``revision 1 is as first published and the offer rule lives in revision 3 (d
 [<Fact>]
 let ``different content under an already published revision is rejected (decision 12)`` () =
     let altered = { Presets.starter with DrawRules = Presets.starterR3.DrawRules }
-    let problems = PackageManifest.problems manifest [ altered; Presets.starterR2; Presets.starterR3; Presets.starterR4; Presets.advancementDemo ]
+    let problems = PackageManifest.problems manifest [ altered; Presets.starterR2; Presets.starterR3; Presets.starterR4; Presets.starterR5; Presets.advancementDemo ]
     let one = Assert.Single problems
     Assert.Contains("aevor-starter revision 1 changed after it was published", one)
 
     // A renamed card in a published revision is caught too, and a new revision must be recorded before it ships.
     let renamed = { Presets.starterR2 with Name = "Aevor starter (edited)" }
-    Assert.Contains("revision 2 changed", Assert.Single(PackageManifest.problems manifest [ Presets.starter; renamed; Presets.starterR3; Presets.starterR4; Presets.advancementDemo ]))
+    Assert.Contains("revision 2 changed", Assert.Single(PackageManifest.problems manifest [ Presets.starter; renamed; Presets.starterR3; Presets.starterR4; Presets.starterR5; Presets.advancementDemo ]))
     let fourth = { Presets.starterR3 with Revision = { r1 with Revision = 7 } }
     Assert.Contains("not in the package manifest", Assert.Single(PackageManifest.problems manifest (Presets.builtIn @ [ fourth ])))
 
@@ -85,11 +85,24 @@ let ``the default starter is configuration: revision 2, validated against the sh
     // A default that names a package this build does not ship, or a package that drifted, is refused.
     Assert.True((PackageManifest.defaultFrom manifest [ Presets.starter ]).IsError)
     let drifted = { Presets.starterR2 with Name = "drifted" }
-    Assert.True((PackageManifest.defaultFrom manifest [ Presets.starter; drifted; Presets.starterR3; Presets.starterR4 ]).IsError)
+    Assert.True((PackageManifest.defaultFrom manifest [ Presets.starter; drifted; Presets.starterR3; Presets.starterR4; Presets.starterR5 ]).IsError)
     Assert.True((PackageManifest.parse "{}").IsError)
     Assert.True((PackageManifest.parse "not json").IsError)
     // Moving the default is a manifest edit: it names any shipped revision and affects only future rooms.
     Assert.Equal(Ok Presets.starterR3.Revision, PackageManifest.defaultFrom { manifest with Default = Presets.starterR3.Revision } Presets.builtIn)
+
+[<Fact>]
+let ``starter revision 5 is revision 4 plus the handoff and group policies, validates, and is not the default (AV-042, decisions 11, 14, 17)`` () =
+    let r5 = Presets.starterR5
+    Assert.Empty(PackageValidation.validate r5)
+    Assert.Equal(Some Presets.starterR4.Revision, r5.BasedOn)
+    Assert.Equal(Some { Injuries = Carry; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry }, r5.Handoff)
+    Assert.True(r5.Settings.Groups.PlayersMayLeave)
+    // Nothing else differs from revision 4.
+    let back = { r5 with Revision = Presets.starterR4.Revision; BasedOn = Presets.starterR4.BasedOn; Handoff = None; Settings = Presets.starterR4.Settings }
+    Assert.Equal(Presets.starterR4, back)
+    // New rooms still get revision 2.
+    Assert.Equal(Ok Presets.starterR2.Revision, PackageManifest.defaultFrom manifest Presets.builtIn)
 
 [<Fact>]
 let ``the advancement demo is a new package; the default starter and every starter revision are unchanged (decision 16)`` () =

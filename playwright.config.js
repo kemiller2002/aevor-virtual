@@ -37,14 +37,16 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
   use: { baseURL: origin, trace: "retain-on-failure" },
   // Chromium always; `AEVOR_BROWSERS=firefox,webkit` adds the others (the
-  // server spec runs once, in Chromium).
+  // server and mock specs run once, in Chromium: they need the real host and
+  // the Chromium-only clipboard permissions. The ignore pattern allows any
+  // number of hyphenated words, so `server-create-revision` is covered).
   projects: [
     { name: "chromium", testIgnore: /parity\.spec\.js/, use: { ...devices["Desktop Chrome"], launchOptions } },
     ...(parity ? [{ name: "parity", testMatch: /parity\.spec\.js/, use: { ...devices["Desktop Chrome"], launchOptions } }] : []),
     ...(process.env.AEVOR_BROWSERS ?? "")
       .split(",")
       .filter((name) => ["firefox", "webkit"].includes(name))
-      .map((name) => ({ name, testIgnore: /(server(-[a-z]+)?|mock(-[a-z]+)?|parity)\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
+      .map((name) => ({ name, testIgnore: /(server(-[a-z]+)*|mock(-[a-z]+)*|parity)\.spec\.js/, use: { ...(name === "firefox" ? devices["Desktop Firefox"] : devices["Desktop Safari"]) } }))
   ],
   webServer: [
     {

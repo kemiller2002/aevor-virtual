@@ -81,3 +81,31 @@ let ``applying effects is a host-only command no seat can send (AV-042, AV-060)`
         match device.Command(ApplyHandoffEffects effects) with
         | Rejected r -> Assert.Equal(RejectionCode.notAuthorized, r.Code)
         | Accepted _ -> failwith "a host-only command was accepted from a seat"
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``the shipped starter revision 5 carries an injury, Resolve and a consequence into the next room once (AV-042)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let r5 = Aevor.Rules.Presets.starterR5.Revision
+    let gm = new Device(server)
+    let created = decode<Wire.RoomCreated> (gm.Send(HttpMethod.Post, "/api/rooms", Codec.encode ({ Name = "Night one"; Rules = Some r5; DisplayName = None }: Wire.CreateRoom)))
+    gm.Room <- created.Room
+    gm.Seat <- created.Seat
+    gm.Credential <- created.Credential
+    gm.Command StartSession |> accepted |> ignore
+    gm.Command(AddCharacter("Mara", None)) |> accepted |> ignore
+    let hero = (state s created.Room).Characters.Keys |> Seq.exactlyOne
+    gm.Command(SetCondition(hero, "wounded", true, Lasting)) |> accepted |> ignore
+    gm.Command(AdjustResource(hero, "resolve", -2)) |> accepted |> ignore
+    gm.Command(RaiseChoice(UnresolvedOutcome, "The ferryman remembers.", None, None)) |> accepted |> ignore
+    gm.Command(CommitHandoff [ hero ]) |> accepted |> ignore
+    let (HandoffId h) = (state s created.Room).HandoffEffects |> Map.toList |> List.exactlyOne |> fst
+    let start () = gm.Send(HttpMethod.Post, gm.RoomPath $"/handoffs/{h}/room", Codec.encode ({ Name = "Night two"; Rules = Some r5; DisplayName = None }: Wire.CreateRoom))
+    let first = decode<Wire.RoomFromHandoff> (start ())
+    let again = decode<Wire.RoomFromHandoff> (start ())
+    Assert.Equal(first.Room, again.Room)
+    let next = state s first.Room
+    Assert.Equal(Lasting, next.Characters[hero].Conditions["wounded"])
+    Assert.Equal(3, next.Characters[hero].Resources["resolve"])
+    Assert.Equal(1, next.Choices.Values |> Seq.filter (fun c -> c.Text = "The ferryman remembers.") |> Seq.length)
+    Assert.True next.EffectsApplied.IsSome
