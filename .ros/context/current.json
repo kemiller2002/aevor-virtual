@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-01T22:22:49.0000000+00:00",
+  "updatedAt": "2026-12-01T23:29:41Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3600,6 +3600,129 @@
         }
       },
       "completedAt": "2026-12-01T20:40:19Z"
+    },
+    {
+      "id": "WI-0222",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/FamilyConsent.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/FamilyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T23:29:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T232055840Z-4c4807fd"
+      ],
+      "latestCheckpoint": {
+        "id": "59ef2d17be390ca57196ebc1",
+        "recordedAt": "2026-12-01T23:29:23Z",
+        "executionId": "EXE-20261201T232055840Z-4c4807fd",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-family",
+        "commit": "450a6bfe37f0ccf1e3c570b7c3396095eab5b8fc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-family",
+        "remoteCommit": "450a6bfe37f0ccf1e3c570b7c3396095eab5b8fc",
+        "summary": "Items 5, 6, 7, 9 pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T23:29:41Z"
+    },
+    {
+      "id": "WI-0223",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/FamilyConsent.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/FamilyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T23:29:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T232056449Z-2e54ded3"
+      ],
+      "latestCheckpoint": {
+        "id": "636d7a7334aed15a627aaba5",
+        "recordedAt": "2026-12-01T23:29:29Z",
+        "executionId": "EXE-20261201T232056449Z-2e54ded3",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-family",
+        "commit": "46dc0f87d819dce4099a13c715c124544026db7e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-family",
+        "remoteCommit": "46dc0f87d819dce4099a13c715c124544026db7e",
+        "summary": "pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T23:29:41Z"
+    },
+    {
+      "id": "WI-0225",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/FamilyConsent.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/FamilyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T23:29:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261201T232056853Z-1eb0ba80"
+      ],
+      "latestCheckpoint": {
+        "id": "e846aeb66ca8963a6a70716e",
+        "recordedAt": "2026-12-01T23:29:33Z",
+        "executionId": "EXE-20261201T232056853Z-1eb0ba80",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-family",
+        "commit": "46dc0f87d819dce4099a13c715c124544026db7e",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-family",
+        "remoteCommit": "46dc0f87d819dce4099a13c715c124544026db7e",
+        "summary": "pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-01T23:29:41Z"
     }
   ]
 }

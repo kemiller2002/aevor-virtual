@@ -25,6 +25,8 @@ type RecoveryPort =
 /// Forks and the privileged purge (AV-065, AV-149, AV-150); PostgreSQL only.
 type RoomFamilyPort =
     { Lineage: RoomId -> Async<Aevor.Persistence.Lineage option>
+      /// The root room and every descendant, as of now (DF-AEVOR-2026-0019 item 5).
+      Members: RoomId -> Async<Aevor.Persistence.FamilyMember list>
       Fork: Aevor.Persistence.Lineage -> string -> Aevor.Table.TableState -> Async<unit>
       Scope: RoomId -> Async<Map<string, int64>>
       /// None when no purge connection is configured.
@@ -180,6 +182,7 @@ module Correlation =
 module Family =
     let port (source: Npgsql.NpgsqlDataSource) (purger: Npgsql.NpgsqlDataSource option) (correlate: RoomId -> string option) : RoomFamilyPort =
         { Lineage = Aevor.Persistence.Lineage.ofRoom source
+          Members = Aevor.Persistence.Lineage.family source
           Fork = Aevor.Persistence.Lineage.create source
           Scope = Aevor.Persistence.Purge.scope source correlate
           Purge = purger |> Option.map (fun p -> Aevor.Persistence.Purge.run p correlate) }

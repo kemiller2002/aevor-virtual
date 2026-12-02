@@ -69,8 +69,8 @@ module Timing =
                   WorstMs = List.last sorted }
 
     /// The timing of `events` with the host's recent command latencies.
-    let buildWith (latenciesMs: float list) (events: EventEnvelope list) : Timing =
-        let consents = Consent.latest events
+    let buildFor (family: Map<SeatId, ResearchConsent> option) (latenciesMs: float list) (events: EventEnvelope list) : Timing =
+        let consents = family |> Option.defaultWith (fun () -> Consent.latest events)
         let agreed seat = Consent.allows consents ShareTiming seat
 
         // One action per command: its first event stands for it.
@@ -127,14 +127,18 @@ module Timing =
           Notes = gapNote :: (if List.isEmpty latenciesMs then [] else [ latencyNote ]) }
 
     /// The timing with no latency samples, as when nothing was timed.
+    let buildWith (latenciesMs: float list) (events: EventEnvelope list) : Timing = buildFor None latenciesMs events
+
     let build (events: EventEnvelope list) : Timing = buildWith [] events
 
     /// The timing report for `viewer`: a game master, in a recorded room.
-    let report (latenciesMs: float list) (viewer: Viewer) (events: EventEnvelope list) : Result<Timing, Refusal> =
+    let reportFor (family: Map<SeatId, ResearchConsent> option) (latenciesMs: float list) (viewer: Viewer) (events: EventEnvelope list) : Result<Timing, Refusal> =
         match events with
         | first :: _ when Practice.isPractice first.Room -> Error SessionSummary.practiceRoom
         | _ when not (Role.isGameMaster viewer.Roles) ->
             Error
                 { Code = RejectionCode.notAuthorized
                   Explanation = "Only a game master can see the timing report." }
-        | _ -> Ok(buildWith latenciesMs (events |> List.filter (fun e -> Audience.admits viewer e.Audience)))
+        | _ -> Ok(buildFor family latenciesMs (events |> List.filter (fun e -> Audience.admits viewer e.Audience)))
+
+    let report (latenciesMs: float list) (viewer: Viewer) (events: EventEnvelope list) = reportFor None latenciesMs viewer events

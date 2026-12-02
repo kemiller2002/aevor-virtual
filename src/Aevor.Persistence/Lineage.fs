@@ -16,6 +16,13 @@ type Lineage =
       CreatedBy: SeatId
       CreatedAt: DateTimeOffset }
 
+/// A room of a fork family and its place under its parent: the sequence it
+/// shares (`None` for the root).
+type FamilyMember =
+    { Room: RoomId
+      Parent: RoomId option
+      Boundary: Sequence option }
+
 /// Forked rooms (AV-149, AV-150): a fork stores only its own events; its
 /// history is the parent's up to the boundary, read through `store`, so the
 /// shared part is stored and counted once.
@@ -45,6 +52,44 @@ module Lineage =
                           CreatedAt = Database.timestamp r 6 }))
 
             return List.tryHead rows
+        }
+
+    /// The family of a room: the root (found by walking up through lineage) and
+    /// every descendant, existing siblings included, at the moment of the call,
+    /// so a fork made later is covered the next time this is asked
+    /// (DF-AEVOR-2026-0019 item 5).
+    let family (source: NpgsqlDataSource) (room: RoomId) : Async<FamilyMember list> =
+        async {
+            let rec rootOf (current: RoomId) (guard: int) : Async<RoomId> =
+                async {
+                    match! ofRoom source current with
+                    | Some lineage when guard > 0 -> return! rootOf lineage.Parent (guard - 1)
+                    | _ -> return current
+                }
+
+            let! root = rootOf room 1000
+            let (RoomId rootId) = root
+
+            let! rows =
+                Database.single
+                    source
+                    (fun c ->
+                        Database.command
+                            c
+                            None
+                            "WITH RECURSIVE family AS (
+                               SELECT @root::text AS room_id, NULL::text AS parent_room_id, NULL::bigint AS parent_sequence
+                               UNION ALL
+                               SELECT l.room_id, l.parent_room_id, l.parent_sequence
+                                 FROM aevor.room_lineage l JOIN family f ON l.parent_room_id = f.room_id)
+                             SELECT room_id, parent_room_id, parent_sequence FROM family"
+                        |> Database.parameter "root" rootId)
+                    (Database.query (fun r ->
+                        { Room = RoomId(r.GetString 0)
+                          Parent = (if r.IsDBNull 1 then None else Some(RoomId(r.GetString 1)))
+                          Boundary = (if r.IsDBNull 2 then None else Some(Sequence(r.GetInt64 2))) }))
+
+            return rows
         }
 
     /// The event store seen through lineage: a fork's history is its
