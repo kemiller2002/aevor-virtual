@@ -172,7 +172,7 @@ Statuses:
 | AV-123 | P | B EQ-087 WI-0006 | tested | `Aevor.Table.Tests/DeciderTests.fs`, `Aevor.Table.Tests/OfferPhysicalTests.fs`, `Aevor.Table.Tests/ReactionTests.fs` |  |
 | AV-124 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/ClientSyncTests.fs` |  |
 | AV-125 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/ClientSyncTests.fs` |  |
-| AV-126 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/ClientSyncTests.fs`, `Aevor.Session.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` +1 |  |
+| AV-126 | P | B EQ-087 WI-0006 | tested | `Aevor.Persistence.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/ClientSyncTests.fs`, `Aevor.Session.Tests/MultiClientTests.fs`, `Aevor.Session.Tests/PipelineTests.fs` +2 |  |
 | AV-127 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/ClientSyncTests.fs`, `App.Engine.Tests/RemoteTests.fs` |  |
 | AV-128 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/ClientSyncTests.fs` |  |
 | AV-129 | P | B EQ-087 WI-0006 | tested | `Aevor.Session.Tests/CheckpointTests.fs`, `Aevor.Session.Tests/ClientSyncTests.fs` |  |
