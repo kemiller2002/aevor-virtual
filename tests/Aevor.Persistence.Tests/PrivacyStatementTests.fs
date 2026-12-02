@@ -118,3 +118,14 @@ let ``the consent text and the recruitment procedure both say 18 or older, and c
     Assert.Contains("18 or older", recruitment)
     Assert.Contains("before the invitation", recruitment)
     Assert.Contains("No birth date, age, age range, ID image", recruitment)
+
+[<Fact>]
+let ``the statement names the custodian, the 90 days, where exports are kept and the limits of withdrawal (DF-AEVOR-2026-0019 items 7, 8, 5)`` () =
+    let research = String.concat " " (Privacy.statement.Sections |> List.find (fun x -> x.Id = "research")).Points
+    Assert.Contains("90 days", research)
+    Assert.Contains("Kevin Miller is the initial export custodian", research)
+    Assert.Contains("named individually", research)
+    Assert.Contains("backups expire on their own schedule", research)
+    Assert.Contains("cannot be recalled", research)
+    Assert.Contains("can reveal that someone declined", research)
+    Assert.Contains("every copy (fork)", research)
