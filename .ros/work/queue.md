@@ -105,3 +105,4 @@
 | WI-0229 | Scenario compatibility declared and validated (decision 13) | active |  | medium |
 | WI-0230 | Default starter revision from version-controlled configuration (decision 14) | complete |  | medium |
 | WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | active |  | medium |
+| WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
