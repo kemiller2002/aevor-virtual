@@ -16,7 +16,8 @@ open Aevor.Engine.View
 module Possessions =
     let handles =
         set [ "pickPossessionOwner"; "pickPossessionCard"; "givePossession"; "takePossession"
-              "pickAdvanceOwner"; "pickAdvancement"; "pickAdvanceDeck"; "advanceCharacter" ]
+              "pickAdvanceOwner"; "pickAdvancement"; "pickAdvanceDeck"; "advanceCharacter"
+              "pickAdvanceRequest"; "pickAdvanceReason"; "approveAdvancement"; "rejectAdvancement" ]
 
     let private isGm (model: Model) = model.Seat |> Option.exists (Facts.isGameMaster model.Facts)
 
@@ -26,6 +27,19 @@ module Possessions =
     /// Characters, not creatures: only a character carries possessions or advances.
     let private characters (facts: Facts) =
         facts.Characters |> List.filter (fun c -> not (facts.Creatures |> List.exists (fun x -> x.Id = c.Id)))
+
+    /// The characters this viewer may advance: every character for a game master, her own for a player (AV-148, decision 16).
+    let private advanceable (model: Model) =
+        if isGm model then characters model.Facts
+        else characters model.Facts |> List.filter (fun c -> c.Owner = model.Seat)
+
+    /// A game master, or a player with a character of her own, at a real table.
+    /// A player sees the control only when the package serves her at least one option or one of her requests is waiting.
+    let private canAdvance (model: Model) =
+        not model.Practice
+        && model.Seat.IsSome
+        && not (advanceable model).IsEmpty
+        && (isGm model || not (Package.advancements model).IsEmpty || not model.Facts.AdvanceRequests.IsEmpty)
 
     let private decline (model: Model) (why: string) = { model with Standing = Declined why }, []
 
@@ -80,10 +94,35 @@ module Possessions =
     let update (model: Model) (name: string) (value: string) : Model * Request list =
         let draft f = { model with Draft = f model.Draft }, []
 
-        if not (shown model) then
+        let advancing = name.StartsWith "pickAdvance" || name = "advanceCharacter"
+        let deciding = name = "approveAdvancement" || name = "rejectAdvancement"
+
+        if advancing && not (isGm model) && canAdvance model then
+            // A player chooses among the options of her own characters; the table decides whether they are legal.
+            match name with
+            | "pickAdvanceOwner" -> draft (fun d -> { d with AdvanceOwner = value })
+            | "pickAdvancement" -> draft (fun d -> { d with AdvanceChoice = value; AdvanceDeck = "" })
+            | "pickAdvanceDeck" -> draft (fun d -> { d with AdvanceDeck = value })
+            | _ -> advance model
+        elif advancing && not (isGm model) then
             decline model "Only a game master can change possessions or advance a character."
+        elif not (shown model) then
+            decline model "Only a game master can change possessions or advance a character."
+        elif deciding then
+            let d = model.Draft
+
+            if String.IsNullOrWhiteSpace d.AdvanceRequest then
+                decline model "Choose a waiting advancement first."
+            elif name = "approveAdvancement" then
+                Act.guarded model "Approve an advancement" (ApproveAdvancement(AdvancementRequestId d.AdvanceRequest))
+            elif String.IsNullOrWhiteSpace d.AdvanceReason then
+                decline model "Give a reason for rejecting it."
+            else
+                Act.guarded model "Reject an advancement" (RejectAdvancement(AdvancementRequestId d.AdvanceRequest, d.AdvanceReason.Trim()))
         else
             match name with
+            | "pickAdvanceRequest" -> draft (fun d -> { d with AdvanceRequest = value })
+            | "pickAdvanceReason" -> draft (fun d -> { d with AdvanceReason = value })
             | "pickPossessionOwner" -> draft (fun d -> { d with PossessionOwner = value })
             | "pickPossessionCard" -> draft (fun d -> { d with PossessionCard = value })
             | "givePossession" -> change model true
@@ -112,7 +151,12 @@ module Possessions =
         let listed = if on then who else (if real then characters facts |> List.filter (held' >> List.isEmpty >> not) else [])
         let people = [ for c in who -> (let (EntityId k) = c.Id in k), Facts.ownerLabel facts c.Id ]
         let cards = if on then [ for c in Package.cards model -> (let (CardDefinitionId k) = c.Id in k), c.Name ] else []
-        let advancements = if on then Package.advancements model else []
+        let mine = advanceable model
+        let canAdv = canAdvance model
+        let advancements = if canAdv then Package.advancements model else []
+        let advPeople = [ for c in mine -> (let (EntityId k) = c.Id in k), Facts.ownerLabel facts c.Id ]
+        let label (r: RequestFact) = (let (AdvancementRequestId k) = r.Id in k), $"{Facts.ownerLabel facts r.Entity}: {Package.advancements model |> List.tryFind (fun (id, _) -> id = r.Advancement) |> Option.map snd |> Option.defaultValue r.Advancement}"
+        let waiting = if real then facts.AdvanceRequests else []
 
         let held (c: CharacterFact) =
             match held' c with
@@ -120,17 +164,22 @@ module Possessions =
             | items -> "Holds: " + (items |> List.map (cardName model) |> String.concat ", ") + "."
 
         [ "showPossessions", Value(Flag(on || not listed.IsEmpty))
-          "showAdvancement", Value(Flag on)
+          "showAdvancement", Value(Flag canAdv)
           "possessionPeople", choices d.PossessionOwner people
           "possessionCards", choices d.PossessionCard cards
           "possessionRows",
           Items [ for c in listed -> [ "key", Text(let (EntityId k) = c.Id in k); "name", Text(Facts.ownerLabel facts c.Id); "held", Text(held c) ] ]
           "noPossessionCharacters", Value(Flag(on && who.IsEmpty))
           "canChangePossession", Value(Flag(on && not who.IsEmpty && not cards.IsEmpty))
-          "advancePeople", choices d.AdvanceOwner people
+          "advancePeople", choices d.AdvanceOwner advPeople
+          "advanceRequests", choices d.AdvanceRequest (if on then waiting |> List.map label else [])
+          "advanceReason", Value(Text d.AdvanceReason)
+          "canDecideAdvancements", Value(Flag(on && not waiting.IsEmpty))
+          "advanceWaiting", Items [ for r in waiting -> [ "key", Text(fst (label r)); "text", Text("Waiting for a game master: " + snd (label r)) ] ]
+          "hasAdvanceWaiting", Value(Flag(real && not on && not waiting.IsEmpty))
           "advancements", choices d.AdvanceChoice advancements
-          "deckChanges", choices d.AdvanceDeck (if on then deckOptions model d.AdvanceChoice else [])
-          "hasDeckChanges", Value(Flag(on && not (deckOptions model d.AdvanceChoice).IsEmpty))
-          "hasAdvancements", Value(Flag(on && not advancements.IsEmpty && not who.IsEmpty))
+          "deckChanges", choices d.AdvanceDeck (if canAdv then deckOptions model d.AdvanceChoice else [])
+          "hasDeckChanges", Value(Flag(canAdv && not (deckOptions model d.AdvanceChoice).IsEmpty))
+          "hasAdvancements", Value(Flag(canAdv && not advancements.IsEmpty && not mine.IsEmpty))
           "noAdvancements", Value(Flag(on && advancements.IsEmpty))
           "advanceNeedsCharacter", Value(Flag(on && not advancements.IsEmpty && who.IsEmpty)) ]

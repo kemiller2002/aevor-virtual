@@ -135,12 +135,13 @@ module Decider =
         | SetReminder text -> TableExtrasDecisions.reminder state envelope.Issuer text
         | SaveCarryOver entities -> TableExtrasDecisions.saveCarry catalog state envelope.Issuer entities
         | BuildCharacter(name, occupation, owner) -> BuildDecisions.build catalog context state envelope.Issuer name occupation owner
-        | AdvanceCharacterWithDeck(entity, advancement, choice) -> BuildDecisions.advance catalog context state envelope.Issuer entity advancement choice
-        | ApproveAdvancement _
-        | RejectAdvancement _
-        | OverrideAdvancement _ -> Error(Refusal.illegal "Advancement approval" "it is not available in this build yet")
+        | AdvanceCharacterWithDeck(entity, advancement, choice) -> AdvancementDecisions.choose catalog context state envelope.Issuer entity advancement choice
+        | ApproveAdvancement id -> AdvancementDecisions.approve catalog context state envelope.Issuer id
+        | RejectAdvancement(id, reason) -> AdvancementDecisions.reject state envelope.Issuer id reason
+        | OverrideAdvancement(entity, advancement, choice, reason) ->
+            AdvancementDecisions.overrideBy catalog context state envelope.Issuer entity advancement choice reason
         | AdvanceCharacter(entity, advancement) ->
-            BuildDecisions.advance catalog context state envelope.Issuer entity advancement { Add = []; Remove = []; Swap = [] }
+            AdvancementDecisions.choose catalog context state envelope.Issuer entity advancement { Add = []; Remove = []; Swap = [] }
         | FlagFriction kind -> ResearchDecisions.flag context state envelope.Issuer envelope.BasedOn kind
         | ExplainFlag(id, text) -> ResearchDecisions.explain state envelope.Issuer id text
         | SubmitDebrief text -> ResearchDecisions.debrief state envelope.Issuer text
