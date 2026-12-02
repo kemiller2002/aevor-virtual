@@ -181,9 +181,17 @@ module Update =
         let model, id = Model.mint "focus" model
         { model with Outbox = model.Outbox @ [ FocusOn(id, target, key) ] }
 
-    let private rollRequest (model: Model) =
-        let preset = Catalogue.tryPreset model.Draft.Preset |> Option.defaultValue Catalogue.presets.Head
-        preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None; Preset = None }
+    /// The roll the draft describes. A plain roll names no preset and so
+    /// carries no degree; a package preset with a degree table names it, and
+    /// only that roll is judged by the table (AV-024).
+    let private rollRequest (model: Model) : Catalogue.Preset * RollRequest =
+        match Package.degreePresets model |> List.tryFind (fun p -> p.Id = model.Draft.Preset) with
+        | Some p ->
+            let shown: Catalogue.Preset = { Id = p.Id; Label = p.Label; Expression = p.Expression }
+            shown, { Expression = p.Expression; Audience = audienceOf model; ManualFaces = None; Preset = Some p.Id }
+        | None ->
+            let preset = Catalogue.tryPreset model.Draft.Preset |> Option.defaultValue Catalogue.presets.Head
+            preset, { Expression = preset.Expression; Audience = audienceOf model; ManualFaces = None; Preset = None }
 
     let private deckOf (model: Model) =
         // The package's personal deck is named by its id; the table finds this seat's pile (AV-107).
@@ -229,7 +237,7 @@ module Update =
             fact $"Roll {preset.Label}" (RollDice request)
         | "rerollLast" ->
             match model.Seat |> Option.bind (fun me -> model.Facts.Rolls |> List.tryFind (fun r -> r.Issuer = Some me && not r.Superseded)) with
-            | Some last -> fact "Reroll" (Reroll(last.Result.Roll, { Expression = last.Result.Expression; Audience = last.Audience; ManualFaces = None; Preset = None }))
+            | Some last -> fact "Reroll" (Reroll(last.Result.Roll, { Expression = last.Result.Expression; Audience = last.Audience; ManualFaces = None; Preset = last.Result.Preset |> Option.map _.Id }))
             | None -> model, []
         | "drawCard" -> fact "Draw a card" (DrawCards((if model.Practice then None else Some "player-draw"), deckOf model, 1))
         | "startSession" -> sendUnguarded model "Start the session" StartSession
@@ -409,6 +417,7 @@ module Update =
         | turn when Turns.handles.Contains turn -> Turns.update model turn key value
         | held when Possessions.handles.Contains held -> Possessions.update model held value
         | drop when Dropping.handles.Contains drop -> Dropping.update model drop value
+        | move when Moving.handles.Contains move -> Moving.update model move key value
         | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value
         | _ -> invalidOp $"Unknown event name: {name}"
 

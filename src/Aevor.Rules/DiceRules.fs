@@ -150,6 +150,9 @@ module DiceRules =
         | SecondWins of margin: int
         | Tie
 
+    /// The first total minus the second: positive when the first roll won.
+    let margin (first: DiceResult) (second: DiceResult) = first.Total - second.Total
+
     let opposed (first: DiceResult) (second: DiceResult) : Opposed =
         if first.Total > second.Total then FirstWins(first.Total - second.Total)
         elif second.Total > first.Total then SecondWins(second.Total - first.Total)

@@ -1,5 +1,6 @@
 namespace Aevor.Research
 
+open System
 open Aevor.Contracts
 
 /// Where a player-deck card ended up, for "never drawn" against "held but
@@ -164,20 +165,17 @@ module Counts =
           HeldUnused = count HeldUnused
           PlayedCards = count PlayedOnce }
 
-    /// The counts for the seats that share in the export (AV-068, DF-AEVOR-2026-0019 E3).
-    /// A seat that did not agree contributes nothing seat-attributed: its draws,
-    /// plays, reaction opportunities, and the status of every card from its
-    /// personal deck or that ever passed through its hand. Table-wide public
-    /// facts (Resolve, injuries, rulings, corrections) are counted for all, since
-    /// they happen openly at the table and say nothing about any seat's consent.
-    /// Without this, a session total less the shared per-seat rows would give
-    /// the declining seat's own numbers.
-    let buildFor (defs: CountDefinitions) (sharing: Set<SeatId>) (events: EventEnvelope list) : SessionCounts =
-        let declined seat = not (sharing.Contains seat)
-
+    /// The cards whose status depends on a seat that did not agree: cards from its
+    /// personal deck, and any card that ever passed through its hand.
+    /// "Did not agree" is judged per event: a seat that had not agreed when the
+    /// card was dealt or moved, or that withdrew afterwards, hides that card
+    /// (DF-AEVOR-2026-0019 item 5: a grant is prospective, a withdrawal reaches back).
+    let private hiddenCards (eligible: SeatId -> DateTimeOffset -> bool) (events: EventEnvelope list) : Set<CardCopyId> =
         let ownedByDeclined =
             events
             |> List.collect (fun e ->
+                let declined seat = not (eligible seat e.RecordedAt)
+
                 match e.Event with
                 | DecksPrepared setups ->
                     setups
@@ -188,6 +186,8 @@ module Counts =
         let touchedDeclined =
             events
             |> List.choose (fun e ->
+                let declined seat = not (eligible seat e.RecordedAt)
+
                 match e.Event with
                 | CardMoved(copy, from, toZone) ->
                     let touches =
@@ -199,7 +199,33 @@ module Counts =
                     if touches then Some copy.Id else None
                 | _ -> None)
 
-        let hidden = Set.ofList (ownedByDeclined @ touchedDeclined)
+        Set.ofList (ownedByDeclined @ touchedDeclined)
+
+
+    /// How much of the player decks the counts could use: cards observed through
+    /// seats that agreed, and cards omitted because they depend on a seat that did
+    /// not. An omitted card is missing coverage, never a zero (DF-AEVOR-2026-0019
+    /// item 7).
+    type Coverage = { Observed: int; Missing: int }
+
+    let coverageEligible (eligible: SeatId -> DateTimeOffset -> bool) (events: EventEnvelope list) : Coverage =
+        let tracked = statusOf events |> Map.keys |> Set.ofSeq
+        let hidden = hiddenCards eligible events |> Set.intersect tracked
+        { Observed = tracked.Count - hidden.Count; Missing = hidden.Count }
+
+    let coverage (sharing: Set<SeatId>) (events: EventEnvelope list) : Coverage =
+        coverageEligible (fun seat _ -> sharing.Contains seat) events
+
+    /// The counts for the seats that share in the export (AV-068, DF-AEVOR-2026-0019 E3).
+    /// A seat that did not agree contributes nothing seat-attributed: its draws,
+    /// plays, reaction opportunities, and the status of every card from its
+    /// personal deck or that ever passed through its hand. Table-wide public
+    /// facts (Resolve, injuries, rulings, corrections) are counted for all, since
+    /// they happen openly at the table and say nothing about any seat's consent.
+    /// Without this, a session total less the shared per-seat rows would give
+    /// the declining seat's own numbers.
+    let buildEligible (defs: CountDefinitions) (sharing: Set<SeatId>) (eligible: SeatId -> DateTimeOffset -> bool) (events: EventEnvelope list) : SessionCounts =
+        let hidden = hiddenCards eligible events
 
         let kept =
             events
@@ -219,3 +245,7 @@ module Counts =
 
         let counts = build defs kept
         { counts with Seats = counts.Seats |> List.filter (fun s -> sharing.Contains s.Seat) }
+
+    /// The counts when a seat's agreement is the same at every moment.
+    let buildFor (defs: CountDefinitions) (sharing: Set<SeatId>) (events: EventEnvelope list) : SessionCounts =
+        buildEligible defs sharing (fun seat _ -> sharing.Contains seat) events

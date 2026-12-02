@@ -10,6 +10,8 @@
     <Compile Include="PracticeTests.fs" />
     <Compile Include="EthicsTests.fs" />
     <Compile Include="ReviewTests.fs" />
+    <Compile Include="FamilyTests.fs" />
+    <Compile Include="RegisterTests.fs" />
     <Compile Include="SummaryTests.fs" />
     <Compile Include="ExperimentTests.fs" />
   </ItemGroup>

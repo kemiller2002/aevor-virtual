@@ -75,7 +75,7 @@
 | WI-0181 | Split Scripted.fs under 500 lines | complete |  | medium |
 | WI-0203 | Possession handoff: restore carried possessions from a committed campaign handoff (owner decision 4) | complete |  | medium |
 | WI-0204 | Player drop of possessions into the current scene (owner decision 5) | complete |  | medium |
-| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | active |  | medium |
+| WI-0201 | Degrees of success opt-in per dice preset (DF-AEVOR-2026-0015) | complete |  | medium |
 | WI-0200 | Default new rooms to starter rules revision 2 (DF-AEVOR-2026-0014) | complete |  | medium |
 | WI-0190 | Aevor r8 operations: host-governed backup retention, Aegis PostgreSQL fault sink, restricted /api/metrics | complete |  | medium |
 | WI-0202 | Advancement may change a character's deck (AV-148, DF-AEVOR-2026-0016) | complete |  | medium |
@@ -95,14 +95,18 @@
 | WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | active |  | medium |
 | WI-0220 | Decision 3 (E4): recorded human review before exporting free text | complete |  | medium |
 | WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | complete |  | medium |
-| WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |
-| WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
-| WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
-| WI-0225 | Decision 9: versioned export with fork lineage | ready |  | medium |
-| WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | active |  | medium |
+| WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | complete |  | medium |
+| WI-0223 | Decision 7 (E3): mixed-consent session metrics | complete |  | medium |
+| WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | complete |  | medium |
+| WI-0225 | Decision 9: versioned export with fork lineage | complete |  | medium |
+| WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | complete |  | medium |
 | WI-0243 | server-summary: a completed request reported as ERR_ABORTED is not an app failure | active |  | medium |
 | WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | complete |  | medium |
-| WI-0229 | Scenario compatibility declared and validated (decision 13) | active |  | medium |
+| WI-0229 | Scenario compatibility declared and validated (decision 13) | complete |  | medium |
 | WI-0230 | Default starter revision from version-controlled configuration (decision 14) | complete |  | medium |
 | WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | active |  | medium |
+| WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
+| WI-0244 | server-summary: the GM history misses Ann's roll within 15 s | active |  | medium |
+| WI-0246 | Fix the intermittent false failure of the family identity test: compare parsed values, not substrings of hex codes | complete |  | medium |
+| WI-0247 | Audit server and mock specs for clicks racing the client's catch-up gate | active |  | medium |
 | WI-0242 | Advancement demo package and GM override control (AV-148 browser proof, follow-up to WI-0232) | complete |  | medium |

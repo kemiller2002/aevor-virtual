@@ -1,5 +1,6 @@
 // A pending draw choice across pause, disconnect and reconnect, on the mock table (WI-0210).
 import { expect, test } from "@playwright/test";
+import { clickWhenReady } from "./support.js";
 import { mockSeat, reset, truth } from "./mock-support.js";
 
 test.beforeEach(async ({ request }) => {
@@ -42,7 +43,7 @@ test("the offer survives a pause, a lost connection and a reload, and keeping on
 
   // Choosing one card and confirming settles it: Ann's hand gains it, the offer closes.
   await ann.page.locator("#section-offer .aevor-card-button").first().click();
-  await ann.page.getByRole("button", { name: "Keep the chosen cards" }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "Keep the chosen cards" }));
   await expect(ann.page.locator("#section-offer")).toHaveCount(0, { timeout: 15_000 });
   await expect(ann.page.locator("#section-hand .aevor-card-button")).toHaveCount(4);
   expect((await truth(request, "offer")).Offers[0].Open).toBe(false);

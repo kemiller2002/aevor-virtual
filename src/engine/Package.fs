@@ -49,6 +49,20 @@ module Package =
         | None when model.Practice -> Some Scripted.encounterPile
         | None -> None
 
+    /// The dice presets of the served package that name a degree table on
+    /// the roll's own total: the rolls that carry a degree of success
+    /// (AV-024, DF-AEVOR-2026-0015). Plain rolls are the client's own and
+    /// carry none. Presets on an opposed margin are left out: their degree
+    /// is known only once two rolls are compared.
+    let degreePresets (model: Model) : DicePreset list =
+        match served model with
+        | Some package ->
+            package.DicePresets
+            |> List.filter (fun p ->
+                p.DegreeTable
+                |> Option.exists (fun id -> package.DegreeTables |> List.exists (fun t -> t.Id = id && t.Basis = RollTotal)))
+        | None -> []
+
     /// The turn mechanics (AV-037); None while the package is unknown.
     let turns (model: Model) =
         match served model with

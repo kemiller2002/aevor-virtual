@@ -22,7 +22,7 @@ module Privacy =
           Sections: Section list }
 
     let statement: Statement =
-        { Version = 4
+        { Version = 6
           Title = "What this table keeps, and who sees it"
           Sections =
             [ { Id = "saved"
@@ -61,10 +61,12 @@ module Privacy =
                 Title = "Research is optional"
                 Points =
                   [ "Playing never requires flagging confusion, writing a debrief or anything else for research."
-                    "Flags, debriefs and observed timings are recorded only for a seat that has agreed to share them, and only the scopes it agreed to. You can change or withdraw consent at any time; the latest choice counts for every report and export, and it never affects play. Withdrawing hides what you shared from reports and exports; it does not erase it from the table's record, which the game masters of the room can still read there, and only deleting the room removes it. Your choice belongs to one room: a copy of a room starts with the choices made up to the copy, and a change in one room does not change the other."
+                    "Flags, debriefs and observed timings are recorded only for a seat that has agreed to share them, and only the scopes it agreed to. You can change or withdraw consent at any time; the latest choice counts for every report and export, and it never affects play. Withdrawing hides what you shared from reports and exports; it does not erase it from the table's record, which the game masters of the room can still read there, and only deleting the room removes it. Your choice applies to the room and to every copy (fork) of it, including copies made later: the latest withdrawal in any of them wins everywhere, records that conflict resolve to the more restrictive choice, and agreeing again counts from then on, never for what was recorded while you had withdrawn. A research export is checked against your choice when it is produced, not when it was asked for."
                     "A game master can export research data of the seats that agreed to share in exports. It uses pseudonymous participant codes, never display names, and includes your own words only if you agreed to share that kind of text. Practice rooms are never counted or exported."
                     "Your own words (flag explanations, your debrief, the subject of a timing note) are never in an export unless the designated reviewer has read that exact version and approved it. The reviewer reads only words you agreed to share for research, to check that they do not reveal another player's hidden card, a private action or something that identifies a person. If they do, the reviewer leaves the passage out or asks you for a revised version; nothing is changed or blacked out automatically. If you change your words afterwards, the earlier approval no longer applies and the new version is reviewed again. The default export holds structured data only."
                     "The pilot is for people 18 or older. Nothing asks for or records your age, birth date or an identity document. Agreeing to research is a separate choice from playing, and playing never depends on it."
+                    "A research export says how many people sat at the table and how many contributed. Together these two numbers can reveal that someone declined; the export never says who. Where a measure would need something a person who declined did privately, that observation is left out and reported as missing coverage, never as zero. Rooms that are not copies of one another get unrelated codes: nothing links your sessions."
+                    "Research exports are kept for 90 days at most. Kevin Miller is the initial export custodian, and keeps each export in a designated encrypted, access-controlled location, never in a public or private code repository, an issue or an email. Anyone else who may hold an export is named individually, with their purpose, in this statement before they receive access. If you withdraw, the custodian deletes or regenerates the copies that hold you; backups expire on their own schedule, and a result already shared cannot be recalled."
                     "Research data from participants is not published to public repositories." ] } ] }
 
     /// The statement this host serves: the same text, plus the name of the

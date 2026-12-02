@@ -46,7 +46,10 @@ module Handing =
             match event, key with
             | "pickHandoff", Some k ->
                 let id = EntityId k
-                draft (fun d -> { d with HandoffPick = (if List.contains id d.HandoffPick then d.HandoffPick |> List.filter ((<>) id) else d.HandoffPick @ [ id ]) })
+                let pick = if List.contains id model.Draft.HandoffPick then model.Draft.HandoffPick |> List.filter ((<>) id) else model.Draft.HandoffPick @ [ id ]
+                let changed = { model with Draft = { model.Draft with HandoffPick = pick }; HandoffPreview = None }
+                // The host computes the preview with the very function the commit uses.
+                (if pick.IsEmpty then changed else Remote.fetchHandoffPreview pick changed), []
             | "nextSessionName", _ -> draft (fun d -> { d with NextSession = value })
             | "commitHandoff", _ ->
                 match model.Draft.HandoffPick with
@@ -62,6 +65,33 @@ module Handing =
                     let name = if name = "" then "Next session" else name
                     Remote.startFromHandoff (HandoffId k) name model, []
             | _ -> model, []
+
+    let private unitText (n: int) = if n = 1 then "1 unit" else $"{n} units"
+
+    let private actionText (action: CarryAction) =
+        match action with
+        | Carry -> "carries on"
+        | Reset -> "is reset"
+        | Expire -> "lapses"
+        | Transform into -> $"becomes {into}"
+
+    /// The package's policy applied to the chosen characters, as the host computed it.
+    let private effectLines (model: Model) =
+        match model.HandoffPreview |> Option.bind _.Effects with
+        | None -> []
+        | Some effects ->
+            [ for c in effects.Characters do
+                  let who = Facts.ownerLabel model.Facts c.Character
+
+                  for i in c.Injuries do
+                      yield $"{who}: injury {i.Injury.Condition} {actionText i.Action}."
+
+                  for r in c.Resources do
+                      yield $"{who}: {Catalogue.resourceLabel r.Resource} {r.Before} to {r.After} ({actionText r.Action})."
+
+              for k in effects.Consequences do
+                  let scope = match k.Scope with ScopeTable -> "the table" | ScopeOwnersOf _ -> "its owners and the game masters"
+                  yield $"Open consequence {k.Text} {actionText k.Action} (seen by {scope})." ]
 
     let view (model: Model) : ViewState =
         let on = shown model
@@ -92,6 +122,8 @@ module Handing =
           "noHandoffCharacters", Value(Flag(on && people.IsEmpty))
           "handoffPreview", Value(Text preview)
           "handoffBlocked", Value(Flag(pick.IsEmpty))
+          "handoffEffects",
+          Items [ for i, line in effectLines model |> List.indexed -> [ "key", Text(string i); "text", Text line ] ]
           "nextSessionValue", Value(Text model.Draft.NextSession)
           "handoffCommitted", Items committed
           "hasHandoffs", Value(Flag(on && not committed.IsEmpty)) ]

@@ -164,7 +164,7 @@ let ``item 10 an unrevealed capability is absent from every read path a player u
 let ``seenBy names the card of every item instance a seat's projection holds or watched move`` () =
     let fact name : ItemFact = { Item = ItemId name; Definition = CardDefinitionId $"card-{name}"; Quantity = 1; Condition = None }
     let line event : ProjectedEvent =
-        { Sequence = Sequence 1L; CausedBy = CommandId System.Guid.Empty; Issuer = None; Audience = None; Event = Some event }
+        { Sequence = Sequence 1L; CausedBy = CommandId System.Guid.Empty; Issuer = None; Audience = None; Event = Some event; EventId = None }
     let ada, bob = EntityId "ada", EntityId "bob"
     let seen =
         RoomRules.seenBy

@@ -175,6 +175,7 @@ module Endpoints =
                         do! Http.fault ctx fault
                     | Ok handled ->
                         do! run (reactTo host handled.Committed)
+                        do! run (Custody.withdrawn host access.Room handled.Committed)
 
                         match handled.Outcome with
                         | Accepted _ -> host.Monitor.Count "command accepted"
@@ -385,7 +386,9 @@ module Endpoints =
                 | Some viewer ->
                     let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                    match SessionSummary.build viewer events with
+                    let! family = run (ResearchFamily.load host access.Room events)
+
+                    match SessionSummary.buildFor (Some(FamilyConsent.current family.Consent)) viewer events with
                     | Ok built -> do! Http.respond ctx 200 built
                     | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                         do! Http.problem ctx 403 refusal.Code refusal.Explanation
@@ -408,7 +411,9 @@ module Endpoints =
                 | Some viewer ->
                     let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                    match Timing.report (host.Monitor.CommandLatencies()) viewer events with
+                    let! family = run (ResearchFamily.load host access.Room events)
+
+                    match Timing.reportFor (Some(FamilyConsent.current family.Consent)) (host.Monitor.CommandLatencies()) viewer events with
                     | Ok built -> do! Http.respond ctx 200 built
                     | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                         do! Http.problem ctx 403 refusal.Code refusal.Explanation
@@ -438,11 +443,22 @@ module Endpoints =
                                 503
                                 "AEVOR.RESEARCH.EXPORT_UNCONFIGURED"
                                 "Research export is not configured on this host: set Aevor:Research:ExportSalt to a secret of at least 16 characters."
+                    | Some _ when (Custody.gate host).IsSome ->
+                        do! Http.problem ctx 503 Custody.code (Custody.gate host).Value
                     | Some salt ->
                         let! events = run (host.Pipeline.Store.ReadAfter access.Room Sequence.zero)
 
-                        match Export.buildWith host.Reviewer.IsSome salt viewer events with
-                        | Ok built -> do! Http.respond ctx 200 built
+                        let! family = run (ResearchFamily.load host access.Room events)
+                        let context: Export.FamilyContext = { Consent = family.Consent; Lineage = family.Lineage }
+
+                        match Export.buildFamily host.Reviewer.IsSome context salt viewer events with
+                        | Ok built ->
+                            let consents = FamilyConsent.current family.Consent
+
+                            match Custody.register host salt family.Lineage consents with
+                            | Some(id, expires) ->
+                                do! Http.respond ctx 200 { built with ExportId = id; ExpiresAt = expires.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") }
+                            | None -> do! Http.respond ctx 200 built
                         | Error refusal when refusal.Code = RejectionCode.notAuthorized ->
                             do! Http.problem ctx 403 refusal.Code refusal.Explanation
                         | Error refusal -> do! Http.problem ctx 422 refusal.Code refusal.Explanation

@@ -83,9 +83,9 @@ module Decider =
         | GrantRole(seat, role) -> SeatDecisions.grant state envelope.Issuer seat role
         | RevokeRole(seat, role) -> SeatDecisions.revoke state envelope.Issuer seat role
         | RollDice request -> DiceDecisions.roll catalog context state envelope.Issuer request
-        // Comparing two rolls arrives with its feature PR (DF-AEVOR-2026-0015).
+        // Settling a roll against a target arrives with its feature PR (decision 15).
         | ResolveAgainstTarget _ -> Error(Guards.invalid "Settling a roll against a target is not available in this build.")
-        | ResolveOpposed _ -> Error(Guards.invalid "Comparing two rolls is not available in this build.")
+        | ResolveOpposed(first, second) -> DiceDecisions.resolveOpposed catalog state envelope.Issuer first second
         | Reroll(original, request) -> DiceDecisions.reroll catalog context state envelope.Issuer original request
         | RevealRoll(roll, audience) -> DiceDecisions.reveal state envelope.Issuer roll audience
         | Shuffle pile -> CardDecisions.shuffle context state envelope.Issuer pile
@@ -159,10 +159,10 @@ module Decider =
         | RecoverPossession(item, quantity, target) -> ItemDecisions.recover catalog state envelope.Issuer item quantity target
         | TransferPossession(item, from, target, quantity) -> ItemDecisions.transfer catalog state envelope.Issuer item from target quantity
         // Handoff: the handoff feature PR decides these (DF-AEVOR-2026-0017).
-        | CommitHandoff entities -> HandoffDecisions.commit context state envelope.Issuer envelope.Room entities
+        | CommitHandoff entities -> HandoffDecisions.commit catalog context state envelope.Issuer envelope.Room entities
         | ClaimHandoff(id, target) -> HandoffDecisions.claim state envelope.Issuer envelope.Room id target
         | InitializeFromHandoff handoff -> HandoffDecisions.initialize catalog state envelope.Issuer handoff
-        | ApplyHandoffEffects _ -> Error(Refusal.illegal "Applying a handoff's effects" "the host does not decide it yet")
+        | ApplyHandoffEffects effects -> HandoffApplyDecisions.apply context state envelope.Issuer effects
         | RuleOnHeldPossession(item, ruling) -> HandoffDecisions.rule catalog context state envelope.Issuer item ruling
         | SetTurnOrder(encounter, order) -> EntityDecisions.setOrder catalog context state envelope.Issuer encounter order
         | EndTurn(encounter, narration) -> EntityDecisions.endTurn catalog context state envelope.Issuer encounter narration

@@ -15,6 +15,7 @@
     <Compile Include="ReactionResourceTests.fs" />
     <Compile Include="PackageJsonTests.fs" />
     <Compile Include="PackageManifestTests.fs" />
+    <Compile Include="ScenarioCompatibilityTests.fs" />
     <Compile Include="DiceOperationTests.fs" />
     <Compile Include="PackageToolsTests.fs" />
   </ItemGroup>

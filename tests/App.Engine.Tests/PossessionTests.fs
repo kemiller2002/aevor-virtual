@@ -53,7 +53,7 @@ let private package (advancements: Advancement list) : RulesPackage =
           Groups = GroupPolicy.established } } 
 
 let private line n event : ProjectedEvent =
-    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some(SeatId "seat-9"); Audience = Some Table; Event = Some event }
+    { Sequence = Sequence n; CausedBy = CommandId Guid.Empty; Issuer = Some(SeatId "seat-9"); Audience = Some Table; Event = Some event; EventId = None }
 
 let private ann = EntityId "c1"
 let private seat = SeatId "seat-9"

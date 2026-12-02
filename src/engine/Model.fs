@@ -110,6 +110,10 @@ type Draft =
       /// The game master's choices for a possession and an advancement, not yet sent (AV-042, AV-148): character, card, advancement ("" = none).
       PossessionOwner: string
       PossessionCard: string
+      /// How many units and in what condition the game master gives ("" = one, none) and who an item goes to (AV-042).
+      PossessionQuantity: string
+      PossessionCondition: string
+      TransferTarget: string
       AdvanceOwner: string
       AdvanceChoice: string
       /// A player's drop, not yet sent (AV-042): the item, and how many ("" = none).
@@ -135,6 +139,7 @@ type Rehearsal =
 type Purpose =
     | PCreate
     | PHandoffRoom
+    | PHandoffPreview
     | PJoin
     | PSend of CommandId
     | PRead
@@ -198,6 +203,8 @@ type Model =
       /// The room's pinned rules package as this seat may read it (AV-008):
       /// None until the host has served it.
       Rules: ServerWire.RoomRules option
+      /// What confirming the chosen handoff would record, as the host computes it (AV-042).
+      HandoffPreview: HandoffPreview option
       /// The card definitions the rules were last asked for because the table
       /// named them and the package did not hold them; asked again only for new ones.
       RulesAskedFor: Set<CardDefinitionId>
@@ -239,6 +246,9 @@ module Model =
           NextSession = ""
           PossessionOwner = ""
           PossessionCard = ""
+          PossessionQuantity = ""
+          PossessionCondition = ""
+          TransferTarget = ""
           AdvanceOwner = ""
           AdvanceChoice = ""
           DropItem = ""
@@ -293,6 +303,7 @@ module Model =
           PrivacyFailed = false
           Mock = None
           Rules = None
+          HandoffPreview = None
           RulesAskedFor = Set.empty
           Summary = NotAsked
           Outbox = [] }

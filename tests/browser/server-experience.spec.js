@@ -2,7 +2,7 @@
 // against the real session host: clearly optional, kept when consent is
 // renewed, and visible only to the seat that gave it.
 import { expect, test } from "@playwright/test";
-import { serverPerson as person, serverReady as ready, standingBar } from "./support.js";
+import { clickWhenReady, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
 
 const unexpected = (who) => who.problems.filter((p) => !p.includes("favicon"));
 
@@ -42,7 +42,7 @@ test("the experience choice is optional, kept on re-consent, and never shown to 
 
   // The choice is recorded with the consent, and shown again from the record.
   await mine.getByLabel("my part in the research export, under a code and never my name").check();
-  await mine.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Record my choices" }));
   await expect(summary).toContainText("research export", { timeout: 15_000 });
   await ann.page.reload();
   await ready(ann.page, new URL(ann.page.url()).hash);
@@ -50,16 +50,16 @@ test("the experience choice is optional, kept on re-consent, and never shown to 
 
   // Renewing consent without touching the choice keeps it.
   await mine.getByLabel("my debrief").check();
-  await mine.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Record my choices" }));
   await expect(summary).toContainText("my debrief", { timeout: 15_000 });
   await expect(group.getByRole("radio", { name: /^Veteran/ })).toBeChecked();
-  await mine.getByRole("button", { name: "Withdraw all consent" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Withdraw all consent" }));
   await expect(summary).toContainText("agreed to share nothing", { timeout: 15_000 });
   await expect(group.getByRole("radio", { name: /^Veteran/ })).toBeChecked();
 
   // Declining to say clears it.
   await group.getByRole("radio", { name: "I would rather not say" }).check();
-  await mine.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Record my choices" }));
   await expect(group.getByRole("radio", { name: "I would rather not say" })).toBeChecked({ timeout: 15_000 });
   await ann.page.reload();
   await ready(ann.page, new URL(ann.page.url()).hash);
