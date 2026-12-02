@@ -15,6 +15,20 @@ module ServerWire =
         { Name: string
           DisplayName: string option }
 
+    /// The same body with a revision the game master chose on the create page.
+    /// The default flow sends `CreateRoomBody`, which names none (decision 14).
+    type CreateRoomWithRulesBody =
+        { Name: string
+          Rules: PackageRevision
+          DisplayName: string option }
+
+    /// GET /api/starter-revisions (decision 14): what the create page offers.
+    type StarterChoice = { Revision: PackageRevision; Label: string }
+
+    type StarterRevisions =
+        { Default: PackageRevision option
+          Revisions: StarterChoice list }
+
     type RoomCreatedBody =
         { Room: RoomId
           Seat: SeatId

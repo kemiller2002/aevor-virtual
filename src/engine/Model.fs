@@ -127,6 +127,11 @@ type Draft =
       /// The reason a game master gives for advancing past the rules (AV-148, decision 16).
       OverrideReason: string
       /// The roll (by its row key) the game master or roller is comparing, the roll chosen to compare it with, and the target form for a fixed difficulty ("" = none, decision 15).
+      /// The starter revision the game master chose on the create page, as "package|revision"; "" = the default (decision 14).
+      Revision: string
+      /// The settlement being corrected (by roll row key) and the reason typed (decision 15).
+      Correct: string
+      CorrectReason: string
       Compare: string
       CompareWith: string
       Target: string
@@ -154,6 +159,7 @@ type Purpose =
     | PPrivacy
     /// The host's own description: whether it is the mock table (WI-0210).
     | PHost
+    | PRevisions
     | PRules
     | PSummary
 
@@ -206,6 +212,8 @@ type Model =
       PrivacyFailed: bool
       /// Some "mock" when the host says it is the mock table (WI-0210, DF-AEVOR-2026-0021).
       Mock: string option
+      /// The revisions the create page offers, read from the host (decision 14).
+      Revisions: ServerWire.StarterRevisions option
       /// The room's pinned rules package as this seat may read it (AV-008):
       /// None until the host has served it.
       Rules: ServerWire.RoomRules option
@@ -262,6 +270,9 @@ module Model =
           AdvanceDeck = ""
           AdvanceRequest = ""
           AdvanceReason = ""
+          Revision = ""
+          Correct = ""
+          CorrectReason = ""
           OverrideReason = ""
           Compare = ""
           CompareWith = ""
@@ -313,6 +324,7 @@ module Model =
           Privacy = None
           PrivacyFailed = false
           Mock = None
+          Revisions = None
           Rules = None
           HandoffPreview = None
           RulesAskedFor = Set.empty

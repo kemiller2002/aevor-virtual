@@ -143,3 +143,22 @@ let ``the configuration the host ships is packages/manifest.json, and it validat
     Assert.Equal(Ok Presets.starterR2.Revision, PackageConfiguration.defaultStarter ())
     // Start-up refuses nothing about it today; a manifest that drifted would be reported by name.
     Assert.DoesNotContain(Settings.problems (fun _ -> ""), fun p -> p.Contains "packages/manifest.json")
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``the create page is offered every revision the host serves and the configured default (decision 14)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    use device = new Device(server)
+    let reply = device.Send(HttpMethod.Get, "/api/starter-revisions")
+    Assert.Equal(200, reply.Status)
+    let offered = decode<Wire.StarterRevisions> reply
+    Assert.Equal(Some defaultRevision, offered.Default)
+    Assert.Equal<PackageRevision list>(Presets.builtIn |> List.map _.Revision, offered.Revisions |> List.map _.Revision)
+    Assert.Contains(offered.Revisions, fun c -> c.Label.Contains "revision 4")
+
+    // A revision the host cannot serve is not offered, and an unavailable default is reported as none.
+    use limited = new Server(s, available = (fun r -> r.Revision <> 4 && r <> defaultRevision))
+    use other = new Device(limited)
+    let narrowed = decode<Wire.StarterRevisions> (other.Send(HttpMethod.Get, "/api/starter-revisions"))
+    Assert.Equal(None, narrowed.Default)
+    Assert.DoesNotContain(narrowed.Revisions, fun c -> c.Revision.Revision = 4)
