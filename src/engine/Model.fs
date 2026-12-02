@@ -124,6 +124,8 @@ type Draft =
       /// The waiting advancement a game master has picked to approve or reject, and the reason for a rejection (AV-148, decision 16).
       AdvanceRequest: string
       AdvanceReason: string
+      /// The reason a game master gives for advancing past the rules (AV-148, decision 16).
+      OverrideReason: string
       /// The roll (by its row key) the game master or roller is comparing, the roll chosen to compare it with, and the target form for a fixed difficulty ("" = none, decision 15).
       /// The starter revision the game master chose on the create page, as "package|revision"; "" = the default (decision 14).
       Revision: string
@@ -271,6 +273,7 @@ module Model =
           Revision = ""
           Correct = ""
           CorrectReason = ""
+          OverrideReason = ""
           Compare = ""
           CompareWith = ""
           Target = ""

@@ -109,7 +109,7 @@ module Scenarios =
           Rules = Presets.starterRevision
           // Declared compatible with the revisions that carry its starter
           // content forward; each must still pass `Requires` (decision 13).
-          Compatible = [ Presets.starterR2.Revision; Presets.starterR3.Revision; Presets.starterR4.Revision ]
+          Compatible = [ Presets.starterR2.Revision; Presets.starterR3.Revision; Presets.starterR4.Revision; Presets.advancementDemo.Revision ]
           Requires =
             { Resources = [ "resolve" ]
               Decks = [ "personal"; "encounter" ]

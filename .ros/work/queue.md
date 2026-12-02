@@ -109,3 +109,4 @@
 | WI-0244 | server-summary: the GM history misses Ann's roll within 15 s | active |  | medium |
 | WI-0246 | Fix the intermittent false failure of the family identity test: compare parsed values, not substrings of hex codes | complete |  | medium |
 | WI-0247 | Audit server and mock specs for clicks racing the client's catch-up gate | active |  | medium |
+| WI-0242 | Advancement demo package and GM override control (AV-148 browser proof, follow-up to WI-0232) | complete |  | medium |

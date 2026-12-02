@@ -30,6 +30,13 @@
       "file": "aevor-starter.r4.json",
       "sha256": "38ba9470f909071e619bd446ee690d1c5b5b8bd502161471f072a7fb4c403f28",
       "note": "Revision 2 plus a preset that settles against a fixed difficulty (decision 15). Not the default."
+    },
+    {
+      "package": "aevor-advancement-demo",
+      "revision": 1,
+      "file": "aevor-advancement-demo.r1.json",
+      "sha256": "51b9942fcd391dcb069f2f45f7474c60f50fe8df41c0877460c6ea9d6e2690c1",
+      "note": "Starter revision 2 plus one advancement (second-wind: unlocked by Resolve, waits for the game master, swaps a card at the next session) so the advancement choice can be driven in a browser (decision 16, WI-0242). Not the default."
     }
   ],
   "superseded": [
