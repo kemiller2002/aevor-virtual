@@ -43,6 +43,60 @@ let private parent () =
     let events = step root events ben (RecordConsent none)
     step root events gm (TriggerDraws(OpeningDeal, "o"))
 
+
+/// Every property name and every string or number value of an export, read from its
+/// parsed documents (the JSON, both CSVs and the dictionary), so a check compares
+/// whole values and names. A substring check of a short id such as "ada" against
+/// opaque hex codes would fail by chance: a random code can contain it.
+let private parsedFields (e: ResearchExport) : string list * string list =
+    let names = System.Collections.Generic.List<string>()
+    let values = System.Collections.Generic.List<string>()
+
+    let rec walk (element: JsonElement) =
+        match element.ValueKind with
+        | JsonValueKind.Object ->
+            for property in element.EnumerateObject() do
+                names.Add property.Name
+                walk property.Value
+        | JsonValueKind.Array ->
+            for item in element.EnumerateArray() do walk item
+        | JsonValueKind.String -> values.Add(element.GetString() |> Option.ofObj |> Option.defaultValue "")
+        | JsonValueKind.Number -> values.Add(element.GetRawText())
+        | _ -> ()
+
+    use document = JsonDocument.Parse e.Json
+    walk document.RootElement
+
+    for csv in [ e.ParticipantsCsv; e.SessionCsv ] do
+        match csv.TrimEnd('\n').Split('\n') |> List.ofArray with
+        | header :: rows ->
+            for name in header.Split(',') do names.Add name
+            for row in rows do
+                for cell in row.Split(',') do values.Add cell
+        | [] -> ()
+
+    for entry in e.Dictionary do names.Add entry.Name
+    List.ofSeq names, List.ofSeq values
+
+/// Asserts that no field of the export is, or is named for, an identity the export must
+/// keep out. `exact` ids (short, like a seat or a room) are compared as whole values;
+/// `distinctive` ids (long and unmistakable) must not occur inside any value at all.
+let private assertNoIdentity (e: ResearchExport) (exact: string list) (distinctive: string list) =
+    let names, values = parsedFields e
+    Assert.True(values.Length > 20, "the export has values to check")
+
+    for value in values do
+        for id in exact do Assert.NotEqual<string>(id, value)
+        for id in distinctive do Assert.False(value.Contains id, $"a value contains {id}")
+        // A contributor key (the register's salted hash of a participant) never appears in an export either.
+        Assert.False(value.StartsWith "C-", $"{value} looks like a contributor key")
+
+    for name in names do
+        let lower = name.ToLowerInvariant()
+        for word in [ "participantkey"; "familyparticipant"; "contributor"; "seatid"; "roomid"; "familyid" ] do
+            Assert.False(lower.Contains word, $"a field is named {name}")
+        for id in exact @ distinctive do Assert.NotEqual<string>(id, name)
+
 // ---- items 5 and 6: consent ----------------------------------------------------
 
 [<Fact>]
@@ -108,16 +162,29 @@ let ``a fork made after a withdrawal inherits it, and an inherited consent event
 
 [<Fact>]
 let ``the family-scoped participant identity is the inherited seat and never appears in an export (item 6)`` () =
-    let p = parent ()
+    // Seat ids long and distinctive enough that a random opaque code cannot contain one by chance.
+    let adaId = SeatId "family-seat-ada-7f3c91d2b6e04a58"
+    let benId = SeatId "family-seat-ben-2b84e1d09a63c7f5"
+    let events = started root [ adaId; benId ]
+    let events = step root events gm (RecordConsent all)
+    let events = step root events adaId (RecordConsent all)
+    let events = step root events benId (RecordConsent none)
+    let p = step root events gm (TriggerDraws(OpeningDeal, "o"))
     let s = fork sib1 p p.Length
     let records = FamilyConsent.records [ p; s ]
-    let e = exportOf (lineageOf [ root, None; sib1, Some p.Length ]) records s
-    let all' = text e
-    // No seat id, no room id and no hash of seat and family (the identity used to enforce consent).
-    for forbidden in [ "ada"; "ben"; "\"gm\""; "root"; "sib-1" ] do
-        Assert.DoesNotContain(forbidden, all')
+    let lineage = lineageOf [ root, None; sib1, Some p.Length ]
+    let e = exportOf lineage records s
+    // The family-scoped identity is the inherited seat: it may not appear as a value, nor may any
+    // field be named for it; the room ids and the gm seat are not values either.
+    let (SeatId a), (SeatId b) = adaId, benId
+    Assert.NotEmpty((e.Json))
+    // The register's salted key for each seat is the family-scoped identity in its other form; it stays out too.
+    let keys = [ adaId; benId ] |> List.map (fun seat -> ExportRegister.contributorKey salt lineage.Value seat)
+    assertNoIdentity e [ "gm"; "root"; "sib-1"; "ada"; "ben" ] ([ a; b; "family-seat" ] @ keys)
+    // The same ids are present in the room's own events, so the check could have failed.
+    Assert.Contains(a, String.concat " " (p |> List.map (fun ev -> string ev.Issuer)))
     // Independent rooms carry unrelated codes, and a campaign link would not change that.
-    Assert.NotEqual<string>(Export.pseudonym salt (RoomId "other-room") ada, Export.pseudonym salt sib1 ada)
+    Assert.NotEqual<string>(Export.pseudonym salt (RoomId "other-room") adaId, Export.pseudonym salt sib1 adaId)
 
 // ---- item 7: mixed-consent sessions --------------------------------------------
 
@@ -138,7 +205,7 @@ let ``a three-player table with two contributors reports table size 3 and 2 cont
     Assert.True(coverage.GetProperty("cardsObserved").GetInt32() > 0)
     // The decliner is not identified anywhere.
     Assert.DoesNotContain(Export.pseudonym salt root ben, text e)
-    Assert.DoesNotContain("ben", text e)
+    assertNoIdentity e [ "ben"; "ada"; "cy"; "gm"; "root" ] []
     let header = (e.SessionCsv.Split('\n')[0]).Split(',') |> List.ofArray
     let row = (e.SessionCsv.Split('\n')[1]).Split(',') |> List.ofArray
     let cell name = row[List.findIndex ((=) name) header]
@@ -230,7 +297,26 @@ let ``a parent, two siblings and a grandchild: one family, opaque branch codes, 
     // No room id, seat id or credential in any lineage field.
     for e in [ e1; eg ] do
         let l = (lineage e).GetRawText()
-        for forbidden in [ "root"; "sib-"; "grand"; "ada"; "gm" ] do Assert.DoesNotContain(forbidden, l)
+        // Values of the lineage object only: a short id is compared as a whole value, never as a
+        // substring of an opaque hex code, which could contain it by chance.
+        use doc = JsonDocument.Parse l
+
+        let rec strings (el: JsonElement) : string list =
+            match el.ValueKind with
+            | JsonValueKind.Object -> [ for p in el.EnumerateObject() do yield p.Name; yield! strings p.Value ]
+            | JsonValueKind.Array -> [ for i in el.EnumerateArray() do yield! strings i ]
+            | JsonValueKind.String -> [ el.GetString() |> Option.ofObj |> Option.defaultValue "" ]
+            | _ -> []
+
+        let all = strings doc.RootElement
+        Assert.NotEmpty all
+
+        for forbidden in [ "root"; "sib-1"; "sib-2"; "grand"; "ada"; "gm" ] do
+            Assert.DoesNotContain(forbidden, all)
+
+        // Room ids are not even prefixes of any code.
+        for code in all do
+            for prefix in [ "root"; "sib-"; "grand" ] do Assert.False(code.StartsWith prefix, code)
 
 [<Fact>]
 let ``an export whose lineage cannot be read, and a version 1 export, say unknown lineage explicitly (item 9)`` () =
@@ -289,3 +375,21 @@ let ``the comparison record follows the family's consent: a withdrawal in a sibl
     let after = FamilyConsent.records [ p; s1; s2' ]
     Assert.True((Compare.record salt s1).IsSome, "the sibling's own events still show consent")
     Assert.True((Compare.recordFor (Some after) salt s1).IsNone, "the family withdrawal removes the only contributor")
+
+[<Fact>]
+let ``the identity check fails when an identity really is in an export, and passes on opaque codes that merely contain a short id (control)`` () =
+    let baseline = exportOf (lineageOf [ root, None ]) (FamilyConsent.records [ parent () ]) (parent ())
+
+    let planted: ResearchExport =
+        { baseline with
+            Json = """{"events":[{"Participant":"P-0a1b2c3d","Origin":"ev-adae00835f24","Detail":"family-seat-ada-7f3c91d2b6e04a58"}],"lineage":{"family":"fam-1","branch":"br-1"},"a":1,"b":2,"c":3,"d":4,"e":5,"f":6,"g":7,"h":8,"i":9,"j":10,"k":11,"l":12,"m":13,"n":14,"o":15,"p":16,"q":17,"r":18,"s":19,"t":20,"u":21}"""
+            ParticipantsCsv = "participant,role\nP-0a1b2c3d,player\n"
+            SessionCsv = "session,table_size\nP-1,3\n"
+            Dictionary = [] }
+
+    // An opaque code containing "ada" is not the seat "ada": exact comparison passes.
+    assertNoIdentity { planted with Json = planted.Json.Replace("family-seat-ada-7f3c91d2b6e04a58", "x") } [ "ada" ] [ "family-seat" ]
+    // A value that is the long identity is caught, and so is a field named for it.
+    Assert.ThrowsAny<exn>(fun () -> assertNoIdentity planted [ "ada" ] [ "family-seat" ]) |> ignore
+    let named = { planted with Json = planted.Json.Replace("\"family\":\"fam-1\"", "\"familyParticipantId\":\"fam-1\"").Replace("family-seat-ada-7f3c91d2b6e04a58", "x") }
+    Assert.ThrowsAny<exn>(fun () -> assertNoIdentity named [] []) |> ignore
