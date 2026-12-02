@@ -109,4 +109,4 @@
 | WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
 | WI-0246 | Fix the intermittent false failure of the family identity test: compare parsed values, not substrings of hex codes | complete |  | medium |
 | WI-0247 | Audit server and mock specs for clicks racing the client's catch-up gate | active |  | medium |
-| WI-0248 | Ship aevor-starter revision 5: handoff policy (decision 17) and players may leave a group; handoff carry end to end | ready |  | medium |
+| WI-0248 | Ship aevor-starter revision 5: handoff policy (decision 17) and players may leave a group; handoff carry end to end | complete |  | medium |

@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-02T04:06:36Z",
+  "updatedAt": "2026-12-02T04:11:51Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3913,13 +3913,43 @@
     {
       "id": "WI-0248",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-02T04:06:36Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Rules/Presets.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-handoff-carry.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-02T04:11:51Z",
       "telemetryExecutionIds": [
         "EXE-20261202T040637466Z-d2ce20c1"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "aa6912d2fe4c1c44e9415565",
+        "recordedAt": "2026-12-02T04:11:48Z",
+        "executionId": "EXE-20261202T040637466Z-d2ce20c1",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r12-starter-r5",
+        "commit": "2a6066e138dc508dfde51fb4125e50d2bcd839f3",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r12-starter-r5",
+        "remoteCommit": "2a6066e138dc508dfde51fb4125e50d2bcd839f3",
+        "summary": "aevor-starter r5 with handoff and group policies, pinned; carry proven end to end; AV-042 tested",
+        "nextAction": "Review and merge; a28ec writes server-leave.spec.js against r5",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-02T04:11:51Z"
     }
   ]
 }
