@@ -2,7 +2,7 @@
 // opened from GET /api/rooms/{room}/summary by a game master only, showing
 // what the summary provides, refused to a player, absent from practice.
 import { expect, test } from "@playwright/test";
-import { createRoom, hostUrl, open, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
+import { clickWhenReady, createRoom, hostUrl, open, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
 
 // A declined research action is a 422 by design, a refused summary a 403: the browser logs them.
 const unexpected = (who) => who.problems.filter((p) => !p.includes("favicon") && !p.includes("422") && !p.includes("403") && !p.includes("Unprocessable") && !p.includes("Forbidden"));
@@ -46,9 +46,11 @@ test("a game master reads the session summary; a player has no control and is re
   await gm.page.locator("#section-research").getByRole("button", { name: "Record my choices" }).click();
   await expect(gm.page.locator("#consent-summary")).toContainText("my flags", { timeout: 15_000 });
 
-  await ann.page.getByRole("button", { name: "Roll", exact: true }).click();
+  // Ann's page has just taken the game master's consent event; it holds shared actions until
+  // its next empty catch-up. A click inside that gap is declined, so wait for the control.
+  await clickWhenReady(ann.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(ann.page.locator("#section-history")).toContainText("Ann rolled", { timeout: 15_000 });
-  await mine.getByRole("button", { name: "I had to look up a rule" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "I had to look up a rule" }));
   await expect(mine.locator("#my-flags li")).toHaveCount(1, { timeout: 15_000 });
   await mine.getByLabel("Add a note to your latest flag").fill("The lookup took a minute.");
   await mine.getByRole("button", { name: "Add the note" }).click();
@@ -58,7 +60,7 @@ test("a game master reads the session summary; a player has no control and is re
   await theirs.getByLabel("Which one").fill("Rule 4.2");
   await theirs.getByLabel("Its exact text").fill("Draw until the table is satisfied.");
   await theirs.getByLabel("How you read it, and played on").fill("Draw two.");
-  await theirs.getByRole("button", { name: "Flag it and keep playing" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Flag it and keep playing" }));
   await expect(gm.page.locator("#section-history")).toContainText("Ruling: Draw two.", { timeout: 15_000 });
   await theirs.getByLabel("Declare a blind playtest of packet version").fill("Packet 1.2");
   await theirs.getByRole("button", { name: "Declare it" }).click();
@@ -68,7 +70,7 @@ test("a game master reads the session summary; a player has no control and is re
   await expect(theirs.locator("#assistance-list")).toContainText("Explained the draw rule.", { timeout: 15_000 });
 
   // The game master ends the session and opens the summary.
-  await gm.page.getByRole("button", { name: "End the session" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "End the session" }));
   await gm.page.getByRole("button", { name: "Yes, end it" }).click();
   await expect(ann.page.locator("#section-history")).toContainText("ended the session", { timeout: 15_000 });
   // Once the session has ended, Ann's debrief goes through the host's command route with her own credential.
