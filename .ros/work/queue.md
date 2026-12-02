@@ -106,3 +106,4 @@
 | WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |
 | WI-0243 | server-summary: a completed request reported as ERR_ABORTED is not an app failure | active |  | medium |
 | WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
+| WI-0246 | Fix the intermittent false failure of the family identity test: compare parsed values, not substrings of hex codes | ready |  | medium |
