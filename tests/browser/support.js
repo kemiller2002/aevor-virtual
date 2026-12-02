@@ -46,16 +46,30 @@ export const watch = (page) => {
 };
 
 /**
- * Clicks a control once the table has caught up with the events just sent by
- * another seat. After any page of events the client holds shared actions back
- * until an empty catch-up confirms it is current (AV-126) and marks the control
- * `aria-disabled` with its reason; a click in that gap is declined ("Catching up
- * with the table"), which is the intended behaviour but loses a click made at
- * machine speed. A person would see the control disabled and click again.
+ * Clicks a control only while it is enabled, deciding and clicking in one page task.
+ *
+ * After any page of events the client holds shared actions back until an empty
+ * catch-up confirms it is current (AV-126), and marks the control `aria-disabled`
+ * with its reason. A click in that gap is declined ("Catching up with the table"),
+ * which is intended; a person sees the control disabled and clicks again. A test
+ * driving two seats at machine speed cannot: checking the attribute and then
+ * clicking leaves a gap in which the next poll can close the gate again (seen in CI
+ * for the "Roll" and "Flag it" clicks of server-summary.spec.js). The attribute and
+ * the engine's state change together, so testing it and clicking in the same task
+ * sends the click to exactly the state the attribute describes.
  */
 export const clickWhenReady = async (locator) => {
-  await expect(locator).not.toHaveAttribute("aria-disabled", "true", { timeout: 15_000 });
-  await locator.click();
+  await expect
+    .poll(
+      () =>
+        locator.evaluate((element) => {
+          if (element.getAttribute("aria-disabled") === "true") return false;
+          element.click();
+          return true;
+        }),
+      { timeout: 15_000, intervals: [50, 100, 250] }
+    )
+    .toBe(true);
 };
 
 /** Opens the page and waits for the engine to have projected its first view. */
