@@ -7,14 +7,12 @@ open Aevor.Contracts
 /// agreed to nothing. Gameplay never reads this module.
 [<RequireQualifiedAccess>]
 module Consent =
+    /// The consent that stands for one room's events: the latest record per
+    /// purpose, in the order the host recorded them. For a room that belongs to
+    /// a family, the host passes `FamilyConsent.current` over the whole family
+    /// instead (DF-AEVOR-2026-0019 item 5).
     let latest (events: EventEnvelope list) : Map<SeatId, ResearchConsent> =
-        events
-        |> List.fold
-            (fun m e ->
-                match e.Event with
-                | ConsentRecorded(seat, c) -> m.Add(seat, c)
-                | _ -> m)
-            Map.empty
+        FamilyConsent.current (FamilyConsent.records [ events ])
 
     let allows (consents: Map<SeatId, ResearchConsent>) (scope: ConsentScope) (seat: SeatId) =
         consents |> Map.tryFind seat |> Option.exists (fun c -> List.contains scope c.Scopes)

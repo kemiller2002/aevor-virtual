@@ -140,10 +140,10 @@ let ``the export is versioned, pseudonymous, limited to consenting seats and has
     let events = run events gm EndSession
     let events = approveAll r1 (run events ada (SubmitDebrief "Reactions were hard to find."))
     let export = Export.build "salt-1" (viewerOfGm events) events |> Result.defaultWith (fun r -> failwith r.Explanation)
-    Assert.Equal(1, export.SchemaVersion)
+    Assert.Equal(2, export.SchemaVersion)
     use doc = JsonDocument.Parse export.Json
-    Assert.Equal(1, doc.RootElement.GetProperty("schemaVersion").GetInt32())
-    Assert.Equal(2, doc.RootElement.GetProperty("participants").GetInt32())
+    Assert.Equal(2, doc.RootElement.GetProperty("schemaVersion").GetInt32())
+    Assert.Equal(2, doc.RootElement.GetProperty("contributingParticipants").GetInt32())
     Assert.DoesNotContain("\"ada\"", export.Json)
     Assert.DoesNotContain("\"ben\"", export.Json)
     Assert.DoesNotContain(Export.pseudonym "salt-1" r1 ben, export.Json)
@@ -155,8 +155,8 @@ let ``the export is versioned, pseudonymous, limited to consenting seats and has
     let headers = Array.append (rows[0].Split(',')) ((export.SessionCsv.Split('\n')[0]).Split(','))
     for header in headers do
         // The session column is documented as "participant" style id; every other column is defined.
-        Assert.True(names.Contains header || header = "session" || header = "participants", header)
-    Assert.True(export.Dictionary |> List.forall (fun d -> d.Unit <> "" && d.Definition <> "" && d.Missing <> ""))
+        Assert.True(names.Contains header || header = "session", header)
+    Assert.True(export.Dictionary |> List.forall (fun d -> d.Unit <> "" && d.Definition <> "" && d.Denominator <> "" && d.Missing <> ""))
     let other = Export.build "salt-2" (viewerOfGm events) events |> Result.defaultWith (fun r -> failwith r.Explanation)
     Assert.NotEqual<string>(export.Json, other.Json)
 
