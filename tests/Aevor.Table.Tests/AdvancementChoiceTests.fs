@@ -110,3 +110,18 @@ let ``advancement requests and decisions replay from the log and from a checkpoi
     Assert.Equal(1, (state requested).PendingAdvancements.Length)
     let later = approved |> List.skip requested.Length
     Assert.True((state approved = List.fold Decider.evolve (state requested) later))
+
+[<Fact>]
+let ``a pregenerated character with no occupation changes the seat's one personal deck at the next session (AV-148, WI-0242)`` () =
+    let events = startedOn Presets.advancementDemo.Revision [ ada ]
+    let events = step events gm (AddCharacter("Mara", Some ada))
+    let c = (state events).Characters.Values |> Seq.find (fun c -> c.Owner = Some ada)
+    // The seat's deck exists once she has drawn from it.
+    let drawn = step events ada (DrawCards(Some "player-draw", PileId "personal:ada", 1))
+    let swap = { none with Swap = [ { Out = CardDefinitionId "universal-1"; In = CardDefinitionId "universal-2"; Copies = 1 } ] }
+    let requested = step drawn ada (AdvanceCharacterWithDeck(c.Id, "second-wind", swap))
+    Assert.Equal(1, (state requested).PendingAdvancements.Length)
+    let id = (state requested).PendingAdvancements.Head.Id
+    let approved = step requested gm (ApproveAdvancement id)
+    Assert.Equal(1, (state approved).PendingDeck.Length)
+    Assert.Contains(kinds requested approved, fun e -> match e with DeckChangeScheduled(_, "second-wind", 2, _, _, _) -> true | _ -> false)

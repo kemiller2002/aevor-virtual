@@ -37,6 +37,13 @@
       "file": "aevor-starter.r5.json",
       "sha256": "e5ddbc7b9984c62cce6b030f7875e60de737657926d1860ecd193eb817aee0cf",
       "note": "Revision 4 plus the handoff policy (injuries and consequences carry, every resource resets to the package value; decision 17, AV-042) and players may leave a group (decision 11). Not the default."
+    },
+    {
+      "package": "aevor-advancement-demo",
+      "revision": 1,
+      "file": "aevor-advancement-demo.r1.json",
+      "sha256": "51b9942fcd391dcb069f2f45f7474c60f50fe8df41c0877460c6ea9d6e2690c1",
+      "note": "Starter revision 2 plus one advancement (second-wind: unlocked by Resolve, waits for the game master, swaps a card at the next session) so the advancement choice can be driven in a browser (decision 16, WI-0242). Not the default."
     }
   ],
   "superseded": [

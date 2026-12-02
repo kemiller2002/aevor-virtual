@@ -2375,6 +2375,27 @@
       "sourceReference": null
     },
     {
+      "id": "WI-0242",
+      "title": "Advancement demo package and GM override control (AV-148 browser proof, follow-up to WI-0232)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-01T22:45:04Z",
+      "updatedAt": "2026-12-01T23:20:34Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
       "id": "WI-0248",
       "title": "Ship aevor-starter revision 5: handoff policy (decision 17) and players may leave a group; handoff carry end to end",
       "description": null,

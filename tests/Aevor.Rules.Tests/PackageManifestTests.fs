@@ -35,7 +35,8 @@ let ``every shipped package matches the digest the manifest pins, and nothing is
 [<Fact>]
 let ``the manifest's files are the packages byte for byte`` () =
     for p in Presets.builtIn do
-        let file = $"aevor-starter.r{p.Revision.Revision}.json"
+        let (PackageId id) = p.Revision.Package
+        let file = $"{id}.r{p.Revision.Revision}.json"
         Assert.Equal(PackageJson.write p, read file)
         Assert.Equal((manifest.Published |> List.find (fun e -> e.Revision = p.Revision)).Sha256, sha (read file))
 
@@ -58,13 +59,13 @@ let ``revision 1 is as first published and the offer rule lives in revision 3 (d
 [<Fact>]
 let ``different content under an already published revision is rejected (decision 12)`` () =
     let altered = { Presets.starter with DrawRules = Presets.starterR3.DrawRules }
-    let problems = PackageManifest.problems manifest [ altered; Presets.starterR2; Presets.starterR3; Presets.starterR4; Presets.starterR5 ]
+    let problems = PackageManifest.problems manifest [ altered; Presets.starterR2; Presets.starterR3; Presets.starterR4; Presets.starterR5; Presets.advancementDemo ]
     let one = Assert.Single problems
     Assert.Contains("aevor-starter revision 1 changed after it was published", one)
 
     // A renamed card in a published revision is caught too, and a new revision must be recorded before it ships.
     let renamed = { Presets.starterR2 with Name = "Aevor starter (edited)" }
-    Assert.Contains("revision 2 changed", Assert.Single(PackageManifest.problems manifest [ Presets.starter; renamed; Presets.starterR3; Presets.starterR4; Presets.starterR5 ]))
+    Assert.Contains("revision 2 changed", Assert.Single(PackageManifest.problems manifest [ Presets.starter; renamed; Presets.starterR3; Presets.starterR4; Presets.starterR5; Presets.advancementDemo ]))
     let fourth = { Presets.starterR3 with Revision = { r1 with Revision = 7 } }
     Assert.Contains("not in the package manifest", Assert.Single(PackageManifest.problems manifest (Presets.builtIn @ [ fourth ])))
 
@@ -102,3 +103,15 @@ let ``starter revision 5 is revision 4 plus the handoff and group policies, vali
     Assert.Equal(Presets.starterR4, back)
     // New rooms still get revision 2.
     Assert.Equal(Ok Presets.starterR2.Revision, PackageManifest.defaultFrom manifest Presets.builtIn)
+
+[<Fact>]
+let ``the advancement demo is a new package; the default starter and every starter revision are unchanged (decision 16)`` () =
+    Assert.Equal(Ok Presets.starterR2.Revision, PackageManifest.defaultFrom manifest Presets.builtIn)
+    Assert.Empty(Presets.starter.Advancements)
+    Assert.Empty(Presets.starterR2.Advancements)
+    Assert.Empty(Presets.starterR3.Advancements)
+    let demo = Presets.advancementDemo
+    Assert.Equal(Some Presets.starterR2.Revision, demo.BasedOn)
+    Assert.Empty(PackageValidation.validate demo)
+    Assert.Equal<string list>([ "second-wind" ], demo.Advancements |> List.map _.Id)
+    Assert.Equal(GameMasterApproval, demo.Advancements.Head.Approval)

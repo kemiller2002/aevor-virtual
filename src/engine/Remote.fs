@@ -82,7 +82,15 @@ module Remote =
     /// encounter card revealed since), once per such card; and while none has
     /// arrived, after each page that brought events.
     let private rulesCurrent (brought: bool) (model: Model) =
-        let missing = Package.missing model
+        // A seat reads the advancement options of its own characters, so a character
+        // that joins it (the scenario, a build) asks again, once per character (AV-148).
+        let own =
+            model.Facts.Characters
+            |> List.filter (fun c -> model.Seat.IsSome && c.Owner = model.Seat)
+            |> List.map (fun c -> let (EntityId id) = c.Id in CardDefinitionId $"character:{id}")
+            |> Set.ofList
+
+        let missing = Set.union (Package.missing model) own
         let fresh = Set.difference missing model.RulesAskedFor
 
         if not fresh.IsEmpty then
