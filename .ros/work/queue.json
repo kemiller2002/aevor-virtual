@@ -2317,10 +2317,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-02T01:33:35Z",
-      "updatedAt": "2026-12-02T01:33:40Z",
+      "updatedAt": "2026-12-02T01:43:41Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
