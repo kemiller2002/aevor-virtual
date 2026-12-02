@@ -72,9 +72,11 @@ jobs:
       - name: Test
         shell: bash
         run: |
+          # `shell: bash` runs with -e: a bare `output=$(...)` would abort the step on a failing
+          # test run before the output is printed. Capture the status instead.
           set -uo pipefail
-          output=$(dotnet test App.slnx -c Release --no-build 2>&1)
-          status=$?
+          status=0
+          output=$(dotnet test App.slnx -c Release --no-build 2>&1) || status=$?
           echo "$output"
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           if ! echo "$output" | grep -qE 'Passed:[[:space:]]*[1-9]'; then
