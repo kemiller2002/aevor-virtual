@@ -63,7 +63,7 @@ export default defineConfig({
       url: `http://127.0.0.1:${hostPort}/health`,
       env: { ASPNETCORE_URLS: `http://127.0.0.1:${hostPort}`, Aevor__Store: "memory", DOTNET_NOLOGO: "1",
         // Synthetic research settings for the specs only: a throwaway salt, and a designated reviewer with a throwaway token.
-        Aevor__Research__ExportSalt: "browser-spec-salt-0123456789", Aevor__Research__Reviewer: "Spec Reviewer", Aevor__Research__ReviewerToken: "browser-spec-reviewer-token-0123456789abcdef" },
+        Aevor__Research__ExportSalt: "browser-spec-salt-0123456789", Aevor__Research__ExportDestination: "synthetic spec storage (not real)", Aevor__Research__BackupLifecycle: "synthetic: none kept", Aevor__Research__RegisterPath: "test-results/spec-export-register.json", Aevor__Research__Reviewer: "Spec Reviewer", Aevor__Research__ReviewerToken: "browser-spec-reviewer-token-0123456789abcdef" },
       stdout: "ignore",
       stderr: "ignore",
       reuseExistingServer: !process.env.CI,
