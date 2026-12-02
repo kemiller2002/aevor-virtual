@@ -114,6 +114,13 @@
           <input class="aevor-input" id="gm-name" type="text" autocomplete="nickname" aria-describedby="gm-name-hint" data-on="input" data-event="gmName" data-bind-value="gmNameValue">
           <p class="aevor-hint" id="gm-name-hint" data-text="gmNameHint"></p>
         </div>
+        <template data-if="showRevisions">
+          <div class="aevor-field">
+            <label for="starter-revision">Rules</label>
+            <select class="aevor-input" id="starter-revision" aria-describedby="starter-revision-hint" data-event="pickRevision"><option value="">Default (current starter)</option><template data-each="revisionChoices" data-key="key"><option data-bind-value="key" data-bind-selected="picked" data-text="label"></option></template></select>
+            <p class="aevor-hint" id="starter-revision-hint">Leave this on the default unless you want a specific revision of the starter rules.</p>
+          </div>
+        </template>
         <template data-if="hasProblem"><p class="aevor-error" role="alert" data-text="problem"></p></template>
         <button type="submit" class="aevor-button aevor-button--primary" id="create-submit">Create the room</button>
       </form>
@@ -610,6 +617,7 @@
               <p class="aevor-roll__faces" data-text="faces"></p>
               <template data-if="hasDegree"><p class="aevor-roll__note" data-text="degree"></p></template>
               <template data-if="hasSettlement"><p class="aevor-roll__note" data-text="settlement"></p></template>
+              <template data-if="canCorrect"><button type="button" class="aevor-button" data-event="startCorrect" data-bind-aria-disabled="blocked">Correct this settlement</button></template>
               <template data-if="canCompare"><button type="button" class="aevor-button" data-event="startCompare" data-bind-aria-disabled="blocked">Compare with another roll</button></template>
               <template data-if="canTarget"><button type="button" class="aevor-button" data-event="startTarget" data-bind-aria-disabled="blocked">Settle against a target</button></template>
               <p class="aevor-hint" data-text="modifier"></p>
@@ -631,6 +639,18 @@
           </fieldset>
           <button type="button" class="aevor-button aevor-button--primary" id="compare-confirm" data-event="confirmCompare" data-bind-aria-disabled="rollBlocked">Compare</button>
           <button type="button" class="aevor-button" data-event="cancelCompare">Cancel</button>
+        </section>
+      </template>
+      <template data-if="correcting">
+        <section class="aevor-section" id="section-correct" aria-labelledby="h-correct">
+          <header><h2 id="h-correct">Correct a settlement</h2></header>
+          <div class="aevor-field">
+            <label for="correct-reason" data-text="correctTitle"></label>
+            <input class="aevor-input" id="correct-reason" type="text" autocomplete="off" aria-describedby="correct-hint" data-on="input" data-event="correctReason" data-bind-value="correctReason">
+            <p class="aevor-hint" id="correct-hint">The original stays in the history with your reason. The roll can then be settled again.</p>
+          </div>
+          <button type="button" class="aevor-button aevor-button--primary" id="correct-confirm" data-event="confirmCorrect" data-bind-aria-disabled="rollBlocked">Correct it</button>
+          <button type="button" class="aevor-button" data-event="cancelCorrect">Cancel</button>
         </section>
       </template>
       <template data-if="targeting">

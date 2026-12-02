@@ -322,3 +322,40 @@ let ``decision 15 a settled roll shows its outcome and offers no control again; 
 
     let corrected = rollsModel [ line 8L opposed; line 9L target1; line 10L target2 ]
     Assert.Equal("Against target 5: margin +2. Degree: Made it.", rowText (rowOf corrected 6L) "settlement")
+
+// -- Correcting a settlement (decision 15) -----------------------------------
+
+let private lineId n (id: Guid) event : ProjectedEvent = { line n event with EventId = Some(EventId id) }
+
+[<Fact>]
+let ``decision 15 a game master corrects a settlement with a reason; the roll offers its controls again`` () =
+    let settlement = Guid.NewGuid()
+    let target = TargetResolved { Roll = RollId "r-versus"; Target = 9; Margin = -2; Degree = Some { Id = "missed"; Label = "Missed" } }
+    let model = rollsModel [ lineId 8L settlement target ]
+    Assert.True(rowFlag (rowOf model 6L) "canCorrect")
+    Assert.False(rowFlag (rowOf model 4L) "canCorrect")
+
+    let started, _ = eventKey model "startCorrect" "6" ""
+    Assert.True(flag started "correcting")
+
+    // A reason is required: declined in words, nothing sent.
+    let declined, none = event started "confirmCorrect" ""
+    Assert.Empty(https none)
+    Assert.Equal(Declined "Say why the settlement is being corrected.", declined.Standing)
+
+    let typed, _ = event started "correctReason" "  The target was 7.  "
+    let _, requests = event typed "confirmCorrect" ""
+    Assert.Equal(CorrectEvent(EventId settlement, "The target was 7."), submitted requests)
+
+    // Once the host answers with the correction, the settlement stops counting and the control returns.
+    let corrected = rollsModel [ lineId 8L settlement target; line 9L (EventCorrected(EventId settlement, "The target was 7.", true)) ]
+    Assert.False(rowFlag (rowOf corrected 6L) "hasSettlement")
+    Assert.False(rowFlag (rowOf corrected 6L) "canCorrect")
+    Assert.True(rowFlag (rowOf corrected 6L) "canTarget")
+
+[<Fact>]
+let ``decision 15 a settlement with no event id offers no correction`` () =
+    // A host that sends no ids (an older one) cannot be asked to correct what the client cannot name.
+    let model = rollsModel [ line 8L (TargetResolved { Roll = RollId "r-versus"; Target = 9; Margin = -2; Degree = None }) ]
+    Assert.True(rowFlag (rowOf model 6L) "hasSettlement")
+    Assert.False(rowFlag (rowOf model 6L) "canCorrect")
