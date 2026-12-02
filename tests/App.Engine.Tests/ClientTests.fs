@@ -282,7 +282,7 @@ let ``an offer lists its cards in the host's order, cards first and the announce
     let bo = SeatId "seat-9"
     let copy n = { Id = CardCopyId $"c{n}"; Definition = CardDefinitionId "universal-1" }
     let line n event audience =
-        { Sequence = Sequence(int64 n); CausedBy = CommandId System.Guid.Empty; Event = Some event; Audience = Some audience; Issuer = Some(SeatId "gm") }
+        { Sequence = Sequence(int64 n); CausedBy = CommandId System.Guid.Empty; Event = Some event; Audience = Some audience; Issuer = Some(SeatId "gm"); EventId = None }
     let offer = OfferId "o1"
     let mine = SeatsAndGameMasters(Set.singleton bo)
     let events =
