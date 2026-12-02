@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-02T04:46:58Z",
+  "updatedAt": "2026-12-02T04:58:56Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3995,13 +3995,43 @@
     {
       "id": "WI-0250",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-02T04:46:58Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tests/browser/server-leave.spec.js"
+        },
+        {
+          "type": "tests",
+          "path": "tests/browser/server-leave.spec.js"
+        }
+      ],
+      "updatedAt": "2026-12-02T04:58:56Z",
       "telemetryExecutionIds": [
         "EXE-20261202T044659649Z-5d6c7f93"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "cf678a93e5d1d369b26744c7",
+        "recordedAt": "2026-12-02T04:58:53Z",
+        "executionId": "EXE-20261202T044659649Z-5d6c7f93",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r12-leave-spec",
+        "commit": "bff4721a10b95bbd87513d351f0858873bcd3648",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r12-leave-spec",
+        "remoteCommit": "bff4721a10b95bbd87513d351f0858873bcd3648",
+        "summary": "Leave-group spec pushed",
+        "nextAction": "Await CI and merge",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-02T04:58:56Z"
     }
   ]
 }
