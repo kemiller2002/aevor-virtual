@@ -16,6 +16,7 @@
     <Compile Include="Http.fs" />
     <Compile Include="Creation.fs" />
     <Compile Include="Operations.fs" />
+    <Compile Include="ResearchFamily.fs" />
     <Compile Include="Endpoints.fs" />
     <Compile Include="RecoveryEndpoints.fs" />
     <Compile Include="ReviewEndpoints.fs" />

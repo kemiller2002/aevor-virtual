@@ -117,6 +117,9 @@ type Draft =
       DropQuantity: string
       /// The deck change chosen with the advancement, as "add:card", "remove:card" or "swap:out>in"; "" = none (AV-148).
       AdvanceDeck: string
+      /// The waiting advancement a game master has picked to approve or reject, and the reason for a rejection (AV-148, decision 16).
+      AdvanceRequest: string
+      AdvanceReason: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -239,6 +242,8 @@ module Model =
           DropItem = ""
           DropQuantity = ""
           AdvanceDeck = ""
+          AdvanceRequest = ""
+          AdvanceReason = ""
           Research =
             { Scopes = None
               Experience = None

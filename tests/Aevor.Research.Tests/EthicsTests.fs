@@ -81,12 +81,12 @@ let ``the export carries only aggregates and consented text, never private card 
         for copy in handOf events seat do
             Assert.DoesNotContain(string copy, text)
 
-    // Every event row is five plain fields; detail is null unless it is consented text or a consent scope.
+    // Every event row is seven plain fields; detail is null unless it is consented text or a consent scope.
     use doc = JsonDocument.Parse export.Json
 
     for row in doc.RootElement.GetProperty("events").EnumerateArray() do
         let names = row.EnumerateObject() |> Seq.map _.Name |> Seq.sort |> List.ofSeq
-        Assert.Equal<string list>([ "At"; "Detail"; "Kind"; "Participant"; "Sequence" ], names)
+        Assert.Equal<string list>([ "At"; "Detail"; "Inherited"; "Kind"; "Origin"; "Participant"; "Sequence" ], names)
         let kind = row.GetProperty("Kind").GetString()
 
         if row.GetProperty("Detail").ValueKind <> JsonValueKind.Null then
@@ -171,7 +171,7 @@ let ``the consent record and the export hold no age, birth date or guardian fiel
 
     for entry in Export.dictionary do
         for word in [ "age"; "birth"; "guardian"; "minor"; "dob" ] do
-            Assert.DoesNotContain(word, entry.Name.ToLowerInvariant().Replace("message", "").Replace("usage", ""))
+            Assert.DoesNotContain(word, entry.Name.ToLowerInvariant().Replace("message", "").Replace("usage", "").Replace("coverage", ""))
 
 [<Fact>]
 let ``no contract type, command, event or export field is named for age, birth or guardianship (item 4)`` () =

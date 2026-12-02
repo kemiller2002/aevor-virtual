@@ -89,20 +89,20 @@
 | WI-0214 | CI: install-browser-deps.sh kills surviving apt-get and recovers dpkg lock between attempts | complete |  | medium |
 | WI-0220 | Decision 3 (E4): recorded human review before exporting free text | complete |  | medium |
 | WI-0221 | Decision 4 (E5): adults-only pilot, 18 or older | complete |  | medium |
-| WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | ready |  | medium |
-| WI-0223 | Decision 7 (E3): mixed-consent session metrics | ready |  | medium |
+| WI-0222 | Decisions 5 and 6 (E6, E1): family-scoped consent and research identity | complete |  | medium |
+| WI-0223 | Decision 7 (E3): mixed-consent session metrics | complete |  | medium |
 | WI-0224 | Decision 8 (E7): export custody, retention and the disable gate | ready |  | medium |
-| WI-0225 | Decision 9: versioned export with fork lineage | ready |  | medium |
+| WI-0225 | Decision 9: versioned export with fork lineage | complete |  | medium |
 | WI-0226 | Item 10: creature capabilities stay GM-only until revealed; verify every read path | active |  | medium |
 | WI-0227 | Item 11: players leave their own group when the pinned package permits it | active |  | medium |
 | WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | complete |  | medium |
 | WI-0229 | Scenario compatibility declared and validated (decision 13) | active |  | medium |
 | WI-0230 | Default starter revision from version-controlled configuration (decision 14) | complete |  | medium |
 | WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | active |  | medium |
-| WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | active |  | medium |
+| WI-0232 | Advancement choices: eligibility sources, approval, overrides (decision 16, DF-AEVOR-2026-0016 v2) | complete |  | medium |
 | WI-0233 | Complete AV-042: carry injuries, resources and consequences with package policies; item quantity, recover and transfer controls (owner decision 17) | active |  | medium |
 | WI-0234 | Round 11 item 18: opaque operational correlation, 14-day fault-log expiry, metrics token rotation | active |  | medium |
 | WI-0235 | Report Strata compile variability and NOT NULL classification upstream; staged-change rehearsal linked to the reports | complete |  | medium |
 | WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |
 | WI-0243 | server-summary: a completed request reported as ERR_ABORTED is not an app failure | active |  | medium |
-| WI-0244 | server-summary: the GM history misses Ann's roll within 15 s | ready |  | medium |
+| WI-0244 | server-summary: the GM history misses Ann's roll within 15 s | active |  | medium |

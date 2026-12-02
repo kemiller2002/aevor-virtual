@@ -7,11 +7,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Practice.fs" />
+    <Compile Include="FamilyConsent.fs" />
     <Compile Include="Consent.fs" />
     <Compile Include="Review.fs" />
     <Compile Include="SessionSummary.fs" />
     <Compile Include="Counts.fs" />
     <Compile Include="Timing.fs" />
+    <Compile Include="ExportLineage.fs" />
     <Compile Include="Export.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="Simulation.fs" />
