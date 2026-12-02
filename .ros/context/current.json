@@ -3784,7 +3784,27 @@
       "updatedAt": "2026-12-02T01:33:41Z",
       "telemetryExecutionIds": [
         "EXE-20261202T013342257Z-6713c2a2"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "ffcbdd9ed87e6891e4e77568",
+        "recordedAt": "2026-12-02T01:43:32Z",
+        "executionId": "EXE-20261202T013342257Z-6713c2a2",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-familytest-flake",
+        "commit": "6308c5718bb893cf94075df0ea3799a96a57afb2",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-familytest-flake",
+        "remoteCommit": "6308c5718bb893cf94075df0ea3799a96a57afb2",
+        "summary": "Flake fix pushed; 200 runs green",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ]
 }
