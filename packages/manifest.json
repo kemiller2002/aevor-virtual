@@ -32,6 +32,13 @@
       "note": "Revision 2 plus a preset that settles against a fixed difficulty (decision 15). Not the default."
     },
     {
+      "package": "aevor-starter",
+      "revision": 5,
+      "file": "aevor-starter.r5.json",
+      "sha256": "e5ddbc7b9984c62cce6b030f7875e60de737657926d1860ecd193eb817aee0cf",
+      "note": "Revision 4 plus the handoff policy (injuries and consequences carry, every resource resets to the package value; decision 17, AV-042) and players may leave a group (decision 11). Not the default."
+    },
+    {
       "package": "aevor-advancement-demo",
       "revision": 1,
       "file": "aevor-advancement-demo.r1.json",
