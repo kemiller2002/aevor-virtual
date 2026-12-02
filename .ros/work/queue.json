@@ -2002,10 +2002,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-01T18:22:35Z",
-      "updatedAt": "2026-12-01T18:22:37Z",
+      "updatedAt": "2026-12-01T19:04:21Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
