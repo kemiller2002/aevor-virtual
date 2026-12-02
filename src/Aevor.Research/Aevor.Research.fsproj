@@ -14,6 +14,7 @@
     <Compile Include="Counts.fs" />
     <Compile Include="Timing.fs" />
     <Compile Include="ExportLineage.fs" />
+    <Compile Include="ExportRegister.fs" />
     <Compile Include="Export.fs" />
     <Compile Include="Compare.fs" />
     <Compile Include="Simulation.fs" />

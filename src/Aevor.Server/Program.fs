@@ -116,6 +116,7 @@ module Application =
         RecoveryEndpoints.map host app
         FamilyEndpoints.map host app
         ReviewEndpoints.map host app
+        Custody.map host app
         CampaignEndpoints.map host app
         HandoffEndpoints.map host app
         Privacy.map host app
@@ -176,6 +177,12 @@ module Application =
             Limits = Composition.limitsFrom setting
             ResearchSalt = Composition.researchSaltFrom (setting "Aevor:Research:ExportSalt")
             MetricsToken = Composition.metricsTokenFrom (setting "Aevor:Operations:MetricsToken")
+            Custody =
+                Composition.custodyFrom
+                    (setting "Aevor:Research:ExportDestination")
+                    (setting "Aevor:Research:BackupLifecycle")
+                    (setting "Aevor:Research:RegisterPath")
+                    (setting "Aevor:Research:CustodianToken")
             Reviewer = Composition.reviewerFrom (setting "Aevor:Research:Reviewer") (setting "Aevor:Research:ReviewerToken") }
 
     /// The hourly fault-log expiry, when the host runs on PostgreSQL.

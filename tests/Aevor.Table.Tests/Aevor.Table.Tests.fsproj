@@ -25,6 +25,7 @@
     <Compile Include="ItemLedgerTests.fs" />
     <Compile Include="HandoffTests.fs" />
     <Compile Include="HandoffEffectsTests.fs" />
+    <Compile Include="ItemControlsTests.fs" />
     <Compile Include="ItemDropTests.fs" />
     <Compile Include="DeckChangeTests.fs" />
     <Compile Include="AdvancementChoiceTests.fs" />

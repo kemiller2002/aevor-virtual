@@ -3,7 +3,7 @@
 // sends a revised version, the earlier decision no longer applies, and nothing of
 // the words reaches an export until the reviewer approves the new version.
 import { expect, test } from "@playwright/test";
-import { hostUrl, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
+import { clickWhenReady, hostUrl, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
 
 const reviewerToken = "browser-spec-reviewer-token-0123456789abcdef";
 const reviewer = { Authorization: `Bearer ${reviewerToken}` };
@@ -33,11 +33,11 @@ test("an author revises words the reviewer asked about, and the earlier approval
   const mine = ann.page.locator("#section-research");
   await mine.getByLabel("my flags and the notes I add to them").check();
   await mine.getByLabel("my part in the research export, under a code and never my name").check();
-  await mine.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Record my choices" }));
   await expect(mine.locator("#consent-summary")).toContainText("my flags", { timeout: 15_000 });
-  await mine.getByRole("button", { name: "I was confused" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "I was confused" }));
   await mine.getByLabel("Add a note to your latest flag").fill("Bo kept the lantern card hidden.");
-  await mine.getByRole("button", { name: "Add the note" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Add the note" }));
   await expect(mine.locator("#my-flags")).toContainText("Bo kept the lantern card hidden.", { timeout: 15_000 });
 
   const ids = await credentialOf(gm.page);

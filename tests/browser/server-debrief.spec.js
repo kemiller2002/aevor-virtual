@@ -3,7 +3,7 @@
 // research actions, keeping what was typed when declined, and never shown to
 // another player.
 import { expect, test } from "@playwright/test";
-import { hostUrl, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
+import { clickWhenReady, hostUrl, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
 
 // A declined research action is a 422 and a refused read a 403: the browser logs them.
 const unexpected = (who) => who.problems.filter((p) => !p.includes("favicon") && !p.includes("422") && !p.includes("403") && !p.includes("Unprocessable") && !p.includes("Forbidden"));
@@ -66,7 +66,7 @@ test("a debrief is one per seat, after the session ends, and gated on consent", 
 
   // No consent yet: declined in plain words, and what Ann typed stays for her.
   await form.getByLabel("How did the session go? (optional)").fill("The pace was good.");
-  await form.getByRole("button", { name: "Send my debrief" }).click();
+  await clickWhenReady(form.getByRole("button", { name: "Send my debrief" }));
   await expect(mine.locator("#research-standing")).toContainText("not recorded", { timeout: 15_000 });
   await expect(mine.locator("#research-standing")).toContainText("Play carries on");
   await expect(form.getByLabel("How did the session go? (optional)")).toHaveValue("The pace was good.");
@@ -74,7 +74,7 @@ test("a debrief is one per seat, after the session ends, and gated on consent", 
 
   // She agrees to share it and sends again, by keyboard alone.
   await mine.getByLabel("my debrief").check();
-  await mine.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Record my choices" }));
   await expect(mine.locator("#consent-summary")).toContainText("my debrief", { timeout: 15_000 });
   await expect(form.locator("#debrief-hint")).not.toContainText("agree to share");
   await form.getByLabel("How did the session go? (optional)").focus();
@@ -100,10 +100,10 @@ test("a debrief is one per seat, after the session ends, and gated on consent", 
   // Bo agrees first and sends his own.
   const his = bo.page.locator("#section-research");
   await his.getByLabel("my debrief").check();
-  await his.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(his.getByRole("button", { name: "Record my choices" }));
   await expect(his.locator("#consent-summary")).toContainText("my debrief", { timeout: 15_000 });
   await his.getByLabel("How did the session go? (optional)").fill("Too many rolls for me.");
-  await his.getByRole("button", { name: "Send my debrief" }).click();
+  await clickWhenReady(his.getByRole("button", { name: "Send my debrief" }));
   await expect(his.locator("#my-debrief")).toContainText("Too many rolls for me.", { timeout: 15_000 });
 
   // Privacy: each player holds only their own debrief; the game master reads both from the host.

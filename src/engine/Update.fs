@@ -418,6 +418,7 @@ module Update =
         | held when Possessions.handles.Contains held -> Possessions.update model held value
         | compare when Comparisons.handles.Contains compare -> Comparisons.update model compare key value
         | drop when Dropping.handles.Contains drop -> Dropping.update model drop value
+        | move when Moving.handles.Contains move -> Moving.update model move key value
         | entity when Creatures.handles.Contains entity -> Creatures.update model entity key value
         | _ -> invalidOp $"Unknown event name: {name}"
 

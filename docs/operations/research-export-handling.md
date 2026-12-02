@@ -8,3 +8,5 @@ Operational control for E7 of DF-AEVOR-2026-0019 (AV-069). The host enforces wha
 4. Keep it only as long as the study needs it (owner: how long) and delete it, with its copies, when the study ends. A room purge (DF-AEVOR-2026-0012) does not reach an export already taken.
 5. Keep the export salt only in the host's secret store. Changing it makes new exports unlinkable to old ones; it does not change what was exported.
 6. The participant codes are per room (E1). Do not try to link them across rooms or to display names.
+
+Custody, the 90-day retention limit, the register, withdrawal handling and the limits of backups and recall are in [docs/research/export-register.md](../research/export-register.md) (DF-AEVOR-2026-0019 item 8). Real export stays disabled (503 `AEVOR.RESEARCH.EXPORT_DESTINATION_UNRECORDED`) until the custodian has recorded the destination, the backup lifecycle and the register.

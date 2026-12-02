@@ -413,6 +413,7 @@ module Project =
         @ Possessions.view model
         @ Comparisons.view model
         @ Dropping.view model
+        @ Moving.view model
         @ Research.view model
         @ Summary.view model
         @ Extras.view model

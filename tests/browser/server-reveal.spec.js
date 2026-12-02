@@ -7,7 +7,7 @@
 // the GM's page, so the table honestly offers the button, and then proves the
 // manual reveal reaches the host's deck and shows a card.
 import { expect, test } from "@playwright/test";
-import { serverPerson as person, serverReady as ready } from "./support.js";
+import { clickWhenReady, serverPerson as person, serverReady as ready } from "./support.js";
 
 test("AV-029 a GM's manual Reveal its card reveals a card from the package's encounter deck on the real host", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -31,7 +31,7 @@ test("AV-029 a GM's manual Reveal its card reveals a card from the package's enc
   await expect(page.locator("#package-label")).toContainText("aevor-starter", { timeout: 15_000 });
 
   await page.getByRole("button", { name: "Start the session" }).click();
-  await page.getByRole("button", { name: "Start the encounter" }).click();
+  await clickWhenReady(page.getByRole("button", { name: "Start the encounter" }));
   const encounter = page.locator("#section-encounter");
   await expect(encounter).toContainText("Collapsing Gallery", { timeout: 15_000 });
   await expect(encounter.locator(".aevor-card--encounter")).toHaveCount(0);

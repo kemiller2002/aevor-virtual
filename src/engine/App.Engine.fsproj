@@ -51,6 +51,7 @@
     <Compile Include="Possessions.fs" />
     <Compile Include="Comparisons.fs" />
     <Compile Include="Dropping.fs" />
+    <Compile Include="Moving.fs" />
     <Compile Include="Research.fs" />
     <Compile Include="Handing.fs" />
     <Compile Include="Summary.fs" />
