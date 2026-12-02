@@ -2,7 +2,7 @@
 // seat reads it from the host, sees its name and version in play, and a
 // player meets an encounter card's text only once the table was shown it.
 import { expect, test } from "@playwright/test";
-import { serverPerson as person, serverReady as ready, standingBar } from "./support.js";
+import { clickWhenReady, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
 
 test("AV-008 the pinned package's name and version show in play, and its cards name the hand and the encounter", async ({ browser }) => {
   test.setTimeout(150_000);
@@ -34,7 +34,7 @@ test("AV-008 the pinned package's name and version show in play, and its cards n
 
   // The hand's names and texts come from the served package.
   await gm.page.getByRole("button", { name: "Start the session" }).click();
-  await gm.page.getByRole("button", { name: "Deal the opening hands" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Deal the opening hands" }));
   await expect(ann.page.locator("#section-hand .aevor-card-button")).toHaveCount(3, { timeout: 15_000 });
   await expect(ann.page.locator("#section-hand .aevor-card-button").first()).toContainText(/Provisional card \d/);
 
@@ -45,7 +45,7 @@ test("AV-008 the pinned package's name and version show in play, and its cards n
   await expect(ann.page.locator("body")).not.toContainText("Placeholder encounter effect");
 
   // The encounter's card, once the table is shown it, is named for the player too.
-  await gm.page.getByRole("button", { name: "Start the encounter" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Start the encounter" }));
   await expect(gm.page.locator("#section-encounter .aevor-card--encounter .aevor-card__name")).toHaveText(/Provisional encounter \d/, { timeout: 15_000 });
   const encounter = await gm.page.locator("#section-encounter .aevor-card--encounter .aevor-card__name").textContent();
   await expect(ann.page.locator("#section-encounter .aevor-card--encounter .aevor-card__name")).toHaveText(encounter, { timeout: 15_000 });

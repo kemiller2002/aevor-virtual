@@ -1,5 +1,6 @@
 // A roll followed by competing card and Resolve reactions, on the mock table (WI-0210).
 import { expect, test } from "@playwright/test";
+import { clickWhenReady } from "./support.js";
 import { idsIn, mockSeat, reset, truth } from "./mock-support.js";
 
 test.beforeEach(async ({ request }) => {
@@ -16,15 +17,15 @@ test("Ann reacts with a card, Bo spends Resolve; the GM sees both, rules and clo
   await expect(ann.page.locator("#section-rolls li")).toHaveCount(1);
 
   await ann.page.locator("#section-hand .aevor-card-button").first().click();
-  await ann.page.getByRole("button", { name: "React with the card you are inspecting" }).click();
-  await bo.page.locator("#section-reactions").getByRole("button", { name: /Spend 1 Resolve/ }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "React with the card you are inspecting" }));
+  await clickWhenReady(bo.page.locator("#section-reactions").getByRole("button", { name: /Spend 1 Resolve/ }));
 
   await expect(gm.page.locator("#section-reactions")).toContainText("Ann", { timeout: 15_000 });
   await expect(gm.page.locator("#section-reactions")).toContainText("Bo", { timeout: 15_000 });
   const window = (await truth(request, "reactions")).Windows[0];
   expect(window).toMatch(/:2$/); // two competing intentions were recorded, in order
 
-  await gm.page.locator("#section-reactions").getByRole("button", { name: "Close the window" }).click();
+  await clickWhenReady(gm.page.locator("#section-reactions").getByRole("button", { name: "Close the window" }));
   await expect(bo.page.locator("#section-reactions")).toContainText("Closed", { timeout: 15_000 });
 
   // Bo never received the card Ann reacted with while it stayed hers.

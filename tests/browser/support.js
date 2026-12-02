@@ -59,6 +59,8 @@ export const watch = (page) => {
  * sends the click to exactly the state the attribute describes.
  */
 export const clickWhenReady = async (locator) => {
+  // As a click would, wait for the control to be shown; a hidden one must not be clicked.
+  await locator.waitFor({ state: "visible", timeout: 15_000 });
   await expect
     .poll(
       () =>
