@@ -6,6 +6,7 @@ module Aevor.Persistence.Tests.RoomRulesTests
 open System.Net.Http
 open Xunit
 open Aevor.Contracts
+open Aevor.Rules
 open Aevor.Server
 open Aevor.Session
 open Aevor.Tests
@@ -173,3 +174,58 @@ let ``seenBy names the card of every item instance a seat's projection holds or 
               line (PossessionTransferred(fact "d", ada, bob, SeatId "ada"))
               line (PossessionsDisclosed(ada, [ fact "e"; fact "f" ])) ]
     Assert.Equal<Set<CardDefinitionId>>(set ([ "a"; "b"; "c"; "d"; "e"; "f" ] |> List.map (fun n -> CardDefinitionId $"card-{n}")), seen)
+
+let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
+
+[<Fact>]
+let ``AV-148 a player reads the advancement options of her own character, with deck rules free of a game master's cards`` () =
+    let personalCard = CardDefinitionId "own-1"
+    let secret = CardDefinitionId "gm-secret"
+    let card (CardDefinitionId id as definition) = { Id = definition; Name = id; CardType = "t"; Effect = "e"; Timing = None; Cost = None; Flavor = None; Art = None; TextOnly = false }
+    let rule: DeckChangeRule =
+        { Additions = [ entry "own-1" 1; entry "gm-secret" 1 ]; Removals = []; Swaps = [ { Out = personalCard; In = secret; Copies = 1 } ]
+          RequiresCards = []; RequiresAdvancements = []; MinSize = None; MaxSize = None; Timing = NextSession }
+    let advancement id requires : Advancement = { Id = id; Label = id; Requires = requires; Grants = []; ResourceChanges = []; Deck = Some rule; Unlocks = []; Approval = NoApproval }
+    let package =
+        { TestRules.initiativePackage with
+            Cards = [ card personalCard; card secret ]
+            Decks =
+              [ { Id = "p"; Label = "P"; Kind = PersonalDeck(SeatId ""); Custody = DigitalCustody; Entries = [ entry "own-1" 2 ] }
+                { Id = "g"; Label = "G"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ entry "gm-secret" 1 ] } ]
+            DrawRules = []
+            Advancements =
+              [ { advancement "mine" [] with Unlocks = [ OccupationUnlock "scout" ] }
+                { advancement "earned" [] with Unlocks = [ ResourceUnlock("xp", 2) ] }
+                { advancement "other" [] with Unlocks = [ OccupationUnlock "pirate" ] } ] }
+
+    let facts occupation xp : BuildRules.Facts =
+        { Occupation = occupation; Abilities = []; Advancements = []; Balance = (fun r -> if r = "xp" then xp else 0); Conditions = Set.empty; Possessions = [] }
+
+    let availableTo f = fun a -> BuildRules.eligible f a
+    let served = RoomRules.forSeat package false Set.empty Set.empty (availableTo (facts (Some "scout") 0)) Set.empty
+    Assert.Equal<string list>([ "mine" ], served.Advancements |> List.map _.Id)
+    // An earned option opens across occupations: a pirate with experience sees it beside her own.
+    let earned = RoomRules.forSeat package false Set.empty Set.empty (availableTo (facts (Some "pirate") 2)) Set.empty
+    Assert.Equal<string list>([ "earned"; "other" ], earned.Advancements |> List.map _.Id)
+    let rule' = served.Advancements.Head.Deck.Value
+    Assert.Equal<DeckEntry list>([ entry "own-1" 1 ], rule'.Additions)
+    Assert.Empty rule'.Swaps
+    Assert.DoesNotContain(served.Cards, fun c -> c.Id = secret)
+    Assert.Contains(served.Cards, fun c -> c.Id = personalCard)
+    // A seat with no character sees none; an advancement already taken stays readable; a game master reads all.
+    Assert.Empty (RoomRules.forSeat package false Set.empty Set.empty (fun _ -> false) Set.empty).Advancements
+    Assert.Equal<string list>([ "other" ], (RoomRules.forSeat package false Set.empty Set.empty (fun _ -> false) (set [ "other" ])).Advancements |> List.map _.Id)
+    Assert.Equal<Advancement list>(package.Advancements, (RoomRules.forSeat package true Set.empty Set.empty (fun _ -> false) Set.empty).Advancements)
+
+[<Fact>]
+let ``AV-148 the deck cards a seat has seen are only those of events projected to it`` () =
+    let rev = { Package = PackageId "p"; Revision = 1 }
+    let own = SeatId "ada"
+    let owner = SeatsAndGameMasters(set [ own ])
+    let stored (event: RoomEvent) : EventEnvelope =
+        { Room = RoomId "r"; Sequence = Sequence 1L; EventId = EventId(System.Guid.NewGuid()); CausedBy = CommandId(System.Guid.NewGuid()); Issuer = own
+          RecordedAt = System.DateTimeOffset.UnixEpoch; Audience = owner; Event = event }
+    let event = stored (DeckChangeScheduled(EntityId "c1", "trade", 2, [ entry "own-1" 1 ], [ entry "own-2" 1 ], rev))
+    let project seat roles = [ Projection.project { Seat = SeatId seat; Roles = set roles } event ]
+    Assert.Equal<Set<CardDefinitionId>>(set [ CardDefinitionId "own-1"; CardDefinitionId "own-2" ], RoomRules.seenBy (project "ada" [ Player ]))
+    Assert.Empty(RoomRules.seenBy (project "ben" [ Player ]))
