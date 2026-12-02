@@ -887,6 +887,20 @@
             "modified"
           ],
           "reason": "WI-0220..WI-0225 owner decisions 3-9 recorded"
+        },
+        "EXE-20261201T185320078Z-f1e7b520": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-01T20:52:11Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "item 3: a host without a reviewer starts; structured-only exports"
         }
       }
     },

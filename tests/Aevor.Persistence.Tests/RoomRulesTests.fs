@@ -120,6 +120,61 @@ let ``AV-008 a player reads a creature capability definition only once the table
     gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
     Assert.Equal<string list>([ "bite" ], ids ada)
 
+/// Owner decision 10 (DF-AEVOR-2026-0020): through every normal entry point a
+/// player's responses hold no unrevealed capability, even after the creature
+/// is named in a condition and a public roll.
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``item 10 an unrevealed capability is absent from every read path a player uses, and a reveal persists (DF-AEVOR-2026-0020)`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = initiativeTable server
+    use gm = gm
+    use ada = ada
+    gm.Command(AddCreature("Wolf", [ "bite" ])) |> accepted |> ignore
+    let wolf =
+        (decode<CatchUpResponse> (gm.Events Sequence.zero)).Events
+        |> List.pick (fun e -> match e.Event with Some(CreatureIntroduced(id, _)) -> Some id | _ -> None)
+    // A visible effect resolves in public: a condition on the creature and a table roll.
+    gm.Command(SetCondition(wolf, "muzzled", true, Lasting)) |> accepted |> ignore
+    gm.Command(roll Table) |> ignore
+
+    let profile = [ "Bite"; "2 harm" ]
+    let bodies () =
+        [ "events", ada.Send(HttpMethod.Get, ada.RoomPath "/events?after=0")
+          "snapshot", ada.Send(HttpMethod.Get, ada.RoomPath "/snapshot")
+          "replay", ada.Send(HttpMethod.Get, ada.RoomPath "/replay")
+          "search", ada.Send(HttpMethod.Get, ada.RoomPath "/search?q=harm")
+          "export", ada.Send(HttpMethod.Get, ada.RoomPath "/export")
+          "rules", rulesOf ada ]
+    for (name, reply: Reply) in bodies () do
+        let body = reply.Body
+        for word in profile do
+            Assert.False(body.Contains(word, System.StringComparison.OrdinalIgnoreCase), $"{name} leaked '{word}' to a player")
+    // The research export is the game master's alone.
+    Assert.DoesNotContain("Bite", (ada.Send(HttpMethod.Get, ada.RoomPath "/research-export")).Body)
+    // The game master's own view holds it.
+    Assert.Contains("Bite", (gm.Send(HttpMethod.Get, gm.RoomPath "/events?after=0")).Body)
+
+    // One reveal, then a "reload": a fresh read from sequence 0 and a snapshot both carry it.
+    gm.Command(RevealCapability(wolf, "bite")) |> accepted |> ignore
+    for reply in [ ada.Send(HttpMethod.Get, ada.RoomPath "/events?after=0"); ada.Send(HttpMethod.Get, ada.RoomPath "/snapshot") ] do
+        Assert.Contains("Bite", reply.Body)
+
+[<Fact>]
+let ``seenBy names the card of every item instance a seat's projection holds or watched move`` () =
+    let fact name : ItemFact = { Item = ItemId name; Definition = CardDefinitionId $"card-{name}"; Quantity = 1; Condition = None }
+    let line event : ProjectedEvent =
+        { Sequence = Sequence 1L; CausedBy = CommandId System.Guid.Empty; Issuer = None; Audience = None; Event = Some event }
+    let ada, bob = EntityId "ada", EntityId "bob"
+    let seen =
+        RoomRules.seenBy
+            [ line (PossessionGranted(fact "a", ada))
+              line (PossessionDropped(fact "b", ada, SeatId "ada", None))
+              line (PossessionRecovered(fact "c", ada, SeatId "ada"))
+              line (PossessionTransferred(fact "d", ada, bob, SeatId "ada"))
+              line (PossessionsDisclosed(ada, [ fact "e"; fact "f" ])) ]
+    Assert.Equal<Set<CardDefinitionId>>(set ([ "a"; "b"; "c"; "d"; "e"; "f" ] |> List.map (fun n -> CardDefinitionId $"card-{n}")), seen)
+
 let private entry card copies : DeckEntry = { Card = CardDefinitionId card; Copies = copies }
 
 [<Fact>]

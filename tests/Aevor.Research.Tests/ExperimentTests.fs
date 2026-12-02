@@ -138,7 +138,7 @@ let ``a seat that did not agree to timing contributes no gaps and no decisions (
 let ``the export is versioned, pseudonymous, limited to consenting seats and has a dictionary (AV-069)`` () =
     let events = run (played ()) ada (FlagFriction RuleLookup)
     let events = run events gm EndSession
-    let events = run events ada (SubmitDebrief "Reactions were hard to find.")
+    let events = approveAll r1 (run events ada (SubmitDebrief "Reactions were hard to find."))
     let export = Export.build "salt-1" (viewerOfGm events) events |> Result.defaultWith (fun r -> failwith r.Explanation)
     Assert.Equal(1, export.SchemaVersion)
     use doc = JsonDocument.Parse export.Json
@@ -182,7 +182,7 @@ let ``a practice room cannot be exported (AV-069, AV-138)`` () =
 
 [<Fact>]
 let ``sessions compare by group size, package and experience with sample sizes and denominators (AV-072)`` () =
-    let small = run (run (played ()) gm EndSession) ada (SubmitDebrief "Clear after the first exchange.")
+    let small = approveAll r1 (run (run (played ()) gm EndSession) ada (SubmitDebrief "Clear after the first exchange."))
     let big =
         let events = started (RoomId "r2") [ ada; ben; SeatId "cy" ]
         let events = step (RoomId "r2") events ada (RecordConsent { all with Experience = Some Veteran })

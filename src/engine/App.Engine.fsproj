@@ -34,6 +34,7 @@
     <Compile Include="AdvanceFacts.fs" />
     <Compile Include="CreatureFacts.fs" />
     <Compile Include="ItemFacts.fs" />
+    <Compile Include="ResearchFacts.fs" />
     <Compile Include="HandoffFacts.fs" />
     <Compile Include="Facts.fs" />
     <Compile Include="ScriptedState.fs" />

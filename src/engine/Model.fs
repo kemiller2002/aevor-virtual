@@ -58,6 +58,9 @@ type ResearchDraft =
       Assistance: string
       /// The debrief being written, not yet sent (AV-067).
       Debrief: string
+      /// The revised version of a passage the reviewer asked to see again
+      /// (DF-AEVOR-2026-0019 item 3).
+      Revision: string
       DecisionSubject: string
       DecisionSeconds: string
       /// Why the last research action was not sent, said in the research section.
@@ -255,6 +258,7 @@ module Model =
               Packet = ""
               Assistance = ""
               Debrief = ""
+              Revision = ""
               DecisionSubject = ""
               DecisionSeconds = ""
               Told = ""
