@@ -183,3 +183,58 @@ let ``a game master picks a deck change the advancement permits and the command 
     let other = chose swap [ "pickAdvancement", "plain" ]
     Assert.False(flag other "hasDeckChanges")
     Assert.Equal("", other.Draft.AdvanceDeck)
+
+[<Fact>]
+let ``a player advances a character of her own from the options the package served her (AV-148, decision 16)`` () =
+    let model = seated (set [ Player ]) [ advancement "scout" "Scout" ]
+    // Ann's character belongs to another seat: no control yet.
+    Assert.False(flag model "showAdvancement")
+    let mine = happened model [ CharacterAdded(ann, "Ann", Some seat) ]
+    Assert.True(flag mine "showAdvancement")
+    Assert.False(flag mine "showPossessions" && flag mine "canChangePossession")
+    Assert.Equal<string list>([ "Scout" ], rows mine "advancements" |> List.map (fun r -> r["label"]))
+    let advanced, requests = click (chose mine [ "pickAdvanceOwner", "c1"; "pickAdvancement", "scout" ]) "advanceCharacter"
+    Assert.Equal(1, (https requests).Length)
+    Assert.Equal<RoomCommand list>([ AdvanceCharacter(ann, "scout") ], sent advanced)
+    // She still cannot give possessions, and cannot advance another seat's character.
+    let refused, none = click (chose mine [ "pickPossessionOwner", "c1"; "pickPossessionCard", "rope" ]) "givePossession"
+    Assert.Empty(https none)
+    Assert.Equal(Declined "Only a game master can change possessions or advance a character.", refused.Standing)
+
+[<Fact>]
+let ``a waiting advancement is shown to its player and a game master approves or rejects it with a reason (AV-148, decision 16)`` () =
+    let request = AdvancementRequestId "req-1"
+    let asked = [ CharacterAdded(ann, "Ann", Some seat); AdvancementRequested(request, ann, "scout", { Add = []; Remove = []; Swap = [] }, seat) ]
+    let player = happened (seated (set [ Player ]) [ advancement "scout" "Scout" ]) asked
+    Assert.True(flag player "hasAdvanceWaiting")
+    Assert.False(flag player "canDecideAdvancements")
+    Assert.Equal<string list>([ "Waiting for a game master: Ann: Scout" ], rows player "advanceWaiting" |> List.map (fun r -> r["text"]))
+    let master = happened (gm [ advancement "scout" "Scout" ]) asked
+    Assert.True(flag master "canDecideAdvancements")
+    Assert.Equal<string list>([ "Ann: Scout" ], rows master "advanceRequests" |> List.map (fun r -> r["label"]))
+    let none, requests = click master "approveAdvancement"
+    Assert.Empty(https requests)
+    Assert.Equal(Declined "Choose a waiting advancement first.", none.Standing)
+    let picked = chose master [ "pickAdvanceRequest", "req-1" ]
+    let approved, _ = click picked "approveAdvancement"
+    Assert.Equal<RoomCommand list>([ ApproveAdvancement request ], sent approved)
+    let blank, requests = click picked "rejectAdvancement"
+    Assert.Empty(https requests)
+    Assert.Equal(Declined "Give a reason for rejecting it.", blank.Standing)
+    let rejected, _ = click (chose picked [ "pickAdvanceReason", "Not yet." ]) "rejectAdvancement"
+    Assert.Equal<RoomCommand list>([ RejectAdvancement(request, "Not yet.") ], sent rejected)
+    // Once decided, it is no longer waiting.
+    let decided = happened master (asked @ [ AdvancementDecided(request, true, None, seat) ])
+    Assert.False(flag decided "canDecideAdvancements")
+
+[<Fact>]
+let ``a player whose package serves her no option and who has nothing waiting sees no advancement section (AV-148, decision 16)`` () =
+    let model = happened (seated (set [ Player ]) []) [ CharacterAdded(ann, "Ann", Some seat) ]
+    Assert.False(flag model "showAdvancement")
+    Assert.False(flag model "hasAdvancements")
+    // A waiting request of her own brings the section back so she can see it.
+    let asked = happened model [ CharacterAdded(ann, "Ann", Some seat); AdvancementRequested(AdvancementRequestId "r1", ann, "scout", { Add = []; Remove = []; Swap = [] }, seat) ]
+    Assert.True(flag asked "showAdvancement")
+    // The same player with an option served to her sees it.
+    let served = happened (seated (set [ Player ]) [ advancement "scout" "Scout" ]) [ CharacterAdded(ann, "Ann", Some seat) ]
+    Assert.True(flag served "showAdvancement")

@@ -207,6 +207,24 @@ let deckBuilds =
                 Deck = Some { deckRule NextSession with RequiresAdvancements = [ "trade" ]; Swaps = []; Removals = []; Additions = [ entry "universal-2" 1 ] }
                 Unlocks = []; Approval = NoApproval } ] }
 
+/// Advancement choices (AV-148, decision 16): an occupational option, an earned
+/// one open across occupations, a higher earned one, and one that waits for a
+/// game master. Scouts and drifters both start with 4 Resolve.
+let choices =
+    let option id unlocks approval grants : Advancement =
+        { Id = id; Label = id; Requires = []; Grants = grants; ResourceChanges = []; Deck = None; Unlocks = unlocks; Approval = approval }
+
+    { builds with
+        Revision = revision "choices"
+        Occupations =
+          builds.Occupations
+          @ [ { Id = "drifter"; Label = "Drifter"; Abilities = [ "wandering" ]; Allocations = [ "resolve", 4 ]; Requires = []; Conflicts = []; StartingDeck = Some "personal" } ]
+        Advancements =
+          [ option "scout-lore" [ OccupationUnlock "scout" ] NoApproval [ "lore" ]
+            option "insight" [ ResourceUnlock("resolve", 4) ] NoApproval [ "insight" ]
+            option "deep-insight" [ ResourceUnlock("resolve", 5) ] NoApproval [ "deep" ]
+            option "sanctioned" [ ResourceUnlock("resolve", 1) ] GameMasterApproval [ "rank" ] ] }
+
 /// A seat that takes over a character is redealt its opening hand (AV-109).
 let redealController =
     { Presets.starter with
@@ -269,7 +287,7 @@ let carrying =
         Revision = revision "carrying"
         Handoff = Some { Injuries = Carry; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry } }
 
-let private known = [ leaving; carrying; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+let private known = [ choices; leaving; carrying; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)
