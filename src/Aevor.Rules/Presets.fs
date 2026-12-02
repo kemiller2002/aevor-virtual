@@ -265,8 +265,24 @@ module Presets =
                         { Id = "cleared"; Label = "Made it"; Summary = "Beat the target."; AtLeast = Some 1; AtMost = Some 3 }
                         { Id = "easily"; Label = "Made it easily"; Summary = "Beat the target by a wide margin."; AtLeast = Some 4; AtMost = None } ] } ] }
 
+    /// Revision 5 is revision 4 plus the handoff policy (decision 17, AV-042):
+    /// injuries and outstanding consequences carry into the next room and every
+    /// resource is refreshed to the package value, and players may leave a
+    /// group (decision 11). Revision 4 is immutable, so this is a new revision;
+    /// the default for new rooms stays revision 2 (decision 14).
+    let starterR5: RulesPackage =
+        { starterR4 with
+            Revision = { starterRevision with Revision = 5 }
+            BasedOn = Some starterR4.Revision
+            Handoff =
+              Some
+                  { Injuries = Carry
+                    Resources = starterR4.Resources |> List.map (fun r -> { Resource = r.Id; Action = Reset })
+                    Consequences = Carry }
+            Settings = { starterR4.Settings with Groups = { PlayersMayLeave = true } } }
+
     /// Every package this build ships, by revision.
-    let builtIn: RulesPackage list = [ starter; starterR2; starterR3; starterR4 ]
+    let builtIn: RulesPackage list = [ starter; starterR2; starterR3; starterR4; starterR5 ]
 
     let find (revision: PackageRevision) : RulesPackage option =
         builtIn |> List.tryFind (fun p -> p.Revision = revision)
