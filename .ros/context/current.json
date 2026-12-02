@@ -3796,6 +3796,47 @@
       "telemetryExecutionIds": [
         "EXE-20261201T235118485Z-015ce956"
       ]
+    },
+    {
+      "id": "WI-0224",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Research/ExportRegister.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Persistence.Tests/CustodyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-02T00:58:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261202T003132173Z-afcf42a4"
+      ],
+      "latestCheckpoint": {
+        "id": "7a9b3698276cf8e06f494cac",
+        "recordedAt": "2026-12-02T00:58:13Z",
+        "executionId": "EXE-20261202T003132173Z-afcf42a4",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-research-custody",
+        "commit": "232d22e71fc313eeb5ff925373f08742c061a706",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-research-custody",
+        "remoteCommit": "232d22e71fc313eeb5ff925373f08742c061a706",
+        "summary": "Item 8 pushed",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-02T00:58:19Z"
     }
   ]
 }

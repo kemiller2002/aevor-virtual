@@ -84,6 +84,11 @@ let aegis = Faults.configure [ Aegis.Sinks.noOp ]
 let TestMetricsToken = "test-only-metrics-token-0123456789abcdef"
 let TestReviewerToken = "test-only-reviewer-token-0123456789abcdef"
 let TestReviewerName = "Test Reviewer"
+let TestCustodianToken = "test-only-custodian-token-0123456789abcdef"
+
+/// A synthetic custody record for tests: made-up values, a register in a throwaway file.
+let syntheticCustody () : CustodyConfig option =
+    Composition.custodyFrom "synthetic test storage (not real)" "synthetic backups expire after 35 days" (System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"aevor-register-{System.Guid.NewGuid():N}.json")) TestCustodianToken
 
 /// A running server on a loopback port over the given stores.
 type Server
@@ -94,6 +99,7 @@ type Server
         ?faults: FaultWriter,
         ?metricsToken: string option,
         ?reviewer: ReviewerConfig option,
+        ?custody: CustodyConfig option,
         ?available: PackageRevision -> bool,
         ?correlationKey: CorrelationKey option
     ) =
@@ -120,6 +126,7 @@ type Server
             FaultLog = faults
             CorrelationKey = correlationKey
             MetricsToken = defaultArg metricsToken (Some TestMetricsToken)
+            Custody = defaultArg custody (syntheticCustody ())
             Reviewer = defaultArg reviewer (Composition.reviewerFrom TestReviewerName TestReviewerToken)
             Recovery =
                 stores.Database

@@ -7,12 +7,19 @@ import { hostUrl, open, serverPerson as person, serverReady as ready, standingBa
 /** The statement exactly as the host serves it. */
 const served = async (request) => (await request.get(`${hostUrl}/api/privacy`)).json();
 
-/** Every section title is a heading, and each of its points is an item of the list under it. */
+/**
+ * Every section title is a heading, and each of its points is an item of the list under it.
+ * A section longer than the page's point slots continues in a further part ("..., continued").
+ */
 const showsStatement = async (region, statement) => {
+  const escaped = (title) => title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
   for (const section of statement.Sections) {
-    const part = region.locator(".aevor-privacy__part").filter({ has: region.page().getByRole("heading", { name: section.Title, exact: true }) });
-    await expect(part).toHaveCount(1);
-    await expect(part.getByRole("listitem")).toHaveText(section.Points);
+    const heading = new RegExp(`^${escaped(section.Title)}(, continued)?$`);
+    const parts = region.locator(".aevor-privacy__part").filter({ has: region.page().getByRole("heading", { name: heading }) });
+    expect(await parts.count()).toBe(Math.ceil(section.Points.length / 8));
+    await expect(region.page().getByRole("heading", { name: section.Title, exact: true })).toHaveCount(1);
+    await expect(parts.getByRole("listitem")).toHaveText(section.Points);
   }
 };
 
