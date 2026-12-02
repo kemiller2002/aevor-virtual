@@ -40,11 +40,16 @@ module HandoffDecisions =
                         Condition = r.Condition }
                     Visibility = if c.Owner.IsNone then GameMastersOnly else r.Visibility } ] }
 
-    /// The game master confirms the handoff for these characters. The id is
-    /// minted here; what is recorded is what each character holds now.
-    let commit (context: DecisionContext) (state: TableState) (issuer: SeatId) (room: RoomId) (entities: EntityId list) =
-        Guards.requireGameMaster state issuer
-        |> Result.bind (fun _ -> started state)
+    /// What confirming would record for these characters, for the preview and
+    /// for the commit alike (the same function, so the preview is exact).
+    let private assemble
+        (catalog: DrawDecisions.Catalog)
+        (state: TableState)
+        (room: RoomId)
+        (id: HandoffId)
+        (entities: EntityId list)
+        : Result<Handoff * HandoffEffects option, Refusal> =
+        started state
         |> Result.bind (fun () ->
             let chosen = entities |> List.distinct |> List.map (fun e -> e, state.Characters |> Map.tryFind e)
 
@@ -58,13 +63,30 @@ module HandoffDecisions =
                 Error(Guards.invalid "Only characters are handed on, not creatures or groups.")
             else
                 let handoff =
-                    { Id = HandoffId(context.NewId())
+                    { Id = id
                       Campaign = campaignOf state room
                       Source = room
                       Rules = state.Rules |> Option.defaultValue { Package = PackageId ""; Revision = 0 }
                       Characters = chosen |> List.map (fun (_, c) -> carried state c.Value) }
 
-                Ok [ Guards.decided GameMasters (HandoffCommitted handoff) ])
+                Guards.package catalog state
+                |> Result.map (fun package -> handoff, HandoffEffectsRules.compute package state id (chosen |> List.map (fun (_, c) -> c.Value))))
+
+    /// The game master confirms the handoff for these characters. The id is
+    /// minted here; what is recorded is what each character holds now, and
+    /// what the package's policy does to injuries, resources and consequences.
+    let commit (catalog: DrawDecisions.Catalog) (context: DecisionContext) (state: TableState) (issuer: SeatId) (room: RoomId) (entities: EntityId list) =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> assemble catalog state room (HandoffId(context.NewId())) entities)
+        |> Result.map (fun (handoff, effects) ->
+            Guards.decided GameMasters (HandoffCommitted handoff)
+            :: (effects |> Option.map (fun e -> Guards.decided GameMasters (HandoffEffectsRecorded e)) |> Option.toList))
+
+    /// What confirming would record, shown before the game master confirms.
+    let preview (catalog: DrawDecisions.Catalog) (state: TableState) (issuer: SeatId) (room: RoomId) (entities: EntityId list) : Result<HandoffPreview, Refusal> =
+        Guards.requireGameMaster state issuer
+        |> Result.bind (fun _ -> assemble catalog state room (HandoffId "preview") entities)
+        |> Result.map (fun (handoff, effects) -> { Handoff = handoff; Effects = effects })
 
     /// Host only: the room created for a handoff claims it. A handoff is
     /// consumed by one room; a different target afterwards is refused.
