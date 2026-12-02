@@ -101,10 +101,10 @@ let private encounterDeck id : DeckDefinition =
     { Id = id; Label = "Encounter deck"; Kind = EncounterDeck; Custody = DigitalCustody; Entries = [ { Card = CardDefinitionId "p-1"; Copies = 1 } ] }
 
 /// The game master of room r1 (seat-9) with an encounter running and the pinned package served.
-let private mid (decks: DeckDefinition list) =
+let private midOf (served: RulesPackage) =
     let model, requests = joined ()
     let rulesId, _, _, _ = https requests |> List.find (fun (_, _, u, _) -> u.EndsWith "/rules")
-    let model, _ = answer model rulesId 200 (Codec.encode ({ Package = { package with Decks = decks }; Complete = true }: RoomRules))
+    let model, _ = answer model rulesId 200 (Codec.encode ({ Package = served; Complete = true }: RoomRules))
     let read, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
     let page =
         { Events =
@@ -115,6 +115,8 @@ let private mid (decks: DeckDefinition list) =
     // The caught-up read finds nothing new: the table is reconciled and may act.
     let next, _, _, _ = https requests |> List.find (fun (_, m, u, _) -> m = "GET" && u.Contains "/events")
     answer model next 200 (Codec.encode { page with Events = [] }) |> fst
+
+let private mid (decks: DeckDefinition list) = midOf { package with Decks = decks }
 
 [<Fact>]
 let ``AV-029 Reveal its card sends the pinned package's encounter deck, not a built-in id`` () =
@@ -170,3 +172,44 @@ let ``owner decision 11 a player's own group offers Leave only when the pinned p
     let _, _, _, body = https requests |> List.exactlyOne
     Assert.Contains("LeaveGroup", Option.get body)
     Assert.Contains("mara", Option.get body)
+
+// -- Degrees are opt-in per dice preset (AV-024, DF-AEVOR-2026-0015) ---------
+
+let private tableOf id basis : DegreeTable =
+    { Id = id; Label = id; Basis = basis; Degrees = [ { Id = "all"; Label = "Everything"; Summary = ""; AtLeast = None; AtMost = None } ] }
+
+let private presetOf id table : DicePreset =
+    { Id = id; Label = $"{id} roll"; Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }; DegreeTable = table }
+
+let private withPresets =
+    { package with
+        DicePresets = [ presetOf "plain" None; presetOf "check" (Some "t"); presetOf "contest" (Some "m") ]
+        DegreeTables = [ tableOf "t" RollTotal; tableOf "m" OpposedMargin ] }
+
+let private rolled (model: Model) =
+    let _, requests = event model "rollDice" ""
+    let _, _, _, body = https requests |> List.find (fun (_, m, _, _) -> m = "POST")
+    match Codec.decode<SubmitBody> body.Value with
+    | Ok { Command = RollDice request } -> request
+    | other -> failwith $"{other}"
+
+[<Fact>]
+let ``AV-024 the table offers only the presets with a degree table on the roll total, and a plain roll names no preset`` () =
+    let model = midOf withPresets
+    let offered = Project.view model |> List.pick (fun (k, v) -> if k = "degreePresets" then (match v with View.Items rows -> Some rows | _ -> None) else None)
+    Assert.Equal<string list>([ "check" ], offered |> List.map (fun r -> match List.find (fst >> (=) "key") r |> snd with View.Text t -> t | _ -> ""))
+    Assert.True(flag model "hasDegreePresets")
+    Assert.Equal(None, (rolled model).Preset)
+
+    let chosen, _ = event model "selectPreset" "check"
+    Assert.Equal(Some "check", (rolled chosen).Preset)
+    Assert.Equal(withPresets.DicePresets[1].Expression, (rolled chosen).Expression)
+
+    // Going back to a plain preset drops the table again.
+    let plain, _ = event chosen "selectPreset" "d20"
+    Assert.Equal(None, (rolled plain).Preset)
+
+[<Fact>]
+let ``AV-024 a package with no degree tables offers none, and the practice table has none`` () =
+    Assert.False(flag (midOf package) "hasDegreePresets")
+    Assert.False(flag (midOf { withPresets with DegreeTables = [ tableOf "m" OpposedMargin ]; DicePresets = [ presetOf "contest" (Some "m") ] }) "hasDegreePresets")

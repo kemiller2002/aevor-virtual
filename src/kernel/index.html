@@ -529,6 +529,13 @@
           <label class="aevor-choice"><input type="radio" name="preset" value="2d6" data-event="selectPreset" data-bind-checked="presetD6"><span>2d6</span></label>
           <label class="aevor-choice"><input type="radio" name="preset" value="d20" data-event="selectPreset" data-bind-checked="presetD20"><span>1d20</span></label>
         </fieldset>
+        <template data-if="hasDegreePresets">
+          <fieldset class="aevor-choices"><legend>Dice with degrees of success</legend>
+            <template data-each="degreePresets" data-key="key">
+              <label class="aevor-choice"><input type="radio" name="preset" data-event="selectPreset" data-bind-value="key" data-bind-checked="checked"><span data-text="label"></span></label>
+            </template>
+          </fieldset>
+        </template>
         <fieldset class="aevor-choices"><legend>Who sees the result</legend>
           <label class="aevor-choice"><input type="radio" name="audience" value="public" data-event="selectAudience" data-bind-checked="audPublic"><span><span aria-hidden="true">●</span> Public: everyone</span></label>
           <label class="aevor-choice"><input type="radio" name="audience" value="me" data-event="selectAudience" data-bind-checked="audMe"><span><span aria-hidden="true">▲</span> Personal: only you</span></label>
