@@ -15,10 +15,10 @@ module Dropping =
     let handles = set [ "pickDropItem"; "dropQuantity"; "dropPossession" ]
 
     /// Controls exist at a real table, for a seat that controls a character.
-    let private real (model: Model) = not model.Practice && model.Seat.IsSome
+    let real (model: Model) = not model.Practice && model.Seat.IsSome
 
     /// One row per (item, holding character) this seat controls: key `item|character`.
-    let private own (model: Model) =
+    let own (model: Model) =
         match model.Seat with
         | Some seat when real model ->
             [ for c in model.Facts.Characters |> List.filter (fun c -> c.Owner = Some seat) do
@@ -31,20 +31,20 @@ module Dropping =
                           yield $"{i}|{e}", c, r, n ]
         | _ -> []
 
-    let private name (model: Model) (r: ItemRecord) =
+    let name (model: Model) (r: ItemRecord) =
         Package.card model r.Definition |> Option.map _.Name |> Option.defaultValue "an item"
 
     let private restricted (model: Model) (r: ItemRecord) =
         model.Rules
         |> Option.exists (fun rules -> rules.Package.Items |> List.exists (fun i -> i.Card = r.Definition && List.contains Undroppable i.Restrictions))
 
-    let private scene (model: Model) =
+    let scene (model: Model) =
         model.Facts.Scene |> List.tryPick (fun (f, text) -> if f = Location then Some text else None)
 
-    let private picked (model: Model) =
+    let picked (model: Model) =
         own model |> List.tryFind (fun (key, _, _, _) -> key = model.Draft.DropItem)
 
-    let private quantity (model: Model) =
+    let quantity (model: Model) =
         match Int32.TryParse(model.Draft.DropQuantity.Trim()) with
         | true, n when n > 0 -> Some n
         | _ -> None

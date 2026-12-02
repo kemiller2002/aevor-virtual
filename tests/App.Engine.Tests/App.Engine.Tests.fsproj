@@ -21,6 +21,7 @@
     <Compile Include="PossessionTests.fs" />
     <Compile Include="HandoffClientTests.fs" />
     <Compile Include="DropTests.fs" />
+    <Compile Include="ItemControlsClientTests.fs" />
     <Compile Include="PackageTests.fs" />
   </ItemGroup>
   <ItemGroup>

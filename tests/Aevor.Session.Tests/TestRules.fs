@@ -67,11 +67,21 @@ let initiativePackage: RulesPackage =
                 Turns = { Order = Initiative; TimerSeconds = Some 60; NarrativePrompt = Some "What do you do?" }
                 Groups = GroupPolicy.established } } 
 
+/// A package whose handoff policy carries injuries and consequences and
+/// refreshes every resource (DF-AEVOR-2026-0017 v1.1.0).
+let carryingRevision = { revision with Revision = 8 }
+
+let carryingPackage: RulesPackage =
+    { package with
+        Revision = carryingRevision
+        Handoff = Some { Injuries = Carry; Resources = package.Resources |> List.map (fun r -> { Resource = r.Id; Action = Reset }); Consequences = Carry } }
+
 let catalog (wanted: PackageRevision) =
     if wanted = revision then Some package
     elif wanted = initiativeRevision then Some initiativePackage
     elif wanted = laterRevision then Some laterPackage
     elif wanted = cardlessRevision then Some cardlessPackage
+    elif wanted = carryingRevision then Some carryingPackage
     else Presets.find wanted
 
 let decide: DecisionContext -> TableState -> CommandEnvelope -> Result<Decided list, Refusal> =
