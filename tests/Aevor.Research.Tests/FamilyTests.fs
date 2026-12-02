@@ -178,7 +178,9 @@ let ``the family-scoped participant identity is the inherited seat and never app
     // field be named for it; the room ids and the gm seat are not values either.
     let (SeatId a), (SeatId b) = adaId, benId
     Assert.NotEmpty((e.Json))
-    assertNoIdentity e [ "gm"; "root"; "sib-1"; "ada"; "ben" ] [ a; b; "family-seat" ]
+    // The register's salted key for each seat is the family-scoped identity in its other form; it stays out too.
+    let keys = [ adaId; benId ] |> List.map (fun seat -> ExportRegister.contributorKey salt lineage.Value seat)
+    assertNoIdentity e [ "gm"; "root"; "sib-1"; "ada"; "ben" ] ([ a; b; "family-seat" ] @ keys)
     // The same ids are present in the room's own events, so the check could have failed.
     Assert.Contains(a, String.concat " " (p |> List.map (fun ev -> string ev.Issuer)))
     // Independent rooms carry unrelated codes, and a campaign link would not change that.
