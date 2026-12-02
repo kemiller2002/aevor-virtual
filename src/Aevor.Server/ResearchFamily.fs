@@ -15,7 +15,7 @@ type FamilyView =
 [<RequireQualifiedAccess>]
 module ResearchFamily =
     /// The path from the root down to `room`, from the members' parent links.
-    let private lineageOf (members: FamilyMember list) (room: RoomId) : RoomLineage option =
+    let lineageOf (members: FamilyMember list) (room: RoomId) : RoomLineage option =
         let byRoom = members |> List.map (fun m -> m.Room, m) |> Map.ofList
 
         let rec up (current: RoomId) (acc: BranchStep list) (guard: int) =
