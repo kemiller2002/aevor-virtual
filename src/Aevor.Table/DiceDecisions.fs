@@ -94,3 +94,58 @@ module DiceDecisions =
                             [ Guards.decided audience (RollRevealed(roll, audience))
                               Guards.decided audience (DiceRolled result) ]
             | _ -> Error(Guards.invalid "That roll does not exist."))
+
+    /// The audience both rolls share: the table when both are the table's,
+    /// otherwise exactly the seats that may read both. The margin reveals how
+    /// two totals relate, so it goes no wider than they do (AV-021, AV-060).
+    let private sharedAudience (state: TableState) (first: RollId) (second: RollId) =
+        let audienceOf roll = state.RollAudiences |> Map.tryFind roll |> Option.defaultValue ServerOnly
+        let a, b = audienceOf first, audienceOf second
+
+        if a = Table && b = Table then
+            Table
+        else
+            state.Seats.Keys
+            |> Seq.choose (Guards.viewer state)
+            |> Seq.filter (fun v -> Audience.admits v a && Audience.admits v b)
+            |> Seq.map _.Seat
+            |> Set.ofSeq
+            |> Seats
+
+    /// Compares two stored rolls for an opposed check and records the margin
+    /// and, when the first roll's preset names a table on the opposed margin,
+    /// the degree it reaches (AV-023, AV-024, DF-AEVOR-2026-0015). The table
+    /// is the one the first roll was made under (its recorded revision), not
+    /// whatever the room is pinned to now, and the degree is copied into the
+    /// event, so it never changes afterwards. A roll that used no preset, or a
+    /// preset without a table on the margin, has a margin and no degree.
+    let resolveOpposed (catalog: PackageRevision -> RulesPackage option) (state: TableState) (issuer: SeatId) (first: RollId) (second: RollId) =
+        Guards.notPaused state
+        |> Result.bind (fun () ->
+            let reader = Guards.viewer state issuer
+            let reads roll = reader |> Option.exists (fun v -> state.RollAudiences |> Map.tryFind roll |> Option.exists (Audience.admits v))
+
+            match state.Rolls |> Map.tryFind first, state.Rolls |> Map.tryFind second with
+            | _ when first = second -> Error(Guards.invalid "Compare two different rolls.")
+            | Some a, Some b when reads first && reads second ->
+                if not (Guards.isGameMaster state issuer) && state.RollOwners |> Map.tryFind first <> Some issuer then
+                    Error(Guards.refuse RejectionCode.notAuthorized "Only the first roller or a game master can compare these rolls.")
+                elif state.Opposed.ContainsKey first then
+                    Error(Refusal.illegal "Comparing rolls" "that roll was already compared")
+                else
+                    let table =
+                        a.Preset
+                        |> Option.bind (fun p ->
+                            p.DegreeTable
+                            |> Option.bind (fun id -> catalog p.Rules |> Option.bind (fun pkg -> pkg.DegreeTables |> List.tryFind (fun t -> t.Id = id))))
+
+                    match a.Preset |> Option.bind _.DegreeTable, table with
+                    | Some _, None -> Error(Guards.invalid "The rules the first roll was made under are not available, so its degree cannot be worked out.")
+                    | _ ->
+                        let margin = DiceRules.margin a b
+
+                        let degree =
+                            table |> Option.filter (fun t -> t.Basis = OpposedMargin) |> Option.bind (fun t -> DiceRules.degreeOf t.Degrees margin)
+
+                        Ok [ Guards.decided (sharedAudience state first second) (OpposedResolved { First = first; Second = second; Margin = margin; Degree = degree }) ]
+            | _ -> Error(Guards.invalid "That roll does not exist."))
