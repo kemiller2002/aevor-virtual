@@ -124,6 +124,12 @@ type Draft =
       /// The waiting advancement a game master has picked to approve or reject, and the reason for a rejection (AV-148, decision 16).
       AdvanceRequest: string
       AdvanceReason: string
+      /// The roll (by its row key) the game master or roller is comparing, the roll chosen to compare it with, and the target form for a fixed difficulty ("" = none, decision 15).
+      Compare: string
+      CompareWith: string
+      Target: string
+      TargetValue: string
+      TargetAudience: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -254,6 +260,11 @@ module Model =
           AdvanceDeck = ""
           AdvanceRequest = ""
           AdvanceReason = ""
+          Compare = ""
+          CompareWith = ""
+          Target = ""
+          TargetValue = ""
+          TargetAudience = "gm"
           Research =
             { Scopes = None
               Experience = None

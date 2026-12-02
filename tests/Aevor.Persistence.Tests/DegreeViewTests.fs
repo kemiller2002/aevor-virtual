@@ -122,3 +122,63 @@ let ``AV-024 an opposed outcome carries its degree, and reaches only the seats t
     Assert.Equal(1, (opposedEvents ada).Length)
     Assert.DoesNotContain("\"Margin\":4", String.concat "" (ada.Traffic |> List.skip before))
     Assert.True(ada.Command(ResolveOpposed(second, secret)) |> function Rejected r -> r.Code = RejectionCode.invalidInput | _ -> false)
+
+let private targetEvents (device: Device) =
+    (decode<CatchUpResponse> (device.Events Sequence.zero)).Events
+    |> List.choose (fun e -> match e.Event with Some(TargetResolved r) -> Some r | _ -> None)
+
+/// A started table on starter revision 4, whose preset declares a fixed difficulty (decision 15).
+let private difficultyTable (server: Server) =
+    let gm = new Device(server)
+    let body = $"""{{"Name":"Difficulty","Rules":{Codec.encode Presets.starterR4.Revision}}}"""
+    let room = decode<Wire.RoomCreated> (gm.Send(HttpMethod.Post, "/api/rooms", body))
+    gm.Room <- room.Room
+    gm.Seat <- room.Seat
+    gm.Credential <- room.Credential
+    let ada = new Device(server)
+    join ada room.Room room.Invite "Ada"
+    gm.Command StartSession |> accepted |> ignore
+    gm, ada
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``decision 15 a retried settlement is answered from the record, and the target reaches only the chosen audience`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = difficultyTable server
+    use gm = gm
+    use ada = ada
+    ada.Command(rollWith (Some "2d6-versus-target") [ 4; 5 ] Table) |> accepted |> ignore
+    let roll = (rollEvents gm |> List.exactlyOne).Roll
+
+    // The same command id twice: one settlement, the same outcome both times.
+    let id = CommandId(System.Guid.NewGuid())
+    let first = decode<CommandOutcome> (gm.Submit(id, ResolveAgainstTarget(roll, 7, GameMasters)))
+    let retry = decode<CommandOutcome> (gm.Submit(id, ResolveAgainstTarget(roll, 7, GameMasters)))
+    Assert.Equal(first, retry)
+    Assert.Equal(1, (targetEvents gm).Length)
+
+    // GM-only: the player receives neither the target nor the margin.
+    Assert.Empty(targetEvents ada)
+    Assert.DoesNotContain("TargetResolved", String.concat "" ada.Traffic)
+    Assert.Equal(2, (targetEvents gm |> List.exactlyOne).Margin)
+
+    // A new command for the same roll is refused: it is settled once.
+    Assert.True(gm.Command(ResolveAgainstTarget(roll, 9, Table)) |> function Rejected r -> r.Code = RejectionCode.illegalTransition | _ -> false)
+    // A player cannot select a target.
+    Assert.True(ada.Command(ResolveAgainstTarget(roll, 9, Table)) |> function Rejected r -> r.Code = RejectionCode.notAuthorized | _ -> false)
+
+[<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
+let ``decision 15 a public target reaches the player with the degree it reached`` (backend: Backend) =
+    use s = stores backend
+    use server = new Server(s)
+    let gm, ada = difficultyTable server
+    use gm = gm
+    use ada = ada
+    ada.Command(rollWith (Some "2d6-versus-target") [ 6; 6 ] Table) |> accepted |> ignore
+    let roll = (rollEvents gm |> List.exactlyOne).Roll
+    gm.Command(ResolveAgainstTarget(roll, 8, Table)) |> accepted |> ignore
+
+    for device in [ gm; ada ] do
+        let outcome = targetEvents device |> List.exactlyOne
+        Assert.Equal(4, outcome.Margin)
+        Assert.Equal(Some "easily", outcome.Degree |> Option.map _.Id)

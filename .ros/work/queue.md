@@ -104,7 +104,7 @@
 | WI-0228 | Starter r1 offer rule: distinct immutable revision and manifest check (decision 12) | complete |  | medium |
 | WI-0229 | Scenario compatibility declared and validated (decision 13) | complete |  | medium |
 | WI-0230 | Default starter revision from version-controlled configuration (decision 14) | complete |  | medium |
-| WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | active |  | medium |
+| WI-0231 | Opposed comparisons and fixed difficulties (decision 15) | complete |  | medium |
 | WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
 | WI-0244 | server-summary: the GM history misses Ann's roll within 15 s | active |  | medium |
 | WI-0246 | Fix the intermittent false failure of the family identity test: compare parsed values, not substrings of hex codes | complete |  | medium |

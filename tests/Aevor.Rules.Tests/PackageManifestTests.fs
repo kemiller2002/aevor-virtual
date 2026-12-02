@@ -58,14 +58,14 @@ let ``revision 1 is as first published and the offer rule lives in revision 3 (d
 [<Fact>]
 let ``different content under an already published revision is rejected (decision 12)`` () =
     let altered = { Presets.starter with DrawRules = Presets.starterR3.DrawRules }
-    let problems = PackageManifest.problems manifest [ altered; Presets.starterR2; Presets.starterR3 ]
+    let problems = PackageManifest.problems manifest [ altered; Presets.starterR2; Presets.starterR3; Presets.starterR4 ]
     let one = Assert.Single problems
     Assert.Contains("aevor-starter revision 1 changed after it was published", one)
 
     // A renamed card in a published revision is caught too, and a new revision must be recorded before it ships.
     let renamed = { Presets.starterR2 with Name = "Aevor starter (edited)" }
-    Assert.Contains("revision 2 changed", Assert.Single(PackageManifest.problems manifest [ Presets.starter; renamed; Presets.starterR3 ]))
-    let fourth = { Presets.starterR3 with Revision = { r1 with Revision = 4 } }
+    Assert.Contains("revision 2 changed", Assert.Single(PackageManifest.problems manifest [ Presets.starter; renamed; Presets.starterR3; Presets.starterR4 ]))
+    let fourth = { Presets.starterR3 with Revision = { r1 with Revision = 7 } }
     Assert.Contains("not in the package manifest", Assert.Single(PackageManifest.problems manifest (Presets.builtIn @ [ fourth ])))
 
 [<Fact>]
@@ -84,7 +84,7 @@ let ``the default starter is configuration: revision 2, validated against the sh
     // A default that names a package this build does not ship, or a package that drifted, is refused.
     Assert.True((PackageManifest.defaultFrom manifest [ Presets.starter ]).IsError)
     let drifted = { Presets.starterR2 with Name = "drifted" }
-    Assert.True((PackageManifest.defaultFrom manifest [ Presets.starter; drifted; Presets.starterR3 ]).IsError)
+    Assert.True((PackageManifest.defaultFrom manifest [ Presets.starter; drifted; Presets.starterR3; Presets.starterR4 ]).IsError)
     Assert.True((PackageManifest.parse "{}").IsError)
     Assert.True((PackageManifest.parse "not json").IsError)
     // Moving the default is a manifest edit: it names any shipped revision and affects only future rooms.

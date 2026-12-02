@@ -219,6 +219,9 @@ module Facts =
             let degree = r.Degree |> Option.map (fun d -> $" Degree: {d.Label}.") |> Option.defaultValue ""
             let margin = sprintf "%+d" r.Margin
             Some $"{who} compared two rolls: margin {margin}.{degree}"
+        | TargetResolved r ->
+            let tail = r.Degree |> Option.map (fun d -> $" Degree: {d.Label}.") |> Option.defaultValue ""
+            Some $"{who} settled a roll against a target of {r.Target}: margin {r.Margin}.{tail}"
         | CardMoved(copy, _, InHand seat) -> Some $"{seatName facts seat} drew {cardName cards copy}."
         | CardMoved(copy, InHand seat, InPlay) -> Some $"{seatName facts seat} played {cardName cards copy}."
         | CardMoved(copy, InHand seat, _) -> Some $"{seatName facts seat} discarded {cardName cards copy}."

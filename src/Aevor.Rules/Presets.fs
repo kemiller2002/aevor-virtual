@@ -240,8 +240,33 @@ module Presets =
                         AtLeast = Some 4
                         AtMost = None } ] } ] }
 
+    /// Revision 4 is revision 2 plus a preset that settles against a fixed
+    /// difficulty the game master selects (decision 15): its table is on the
+    /// target margin. Revision 2 is immutable, so the preset is a new
+    /// revision; the default for new rooms stays revision 2 (decision 14).
+    let starterR4: RulesPackage =
+        { starterR2 with
+            Revision = { starterRevision with Revision = 4 }
+            BasedOn = Some starterR2.Revision
+            DicePresets =
+              starterR2.DicePresets
+              @ [ { Id = "2d6-versus-target"
+                    Label = "Two d6 against a target"
+                    Expression = { Groups = [ { Count = 2; Sides = 6 } ]; Modifier = 0; Operation = None }
+                    DegreeTable = Some "difficulty" } ]
+            DegreeTables =
+              starterR2.DegreeTables
+              @ [ { Id = "difficulty"
+                    Label = "Difficulty"
+                    Basis = TargetMargin
+                    Degrees =
+                      [ { Id = "missed"; Label = "Missed"; Summary = "Short of the target."; AtLeast = None; AtMost = Some -1 }
+                        { Id = "made"; Label = "Just made it"; Summary = "Exactly the target."; AtLeast = Some 0; AtMost = Some 0 }
+                        { Id = "cleared"; Label = "Made it"; Summary = "Beat the target."; AtLeast = Some 1; AtMost = Some 3 }
+                        { Id = "easily"; Label = "Made it easily"; Summary = "Beat the target by a wide margin."; AtLeast = Some 4; AtMost = None } ] } ] }
+
     /// Every package this build ships, by revision.
-    let builtIn: RulesPackage list = [ starter; starterR2; starterR3 ]
+    let builtIn: RulesPackage list = [ starter; starterR2; starterR3; starterR4 ]
 
     let find (revision: PackageRevision) : RulesPackage option =
         builtIn |> List.tryFind (fun p -> p.Revision = revision)

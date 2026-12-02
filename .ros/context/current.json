@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-02T01:52:04.0000000+00:00",
+  "updatedAt": "2026-12-02T01:57:49Z",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -3428,34 +3428,44 @@
     {
       "id": "WI-0231",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T19:32:56Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/engine/Comparisons.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/TargetTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-02T01:57:49Z",
       "telemetryExecutionIds": [
         "EXE-20261201T185320078Z-f1e7b520",
         "EXE-20261201T193257573Z-6b6d3093"
       ],
       "latestCheckpoint": {
-        "id": "e4bdd66fa05d8cb142051be4",
-        "recordedAt": "2026-12-01T19:35:05Z",
+        "id": "831aef2dfa3d8217316b653c",
+        "recordedAt": "2026-12-02T01:57:41Z",
         "executionId": "EXE-20261201T193257573Z-6b6d3093",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r11-correction-contract",
-        "commit": "7cd988604e263b195ad736e6d205d958cd5c1b91",
+        "branch": "claude/aevor-r11-opposed-v2",
+        "commit": "02fa78ce76d843f2e9e392ed2a3b0f6daed37ff7",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r11-correction-contract",
-        "remoteCommit": "7cd988604e263b195ad736e6d205d958cd5c1b91",
-        "summary": "Correction command contract pushed",
-        "nextAction": "Feature follow-up",
+        "remoteBranch": "claude/aevor-r11-opposed-v2",
+        "remoteCommit": "02fa78ce76d843f2e9e392ed2a3b0f6daed37ff7",
+        "summary": "Decision 15 rebuilt on main plus #109, tested",
+        "nextAction": "Open PR after #109 merges",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-02T01:57:49Z"
     },
     {
       "id": "WI-0233",
