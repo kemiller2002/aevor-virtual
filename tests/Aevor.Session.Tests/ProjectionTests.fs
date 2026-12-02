@@ -23,6 +23,9 @@ let ``a GM-only roll reaches the GM and only the sequence reaches players (AV-02
         Assert.Equal(None, forAda.Audience)
         Assert.Equal(Some gm, forGm.Issuer)
         Assert.Equal(None, forAda.Issuer)
+        // The event's id goes with its content (decision 15): a hidden event's id is as hidden as it.
+        Assert.Equal(Some stored.EventId, forGm.EventId)
+        Assert.Equal(None, forAda.EventId)
 
 [<Fact>]
 let ``a break request is visible to all but its issuer only to the requester (AV-136)`` () =
