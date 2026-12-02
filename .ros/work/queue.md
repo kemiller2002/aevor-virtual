@@ -105,4 +105,4 @@
 | WI-0235 | Report Strata compile variability and NOT NULL classification upstream; staged-change rehearsal linked to the reports | complete |  | medium |
 | WI-0240 | contract: fault-log correlation column, 14-day expiry and purge routines (decision 18, DF-AEVOR-2026-0030) | complete |  | medium |
 | WI-0243 | server-summary: a completed request reported as ERR_ABORTED is not an app failure | active |  | medium |
-| WI-0245 | CI test step prints its output when tests fail | ready |  | medium |
+| WI-0245 | CI test step prints its output when tests fail | complete |  | medium |
