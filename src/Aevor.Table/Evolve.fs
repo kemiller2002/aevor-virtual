@@ -135,8 +135,22 @@ module Evolve =
                     CredentialGeneration = generation })
         | RoleGranted(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Add role })
         | RoleRevoked(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Remove role })
-        | OpposedResolved result -> { state with Opposed = state.Opposed.Add(result.First, result) }
-        | TargetResolved _ -> state
+        | OpposedResolved result ->
+            { state with
+                Opposed = state.Opposed.Add(result.First, result)
+                Settlements = state.Settlements.Add(envelope.EventId, result.First) }
+        | TargetResolved result ->
+            { state with
+                Targets = state.Targets.Add(result.Roll, result)
+                Settlements = state.Settlements.Add(envelope.EventId, result.Roll) }
+        // A corrected settlement stops counting: the roll may be settled
+        // again, and the original stays in the history (decision 15).
+        | EventCorrected(target, _, _) when state.Settlements.ContainsKey target ->
+            let roll = state.Settlements[target]
+            { state with
+                Opposed = state.Opposed |> Map.remove roll
+                Targets = state.Targets |> Map.remove roll
+                Settlements = state.Settlements |> Map.remove target }
         | DiceRolled result ->
             { state with
                 Rolls = state.Rolls.Add(result.Roll, result)

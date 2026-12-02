@@ -126,6 +126,12 @@ type Draft =
       AdvanceReason: string
       /// The reason a game master gives for advancing past the rules (AV-148, decision 16).
       OverrideReason: string
+      /// The roll (by its row key) the game master or roller is comparing, the roll chosen to compare it with, and the target form for a fixed difficulty ("" = none, decision 15).
+      Compare: string
+      CompareWith: string
+      Target: string
+      TargetValue: string
+      TargetAudience: string
       Research: ResearchDraft }
 
 /// The rehearsal table's own controls: what the scripted server withholds.
@@ -257,6 +263,11 @@ module Model =
           AdvanceRequest = ""
           AdvanceReason = ""
           OverrideReason = ""
+          Compare = ""
+          CompareWith = ""
+          Target = ""
+          TargetValue = ""
+          TargetAudience = "gm"
           Research =
             { Scopes = None
               Experience = None

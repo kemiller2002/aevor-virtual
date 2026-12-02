@@ -164,6 +164,11 @@ type TableState =
       RollAudiences: Map<RollId, Audience>
       /// The opposed checks already resolved, by the first roll (AV-024).
       Opposed: Map<RollId, OpposedResult>
+      /// Rolls settled against a fixed difficulty (decision 15).
+      Targets: Map<RollId, TargetResult>
+      /// The event that settled each roll, so a correction of it reopens the
+      /// roll (decision 15).
+      Settlements: Map<EventId, RollId>
       Characters: Map<EntityId, Character>
       Encounters: Map<EncounterId, Encounter>
       /// The encounter that has not ended, if any.
@@ -247,6 +252,8 @@ module TableState =
           RollOwners = Map.empty
           RollAudiences = Map.empty
           Opposed = Map.empty
+          Targets = Map.empty
+          Settlements = Map.empty
           Characters = Map.empty
           Encounters = Map.empty
           ActiveEncounter = None

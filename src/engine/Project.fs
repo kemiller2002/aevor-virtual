@@ -80,6 +80,7 @@ module Project =
               "faces", Text $"Faces: {faces}"
               "hasDegree", Flag(r.Result.Degree.IsSome && r.Result.Preset.IsSome)
               "degree", Text(r.Result.Degree |> Option.filter (fun _ -> r.Result.Preset.IsSome) |> Option.map (fun d -> $"Degree: {d.Label}") |> Option.defaultValue "")
+              yield! Comparisons.rowFields model r
               "modifier", Text(if r.Result.Modifier = 0 then "Modifier: none" else sprintf "Modifier: %+d" r.Result.Modifier)
               "audience", Text(Catalogue.audienceName (names facts) me r.Audience)
               "audienceCode", Text(Catalogue.audienceCode kind)
@@ -410,6 +411,7 @@ module Project =
         @ Handing.view model
         @ Creatures.view model
         @ Possessions.view model
+        @ Comparisons.view model
         @ Dropping.view model
         @ Moving.view model
         @ Research.view model

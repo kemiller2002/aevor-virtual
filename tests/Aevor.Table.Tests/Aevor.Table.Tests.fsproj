@@ -30,6 +30,7 @@
     <Compile Include="DeckChangeTests.fs" />
     <Compile Include="AdvancementChoiceTests.fs" />
     <Compile Include="DegreeTests.fs" />
+    <Compile Include="TargetTests.fs" />
     <Compile Include="ResearchDecisionTests.fs" />
     <Compile Include="ControllerTests.fs" />
     <Compile Include="TurnsAndCreaturesTests.fs" />

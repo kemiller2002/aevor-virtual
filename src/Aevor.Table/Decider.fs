@@ -83,8 +83,7 @@ module Decider =
         | GrantRole(seat, role) -> SeatDecisions.grant state envelope.Issuer seat role
         | RevokeRole(seat, role) -> SeatDecisions.revoke state envelope.Issuer seat role
         | RollDice request -> DiceDecisions.roll catalog context state envelope.Issuer request
-        // Settling a roll against a target arrives with its feature PR (decision 15).
-        | ResolveAgainstTarget _ -> Error(Guards.invalid "Settling a roll against a target is not available in this build.")
+        | ResolveAgainstTarget(roll, target, reveal) -> DiceDecisions.resolveAgainstTarget catalog state envelope.Issuer roll target reveal
         | ResolveOpposed(first, second) -> DiceDecisions.resolveOpposed catalog state envelope.Issuer first second
         | Reroll(original, request) -> DiceDecisions.reroll catalog context state envelope.Issuer original request
         | RevealRoll(roll, audience) -> DiceDecisions.reveal state envelope.Issuer roll audience

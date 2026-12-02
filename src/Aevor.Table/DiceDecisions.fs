@@ -98,10 +98,7 @@ module DiceDecisions =
     /// The audience both rolls share: the table when both are the table's,
     /// otherwise exactly the seats that may read both. The margin reveals how
     /// two totals relate, so it goes no wider than they do (AV-021, AV-060).
-    let private sharedAudience (state: TableState) (first: RollId) (second: RollId) =
-        let audienceOf roll = state.RollAudiences |> Map.tryFind roll |> Option.defaultValue ServerOnly
-        let a, b = audienceOf first, audienceOf second
-
+    let private sharedBetween (state: TableState) (a: Audience) (b: Audience) =
         if a = Table && b = Table then
             Table
         else
@@ -111,6 +108,10 @@ module DiceDecisions =
             |> Seq.map _.Seat
             |> Set.ofSeq
             |> Seats
+
+    let private sharedAudience (state: TableState) (first: RollId) (second: RollId) =
+        let audienceOf roll = state.RollAudiences |> Map.tryFind roll |> Option.defaultValue ServerOnly
+        sharedBetween state (audienceOf first) (audienceOf second)
 
     /// Compares two stored rolls for an opposed check and records the margin
     /// and, when the first roll's preset names a table on the opposed margin,
@@ -148,4 +149,45 @@ module DiceDecisions =
                             table |> Option.filter (fun t -> t.Basis = OpposedMargin) |> Option.bind (fun t -> DiceRules.degreeOf t.Degrees margin)
 
                         Ok [ Guards.decided (sharedAudience state first second) (OpposedResolved { First = first; Second = second; Margin = margin; Degree = degree }) ]
+            | _ -> Error(Guards.invalid "That roll does not exist."))
+
+    /// Settles a roll against a fixed difficulty the game master selects
+    /// (decision 15, DF-AEVOR-2026-0015). Only a preset that declares support,
+    /// by naming a degree table on the target margin, can be settled this way;
+    /// the table is the one the roll was made under, and the margin and degree
+    /// are copied into the event so they never change. The outcome reaches the
+    /// seats that can read the roll and that the game master's `reveal` choice
+    /// names, plus the game master who set the target, so a target is never
+    /// published to a seat that was not chosen. A settled roll is settled once;
+    /// correcting the settlement reopens it.
+    let resolveAgainstTarget (catalog: PackageRevision -> RulesPackage option) (state: TableState) (issuer: SeatId) (roll: RollId) (target: int) (reveal: Audience) =
+        Guards.notPaused state
+        |> Result.bind (fun () ->
+            let reader = Guards.viewer state issuer
+
+            match state.Rolls |> Map.tryFind roll with
+            | Some result when reader |> Option.exists (fun v -> state.RollAudiences |> Map.tryFind roll |> Option.exists (Audience.admits v)) ->
+                if not (Guards.isGameMaster state issuer) then
+                    Error(Guards.refuse RejectionCode.notAuthorized "Only a game master selects a target.")
+                elif state.Targets.ContainsKey roll then
+                    Error(Refusal.illegal "Settling a roll" "that roll was already settled against a target")
+                else
+                    let table =
+                        result.Preset
+                        |> Option.bind (fun p ->
+                            p.DegreeTable
+                            |> Option.bind (fun id -> catalog p.Rules |> Option.bind (fun pkg -> pkg.DegreeTables |> List.tryFind (fun t -> t.Id = id))))
+
+                    match table with
+                    | Some t when t.Basis = TargetMargin ->
+                        let margin = result.Total - target
+                        let allowed = sharedBetween state (state.RollAudiences |> Map.tryFind roll |> Option.defaultValue ServerOnly) reveal
+
+                        let audience =
+                            match allowed with
+                            | Seats seats -> Seats(seats.Add issuer)
+                            | other -> other
+
+                        Ok [ Guards.decided audience (TargetResolved { Roll = roll; Target = target; Margin = margin; Degree = DiceRules.degreeOf t.Degrees margin }) ]
+                    | _ -> Error(Guards.invalid "This roll's preset does not declare a fixed difficulty.")
             | _ -> Error(Guards.invalid "That roll does not exist."))
