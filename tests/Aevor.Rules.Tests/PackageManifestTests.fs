@@ -98,7 +98,7 @@ let ``the advancement demo is a new package; the default starter and every start
     Assert.Empty(Presets.starterR2.Advancements)
     Assert.Empty(Presets.starterR3.Advancements)
     let demo = Presets.advancementDemo
-    Assert.Equal(Some Presets.starterRevision, demo.BasedOn)
+    Assert.Equal(Some Presets.starterR2.Revision, demo.BasedOn)
     Assert.Empty(PackageValidation.validate demo)
     Assert.Equal<string list>([ "second-wind" ], demo.Advancements |> List.map _.Id)
     Assert.Equal(GameMasterApproval, demo.Advancements.Head.Approval)

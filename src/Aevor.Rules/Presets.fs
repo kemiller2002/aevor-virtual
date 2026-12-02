@@ -248,7 +248,7 @@ module Presets =
     let advancementDemo: RulesPackage =
         { starterR2 with
             Revision = { Package = PackageId "aevor-advancement-demo"; Revision = 1 }
-            BasedOn = Some starterRevision
+            BasedOn = Some starterR2.Revision
             Name = "Aevor advancement demo (provisional)"
             Advancements =
               [ { Id = "second-wind"
