@@ -2617,33 +2617,43 @@
     {
       "id": "WI-0201",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-01T13:20:05Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Aevor.Table/DiceDecisions.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Table.Tests/DegreeTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:24:28Z",
       "telemetryExecutionIds": [
         "EXE-20261201T132006208Z-0c35e802"
       ],
       "latestCheckpoint": {
-        "id": "22b708b4501968970761bf42",
-        "recordedAt": "2026-12-01T13:42:04Z",
+        "id": "93774654b02c0160b3ed82bf",
+        "recordedAt": "2026-12-01T14:24:26Z",
         "executionId": "EXE-20261201T132006208Z-0c35e802",
         "repository": "aevor-virtual",
-        "branch": "claude/aevor-r9-degree-contract",
-        "commit": "e857bfecdda97f318206f7ab984408c4acf371fa",
+        "branch": "claude/aevor-r9-degree-presets",
+        "commit": "e688d5f36981791dbed6818fe6fefeed9f94a340",
         "remote": {
           "name": "origin",
           "url": "https://github.com/kemiller2002/aevor-virtual"
         },
-        "remoteBranch": "claude/aevor-r9-degree-contract",
-        "remoteCommit": "e857bfecdda97f318206f7ab984408c4acf371fa",
-        "summary": "Contract shapes, schema, r2 reshape, DF-0014/0015 pushed",
-        "nextAction": "Open contract PR; then feature PRs",
+        "remoteBranch": "claude/aevor-r9-degree-presets",
+        "remoteCommit": "e688d5f36981791dbed6818fe6fefeed9f94a340",
+        "summary": "Decision 2 implemented and tested locally",
+        "nextAction": "Open PR after #77 merges",
         "verification": {
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-01T14:24:28Z"
     },
     {
       "id": "WI-0190",

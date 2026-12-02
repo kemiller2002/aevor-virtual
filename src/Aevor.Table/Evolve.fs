@@ -135,7 +135,7 @@ module Evolve =
                     CredentialGeneration = generation })
         | RoleGranted(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Add role })
         | RoleRevoked(seat, role) -> seatEvent state seat (fun s -> { s with Roles = s.Roles.Remove role })
-        | OpposedResolved _
+        | OpposedResolved result -> { state with Opposed = state.Opposed.Add(result.First, result) }
         | TargetResolved _ -> state
         | DiceRolled result ->
             { state with

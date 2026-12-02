@@ -162,6 +162,8 @@ type TableState =
       Rolls: Map<RollId, DiceResult>
       RollOwners: Map<RollId, SeatId>
       RollAudiences: Map<RollId, Audience>
+      /// The opposed checks already resolved, by the first roll (AV-024).
+      Opposed: Map<RollId, OpposedResult>
       Characters: Map<EntityId, Character>
       Encounters: Map<EncounterId, Encounter>
       /// The encounter that has not ended, if any.
@@ -244,6 +246,7 @@ module TableState =
           Rolls = Map.empty
           RollOwners = Map.empty
           RollAudiences = Map.empty
+          Opposed = Map.empty
           Characters = Map.empty
           Encounters = Map.empty
           ActiveEncounter = None
