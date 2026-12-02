@@ -2,7 +2,7 @@
 // WI-0142, WI-0143). The host's starter package uses conversational order, so
 // a real table must look and play exactly as before: no turn order, nobody waits.
 import { expect, test } from "@playwright/test";
-import { serverPerson as person, serverReady as ready } from "./support.js";
+import { clickWhenReady, serverPerson as person, serverReady as ready } from "./support.js";
 
 test("AV-037 conversational order at a real table: an encounter shows no turns and every seat acts freely", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -22,15 +22,15 @@ test("AV-037 conversational order at a real table: an encounter shows no turns a
 
   await gm.page.getByRole("button", { name: "Start the session" }).click();
   await expect(gm.page.locator("#section-history")).toContainText("The session started.", { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Start the encounter" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Start the encounter" }));
   await expect(ann.page.locator("#section-encounter")).toContainText("The Collapsing Gallery", { timeout: 15_000 });
 
   for (const who of [gm, ann]) {
     for (const id of ["#turns", "#turn-setup", "#end-turn-form", "#end-turn"]) await expect(who.page.locator(id)).toHaveCount(0);
   }
-  await ann.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(1, { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(ann.page.locator("#section-rolls li")).toHaveCount(2, { timeout: 15_000 });
   await expect(ann.page.locator("#standing")).not.toContainText("turn");
 
@@ -70,7 +70,7 @@ test("AV-038 at a real table every seat sees the GM's creature and group, and a 
   // The starter package defines no capabilities: a creature with none, shown as such to every seat.
   const section = gm.page.locator("#section-creatures");
   await gm.page.getByLabel("Creature name").fill("Grey wolf");
-  await section.getByRole("button", { name: "Add the creature" }).click();
+  await clickWhenReady(section.getByRole("button", { name: "Add the creature" }));
   for (const who of [gm, ann, bo]) {
     await expect(who.page.locator("#section-creatures")).toContainText("Grey wolf", { timeout: 15_000 });
     await expect(who.page.locator("#section-creatures")).toContainText("No capability is active now.");
@@ -85,24 +85,24 @@ test("AV-038 at a real table every seat sees the GM's creature and group, and a 
     if (!(await button.innerText()).startsWith("Grey wolf")) await button.click();
   }
   await section.getByRole("button", { name: /^Share Resolve/ }).click();
-  await section.getByRole("button", { name: "Form the group" }).click();
+  await clickWhenReady(section.getByRole("button", { name: "Form the group" }));
   for (const who of [gm, ann, bo]) {
     await expect(who.page.getByRole("list", { name: "Groups" })).toContainText("Shared pool: Resolve, at its starting value.", { timeout: 15_000 });
   }
 
   // Ann spends Resolve in a reaction window: it comes from the pool, and every seat sees the group's balance.
-  await gm.page.getByRole("button", { name: "Deal the opening hands" }).click();
-  await bo.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Deal the opening hands" }));
+  await clickWhenReady(bo.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(1, { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }));
   await expect(ann.page.getByRole("button", { name: "Spend 1 Resolve" })).toBeVisible({ timeout: 15_000 });
-  await ann.page.getByRole("button", { name: "Spend 1 Resolve" }).click();
-  await bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "Spend 1 Resolve" }));
+  await clickWhenReady(bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" }));
   // The spend is settled when the window is resolved.
   const windows = gm.page.locator("#section-reactions");
   await expect(windows).toContainText("Bo passed", { timeout: 15_000 });
-  await windows.getByRole("button", { name: "Close the window" }).click();
-  await windows.getByRole("button", { name: "Mark it resolved" }).click();
+  await clickWhenReady(windows.getByRole("button", { name: "Close the window" }));
+  await clickWhenReady(windows.getByRole("button", { name: "Mark it resolved" }));
   for (const who of [gm, ann, bo]) {
     await expect(who.page.getByRole("list", { name: "Groups" })).toContainText("Shared pool: Resolve 2.", { timeout: 15_000 });
     await expect(who.page.locator("#section-resources")).toContainText("The party: Resolve");

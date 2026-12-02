@@ -4,7 +4,7 @@
 // records, plain words for a seat that has not agreed, and nothing leaking to
 // a seat that may not see it.
 import { expect, test } from "@playwright/test";
-import { createRoom, hostUrl, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
+import { clickWhenReady, createRoom, hostUrl, serverPerson as person, serverReady as ready, standingBar } from "./support.js";
 
 // A declined research action is a 422 by design: the browser logs it.
 const unexpected = (who) => who.problems.filter((p) => !p.includes("favicon") && !p.includes("422") && !p.includes("Unprocessable"));
@@ -43,64 +43,64 @@ test("consent, flags and the game master's research records through the real hos
   await expect(mine.locator("#consent-summary")).toContainText("not chosen");
 
   // No consent: the flag is declined in plain words and play carries on.
-  await mine.getByRole("button", { name: "I had to look up a rule" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "I had to look up a rule" }));
   await expect(said).toContainText("not recorded", { timeout: 15_000 });
   await expect(said).toContainText("Play carries on");
-  await ann.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(ann.page.locator("#section-history")).toContainText("Ann rolled", { timeout: 15_000 });
 
   // Agreeing to share flags, then one action each, including the new kinds.
   await mine.getByLabel("my flags and the notes I add to them").check();
-  await mine.getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Record my choices" }));
   await expect(mine.locator("#consent-summary")).toContainText("my flags and the notes I add to them", { timeout: 15_000 });
   for (const kind of ["I had to look up a rule", "The table did a step a game master would do by hand", "This step is cumbersome on paper"]) {
-    await mine.getByRole("button", { name: kind }).click();
+    await clickWhenReady(mine.getByRole("button", { name: kind }));
     await expect(mine.locator("#my-flags li").filter({ hasText: kind })).toHaveCount(1, { timeout: 15_000 });
   }
   await expect(said).toContainText("recorded");
   await mine.getByLabel("Add a note to your latest flag").fill("The lookup took a minute.");
-  await mine.getByRole("button", { name: "Add the note" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Add the note" }));
   await expect(mine.locator("#my-flags")).toContainText("Your note: The lookup took a minute.", { timeout: 15_000 });
 
   // Withdrawing is as plain as agreeing, and the choice is not a gate on play.
-  await mine.getByRole("button", { name: "Withdraw all consent" }).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Withdraw all consent" }));
   await expect(mine.locator("#consent-summary")).toContainText("agreed to share nothing", { timeout: 15_000 });
-  await mine.getByRole("button", { name: "Friction" }).or(mine.getByRole("button", { name: "Something got in the way" })).click();
+  await clickWhenReady(mine.getByRole("button", { name: "Friction" }).or(mine.getByRole("button", { name: "Something got in the way" })));
   await expect(said).toContainText("not recorded", { timeout: 15_000 });
 
   // The game master's records: blind playtest, assistance, uncertainty, observed decisions.
   await expect(theirs.locator("#blind-form")).toBeVisible();
   await theirs.getByLabel("Declare a blind playtest of packet version").fill("Packet 1.2");
-  await theirs.getByRole("button", { name: "Declare it" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Declare it" }));
   await expect(theirs.locator("#blind-text")).toHaveText("This room is a blind playtest of packet Packet 1.2.", { timeout: 15_000 });
   await expect(theirs.locator("#blind-form")).toHaveCount(0);
   await theirs.getByLabel("Author assistance given").fill("Explained the draw rule.");
-  await theirs.getByRole("button", { name: "Record the assistance" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Record the assistance" }));
   await expect(theirs.locator("#assistance-list")).toContainText("Explained the draw rule.", { timeout: 15_000 });
 
   // Observed time is a timing record: declined plainly until the game master agrees to share timing.
   await theirs.getByLabel("A decision you observed").fill("Which door");
   await theirs.getByLabel("Seconds it took (optional)").fill("30");
-  await theirs.getByRole("button", { name: "Record the decision" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Record the decision" }));
   await expect(gm.page.locator("#section-research #research-standing")).toContainText("not recorded", { timeout: 15_000 });
   await gm.page.locator("#section-research").getByLabel("the timing of my actions and decisions").check();
   await gm.page.locator("#section-research").getByLabel("my flags and the notes I add to them").check();
-  await gm.page.locator("#section-research").getByRole("button", { name: "Record my choices" }).click();
+  await clickWhenReady(gm.page.locator("#section-research").getByRole("button", { name: "Record my choices" }));
   await expect(gm.page.locator("#consent-summary")).toContainText("timing", { timeout: 15_000 });
   await theirs.getByLabel("Which one").fill("Rule 4.2");
   await theirs.getByLabel("Its exact text").fill("Draw until the table is satisfied.");
   await theirs.getByLabel("How you read it, and played on").fill("Draw two.");
-  await theirs.getByRole("button", { name: "Flag it and keep playing" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Flag it and keep playing" }));
   await expect(gm.page.locator("#section-history")).toContainText("Ruling: Draw two.", { timeout: 15_000 });
 
-  await theirs.getByRole("button", { name: "Record the decision" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Record the decision" }));
   await expect(theirs.locator("#observed-decisions")).toContainText("Which door: 30 s", { timeout: 15_000 });
   await theirs.getByLabel("A decision you observed").fill("Whether to flee");
-  await theirs.getByRole("button", { name: "Not observed" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Not observed" }));
   await expect(theirs.locator("#observed-decisions")).toContainText("Whether to flee: Not observed", { timeout: 15_000 });
   await theirs.getByLabel("Seconds it took (optional)").fill("soon");
   await theirs.getByLabel("A decision you observed").fill("Bad seconds");
-  await theirs.getByRole("button", { name: "Record the decision" }).click();
+  await clickWhenReady(theirs.getByRole("button", { name: "Record the decision" }));
   await expect(gm.page.locator("#section-research #research-standing")).toContainText("whole seconds");
   await expect(theirs.locator("p.aevor-hint").first()).toContainText("1 uncertain passages flagged", { timeout: 15_000 });
 
