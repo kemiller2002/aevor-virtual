@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
-import { createRoom, serverPerson as person, serverReady as ready } from "./support.js";
+import { clickWhenReady, createRoom, serverPerson as person, serverReady as ready } from "./support.js";
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -59,7 +59,7 @@ test("a GM and two players change the scene and react to a roll through the real
 
   await gm.page.getByRole("button", { name: "Start the session" }).click();
   await expect(gm.page.locator("#section-history")).toContainText("The session started.", { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Deal the opening hands" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Deal the opening hands" }));
   await expect(ann.page.locator("#section-hand .aevor-card-button")).toHaveCount(3, { timeout: 15_000 });
   await expect(bo.page.locator("#section-hand .aevor-card-button")).toHaveCount(3, { timeout: 15_000 });
 
@@ -77,7 +77,7 @@ test("a GM and two players change the scene and react to a roll through the real
   await expect(handouts).toContainText("Placeholder front of the telegram.", { timeout: 15_000 });
   await expect(handouts).toContainText("Placeholder back of the telegram.");
   await handouts.getByRole("radio", { name: "Ann only" }).check();
-  await handouts.locator("li").first().getByRole("button", { name: "Reveal this portion" }).click();
+  await clickWhenReady(handouts.locator("li").first().getByRole("button", { name: "Reveal this portion" }));
   await expect(handouts.locator("li").first()).toContainText("Revealed", { timeout: 15_000 });
   const annHandouts = ann.page.locator("#section-handouts");
   await expect(annHandouts).toContainText("Placeholder front of the telegram.", { timeout: 15_000 });
@@ -96,7 +96,7 @@ test("a GM and two players change the scene and react to a roll through the real
   await gm.page.waitForTimeout(2_500);
   await expect(gm.page.getByLabel("Location")).toHaveValue("The east stair");
   await gm.page.getByLabel("The pressure").fill("The third bell is close");
-  await gm.page.getByRole("button", { name: "Update the scene" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Update the scene" }));
   for (const who of [ann, bo]) {
     await expect(who.page.locator("#section-scene")).toContainText("The east stair", { timeout: 15_000 });
     await expect(who.page.locator("#section-scene")).toContainText("The third bell is close");
@@ -104,12 +104,12 @@ test("a GM and two players change the scene and react to a roll through the real
 
   // Offers (AV-116, WI-0071): the starter package's GM offer rule lets the GM offer Bo
   // three cards to keep one; the offered cards are Bo's to see, not Ann's.
-  await gm.page.locator("#group-seats li", { hasText: "Bo" }).getByRole("button", { name: "Offer cards" }).click();
+  await clickWhenReady(gm.page.locator("#group-seats li", { hasText: "Bo" }).getByRole("button", { name: "Offer cards" }));
   const offer = bo.page.locator("#section-offer");
   await expect(offer).toContainText("Choose 1 of 3 cards to keep.", { timeout: 15_000 });
   await expect(ann.page.locator("#section-offer")).toHaveCount(0);
   await offer.locator(".aevor-card-button").first().click();
-  await offer.getByRole("button", { name: "Keep the chosen cards" }).click();
+  await clickWhenReady(offer.getByRole("button", { name: "Keep the chosen cards" }));
   await expect(bo.page.locator("#section-offer")).toHaveCount(0, { timeout: 15_000 });
   await expect(bo.page.locator("#section-hand .aevor-card-button")).toHaveCount(4, { timeout: 15_000 });
   await expect(ann.page.locator("#section-hand .aevor-card-button")).toHaveCount(3);
@@ -117,23 +117,23 @@ test("a GM and two players change the scene and react to a roll through the real
   // A reaction window (AV-131..AV-133): on Bo's roll, Ann plays a card and
   // Bo passes; every intention survives; the GM closes and
   // settles it, and the closed window offers no more reactions.
-  await bo.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(bo.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(1, { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }));
   const annWindow = ann.page.locator("#section-reactions");
   await expect(annWindow).toContainText("Open", { timeout: 15_000 });
   await ann.page.locator("#section-hand .aevor-card-button").first().click();
-  await annWindow.getByRole("button", { name: "React with the card you are inspecting" }).click();
+  await clickWhenReady(annWindow.getByRole("button", { name: "React with the card you are inspecting" }));
   await expect(annWindow).toContainText("Ann played", { timeout: 15_000 });
-  await bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" }).click();
+  await clickWhenReady(bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" }));
   const gmWindow = gm.page.locator("#section-reactions");
   for (const text of ["Ann played", "Bo passed"]) {
     await expect(gmWindow).toContainText(text, { timeout: 15_000 });
   }
-  await gmWindow.getByRole("button", { name: "Close the window" }).click();
+  await clickWhenReady(gmWindow.getByRole("button", { name: "Close the window" }));
   await expect(bo.page.locator("#section-reactions")).toContainText("Closed", { timeout: 15_000 });
   await expect(bo.page.locator("#section-reactions").getByRole("button", { name: "Pass" })).toHaveCount(0);
-  await gmWindow.getByRole("button", { name: "Mark it resolved" }).click();
+  await clickWhenReady(gmWindow.getByRole("button", { name: "Mark it resolved" }));
   await expect(ann.page.locator("#section-history")).toContainText("The reaction window was resolved.", { timeout: 15_000 });
 
   // Spending Resolve (AV-131, WI-0072), in a second window on Bo's next roll. It is
@@ -146,16 +146,16 @@ test("a GM and two players change the scene and react to a roll through the real
   // return in a moment"), which is the documented behaviour, not a lost click.
   await expect(bo.page.locator("#section-history")).toContainText("The reaction window was resolved.", { timeout: 15_000 });
   await expect(bo.page.locator("#roll-reason")).toHaveText("", { timeout: 15_000 });
-  await bo.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(bo.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(2, { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }));
   await expect(ann.page.getByRole("button", { name: "Spend 1 Resolve" })).toBeVisible({ timeout: 15_000 });
   for (const who of [ann, bo]) await expect(annsResolve(who.page)).toHaveCount(0);
-  await ann.page.getByRole("button", { name: "Spend 1 Resolve" }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "Spend 1 Resolve" }));
   await expect(gm.page.locator("#section-history")).toContainText("Ann spent 1 Resolve.", { timeout: 15_000 });
-  await bo.page.getByRole("button", { name: "Pass" }).click();
-  await gm.page.getByRole("button", { name: "Close the window" }).click();
-  await gm.page.getByRole("button", { name: "Mark it resolved" }).click();
+  await clickWhenReady(bo.page.getByRole("button", { name: "Pass" }));
+  await clickWhenReady(gm.page.getByRole("button", { name: "Close the window" }));
+  await clickWhenReady(gm.page.getByRole("button", { name: "Mark it resolved" }));
   await expect(bo.page.locator("#section-history li").filter({ hasText: "The reaction window was resolved." })).toHaveCount(2, { timeout: 15_000 });
   // The spend is settled when the window is resolved: only it moves Ann's row from 3 to 2.
   for (const who of [gm, ann, bo]) await expectResolve(who.page, "2", "Down 1 from 3.");
@@ -242,27 +242,27 @@ test("the GM closes a window with a ruling when intentions compete, and it can t
   await launchStarterScenario(gm.page, [["First pregenerated character", "Ann"], ["Second pregenerated character", "Bo"]]);
   await gm.page.getByRole("button", { name: "Start the session" }).click();
   await expect(gm.page.locator("#section-history")).toContainText("The session started.", { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Deal the opening hands" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Deal the opening hands" }));
   await expect(ann.page.locator("#section-hand .aevor-card-button")).toHaveCount(3, { timeout: 15_000 });
 
-  await bo.page.getByRole("button", { name: "Roll", exact: true }).click();
+  await clickWhenReady(bo.page.getByRole("button", { name: "Roll", exact: true }));
   await expect(gm.page.locator("#section-rolls li")).toHaveCount(1, { timeout: 15_000 });
-  await gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Open a reaction window on the latest roll" }));
   await expect(ann.page.getByRole("button", { name: "Spend 1 Resolve" })).toBeVisible({ timeout: 15_000 });
   await expect(annsResolve(ann.page)).toHaveCount(0);
-  await ann.page.getByRole("button", { name: "Spend 1 Resolve" }).click();
-  await bo.page.getByRole("button", { name: "Pass" }).click();
+  await clickWhenReady(ann.page.getByRole("button", { name: "Spend 1 Resolve" }));
+  await clickWhenReady(bo.page.getByRole("button", { name: "Pass" }));
   const windows = gm.page.locator("#section-reactions");
   await expect(windows).toContainText("Bo passed", { timeout: 15_000 });
 
   // The GM records a ruling, chooses it, closes the window with it, and resolves.
   await gm.page.locator("#ruling").fill("Ann's spend goes first.");
-  await gm.page.getByRole("button", { name: "Record the ruling" }).click();
+  await clickWhenReady(gm.page.getByRole("button", { name: "Record the ruling" }));
   await expect(windows.getByRole("radio", { name: "Ann's spend goes first." })).toBeVisible({ timeout: 15_000 });
   await windows.getByRole("radio", { name: "Ann's spend goes first." }).check();
-  await windows.getByRole("button", { name: "Close the window" }).click();
+  await clickWhenReady(windows.getByRole("button", { name: "Close the window" }));
   await expect(bo.page.locator("#section-reactions")).toContainText("Closed with the ruling: Ann's spend goes first.", { timeout: 15_000 });
-  await windows.getByRole("button", { name: "Mark it resolved" }).click();
+  await clickWhenReady(windows.getByRole("button", { name: "Mark it resolved" }));
   await expect(ann.page.locator("#section-history")).toContainText("The reaction window was resolved.", { timeout: 15_000 });
   await expectResolve(ann.page, "2", "Down 1 from 3.");
 
