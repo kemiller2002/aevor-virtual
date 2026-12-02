@@ -110,7 +110,7 @@ let ``only a game master exports research data, and only of seats that agreed (A
     let exported = get gm "/research-export"
     Assert.Equal(200, exported.Status)
     let built = decode<ResearchExport> exported
-    Assert.Equal(1, built.SchemaVersion)
+    Assert.Equal(2, built.SchemaVersion)
     Assert.Contains(Export.pseudonym Server.TestResearchSalt gm.Room ada.Seat, built.Json)
     Assert.DoesNotContain(Export.pseudonym Server.TestResearchSalt gm.Room bo.Seat, built.Json)
     Assert.DoesNotContain("Ada", built.Json)
