@@ -37,21 +37,31 @@ module DeckDecisions =
             (fun deck p -> DeckRules.apply deck { Additions = p.Additions; Removals = p.Removals } |> Result.defaultValue deck)
             (deckList state owner)
 
-    /// Where this character's additions go: its starting deck's draw pile.
+    /// Where this character's additions go: its starting deck's draw pile, or,
+    /// for a character with no occupation (a pregenerated one), the seat's one
+    /// personal draw pile.
     let private targetPile (package: RulesPackage) (state: TableState) (character: Character) (seat: SeatId) : Result<PileId, string> =
-        character.Occupation
-        |> Option.bind (fun o -> package.Occupations |> List.tryFind (fun x -> x.Id = o))
-        |> Option.bind _.StartingDeck
-        |> Option.bind (fun id -> package.Decks |> List.tryFind (fun d -> d.Id = id))
-        |> function
-            | None -> Error "This character has no starting deck to change."
-            | Some deck ->
-                let pile = Decks.pileFor deck (Some seat)
+        let viaOccupation =
+            character.Occupation
+            |> Option.bind (fun o -> package.Occupations |> List.tryFind (fun x -> x.Id = o))
+            |> Option.bind _.StartingDeck
+            |> Option.bind (fun id -> package.Decks |> List.tryFind (fun d -> d.Id = id))
+            |> Option.map (fun deck -> Decks.pileFor deck (Some seat))
 
-                match state.Piles |> Map.tryFind pile with
-                | None -> Error "This character's deck has not been prepared."
-                | Some { Custody = Physical _ } -> Error "A physical deck is kept at the table and cannot be changed here."
-                | Some _ -> Ok pile
+        let pile =
+            match viaOccupation with
+            | Some pile -> Ok pile
+            | None ->
+                match seatPiles state seat |> Set.toList with
+                | [ only ] -> Ok only
+                | _ -> Error "This character has no starting deck to change."
+
+        pile
+        |> Result.bind (fun pile ->
+            match state.Piles |> Map.tryFind pile with
+            | None -> Error "This character's deck has not been prepared."
+            | Some { Custody = Physical _ } -> Error "A physical deck is kept at the table and cannot be changed here."
+            | Some _ -> Ok pile)
 
     /// The copies a removal may take, best first: the draw pile from the
     /// bottom, then its discard pile; under the in-session rule also other

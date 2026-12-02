@@ -354,6 +354,11 @@
             <input class="aevor-input" id="advance-reason" type="text" data-on="input" data-event="pickAdvanceReason" data-bind-value="advanceReason">
             <div class="aevor-actions"><button type="button" class="aevor-button" id="approve-advancement" data-event="approveAdvancement" data-bind-aria-disabled="rollBlocked">Approve</button><button type="button" class="aevor-button" id="reject-advancement" data-event="rejectAdvancement" data-bind-aria-disabled="rollBlocked">Reject</button></div>
           </div></template>
+          <template data-if="canOverrideAdvancement"><div class="aevor-field" id="advance-override" role="group" aria-label="Advance past the rules">
+            <label for="override-reason">Reason, to advance the character above past the package's rules</label>
+            <input class="aevor-input" id="override-reason" type="text" data-on="input" data-event="pickOverrideReason" data-bind-value="overrideReason">
+            <div class="aevor-actions"><button type="button" class="aevor-button" id="override-advancement" data-event="overrideAdvancement" data-bind-aria-disabled="rollBlocked">Advance past the rules</button></div>
+          </div></template>
           <template data-if="advanceNeedsCharacter"><p class="aevor-hint">No character has joined the table yet.</p></template>
           <template data-if="hasAdvancements">
             <div class="aevor-field" id="advance-form" role="group" aria-labelledby="h-advancement">
