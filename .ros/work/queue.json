@@ -2275,10 +2275,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "captured",
+      "status": "ready",
       "attachments": [],
-      "createdAt": "2026-12-01T18:22:49Z",
-      "updatedAt": "2026-12-01T18:22:49Z",
+      "createdAt": "2026-12-01T19:32:53Z",
+      "updatedAt": "2026-12-01T19:32:55Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
