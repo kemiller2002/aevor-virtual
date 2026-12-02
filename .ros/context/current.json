@@ -4,7 +4,7 @@
   "repository": "aevor-virtual",
   "actor": "ros-bootstrap",
   "startedAt": "2026-11-30T22:37:19.815Z",
-  "updatedAt": "2026-12-02T01:52:04.0000000\u002B00:00",
+  "updatedAt": "2026-12-02T01:52:04.0000000+00:00",
   "baselineDirtyPaths": [],
   "workItems": [
     {
@@ -365,7 +365,7 @@
         }
       },
       "completedAt": "2026-11-30T23:54:55Z",
-      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C\u0027s integration of ClientSync.toOffline/fromOffline"
+      "conclusion": "EQ-087 pilot delivered in PR #10 (green); offline IndexedDB wiring is Package C's integration of ClientSync.toOffline/fromOffline"
     },
     {
       "id": "WI-0040",
@@ -1941,7 +1941,7 @@
         },
         "remoteBranch": "claude/aevor-ui3-spend-check",
         "remoteCommit": "45eb2f4fff46fec0627952ab816d75dd5185d006",
-        "summary": "Spend assertions target Ann\u0027s row before and after resolve",
+        "summary": "Spend assertions target Ann's row before and after resolve",
         "nextAction": "Complete WI-0144 and open the PR",
         "verification": {
           "status": "verified",
@@ -2564,7 +2564,7 @@
         },
         "remoteBranch": "claude/aevor-r7-scripted-split",
         "remoteCommit": "a56c2aa8b418ba18d1c75208e5eeec849d7000f4",
-        "summary": "Scripted.fs split into ScriptedState.fs (type \u002B event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
+        "summary": "Scripted.fs split into ScriptedState.fs (type + event-log helpers) and Scripted.fs (public API). Build 0 warnings; full test suite 608 passed. Draft PR #72 open.",
         "nextAction": "Record WI-0181 completion evidence and mark PR #72 ready only if the owner asks; do not merge.",
         "verification": {
           "status": "verified",
@@ -2687,7 +2687,7 @@
         },
         "remoteBranch": "claude/aevor-r8-operations",
         "remoteCommit": "b25ba82a370cd52369fd6b7a7393738f64c7c213",
-        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink \u002B migration \u002B tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
+        "summary": "Implemented backup docs/default retention, Aegis PostgreSQL fault sink + migration + tests, restricted /api/metrics; e2e 37 PASS locally; pushed",
         "nextAction": "open draft PR, wait for CI",
         "verification": {
           "status": "verified",
@@ -3015,7 +3015,7 @@
         },
         "remoteBranch": "claude/aevor-r11-ci-deps-lock",
         "remoteCommit": "48a119ffe552750bc87fc8957f72323365717bcf",
-        "summary": "install-browser-deps.sh: setsid\u002Bkill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
+        "summary": "install-browser-deps.sh: setsid+kill-after, lock-holder cleanup, dpkg configure; stub self-test passes",
         "nextAction": "open PR, CI",
         "verification": {
           "status": "verified",
@@ -3798,17 +3798,6 @@
       ]
     },
     {
-      "id": "WI-0247",
-      "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-02T01:52:04Z",
-      "telemetryExecutionIds": [
-        "EXE-20261202T015205648Z-14d12e85"
-      ]
-    },
-    {
       "id": "WI-0224",
       "type": "task",
       "state": "complete",
@@ -3848,6 +3837,58 @@
         }
       },
       "completedAt": "2026-12-02T00:58:19Z"
+    },
+    {
+      "id": "WI-0246",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tests/Aevor.Research.Tests/FamilyTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Aevor.Research.Tests/FamilyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-02T01:43:41Z",
+      "telemetryExecutionIds": [
+        "EXE-20261202T013342257Z-6713c2a2"
+      ],
+      "latestCheckpoint": {
+        "id": "ffcbdd9ed87e6891e4e77568",
+        "recordedAt": "2026-12-02T01:43:32Z",
+        "executionId": "EXE-20261202T013342257Z-6713c2a2",
+        "repository": "aevor-virtual",
+        "branch": "claude/aevor-r11-familytest-flake",
+        "commit": "6308c5718bb893cf94075df0ea3799a96a57afb2",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/aevor-virtual"
+        },
+        "remoteBranch": "claude/aevor-r11-familytest-flake",
+        "remoteCommit": "6308c5718bb893cf94075df0ea3799a96a57afb2",
+        "summary": "Flake fix pushed; 200 runs green",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-02T01:43:41Z"
+    },
+    {
+      "id": "WI-0247",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-02T01:52:04Z",
+      "telemetryExecutionIds": [
+        "EXE-20261202T015205648Z-14d12e85"
+      ]
     }
   ]
 }
