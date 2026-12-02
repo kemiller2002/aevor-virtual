@@ -4,6 +4,8 @@ open System.Threading.Tasks
 open Microsoft.AspNetCore.Builder
 open Microsoft.AspNetCore.Http
 open Aevor.Contracts
+open Aevor.Rules
+open Aevor.Table
 open Aevor.Session
 
 /// The room's pinned rules package, for a seat of that room (AV-008, WI-0060):
@@ -28,12 +30,12 @@ module RoomRules =
     /// are the game master's until revealed (DF-AEVOR-2026-0020): a seat reads
     /// only those its projection has shown it (`CapabilityRevealed`).
     ///
-    /// Advancements: a player reads only those her own characters can take or
-    /// have taken (every prerequisite among `abilities`, the abilities her own
-    /// characters hold, or an id in `taken`), with each deck rule stripped of
+    /// Advancements: a player reads only those one of her own characters can
+    /// take now (`available`: eligibility by occupation or by what she has
+    /// earned, DF-AEVOR-2026-0016 v1.1.0) or has taken, with each deck rule stripped of
     /// cards that sit only in a game master's deck. Their cards are served so
     /// her client can name them (AV-148).
-    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) (revealed: Set<string>) (abilities: Set<string>) (taken: Set<string>) : RulesPackage =
+    let forSeat (package: RulesPackage) (gameMaster: bool) (seen: Set<CardDefinitionId>) (revealed: Set<string>) (available: Advancement -> bool) (taken: Set<string>) : RulesPackage =
         if gameMaster then
             package
         else
@@ -56,7 +58,7 @@ module RoomRules =
 
             let advancements =
                 package.Advancements
-                |> List.filter (fun a -> taken.Contains a.Id || a.Requires |> List.forall abilities.Contains)
+                |> List.filter (fun a -> taken.Contains a.Id || available a)
                 |> List.map (fun a -> { a with Deck = a.Deck |> Option.map strip })
 
             let named =
@@ -115,7 +117,7 @@ module RoomRules =
                 | Some viewer, Some package ->
                     let gm = Role.isGameMaster viewer.Roles
                     let own = state.Characters.Values |> Seq.filter (fun c -> c.Owner = Some access.Seat) |> List.ofSeq
-                    let abilities = own |> List.collect _.Abilities |> Set.ofList
+                    let available (a: Advancement) = own |> List.exists (fun c -> BuildRules.eligible (BuildDecisions.factsOf package c) a)
                     let taken = own |> List.collect _.Advancements |> Set.ofList
 
                     let! seen, revealed =
@@ -129,7 +131,7 @@ module RoomRules =
                             }
 
                     host.Monitor.Count "read rules"
-                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen revealed abilities taken; Complete = gm }: Wire.RoomRules)
+                    do! Http.respond ctx 200 ({ Package = forSeat package gm seen revealed available taken; Complete = gm }: Wire.RoomRules)
         }
 
     let map (host: SessionHost) (app: WebApplication) =

@@ -63,3 +63,44 @@ module BuildRules =
                 match a.Grants |> List.filter (fun g -> List.contains g abilities) with
                 | clash when clash.Length = a.Grants.Length && not a.Grants.IsEmpty -> Error "You already have everything it grants."
                 | _ -> Ok a
+
+    /// What an advancement's eligibility looks at about a character (AV-148,
+    /// DF-AEVOR-2026-0016 v1.1.0).
+    type Facts =
+        { Occupation: string option
+          Abilities: string list
+          Advancements: string list
+          Balance: string -> int
+          Conditions: Set<string>
+          Possessions: CardDefinitionId list }
+
+    let private unlocked (facts: Facts) (unlock: AdvancementUnlock) =
+        match unlock with
+        | OccupationUnlock o -> facts.Occupation = Some o
+        | ResourceUnlock(resource, atLeast) -> facts.Balance resource >= atLeast
+        | AbilityUnlock a -> List.contains a facts.Abilities
+        | AdvancementTakenUnlock id -> List.contains id facts.Advancements
+        | PossessionUnlock card -> List.contains card facts.Possessions
+        | ConditionUnlock c -> facts.Conditions.Contains c
+
+    /// Why a character may not take the option now: a missing prerequisite
+    /// ability, or none of its unlocks held. Occupation is one unlock among
+    /// others (earned options open across occupations). Empty means eligible.
+    let unmet (facts: Facts) (advancement: Advancement) : string list =
+        [ for need in advancement.Requires do
+              if not (List.contains need facts.Abilities) then
+                  yield $"It needs {need}."
+
+          if not advancement.Unlocks.IsEmpty && not (advancement.Unlocks |> List.exists (unlocked facts)) then
+              yield "None of what unlocks it has been earned yet." ]
+
+    let eligible (facts: Facts) (advancement: Advancement) = (unmet facts advancement).IsEmpty
+
+    /// The option, or why it cannot be taken: it exists, nothing it needs is
+    /// missing, it is unlocked and the character has not already taken all it grants.
+    let choosable (package: RulesPackage) (facts: Facts) (id: string) : Result<Advancement, string> =
+        advancement package facts.Abilities id
+        |> Result.bind (fun a ->
+            match unmet facts a with
+            | [] -> Ok a
+            | problems -> Error(String.concat " " problems))
