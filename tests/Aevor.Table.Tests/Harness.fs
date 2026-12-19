@@ -124,6 +124,16 @@ let offering =
           @ [ { rule "reward" GameMasterAward "personal" (Fixed 3) PartialFulfilment DrawToCapacity with
                   Offer = Some { Keep = 1; Remainder = BottomOfSource } } ] }
 
+/// As `offering`, but the offer recycles the discards when the draw pile runs
+/// short (AV-112, AV-116).
+let offeringRecycled =
+    { Presets.starter with
+        Revision = revision "offering-recycled"
+        DrawRules =
+          Presets.starter.DrawRules
+          @ [ { rule "reward" GameMasterAward "personal" (Fixed 3) RecycleDiscards DrawToCapacity with
+                  Offer = Some { Keep = 1; Remainder = BottomOfSource } } ] }
+
 /// A physical shared pile of three cards dealt by hand (AV-134, AV-135).
 let physical =
     { lastCard with
@@ -287,7 +297,7 @@ let carrying =
         Revision = revision "carrying"
         Handoff = Some { Injuries = Carry; Resources = [ { Resource = "resolve"; Action = Reset } ]; Consequences = Carry } }
 
-let private known = [ choices; leaving; carrying; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; physical ]
+let private known = [ choices; leaving; carrying; itemful; deckBuilds; initiative; sharedDeal OneCardPerRound; sharedDeal CompleteEachHand; gmReactions; redealController; builds; tighter; withoutCards; sharedHand; lastCard; recycling; prioritized; refill; manualJoin; redeal; limited; offering; offeringRecycled; physical ]
 
 let private catalog (r: PackageRevision) =
     known |> List.tryFind (fun p -> p.Revision = r) |> Option.orElse (Presets.find r)

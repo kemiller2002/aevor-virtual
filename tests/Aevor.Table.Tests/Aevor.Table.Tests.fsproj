@@ -35,6 +35,7 @@
     <Compile Include="ControllerTests.fs" />
     <Compile Include="TurnsAndCreaturesTests.fs" />
     <Compile Include="DealAndReactionTests.fs" />
+    <Compile Include="DeckOrderSecrecyTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Aevor.Contracts/Aevor.Contracts.fsproj" />
