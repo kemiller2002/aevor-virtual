@@ -77,17 +77,19 @@ let ``a recycled encounter deck does not show the table the order of future enco
     // Three more reveals put three encounter cards in the discard pile.
     let revealed = [ 1..3 ] |> List.fold (fun e _ -> step e gm (RevealEncounterCard pile)) first
     Assert.Empty(TableState.order pile (state revealed))
-    // The test context seeds its shuffle from the length of the history; one
-    // ruling moves it off a seed whose shuffle happens to come out sorted.
-    let ruled = step revealed gm (RecordRuling "The door holds.")
-    let ended = step ruled gm (EndEncounter(encounterOf ruled, "Done"))
-    let second = step ended gm (StartEncounter "Two")
-    let delivered = added ended second
-    let hidden = recordedOrder delivered pile
-    let seen = recycledAsSeenBy second delivered ben pile
+    // The test context seeds its shuffle from the length of the history, and a
+    // shuffle of three sometimes comes out sorted, which would prove nothing.
+    // Rulings lengthen the history until the recorded order is not sorted.
+    let recycleAfter (rulings: int) =
+        let ruled = [ 1..rulings ] |> List.fold (fun e n -> step e gm (RecordRuling $"Ruling {n}.")) revealed
+        let ended = step ruled gm (EndEncounter(encounterOf ruled, "Done"))
+        let second = step ended gm (StartEncounter "Two")
+        let delivered = added ended second
+        let hidden = recordedOrder delivered pile
+        if List.sort hidden = hidden then None else Some(hidden, recycledAsSeenBy second delivered ben pile)
+
+    let hidden, seen = [ 0..9 ] |> List.pick recycleAfter
     Assert.Equal(3, seen.Length)
-    // The fixture is only a test if the shuffle did not happen to sort them.
-    Assert.NotEqual<CardCopyId list>(List.sort hidden, hidden)
     Assert.Equal<CardCopyId list>(List.sort hidden, List.sort seen)
     Assert.Equal<CardCopyId list>(List.sort seen, seen)
 
