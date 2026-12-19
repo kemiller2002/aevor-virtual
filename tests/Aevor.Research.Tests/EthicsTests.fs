@@ -184,20 +184,27 @@ let private reachableNames (roots: System.Type list) : (string * string) list =
     let names = System.Collections.Generic.List<string * string>()
 
     let rec walk (t: System.Type) =
-        if t.Assembly.GetName().Name.StartsWith "Aevor" && visited.Add t then
-            if FSharpType.IsUnion(t, true) then
-                for case in FSharpType.GetUnionCases(t, true) do
-                    names.Add((t.Name, case.Name))
-                    for f in case.GetFields() do
-                        names.Add((t.Name + "." + case.Name, f.Name))
+        if visited.Add t then
+            // Only this project's types have names to check...
+            if t.Assembly.GetName().Name.StartsWith "Aevor" then
+                if FSharpType.IsUnion(t, true) then
+                    for case in FSharpType.GetUnionCases(t, true) do
+                        names.Add((t.Name, case.Name))
+                        for f in case.GetFields() do
+                            names.Add((t.Name + "." + case.Name, f.Name))
+                            walk f.PropertyType
+                elif FSharpType.IsRecord(t, true) then
+                    for f in FSharpType.GetRecordFields(t, true) do
+                        names.Add((t.Name, f.Name))
                         walk f.PropertyType
-            elif FSharpType.IsRecord(t, true) then
-                for f in FSharpType.GetRecordFields(t, true) do
-                    names.Add((t.Name, f.Name))
-                    walk f.PropertyType
 
+            // ...but a list, option, set, map, tuple or array of them is
+            // walked through, whichever assembly the container comes from.
             if t.IsGenericType then
                 for a in t.GetGenericArguments() do walk a
+
+            if t.IsArray then
+                walk (t.GetElementType())
 
     for root in roots do
         walk root
