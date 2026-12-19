@@ -42,6 +42,13 @@ let ``the documentation mirrors the served statement word for word (AV-064)`` ()
         for point in section.Points do
             Assert.Contains($"- {point}", doc)
 
+    // And the other way: the page promises nothing the host does not serve.
+    // Every bullet and every section heading of the page is the statement's.
+    let lines = doc.Split('\n') |> Array.map _.TrimEnd() |> List.ofArray
+    let served = Privacy.statement.Sections |> List.collect _.Points
+    Assert.Equal<string list>(served, lines |> List.filter _.StartsWith("- ") |> List.map _.Substring(2))
+    Assert.Equal<string list>(Privacy.statement.Sections |> List.map _.Title, lines |> List.filter _.StartsWith("## ") |> List.map _.Substring(3))
+
 [<Theory; MemberData("Backends", MemberType = typeof<Data>)>]
 let ``the statement's visibility and deletion claims hold at the table (AV-064)`` (backend: Backend) =
     use s = stores backend
