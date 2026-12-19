@@ -173,14 +173,13 @@ let ``the consent record and the export hold no age, birth date or guardian fiel
         for word in [ "age"; "birth"; "guardian"; "minor"; "dob" ] do
             Assert.DoesNotContain(word, entry.Name.ToLowerInvariant().Replace("message", "").Replace("usage", "").Replace("coverage", ""))
 
-[<Fact>]
-let ``no contract type, command, event or export field is named for age, birth or guardianship (item 4)`` () =
-    let forbidden = set [ "age"; "birth"; "birthday"; "birthdate"; "dob"; "guardian"; "minor"; "born"; "years"; "adult" ]
+/// The words of a name: `BirthDate` is `birth` and `date`.
+let private tokens (name: string) =
+    System.Text.RegularExpressions.Regex.Matches(name, "[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
+    |> Seq.map (fun m -> m.Value.ToLowerInvariant())
 
-    let tokens (name: string) =
-        System.Text.RegularExpressions.Regex.Matches(name, "[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
-        |> Seq.map (fun m -> m.Value.ToLowerInvariant())
-
+/// Every union case and field name reachable from the roots, with its owner.
+let private reachableNames (roots: System.Type list) : (string * string) list =
     let visited = System.Collections.Generic.HashSet<System.Type>()
     let names = System.Collections.Generic.List<string * string>()
 
@@ -200,10 +199,19 @@ let ``no contract type, command, event or export field is named for age, birth o
             if t.IsGenericType then
                 for a in t.GetGenericArguments() do walk a
 
-    for root in [ typeof<RoomCommand>; typeof<RoomEvent>; typeof<EventEnvelope>; typeof<ResearchConsent>; typeof<TextReview>; typeof<ResearchExport>; typeof<ExportedEvent> ] do
+    for root in roots do
         walk root
 
-    Assert.True(names.Count > 100)
+    List.ofSeq names
+
+let private contractRoots =
+    [ typeof<RoomCommand>; typeof<RoomEvent>; typeof<EventEnvelope>; typeof<ResearchConsent>; typeof<TextReview>; typeof<ResearchExport>; typeof<ExportedEvent> ]
+
+[<Fact>]
+let ``no contract type, command, event or export field is named for age, birth or guardianship (item 4)`` () =
+    let forbidden = set [ "age"; "birth"; "birthday"; "birthdate"; "dob"; "guardian"; "minor"; "born"; "years"; "adult" ]
+    let names = reachableNames contractRoots
+    Assert.True(names.Length > 100)
 
     for (owner, name) in names do
         for token in tokens name do
@@ -211,6 +219,18 @@ let ``no contract type, command, event or export field is named for age, birth o
 
     for entry in Export.dictionary do
         for token in tokens entry.Name do Assert.False(forbidden.Contains token, entry.Name)
+
+/// The check above is only as wide as its walk. A record that an event holds
+/// in a list, an option, a set, a map or a tuple is still part of the
+/// contract, and a field added to it must be seen (item 4).
+[<Fact>]
+let ``the age-field check reaches types held in lists, options, sets, maps and tuples (item 4)`` () =
+    let owners = reachableNames contractRoots |> List.map fst |> set
+
+    // `DecksPrepared of PileSetup list`; `ResearchConsent.Experience: Experience option`;
+    // `DiceResult.Faces: DieFace list`; `ResearchExport.Dictionary: DictionaryEntry list`.
+    for expected in [ "PileSetup"; "Experience"; "DieFace"; "DictionaryEntry"; "DeckEntry" ] do
+        Assert.True(owners.Contains expected, $"the walk never reached {expected}")
 
 // ---- E6 ----------------------------------------------------------------------
 
