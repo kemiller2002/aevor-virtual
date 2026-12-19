@@ -44,6 +44,19 @@ module DrawDecisions =
                  | Physical _ -> yield Guards.decided GameMasters (PhysicalOrderUnknown setup.Pile.Id)
                  | Digital -> () ]
 
+    /// The events of a recycle: each discard returns to the draw pile, and the
+    /// pile's new order is recorded for the server alone. The moves a seat can
+    /// see are emitted in ascending copy-id order, never in the shuffled
+    /// order, so their sequence says nothing about the order the cards will be
+    /// drawn in (AV-026, AV-061, AV-077). The order is `PileOrderSet`'s.
+    let recycled (audience: Audience) (copyOf: CardCopyId -> CardCopy) (discard: PileId) (pile: PileId) (returned: CardCopyId list) (order: CardCopyId list) : Decided list =
+        if returned.IsEmpty then
+            []
+        else
+            [ for id in List.sort returned do
+                  yield Guards.decided audience (CardMoved(copyOf id, InPile discard, InPile pile))
+              yield Guards.decided ServerOnly (PileOrderSet(pile, order)) ]
+
     /// Creates a seat's personal piles on first need.
     let private ensurePiles (context: DecisionContext) (package: RulesPackage) (state: TableState) (operator: SeatId) (deck: DeckDefinition) (seat: SeatId option) =
         let pile = Decks.pileFor deck seat
@@ -102,13 +115,7 @@ module DrawDecisions =
 
         let copyOf id = fst state.Cards[id]
 
-        let recycle =
-            if plan.Recycled.IsEmpty then
-                []
-            else
-                [ for id in plan.Recycled do
-                      yield Guards.decided (discardAudience package) (CardMoved(copyOf id, InPile discard, InPile pile))
-                  yield Guards.decided ServerOnly (PileOrderSet(pile, supply @ plan.Recycled)) ]
+        let recycle = recycled (discardAudience package) copyOf discard pile plan.Recycled (supply @ plan.Recycled)
 
         let moves =
             [ for (seat, id) in plan.Dealt ->
@@ -233,13 +240,7 @@ module DrawDecisions =
             |> Option.map (fun card -> Guards.decided (discardAudience package) (CardMoved(card, InPlay, InPile discard)))
             |> Option.toList
 
-        let recycle =
-            if plan.Recycled.IsEmpty then
-                []
-            else
-                [ for id in plan.Recycled do
-                      yield Guards.decided (discardAudience package) (CardMoved(copyOf id, InPile discard, InPile pile))
-                  yield Guards.decided ServerOnly (PileOrderSet(pile, TableState.order pile state @ plan.Recycled)) ]
+        let recycle = recycled (discardAudience package) copyOf discard pile plan.Recycled (TableState.order pile state @ plan.Recycled)
 
         previous
         @ recycle

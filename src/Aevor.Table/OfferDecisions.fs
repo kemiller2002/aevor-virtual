@@ -67,11 +67,7 @@ module OfferDecisions =
                             let copyOf id = fst working.Cards[id]
                             let who = audience recipient
 
-                            let recycle =
-                                [ for id in plan.Recycled do
-                                      yield Guards.decided who (CardMoved(copyOf id, InPile discard, InPile pile))
-                                  if not plan.Recycled.IsEmpty then
-                                      yield Guards.decided ServerOnly (PileOrderSet(pile, supply @ plan.Recycled)) ]
+                            let recycle = DrawDecisions.recycled who copyOf discard pile plan.Recycled (supply @ plan.Recycled)
 
                             let moves = [ for id in offered -> Guards.decided who (CardMoved(copyOf id, InPile pile, Offered offerId)) ]
 
